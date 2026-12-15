@@ -53,3 +53,40 @@ class KnowledgeSearch(unittest.TestCase):
         data, ids = self.search("不要胶片光晕，保留数字泛光")
         self.assertEqual(data["excluded_candidates"], ["filter.imaging.halation"])
         self.assertIn("filter.post.bloom", ids)
+
+    def test_standalone_graph_commands_report_missing_engine(self):
+        for cmd, args in (("resolve", []), ("apply", ["approval.json"])):
+            with self.subTest(command=cmd):
+                result = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPT), cmd, "graph.json", "selection.json", *args],
+                    capture_output=True, text=True, encoding="utf-8",
+                )
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, "")
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertIn("E_GRAPH_ENGINE_UNAVAILABLE", result.stderr)
+                self.assertIn("search", result.stderr)
+
+    def test_chinese_list_retains_the_non_atmospheric_sense_of_mist(self):
+        data, ids = self.search("不要雾和烟，只用光学扩散滤镜 mist")
+        self.assertEqual(data["excluded_candidates"], ["medium.relation.fog", "medium.relation.smoke"])
+        self.assertIn("filter.capture.optical-diffusion", ids)
+
+    def test_film_without_grain_preserves_film_look(self):
+        data, ids = self.search("no film grain, cinematic film", "--domain", "filter")
+        self.assertIn("filter.imaging.film-grain", data["excluded_candidates"])
+        self.assertIn("filter.simulation.film-look", ids)
+
+    def test_no_filters_excludes_filters_not_scene_light(self):
+        data, ids = self.search("不要滤镜，光晕")
+        self.assertNotIn("filter.post.bloom", ids)
+        self.assertNotIn("filter.imaging.halation", ids)
+        self.assertIn("light.relation.emissive-surface", ids)
+        self.assertIn("medium.relation.volumetric-beam", ids)
+        self.assertTrue(data["intent_review_required"])
+
+    def test_incompatible_domain_never_invents_a_material_fallback(self):
+        data, ids = self.search("光晕", "--domain", "material")
+        self.assertEqual(data["status"], "context_excluded_exact")
+        self.assertEqual(ids, [])
+        self.assertEqual(len(data["unfiltered_exact_candidates"]), 4)

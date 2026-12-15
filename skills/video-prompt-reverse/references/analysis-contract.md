@@ -133,6 +133,8 @@ Assign each evidence timestamp to its own shot: a cut instant belongs to the nex
 
 Compilation copies selected images into `evidence_frames/`, writes `evidence_gallery.md` and `visual_evidence.json`, and records each image hash in `reproducibility.json`. In `i2v` or `flf2v` mode, `compile_prompt.py` also exports per-shot clean keyframes into `keyframes/` (`S01_first.jpg`, and `S01_last.jpg` for `flf2v`). When the user wants to restyle or swap the subject of an opening frame before running I2V, hand `keyframes/S01_first.jpg` to `$image-prompt-reverse` and pair the regenerated opening image with the `--mode i2v` motion prompt.
 
+Use a fresh output directory for a different export layout. The compiler checks all evidence file locations and suffixes before copying. The --overwrite option permits replacing matching outputs, but refuses a change that would leave older negative prompts, evidence images or keyframes beside the new plan. It does not delete prior files. This is a preflight check, not atomic recovery from a mid-write disk failure.
+
 ## Bilingual final-prompt package
 
 Write fluent, generator-ready natural prose (avoid injecting meta-disclaimers like “不复刻具体人物” or empty field labels into the video prompt itself):

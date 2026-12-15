@@ -256,6 +256,91 @@ class CompilePromptTests(unittest.TestCase):
             self.assertEqual(plan["generation_mode"], "flf2v")
             self.assertEqual(len(plan["keyframes"]), 1)
 
+    def test_preflight_rejects_bad_imports_before_copying(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = make_dummy_jpg(root / "frame.jpg")
+            for field, value in (
+                ("global", None), ("global.lighting", None),
+                ("target_prompts", None), ("execution_parameters", None),
+                ("negative_constraints.anatomy", [{"body": "twisted"}]),
+                ("source.sampling_timestamps", [0.0, 12.5]),
+                ("source.duration_seconds", float("nan")),
+                ("shots[0].evidence_timestamps", [0.0, 3.5]),
+            ):
+                with self.subTest(field=field):
+                    spec = make_valid_spec(source)
+                    if field.startswith("shots[0]"):
+                        spec["shots"][0].update(end=2.0, evidence_timestamps=value)
+                    else:
+                        key, sep, sub = field.partition(".")
+                        if sep:
+                            spec[key][sub] = value
+                        else:
+                            spec[key] = value
+                    path, out = root / "spec.json", root / "out"
+                    path.write_text(json.dumps(spec), encoding="utf-8")
+                    for script, args in (("validate_spec.py", []), ("compile_prompt.py", ["--output-dir", str(out)])):
+                        result = run_script(script, str(path), *args)
+                        self.assertEqual(result.returncode, 1, result.stderr)
+                        self.assertIn("ERROR: " + field, result.stderr)
+                        self.assertNotIn("Traceback", result.stderr)
+                        self.assertFalse(out.exists())
+
+    def test_timeline_preserves_observed_columns_and_resolves_captions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            spec = make_valid_spec(make_dummy_jpg(root / "frame.jpg"))
+            spec["shots"][0].update(opening_frame="E01", ending_frame="切至公交车", lighting_change="由蓝转灰",
+                                    subtitle_function="路牌|提示", speech_function="短句回应", transition_in="淡入")
+            path, out = root / "spec.json", root / "out"
+            path.write_text(json.dumps(spec), encoding="utf-8")
+            result = run_script("compile_prompt.py", str(path), "--output-dir", str(out))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            table = (out / "timeline.md").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(table), 3)
+            self.assertEqual(table[0].count("|"), 16)
+            for item in ("S01起始画面", "切至公交车", "由蓝转灰", "冷蓝阴影与暖橙倒影", "路牌\\|提示",
+                         "短句回应", "入：淡入", "出：cut", "细密雨声"):
+                self.assertIn(item, table[2])
+            self.assertNotIn("frame.jpg", table[2])
+
+    def test_overwrite_keeps_prior_package_intact_on_incomplete_or_stale_assets(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a, b = make_dummy_jpg(root / "a.jpg"), make_dummy_jpg(root / "b.jpg")
+            path, out = root / "spec.json", root / "out"
+
+            def compile_case(spec, mode="flf2v"):
+                path.write_text(json.dumps(spec), encoding="utf-8")
+                return run_script("compile_prompt.py", str(path), "--mode", mode,
+                                  "--output-dir", str(out), "--overwrite")
+
+            def snapshot():
+                return {p.relative_to(out): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+
+            self.assertEqual(compile_case(make_valid_spec(a, b)).returncode, 0)
+            (out / "notes.txt").write_text("keep", encoding="utf-8")
+            before = snapshot()
+            a.write_bytes(a.read_bytes() + b"new fixture")
+            no_negative = make_valid_spec(a, b)
+            no_negative["negative_constraints"] = {key: [] for key in no_negative["negative_constraints"]}
+            no_negative["english_prompt"]["negative"] = ""
+            for spec, mode, error in (
+                (make_valid_spec(a, root / "moved.jpg"), "flf2v", "not found"),
+                (make_valid_spec(a, b), "i2v", "stale keyframes"),
+                (make_valid_spec(a), "t2v", "stale evidence_frames"),
+                (no_negative, "flf2v", "stale negative prompt"),
+            ):
+                with self.subTest(error=error):
+                    result = compile_case(spec, mode)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn(error, result.stderr)
+                    self.assertEqual(snapshot(), before)
+            self.assertEqual(compile_case(make_valid_spec(a, b)).returncode, 0)
+            self.assertEqual((out / "keyframes" / "S01_first.jpg").read_bytes(), a.read_bytes())
+            self.assertEqual((out / "notes.txt").read_text(encoding="utf-8"), "keep")
+
     def test_compile_checks_shot_bindings_before_writing(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

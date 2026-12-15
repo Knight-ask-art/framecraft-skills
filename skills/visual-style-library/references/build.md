@@ -10,13 +10,13 @@
 
 ## 可选的 Windows 制卡工具
 
-使用 Python + Pillow 和 System.Drawing，仅本地读写。内置卡可直接用，免运行。新卡按下例写到工作目录下的 my-card.json，使用新的英文小写标识，至少两色，按想展示的顺序排列。权重为正整数，总和 100。
+使用 Python + Pillow，仅本地读写。内置卡可直接用，免运行。新卡按下例写到工作目录下的 my-card.json，保存为 UTF-8（可带 BOM）。标识以小写英文字母开头，后续可用小写字母、数字、短横线和下划线。至少两色，按想展示的顺序排列。每色对应一个正整数权重，总和必须为 100。
 
 ```json
 [{"id":"sample-v1","name":"海雾","colors":["#263544","#829FA6","#E4E5DB"],"weights":[25,55,20]}]
 ```
 
-在模块目录执行以下命令，目标用新的版本目录。已有同名文件时脚本会停止，明确需要重建时追加 --force。
+在模块目录执行以下命令，目标用新的版本目录。脚本先检查整批配色和输出名。已有同名文件时脚本会停止，明确需要重建时追加 --force。同批的普通卡与渐变卡不能重名，例如 sample 和 sample-tone 会争用 sample-tone.png，须改其中一个标识。
 
 ```powershell
 python scripts/render.py --catalog ./my-card.json --destination ./my-card-v1

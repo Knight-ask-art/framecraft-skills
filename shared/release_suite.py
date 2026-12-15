@@ -8,7 +8,7 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
-import hashlib, importlib.util, json, sys, unittest
+import hashlib, importlib.util, json
 from pathlib import Path
 
 PHOTO = {
@@ -111,10 +111,19 @@ def audit(manifest,root,photo_root,human_root):
 
 if __name__=='__main__':
     import argparse
-    if sys.argv[1:] != ['--self-test']:
-        parser=argparse.ArgumentParser(description=__doc__)
-        parser.add_argument('manifest');parser.add_argument('photo_root');parser.add_argument('human_root')
-        parser.parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('manifest', type=Path, help='review manifest JSON')
+    parser.add_argument('photo_root', type=Path, help='complete realistic-photography directory')
+    parser.add_argument('human_root', type=Path, help='complete realistic-human-skin directory')
+    args = parser.parse_args()
 
-    path=Path(sys.argv[1]).resolve()
-    print(json.dumps(audit(json.loads(path.read_text(encoding='utf-8')),path.parent,Path(sys.argv[2]),Path(sys.argv[3])),ensure_ascii=False,indent=2))
+    try:
+        path = args.manifest.resolve()
+        manifest = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        parser.error(f'cannot read manifest {args.manifest}: {exc}')
+    try:
+        result = audit(manifest, path.parent, args.photo_root, args.human_root)
+    except (OSError, ImportError) as exc:
+        parser.error(f'cannot load both skill packages: {exc}')
+    print(json.dumps(result, ensure_ascii=False, indent=2))

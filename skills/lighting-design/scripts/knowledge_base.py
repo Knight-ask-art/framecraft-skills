@@ -10,7 +10,7 @@ if hasattr(sys.stderr, 'reconfigure'):
 import argparse, collections, copy, hashlib, json, re, sys, unicodedata
 from pathlib import Path
 from light_color import ROOT, schema_errors, LOCK_LABELS
-from scene_constraints import light_issues, material_match, monochrome_target, query_parts, HINTS, ROLE_ATTRIBUTES, medium_clause, IDENTITIES, source_matches, state_matches, explicitly_excluded
+from scene_constraints import EXPLICIT_EXCLUSIONS, has, light_issues, material_match, monochrome_target, query_parts, HINTS, ROLE_ATTRIBUTES, medium_clause, IDENTITIES, source_matches, state_matches, explicitly_excluded
 VERSION='0.8.7'
 DB=ROOT/'assets'/'visual-knowledge'
 DOMAINS=('light','appearance','material','filter','medium','perception','transfer')
@@ -138,19 +138,42 @@ def load_catalog(db=DB):
     return {'version':VERSION,'entries':entries,'sources':sources,'recipes':recipes,'taxonomy':taxonomy,'aliases':aliases,'migration':migration,'revision':revision,'schemas':schemas,'sha256':h}
 
 
+def excluded_candidates(cat, terms):
+    """Match whole negative phrases first; don't turn a short alias into a substring rule."""
+    if not terms:
+        return set()
+    labels = dict(cat['aliases'])
+    for entry_id, names in EXPLICIT_EXCLUSIONS.items():
+        if entry_id in cat['entries']:
+            for name in names:
+                labels.setdefault(name, [entry_id])
+    filters = [k for k, e in cat['entries'].items() if e['domain'] == 'filter']
+    for name in ('filter', 'filters', '滤镜'):
+        labels.setdefault(name, filters)
+    excluded = set()
+    for term in terms:
+        # A complete alias wins over ambiguous nested names (胶片光晕 vs 光晕).
+        if term in labels:
+            excluded.update(labels[term])
+            continue
+        # Split only fully recognized lists. This accepts 雾和烟 without treating
+        # single-character material names as arbitrary substrings (e.g. 水 in 水彩).
+        parts = [part.strip() for part in re.split(r'、|和|或者|或|以及|及|无|\b(?:and|or)\b', term)]
+        if len(parts) > 1 and all(part in labels for part in parts):
+            for part in parts:
+                excluded.update(labels[part])
+            continue
+        for name, ids in cat['aliases'].items():
+            if len(name) >= 2 and has(term, name):
+                excluded.update(ids)
+    return excluded
+
+
 def search(query,domain=None,limit=8,db=DB,summary=False,*,medium=None,facet=None,family=None,use=None,stage=None,path=None,dimensions=(),slot=None):
     require(nonblank(query),'E_QUERY');require(type(limit) is int and 1<=limit<=50,'E_LIMIT');require(domain is None or domain in DOMAINS,'E_DOMAIN');require(medium is None or medium in MEDIA,'E_MEDIUM');require(use is None or use in ('design','review','simulation'),'E_USE')
     require(path is None or path in ('generate','edit','grade','transfer'),'E_PATH');require(set(dimensions)<=DIMS,'E_DIMENSION_FILTER')
     cat=load_catalog(db);positive,negative=query_parts(query);q=norm(positive);qw=normalized_words(q);hits=[];words=set(re.findall(r'[\w]+',qw));exact=[]
-    # Negative matches are separate evidence for exclusion, never positive candidates.
-    excluded=set()
-    for term in negative:
-        # A complete alias wins over ambiguous nested names (胶片光晕 vs 光晕).
-        if term in cat['aliases']:
-            excluded.update(cat['aliases'][term])
-            continue
-        for name,ids in cat['aliases'].items():
-            if (len(name)>=2 and (name in term if not name.isascii() else re.search(r'(?<![\w-])'+re.escape(name)+r'(?![\w-])',term))):excluded.update(ids)
+    excluded=excluded_candidates(cat,negative)
     require(slot is None or nonblank(slot),'E_SLOT')
     possible_exact=sorted(k for k,e in cat['entries'].items() if e['status']=='active' and (q in {norm(x) for x in [k,*e['aliases']]} or qw in {normalized_words(x) for x in [k,*e['aliases']]}))
     # Do not let a shorter contextual hint displace an exact catalog alias.
@@ -543,8 +566,9 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='cmd',required=True);sub.add_parser('validate-catalog')
     q=sub.add_parser('search');q.add_argument('query');q.add_argument('--domain',choices=DOMAINS);q.add_argument('--medium',choices=sorted(MEDIA));q.add_argument('--facet');q.add_argument('--family');q.add_argument('--use',choices=['design','review','simulation']);q.add_argument('--stage');q.add_argument('--path',choices=['generate','edit','transfer','grade']);q.add_argument('--dimension',choices=sorted(DIMS),action='append',default=[]);q.add_argument('--limit',type=int,default=8);q.add_argument('--summary',action='store_true');q.add_argument('--slot')
     q=sub.add_parser('get');q.add_argument('ids',nargs='+');q=sub.add_parser('recipe');q.add_argument('id')
+    graph_help='Research command; requires visual_engine.py (not bundled). Use search or get for catalog lookup.'
     for cmd in ('resolve','apply'):
-        a=sub.add_parser(cmd);a.add_argument('graph',type=Path);a.add_argument('selection',type=Path)
+        a=sub.add_parser(cmd,help=graph_help,description=graph_help);a.add_argument('graph',type=Path);a.add_argument('selection',type=Path)
         if cmd=='apply':a.add_argument('approval',type=Path)
     try:
         a=p.parse_args()
@@ -555,6 +579,7 @@ def main():
         elif a.cmd=='recipe':
             cat=load_catalog();require(a.id in cat['recipes'],'E_RECIPE');out={'status':'candidate_recipe_not_approved','recipe':cat['recipes'][a.id],'note':'Review each constituent, choose applicable bindings, and approve resolved relations; no automatic expansion.'}
         else:
+            require((ROOT/'scripts'/'visual_engine.py').is_file(), 'E_GRAPH_ENGINE_UNAVAILABLE: '+graph_help)
             from visual_engine import validate_graph,compile_graph
             g=read_json(a.graph);validate_graph(g,a.graph.parent);s=read_json(a.selection)
             if a.cmd=='resolve':out=propose(g,s)

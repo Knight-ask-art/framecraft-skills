@@ -311,6 +311,13 @@ def shot_sentence(shot: dict, mode: str = "t2v", captions: dict[str, list[Eviden
     return f"[{shot.get('id')}｜{time_range}] {body}。" if body else f"[{shot.get('id')}｜{time_range}]"
 
 
+def lighting_text(lighting: dict) -> str:
+    return compact([
+        lighting.get("type"), lighting.get("direction"), lighting.get("intensity"),
+        lighting.get("color_temperature"), lighting.get("contrast"),
+    ], "，")
+
+
 def compile_chinese_positive(
     data: dict, mode: str = "t2v", *, captions: dict[str, list[EvidenceCaption]] | None = None,
 ) -> str:
@@ -325,7 +332,6 @@ def compile_chinese_positive(
 
     source = data["source"]
     global_data = data["global"]
-    lighting = global_data.get("lighting", {})
     duration = float(source["duration_seconds"])
     if captions is None:
         captions = build_evidence_caption_map(data)
@@ -355,10 +361,6 @@ def compile_chinese_positive(
 
     # Default: t2v
     header = f"约 {duration:.2f} 秒、{aspect_ratio(source)} 画幅视频。"
-    lighting_desc = compact([
-        lighting.get("type"), lighting.get("direction"), lighting.get("intensity"),
-        lighting.get("color_temperature"), lighting.get("contrast"),
-    ], "，")
     scene_parts = compact([
         global_data.get("visual_style"),
         global_data.get("subject_archetype"),
@@ -367,7 +369,7 @@ def compile_chinese_positive(
         global_data.get("environment"),
         labeled("空间层次", global_data.get("foreground_midground_background")),
         global_data.get("time_and_weather"),
-        labeled("光线", lighting_desc),
+        labeled("光线", lighting_text(global_data.get("lighting", {}))),
         labeled("色彩与质感", global_data.get("palette_and_materials")),
     ], "；")
     rhythm = compact([
@@ -421,28 +423,39 @@ def native_prompt(
     return text, (" ".join(warnings) if warnings else None)
 
 
-def timeline_markdown(data: dict) -> str:
-    headers = ["镜号", "时间/时长", "景别", "机位/角度", "焦段/景深", "构图", "主体动作/表情", "运镜/速度", "声音", "转场", "置信度"]
+def timeline_markdown(data: dict, *, captions: dict[str, list[EvidenceCaption]] | None = None) -> str:
+    headers = [
+        "镜号", "时间/时长", "景别", "机位/角度", "焦段/景深", "构图", "起始画面",
+        "主体动作/表情", "运镜/速度", "光线/色彩/材质", "字幕/语言功能", "音效/BGM", "结束画面", "转场/剪辑", "置信度",
+    ]
     rows = ["| " + " | ".join(headers) + " |", "|" + "|".join(["---"] * len(headers)) + "|"]
+    if captions is None:
+        captions = build_evidence_caption_map(data)
+    scene = data["global"]
+    lighting = lighting_text(scene.get("lighting", {}))
     for shot in data["shots"]:
         duration = float(shot["end"]) - float(shot["start"])
         cells = [
             shot["id"], f"{shot['start']:.2f}-{shot['end']:.2f}s / {duration:.2f}s",
             shot["shot_size"], shot["camera_angle"], compact([shot.get("focal_length"), shot.get("depth_of_field")], "/"),
-            shot["composition"], compact([shot["subject_action"], shot["expression_change"]], "；"),
-            compact([shot["camera_motion"], shot["camera_speed"]], "；"), shot["sound_and_music"],
-            shot["transition_out"], f"{float(shot['confidence']):.2f}",
+            shot["composition"], resolve_frame_description(shot["opening_frame"], captions, shot_id=shot["id"]),
+            compact([shot["subject_action"], shot["expression_change"]]),
+            compact([shot["camera_motion"], shot["camera_speed"]]),
+            compact([lighting, scene.get("palette_and_materials"), shot.get("lighting_change")]),
+            compact([labeled("字幕", shot.get("subtitle_function")), labeled("语言", shot.get("speech_function"))]),
+            shot["sound_and_music"], resolve_frame_description(shot["ending_frame"], captions, shot_id=shot["id"]),
+            compact([labeled("入", shot["transition_in"]), labeled("出", shot["transition_out"])]),
+            f"{float(shot['confidence']):.2f}",
         ]
-        safe = [str(cell).replace("|", "\\|").replace("\n", " ") for cell in cells]
+        safe = [(str(cell).strip() or "无法从视频可靠判断").replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+                for cell in cells]
         rows.append("| " + " | ".join(safe) + " |")
     return "\n".join(rows) + "\n"
 
 
-def compile_visual_evidence(data: dict, output_dir: Path) -> list[dict]:
-    evidence_dir = output_dir / "evidence_frames"
-    evidence_dir.mkdir(exist_ok=True)
-    records = []
-    gallery = ["# Visual evidence frames", ""]
+def plan_evidence(data: dict) -> dict[str, tuple[Path, str]]:
+    """Check every source before replacing any part of an existing package."""
+    planned = {}
     allowed_suffixes = {".jpg", ".jpeg", ".png", ".webp"}
     for item in data["visual_evidence"]:
         source = Path(item["path"]).expanduser().resolve()
@@ -452,6 +465,43 @@ def compile_visual_evidence(data: dict, output_dir: Path) -> list[dict]:
         if suffix not in allowed_suffixes:
             raise ValueError(f"unsupported visual evidence image type: {source}")
         filename = f"{item['id']}_{float(item['timestamp']):010.3f}s{suffix}"
+        planned[item["id"]] = (source, filename)
+    return planned
+
+
+def check_overwrite_layout(
+    output_dir: Path, planned: dict[str, tuple[Path, str]],
+    choices: dict[str, tuple[str, str | None]], has_negative: bool,
+) -> None:
+    """Do not delete old files or leave stale conditioning inputs next to a new plan."""
+    expected = {filename for _, filename in planned.values()}
+    slots = {
+        f"{shot_id}_{role}{Path(planned[identifier][1]).suffix}"
+        for shot_id, pair in choices.items()
+        for role, identifier in zip(("first", "last"), pair) if identifier is not None
+    }
+    if not has_negative and (output_dir / "negative_prompt.txt").exists():
+        raise ValueError("--overwrite would leave a stale negative prompt; use a new output directory")
+    for folder, names, pattern in (
+        ("evidence_frames", expected, r"_\d+\.\d{3}s\.(?:jpe?g|png|webp)$"),
+        ("keyframes", slots, r"_(?:first|last)\.(?:jpe?g|png|webp)$"),
+    ):
+        for item in (output_dir / folder).glob("*"):
+            if item.name not in names and re.search(pattern, item.name, re.I):
+                raise ValueError(f"--overwrite would leave stale {folder}; use a new output directory")
+
+
+def compile_visual_evidence(
+    data: dict, output_dir: Path, planned: dict[str, tuple[Path, str]] | None = None,
+) -> list[dict]:
+    if planned is None:
+        planned = plan_evidence(data)
+    evidence_dir = output_dir / "evidence_frames"
+    evidence_dir.mkdir(exist_ok=True)
+    records = []
+    gallery = ["# Visual evidence frames", ""]
+    for item in data["visual_evidence"]:
+        source, filename = planned[item["id"]]
         target = (evidence_dir / filename).resolve()
         if source != target:
             shutil.copy2(source, target)
@@ -551,7 +601,8 @@ def main() -> int:
     parser.add_argument("--target", choices=TARGETS, default="generic")
     parser.add_argument("--mode", choices=MODES, default=None, help="Generation mode: t2v (default), i2v, or flf2v")
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--overwrite", action="store_true",
+                        help="Replace matching outputs only; use a fresh directory if old assets would remain")
     args = parser.parse_args()
 
     spec_path = args.spec.resolve()
@@ -568,9 +619,7 @@ def main() -> int:
         parser.error(f"output directory is not empty: {output_dir}; use --overwrite deliberately")
     captions = build_evidence_caption_map(data)
     choices = select_keyframes(data, mode, captions)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    visual_evidence = compile_visual_evidence(data, output_dir)
-    keyframes = export_keyframes(visual_evidence, output_dir, choices)
+    planned = plan_evidence(data)
 
     profile_path = Path(__file__).resolve().parent.parent / "references" / "model_profiles.json"
     profiles = json.loads(profile_path.read_text(encoding="utf-8"))
@@ -595,12 +644,17 @@ def main() -> int:
     english_bundle = language_prompt(english_sections)
     native, native_warning = native_prompt(data, args.target, profile, chinese_positive, english_positive, mode)
 
+    if args.overwrite:
+        check_overwrite_layout(output_dir, planned, choices, bool(chinese_negative))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    visual_evidence = compile_visual_evidence(data, output_dir, planned)
+    keyframes = export_keyframes(visual_evidence, output_dir, choices)
     (output_dir / "prompt_zh.txt").write_text(chinese_bundle, encoding="utf-8")
     (output_dir / "prompt_en.txt").write_text(english_bundle, encoding="utf-8")
     (output_dir / "prompt_native.txt").write_text(native, encoding="utf-8")
     if chinese_negative:
         (output_dir / "negative_prompt.txt").write_text(chinese_negative, encoding="utf-8")
-    (output_dir / "timeline.md").write_text(timeline_markdown(data), encoding="utf-8")
+    (output_dir / "timeline.md").write_text(timeline_markdown(data, captions=captions), encoding="utf-8")
 
     spec_copy = (output_dir / "generation_spec.json").resolve()
     if spec_copy != spec_path:

@@ -10,6 +10,7 @@ if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -29,6 +30,18 @@ TASK_MODES = {"recreate", "transfer", "repair", "optimize"}
 HEX64_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
 
+def is_timestamp(value: object) -> bool:
+    try:
+        return type(value) in (int, float) and math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def in_shot(timestamp: float, start: float, end: float, duration: float | None) -> bool:
+    # Interior cuts belong to the next shot; tolerate a final duration marker.
+    return start <= timestamp < end or timestamp == end == duration
+
+
 def validate(data: object) -> list[str]:
     errors: list[str] = []
     if not isinstance(data, dict):
@@ -40,14 +53,25 @@ def validate(data: object) -> list[str]:
         if key not in data:
             errors.append(f"missing root field: {key}")
 
+    for key in ("global", "target_prompts", "execution_parameters"):
+        if key in data and not isinstance(data[key], dict):
+            errors.append(f"{key} must be an object")
+    if isinstance(data.get("global"), dict) and not isinstance(data["global"].get("lighting", {}), dict):
+        errors.append("global.lighting must be an object")
+
     source = data.get("source", {})
     if not isinstance(source, dict):
         errors.append("source must be an object")
         source = {}
     duration = source.get("duration_seconds")
-    if not isinstance(duration, (int, float)) or isinstance(duration, bool) or duration <= 0:
+    if not is_timestamp(duration) or duration <= 0:
         errors.append("source.duration_seconds must be positive")
         duration = None
+    sampling = source.get("sampling_timestamps", [])
+    if not isinstance(sampling, list) or not all(is_timestamp(t) for t in sampling):
+        errors.append("source.sampling_timestamps must be a finite numeric array")
+    elif duration is not None and any(t < 0 or t > duration + 0.05 for t in sampling):
+        errors.append("source.sampling_timestamps must lie within source duration")
     digest = source.get("sha256")
     if not isinstance(digest, str) or not HEX64_RE.match(digest):
         errors.append("source.sha256 must be a 64-character hex digest")
@@ -83,10 +107,7 @@ def validate(data: object) -> list[str]:
         else:
             seen_ids.add(shot_id)
         start, end = shot.get("start"), shot.get("end")
-        if (
-            not isinstance(start, (int, float)) or isinstance(start, bool)
-            or not isinstance(end, (int, float)) or isinstance(end, bool)
-        ):
+        if not is_timestamp(start) or not is_timestamp(end):
             errors.append(f"{prefix}.start and .end must be numbers")
             continue
         if start < 0 or end <= start:
@@ -105,12 +126,12 @@ def validate(data: object) -> list[str]:
         if not isinstance(confidence, (int, float)) or isinstance(confidence, bool) or not 0 <= confidence <= 1:
             errors.append(f"{prefix}.confidence must be within [0, 1]")
         evidence = shot.get("evidence_timestamps")
-        if not isinstance(evidence, list) or not all(
-            isinstance(item, (int, float)) and not isinstance(item, bool) for item in evidence
-        ):
+        if not isinstance(evidence, list) or not all(is_timestamp(item) for item in evidence):
             errors.append(f"{prefix}.evidence_timestamps must be a numeric array")
         elif duration is not None and any(item < 0 or item > duration + 0.05 for item in evidence):
             errors.append(f"{prefix}.evidence_timestamps must lie within source duration")
+        elif any(not in_shot(item, start, end, duration) for item in evidence):
+            errors.append(f"{prefix}.evidence_timestamps must lie within the shot")
 
     visual_evidence = data.get("visual_evidence")
     if not isinstance(visual_evidence, list) or not visual_evidence:
@@ -134,15 +155,14 @@ def validate(data: object) -> list[str]:
         if not isinstance(shot_id, str) or shot_id not in seen_ids:
             errors.append(f"{prefix}.shot_id must reference an existing shot")
         timestamp = item.get("timestamp")
-        if not isinstance(timestamp, (int, float)) or isinstance(timestamp, bool):
+        if not is_timestamp(timestamp):
             errors.append(f"{prefix}.timestamp must be a number")
         else:
             if timestamp < 0 or (duration is not None and timestamp > duration + 0.05):
                 errors.append(f"{prefix}.timestamp must be within source duration")
             elif isinstance(shot_id, str) and shot_id in shot_ranges:
                 start, end = shot_ranges[shot_id]
-                # Interior cuts belong to the next shot; tolerate a final duration marker.
-                if not (start <= timestamp < end or timestamp == end == duration):
+                if not in_shot(timestamp, start, end, duration):
                     errors.append(f"{prefix}.timestamp falls outside shot {shot_id}")
             if timestamp + 0.001 < previous_timestamp:
                 errors.append(f"{prefix}.timestamp is out of chronological order")
@@ -161,7 +181,9 @@ def validate(data: object) -> list[str]:
             values = negatives.get(group)
             if not isinstance(values, list):
                 errors.append(f"negative_constraints.{group} must be an array")
-            elif any(isinstance(v, str) and v.strip() for v in values):
+            elif not all(isinstance(v, str) for v in values):
+                errors.append(f"negative_constraints.{group} must contain only strings")
+            elif any(v.strip() for v in values):
                 has_negatives = True
 
     english_prompt = data.get("english_prompt", {})
