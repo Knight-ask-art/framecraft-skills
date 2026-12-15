@@ -55,7 +55,7 @@ description: Create and refine Midjourney V9 prompts, choose generation versus E
 
 **参数**：从 `--v 9` 和需要的 `--ar` 开始。仅在有明确作用时添加 Raw、Stylize、参考权重等。不要默认为每张图开启 Thinking、HD、随机风格、重复生成或高 Chaos。复杂空间关系、文字布局或明确要求加强遵循时可选 Thinking；说明这是策略选择，不是效果保证。用户未指定时，可用 SD 检查结构，选中后再考虑 HD/4K；已有明确设置时先保留。不要把 4K 文字当作像素保证或发明 `--4k`。
 
-读 [v9-parameters.md](references/v9-parameters.md) 处理参数与版本。不要继续沿用旧版的“V9 禁止 Draft”：当前官方确认 V9 Draft，但平台覆盖及某些组合仍需核实。不要把正文 `::` 与 Style Reference 的相对权重混为一谈。
+读 [v9-parameters.md](references/v9-parameters.md) 处理参数与版本。V9 新图的 Draft 仅限 Web。已选草稿分辨率时传 `--platform web --selected-resolution draft`；Discord 不支持，平台不明时先核实，别擅自改成 SD 或 HD。不要把正文 `::` 与 Style Reference 的相对权重混为一谈。
 
 ## 5. 预检后交付
 

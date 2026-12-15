@@ -10,7 +10,9 @@ import hashlib
 import json
 from pathlib import Path
 
-SCHEMAS = Path(__file__).resolve().parent.parent / 'assets' / 'handoff-v2'
+HERE = Path(__file__).resolve().parent
+# The repository source and its standalone copies have different layouts.
+SCHEMAS = (HERE if HERE.name == 'shared' else HERE.parent / 'assets') / 'handoff-v2'
 PROTOCOL = 'light-color-handoff/2.0'
 RECORD = 'light-color-handoff-record/2.0'
 SAFE = 9007199254740991
@@ -344,7 +346,11 @@ def main():
             q.add_argument('--output',type=Path);q.add_argument('--baseline-id');q.add_argument('--baseline',type=Path)
     try:
         a=p.parse_args();vals=[read(f) for f in a.files];t=a.text.read_bytes().decode('utf-8') if getattr(a,'text',None) else None
-        paths=read(a.assets) if getattr(a,'assets',None) else None
+        paths=None
+        if getattr(a, 'assets', None) is not None:
+            paths=read(a.assets)
+            need(isinstance(paths, dict) and all(isinstance(v, str) and v.strip() for v in paths.values()),
+                 'E_ASSET_MAP: expected an object mapping reference IDs to local file paths')
         if a.cmd=='validate':result=validate_handoff(*vals)
         elif a.cmd=='check-compile':result=check_compile(*vals,text=t,asset_paths=paths)
         elif a.cmd=='check-execution':result=check_execution(*vals,text=t,asset_paths=paths)

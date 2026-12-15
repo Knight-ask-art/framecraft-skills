@@ -574,6 +574,28 @@ class TestCLI(unittest.TestCase):
                 self.assertEqual(data["status"], status)
                 self.assertFalse(data["runtime_verified"])
 
+    def test_draft_resolution_routes_and_conflicts(self):
+        web = ["--platform", "web"]
+        cases = (
+            (web, "--draft", 0, "draft", None),
+            (["--platform", "discord"], "--draft", 1, "draft", "parameter_platform"),
+            ([], "--draft", 2, "draft", "resolution_platform_unknown"),
+            (web + ["--selected-resolution", "draft"], "", 0, "draft", None),
+            (web + ["--selected-resolution", "hd"], "--draft", 2, None, "selected_setting_conflict"),
+            (web, "--draft --hd", 1, None, "parameter_conflict"),
+            (web, "--sd --draft", 1, None, "parameter_conflict"),
+            (["--platform", "discord"], "--sd", 0, "sd", None),
+        )
+        for args, suffix, code, effective, issue in cases:
+            with self.subTest(args=args, suffix=suffix):
+                run = self.run_cli([*args, "--stdin"], ("Moonlit quay --v 9 " + suffix).encode())
+                self.assertEqual(run.returncode, code, run.stderr)
+                data = json.loads(run.stdout)
+                self.assertEqual(data["settings"]["resolution"]["effective"], effective)
+                self.assertFalse(data["runtime_verified"])
+                if issue:
+                    self.assertIn(issue, [i["code"] for i in data["issues"]])
+
     def test_cli_forwards_web_settings_and_moodboard_context(self):
         cases = (
             (["--platform", "web", "--selected-resolution", "hd"],
