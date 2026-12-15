@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Native unified visual knowledge engine, v0.8.7. Select, bind, review, and compile approved relations.
+"""Standalone visual knowledge catalog, v0.8.7. Search entries and inspect candidate recipes.
+Graph resolution and approval are research-only and require a separate, unbundled engine.
 No material identification, physical parameter recovery, filter execution, provider calls, or image validation.
 """
 import sys
@@ -188,7 +189,8 @@ def search(query,domain=None,limit=8,db=DB,summary=False,*,medium=None,facet=Non
         score=0
         if q in names or qw in nn:score=120;exact.append(k)
         elif any(qw in n for n in nn):score=45
-        elif any(len(n)>=2 and n in q and any(ord(ch)>127 for ch in n) for n in names):score=35
+        elif any(len(n)>=2 and n in q and not n.isascii() for n in names):score=35
+        elif e['knowledge_role']=='diagnostic' and any(n.isascii() and ' ' in n and has(q,n) for n in names):score=35
         tags=set(re.findall(r'[\w]+',' '.join(normalized_words(x) for x in e['tags']+[e['facet'],e['domain'],mat(e,'material_family')])))
         score+=12*len(words&tags)+4*len(words&set(' '.join(nn).split()))
         if k in hints:score=max(score,hints[k])

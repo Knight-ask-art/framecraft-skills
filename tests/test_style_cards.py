@@ -36,6 +36,12 @@ class StyleCards(unittest.TestCase):
     def outputs(self):
         return {file.name: file.read_bytes() for file in self.dest.glob("*.png")}
 
+    def lookup(self, *args, code=0):
+        result = subprocess.run([sys.executable, "-B", "scripts/catalog.py", *args], cwd=SKILL,
+                                capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+        return result.stdout if code == 0 else result.stderr
+
     def test_windows_utf8_bom_catalog(self):
         self.build([SAMPLE], encoding="utf-8-sig")
         self.assertEqual(set(self.outputs()), {"sample-v1.png", "sample-v1-tone.png"})
@@ -105,9 +111,27 @@ class StyleCards(unittest.TestCase):
             self.assertEqual(im.getpixel((499, 0)), (185,) * 3)
             self.assertEqual(im.getpixel((500, 0)), (190,) * 3)
 
+    def test_lookup_returns_exact_local_attachments(self):
+        matches = json.loads(self.lookup("list", "--task", "commercial", "--medium", "photo"))
+        self.assertEqual(matches["status"], "matches")
+        self.assertEqual({card["id"] for card in matches["cards"]}, {"food", "product-neutral"})
+        matches = json.loads(self.lookup("list", "--task", "commercial", "--medium", "design"))
+        self.assertEqual([card["id"] for card in matches["cards"]], ["product-neutral"])
+        result = json.loads(self.lookup("show", "night-mixed"))
+        self.assertEqual(result["files"], {"flat": "assets/night-mixed.png", "tone": "assets/night-mixed-tone.png"})
+        self.assertEqual(result["selection"]["near"]["id"], "dusk")
+        for file in result["files"].values():
+            self.assertTrue((SKILL / file).is_file())
+
+    def test_lookup_no_match_is_not_a_fallback(self):
+        result = json.loads(self.lookup("list", "--task", "portrait", "--medium", "design"))
+        self.assertEqual(result, {"status": "no_match", "cards": []})
+        self.assertIn("unknown card id", self.lookup("show", "not-a-card", code=2))
+
     def test_bundled_cards_match_gallery_catalog_and_regeneration(self):
         self.build()
         catalog = json.loads((SKILL / "assets/cards.json").read_text(encoding="utf-8"))
+        self.lookup("build", "--check")
         gallery = (SKILL / "index.html").read_text(encoding="utf-8")
         guide = (SKILL / "references/cards.md").read_text(encoding="utf-8")
         self.assertTrue(catalog)

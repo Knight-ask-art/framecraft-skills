@@ -224,6 +224,9 @@
   "bounce fill": [
     "light.relation.bounce-fill"
   ],
+  "brand color fidelity": [
+    "perception.concept.product-color-fidelity"
+  ],
   "brick": [
     "material.identity.brick"
   ],
@@ -401,6 +404,9 @@
   "existing ice film": [
     "material.state.ice-film"
   ],
+  "export color mismatch": [
+    "perception.concept.monitor-export-discrepancy"
+  ],
   "facial skin": [
     "material.identity.skin"
   ],
@@ -562,6 +568,9 @@
   ],
   "graphic color": [
     "appearance.medium.graphic-color"
+  ],
+  "graphic text readability": [
+    "perception.concept.graphic-text-readability"
   ],
   "gray violet": [
     "appearance.hue.gray-violet"
@@ -856,6 +865,9 @@
   ],
   "marble": [
     "material.identity.marble"
+  ],
+  "match shots": [
+    "perception.concept.shot-color-continuity"
   ],
   "material versus illuminant color": [
     "perception.concept.material-illuminant"
@@ -1227,6 +1239,12 @@
   "mixed source separation": [
     "light.relation.mixed-source-separation"
   ],
+  "monitor export mismatch": [
+    "perception.concept.monitor-export-discrepancy"
+  ],
+  "monitor-to-export mismatch": [
+    "perception.concept.monitor-export-discrepancy"
+  ],
   "monochrome contrast filtration": [
     "filter.capture.black-white-filter"
   ],
@@ -1338,6 +1356,9 @@
   "perception.concept.chromatic-adaptation": [
     "perception.concept.chromatic-adaptation"
   ],
+  "perception.concept.graphic-text-readability": [
+    "perception.concept.graphic-text-readability"
+  ],
   "perception.concept.hdr-sdr": [
     "perception.concept.hdr-sdr"
   ],
@@ -1356,17 +1377,29 @@
   "perception.concept.material-illuminant": [
     "perception.concept.material-illuminant"
   ],
+  "perception.concept.monitor-export-discrepancy": [
+    "perception.concept.monitor-export-discrepancy"
+  ],
   "perception.concept.ocio-pipeline": [
     "perception.concept.ocio-pipeline"
   ],
   "perception.concept.output-transform": [
     "perception.concept.output-transform"
   ],
+  "perception.concept.product-color-fidelity": [
+    "perception.concept.product-color-fidelity"
+  ],
   "perception.concept.scene-display": [
     "perception.concept.scene-display"
   ],
+  "perception.concept.shot-color-continuity": [
+    "perception.concept.shot-color-continuity"
+  ],
   "perception.concept.simultaneous-contrast": [
     "perception.concept.simultaneous-contrast"
+  ],
+  "perception.concept.skin-cross-illuminants": [
+    "perception.concept.skin-cross-illuminants"
   ],
   "pigment paint layer": [
     "material.identity.pigment-paint"
@@ -1401,11 +1434,17 @@
   "porcelain ceramic": [
     "material.identity.porcelain"
   ],
+  "poster title readability": [
+    "perception.concept.graphic-text-readability"
+  ],
   "practical light source": [
     "light.relation.practical-source"
   ],
   "pro-mist": [
     "filter.capture.optical-diffusion"
+  ],
+  "product color fidelity": [
+    "perception.concept.product-color-fidelity"
   ],
   "projected pattern light": [
     "light.relation.projected-pattern"
@@ -1461,6 +1500,12 @@
   "shadow toe": [
     "appearance.relation.shadow-toe"
   ],
+  "shot matching": [
+    "perception.concept.shot-color-continuity"
+  ],
+  "shot-to-shot color continuity": [
+    "perception.concept.shot-color-continuity"
+  ],
   "side back light": [
     "light.relation.side-back-light"
   ],
@@ -1481,6 +1526,12 @@
   ],
   "skin": [
     "material.identity.skin"
+  ],
+  "skin under mixed illuminants": [
+    "perception.concept.skin-cross-illuminants"
+  ],
+  "skin under mixed lighting": [
+    "perception.concept.skin-cross-illuminants"
   ],
   "sky shade": [
     "light.relation.open-shade"
@@ -1550,6 +1601,9 @@
   ],
   "temporal light continuity": [
     "light.relation.light-temporal-continuity"
+  ],
+  "text over smoke": [
+    "perception.concept.graphic-text-readability"
   ],
   "thick glass": [
     "material.variant.thick-glass"
@@ -1874,6 +1928,9 @@
   "吸收": [
     "material.mechanism.absorption"
   ],
+  "品牌色保真": [
+    "perception.concept.product-color-fidelity"
+  ],
   "哑光": [
     "material.state.matte"
   ],
@@ -1882,6 +1939,15 @@
   ],
   "哑光皮革": [
     "material.variant.matte-leather"
+  ],
+  "商品本色": [
+    "perception.concept.product-color-fidelity"
+  ],
+  "商品本色核对": [
+    "perception.concept.product-color-fidelity"
+  ],
+  "商品色校对": [
+    "perception.concept.product-color-fidelity"
   ],
   "固有色保护": [
     "appearance.relation.intrinsic-color-protection"
@@ -1934,8 +2000,21 @@
   "宣纸": [
     "material.identity.rice-paper"
   ],
+  "对色": [
+    "perception.concept.product-color-fidelity",
+    "perception.concept.shot-color-continuity"
+  ],
   "导体响应": [
     "material.mechanism.conductor"
+  ],
+  "导出变灰": [
+    "perception.concept.monitor-export-discrepancy"
+  ],
+  "导出变色": [
+    "perception.concept.monitor-export-discrepancy"
+  ],
+  "导出颜色不一致": [
+    "perception.concept.monitor-export-discrepancy"
   ],
   "小面积硬光": [
     "light.relation.small-hard-source"
@@ -2114,6 +2193,12 @@
   "查找表": [
     "filter.post.lut"
   ],
+  "标题可读性": [
+    "perception.concept.graphic-text-readability"
+  ],
+  "标题看不清": [
+    "perception.concept.graphic-text-readability"
+  ],
   "树影光斑": [
     "light.relation.dappled-light"
   ],
@@ -2131,6 +2216,9 @@
   ],
   "次表面散射": [
     "material.mechanism.subsurface"
+  ],
+  "正反打对色": [
+    "perception.concept.shot-color-continuity"
   ],
   "毛发": [
     "material.identity.hair"
@@ -2177,6 +2265,12 @@
   "浑浊液体": [
     "material.identity.turbid-liquid"
   ],
+  "海报标题": [
+    "perception.concept.graphic-text-readability"
+  ],
+  "海报标题可读性": [
+    "perception.concept.graphic-text-readability"
+  ],
   "涂层": [
     "material.state.coated"
   ],
@@ -2185,6 +2279,9 @@
   ],
   "深绿": [
     "appearance.hue.ink-green"
+  ],
+  "混光肤色": [
+    "perception.concept.skin-cross-illuminants"
   ],
   "混合彩光": [
     "appearance.relation.mixed-source-color"
@@ -2269,6 +2366,9 @@
   ],
   "皮革": [
     "material.identity.leather"
+  ],
+  "监看与导出不一致": [
+    "perception.concept.monitor-export-discrepancy"
   ],
   "真实执行证据": [
     "transfer.rule.execution-evidence"
@@ -2356,6 +2456,12 @@
   ],
   "聚光灯": [
     "light.relation.controlled-spot"
+  ],
+  "肤色变绿": [
+    "perception.concept.skin-cross-illuminants"
+  ],
+  "肤色跨光源": [
+    "perception.concept.skin-cross-illuminants"
   ],
   "背景光区": [
     "light.relation.background-pool"
@@ -2450,11 +2556,23 @@
   "赭石": [
     "appearance.hue.ochre"
   ],
+  "跨光源肤色": [
+    "perception.concept.skin-cross-illuminants"
+  ],
+  "跨灯肤色": [
+    "perception.concept.skin-cross-illuminants"
+  ],
+  "跨镜头色彩连续": [
+    "perception.concept.shot-color-continuity"
+  ],
   "轮廓分离光": [
     "light.relation.rim-separation"
   ],
   "输出变换": [
     "perception.concept.output-transform"
+  ],
+  "还原实物颜色": [
+    "perception.concept.product-color-fidelity"
   ],
   "逆光": [
     "light.relation.back-light"
@@ -2519,8 +2637,14 @@
   "锁色迁移": [
     "transfer.rule.color-lock-transfer"
   ],
+  "镜头匹配": [
+    "perception.concept.shot-color-continuity"
+  ],
   "镜头眩光": [
     "filter.imaging.flare"
+  ],
+  "镜头颜色跳": [
+    "perception.concept.shot-color-continuity"
   ],
   "镜面": [
     "material.identity.mirror"

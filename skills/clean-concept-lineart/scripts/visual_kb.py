@@ -5,13 +5,20 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
-import argparse, hashlib, json, struct, sys
+import argparse, hashlib, json, struct
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENES = {'natural','architecture','interior','industrial'}
 TAG_ALIASES = {'峡谷':'sandstone','砂岩':'sandstone','岩层':'strata','裂隙':'fracture','岩石':'rock','悬挑':'overhang','干河道':'dry-channel','海岸':'coast','岸线':'shoreline','楼梯':'stairs','扶手':'railing','栏杆':'railing','窗户':'window','梁架':'beam','机械':'machine','砖石':'masonry','拱门':'arch','透视':'perspective','遮挡':'occlusion','排线':'hatching','光影':'neutrality','线重':'line-weight','几何':'geometry','细节':'detail','植被':'vegetation','接触':'contact','节点':'joint'}
+# Exact tags, not substring matching: 玻璃色 (a color) is not a glass pane.
+TAG_ALIASES.update({
+    '玻璃': 'glass', '地板': 'floor', '天花板': 'ceiling', '门洞': 'door',
+    '台阶': 'stairs', '窗框': 'window', '屋顶': 'roof', '钢梁': 'beam',
+    '管道': 'pipe', '钢材': 'steel', '街道': 'street', '海岸线': 'shoreline',
+    '断面': 'plane-break', '接缝': 'joint', '线条粗细': 'line-weight',
+})
 ROLES = {'source':{'benchmark_target','structure','pair_before'},'drawing':{'finish','pair_after'},'crop':{'stroke'},'failure':{'diagnosis'},'incumbent':{'same_case_comparison'}}
 
 def load(path):
@@ -136,16 +143,21 @@ def plan(root,cat,retrieval,mode,target,capacity,explicit_binding,isolated):
     out.update(status='ready-for-actual-preflight-not-executed',reason='research only; assert real adapter capability before execution; record actual receipt afterwards',inputs=[{'role':'target-only-geometry','path':str(Path(target).resolve()),'sha256':th,'size':size}]+[{'role':role,'path':str(resolve(root,a['path'])),'sha256':a['sha256'],'id':a['id']} for a,role in rows]);return out
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--root',type=Path,default=ROOT);sp=p.add_subparsers(dest='cmd',required=True);sp.add_parser('validate')
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--root',type=Path,default=ROOT);sp=p.add_subparsers(dest='cmd',required=True);sp.add_parser('validate')
     for cmd in ['retrieve','plan']:
-        s=sp.add_parser(cmd);s.add_argument('--scene',choices=sorted(SCENES),required=True);s.add_argument('--case',required=True);s.add_argument('--family',required=True);s.add_argument('--tags',nargs='*',default=[]);s.add_argument('--target',type=Path);s.add_argument('--research',action='store_true')
+        s=sp.add_parser(cmd, help='A: local target only; B/C/D: matching original files required (not bundled)' if cmd=='plan' else 'look up text rules and metadata only');s.add_argument('--scene',choices=sorted(SCENES),required=True);s.add_argument('--case',required=True);s.add_argument('--family',required=True);s.add_argument('--tags',nargs='*',default=[]);s.add_argument('--target',type=Path);s.add_argument('--research',action='store_true')
         if cmd=='plan':s.add_argument('--arm',choices=list('ABCD'),required=True);s.add_argument('--capacity',type=int,default=0);s.add_argument('--explicit-binding',action='store_true');s.add_argument('--isolated',action='store_true')
     q=p.parse_args(); root=q.root;cat=load(root/'references/v24/catalog.json'); cards=load(root/'references/v24/structure-cards.json')
     try:
         if q.cmd=='validate':out={'status':'valid','assets':len(validate(root,cat)),'original_verification':'compact-metadata-and-present-previews' if (root/'references/v26/store.json').exists() else 'full-originals','pairs':len(cat['pairs']),'cards':len(cards['cards']),'visual_quality_validated':False}
         else:
-            out=retrieve(root,cat,cards,q.scene,q.tags,q.case,q.family,q.target,q.research)
-            if q.cmd=='plan':out=plan(root,cat,out,q.arm,q.target,q.capacity,q.explicit_binding,q.isolated)
+            # Let plan issue its normal missing-input receipt before retrieval
+            # tries to hash a local image that is no longer on disk.
+            target = q.target
+            if q.cmd == 'plan' and target and not target.is_file():
+                target = None
+            out=retrieve(root,cat,cards,q.scene,q.tags,q.case,q.family,target,q.research)
+            if q.cmd=='plan':out=plan(root,cat,out,q.arm,target,q.capacity,q.explicit_binding,q.isolated)
         print(json.dumps(out,ensure_ascii=False,indent=2));return 2 if out['status']=='blocked' else 0
     except (ValueError,KeyError,OSError) as e:
         print(json.dumps({'status':'invalid','reason':str(e)},ensure_ascii=False));return 2

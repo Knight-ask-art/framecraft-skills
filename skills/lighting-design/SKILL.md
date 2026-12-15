@@ -12,7 +12,7 @@ description: >-
 
 按需读取[环境](references/environment-depth.md)、[人物](references/human-depth.md)、[媒介](references/style-modes.md)。用 scripts/knowledge_base.py --help 查阅当前知识库工具。普通任务交付自然语言；严格交接使用 scripts/handoff_contract.py --help。
 
-知识库用 `search` 查候选、`get` 看条目、`recipe` 看组合；命中不等于已授权。研究命令 `resolve` 和 `apply` 依赖本包未提供的图谱引擎，不可用检索结果冒充图谱审核。
+知识库用 `search` 查候选、`get` 看条目、`recipe` 看组合；按[知识库检索指南](references/knowledge-system.md)限定场景、媒介和权限。遇到跨灯肤色、镜头匹配、品牌本色、画面导出色差或文字被烟雾抢走，读[色彩工作流](references/color-workflows.md)再给局部可验收的方案；命中不等于已观察或已授权。研究命令 `resolve` 和 `apply` 依赖本包未提供的图谱引擎，不可用检索结果冒充图谱审核。
 
 结构化 Handoff 与人物的 claims 合约各有范围。Handoff 对光影关系与输入职责负责，claims 用于同场景设计合并。二者没有自动转换器，不能将一个 JSON 当成另一个输入。由协调助手从已选设计提取自然语言，若用户要求机器可验证转换，则说明尚未支持。
 

@@ -194,7 +194,7 @@ def state_matches(region,entry,substrate,entries,mat):
 
 EXPLICIT_EXCLUSIONS={
  'medium.relation.fog':('fog','mist','雾'), 'medium.relation.haze':('haze','薄霭'),
- 'medium.relation.smoke':('smoke','烟'), 'medium.relation.dust-in-air':('airborne dust','dust in air','空气尘埃'),
+ 'medium.relation.smoke':('smoke','烟','烟雾'), 'medium.relation.dust-in-air':('airborne dust','dust in air','空气尘埃'),
  'filter.imaging.film-grain':('film grain','grain','颗粒'), 'filter.post.bloom':('bloom','泛光'),
  'filter.imaging.flare':('lens flare','flare','眩光'), 'filter.imaging.halation':('halation','胶片光晕'),
 }
