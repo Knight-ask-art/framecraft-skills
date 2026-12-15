@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "image_sha256": "a77e39a3c8db759063c2ed655443af34e2bbb28992926b82cd0e13777da8e5ab",
+  "size": [
+    1536,
+    1024
+  ],
+  "status": "fail",
+  "regions": [
+    {
+      "id": "left-overhang",
+      "surface": "stratified rock recess",
+      "box": [
+        85,
+        95,
+        425,
+        405
+      ],
+      "status": "fail",
+      "evidence": "Parallel strokes darken overhangs; distinguish geological layer boundaries from tone.",
+      "near_white_pct": 51.009,
+      "dark_pct": 3.753,
+      "dark_core_pct": 0.0
+    },
+    {
+      "id": "arch-inner-rim",
+      "surface": "rock arch inner face",
+      "box": [
+        545,
+        335,
+        878,
+        535
+      ],
+      "status": "fail",
+      "evidence": "Dense lines under upper rim imply local shadow and compete with actual layer breaks.",
+      "near_white_pct": 54.488,
+      "dark_pct": 2.748,
+      "dark_core_pct": 0.0
+    },
+    {
+      "id": "open-sea",
+      "surface": "water and skyline",
+      "box": [
+        1180,
+        440,
+        1510,
+        700
+      ],
+      "status": "pass",
+      "evidence": "Mostly white; thin physical horizon and small rock boundaries, no visible mirrored landscape.",
+      "near_white_pct": 95.879,
+      "dark_pct": 0.141,
+      "dark_core_pct": 0.0
+    },
+    {
+      "id": "foreground-shelf",
+      "surface": "rock surface plane",
+      "box": [
+        290,
+        730,
+        670,
+        970
+      ],
+      "status": "pass",
+      "evidence": "Major block edges and selected fractures remain readable; no obvious large gray fill in this crop.",
+      "near_white_pct": 65.045,
+      "dark_pct": 2.93,
+      "dark_core_pct": 0.0
+    }
+  ],
+  "note": "Regional human/vision review attestations, not automatic identification of shadows or quality. Metrics cannot override a fail or uncertain verdict."
+}

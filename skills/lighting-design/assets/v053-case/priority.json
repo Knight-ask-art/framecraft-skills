@@ -1,0 +1,14 @@
+{
+  "version": "0.5",
+  "signature_id": "green-workshop-relations",
+  "critical_relations": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6",
+    "r7"
+  ],
+  "reason": "Preserve direction, readable shadow/midtone, broad receiving surface, local color density, focal accent and atmospheric bridge. Preserve source-supported visible image presentation."
+}

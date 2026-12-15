@@ -1,0 +1,120 @@
+{
+  "version": "0.6",
+  "state": {
+    "path": "generate",
+    "medium": "photo",
+    "protected": [
+      "geometry",
+      "material",
+      "intrinsic_color",
+      "medium"
+    ],
+    "changes": [],
+    "references": [],
+    "output": {
+      "input_space": "unknown",
+      "work_space": "unknown",
+      "target": "SDR display image",
+      "transform": "none"
+    },
+    "capabilities": {
+      "text": true,
+      "edit": false,
+      "reference": false,
+      "mask": false,
+      "grade": false,
+      "color_management": false,
+      "video": false,
+      "structure": false
+    },
+    "task_id": "thick-glass-path-v086",
+    "mode": "environment",
+    "scene": "A single thick clear sculpted glass object and a matte white receiving surface under one directional studio light.",
+    "intent": "Background remains visible through glass; a small localized convergent pattern falls only on the receiver.",
+    "focus": "Background remains visible through glass; a small localized convergent pattern falls only on the receiver.",
+    "style": "Restrained product photograph, real interfaces and no added rainbow",
+    "lights": [
+      {
+        "id": "spot",
+        "kind": "direct",
+        "position": "upper left",
+        "quality": "compact directional",
+        "strength": "main",
+        "color": "neutral",
+        "evidence": "designed"
+      }
+    ],
+    "regions": [
+      {
+        "id": "glass",
+        "semantic": "thick clear curved glass",
+        "spatial": "middle",
+        "band": "all",
+        "sources": [
+          "spot"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "refracting body with localized reflections",
+        "value": "transparent layered edges",
+        "color": "clear",
+        "transition": "preserve existing geometric boundaries",
+        "anchor": "thick clear curved glass",
+        "evidence": "designed",
+        "material_id": "material.variant.thick-glass"
+      },
+      {
+        "id": "receiver",
+        "semantic": "matte white receiving plane",
+        "spatial": "below glass",
+        "band": "all",
+        "sources": [
+          "spot"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "diffuse plane with designated focused patch",
+        "value": "distinct from glass",
+        "color": "white",
+        "transition": "preserve existing geometric boundaries",
+        "anchor": "matte white receiving plane",
+        "evidence": "designed"
+      }
+    ],
+    "appearance": {
+      "adaptation": "as designed for this synthetic scene",
+      "surround": "actual specified background",
+      "density": "preserve local value and color separation",
+      "look": "Restrained product photograph, real interfaces and no added rainbow"
+    }
+  },
+  "transfer": null,
+  "relations": [
+    {
+      "id": "base_field",
+      "axis": "light",
+      "scale": "meso",
+      "regions": [
+        "glass",
+        "receiver"
+      ],
+      "sources": [
+        "spot"
+      ],
+      "reference_relations": [],
+      "intent": "design",
+      "dimensions": [
+        "light_field"
+      ],
+      "instruction": "One directional light reaches the curved glass and the receiving plane; keep object and plane geometry.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    }
+  ],
+  "anchors": [],
+  "guide": null
+}

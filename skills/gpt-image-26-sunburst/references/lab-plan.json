@@ -1,0 +1,47 @@
+{
+  "version": "0.2.0",
+  "status": "research-preview",
+  "original_archive_sha256": "bb19fb5b997379bf8294ca8bc3162ad3ad60407421edfc4e9098d49c3fb6459a",
+  "phase_plan": [
+    {
+      "phase": "screen",
+      "cases": [
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T09",
+        "T03"
+      ],
+      "arms": 2,
+      "per_arm_per_case": 5,
+      "planned_images": 60
+    },
+    {
+      "phase": "replicate",
+      "strategies": 3,
+      "cases_per_strategy": 3,
+      "arms": 2,
+      "per_arm_per_case": 10,
+      "planned_images": 180,
+      "case_selection": "Only after screening, preregister before generation."
+    },
+    {
+      "phase": "holdout",
+      "cases": [
+        "V02-04",
+        "V02-09",
+        "V02-12",
+        "V02-13",
+        "V02-19",
+        "V02-26"
+      ],
+      "arms": 2,
+      "per_arm_per_case": 5,
+      "planned_images": 60
+    }
+  ],
+  "planned_total": 300,
+  "actual_controlled_images": 0,
+  "note": "Pilot images are separate from the 300 controlled-study target. Holdout cases are prospective, specified but not independently evaluated. Budget and tool constraints can require deferral."
+}

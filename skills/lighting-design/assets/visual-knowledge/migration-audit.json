@@ -1,0 +1,361 @@
+{
+  "tone:neutral-balanced": [
+    "appearance.family.neutral-balanced"
+  ],
+  "tone:lowkey-dense": [
+    "appearance.family.lowkey-dense"
+  ],
+  "tone:highkey-soft": [
+    "appearance.family.highkey-soft"
+  ],
+  "tone:split-temperature": [
+    "appearance.relation.split-temperature"
+  ],
+  "tone:muted-natural": [
+    "appearance.family.muted-natural"
+  ],
+  "tone:jewel-dense": [
+    "appearance.family.jewel-dense"
+  ],
+  "tone:earth-organic": [
+    "appearance.family.earth-organic"
+  ],
+  "tone:pastel-luminous": [
+    "appearance.family.pastel-luminous"
+  ],
+  "tone:mixed-illumination": [
+    "appearance.relation.mixed-source-color",
+    "light.relation.mixed-source-separation"
+  ],
+  "tone:graphic-color": [
+    "appearance.medium.graphic-color"
+  ],
+  "tone:chromatic-monochrome": [
+    "appearance.family.chromatic-monochrome"
+  ],
+  "tone:ink-value": [
+    "appearance.medium.ink-value"
+  ],
+  "tone:vermilion": [
+    "appearance.hue.vermilion"
+  ],
+  "tone:crimson": [
+    "appearance.hue.crimson"
+  ],
+  "tone:burgundy": [
+    "appearance.hue.burgundy"
+  ],
+  "tone:coral": [
+    "appearance.hue.coral"
+  ],
+  "tone:amber": [
+    "appearance.hue.amber"
+  ],
+  "tone:ochre": [
+    "appearance.hue.ochre"
+  ],
+  "tone:bronze": [
+    "appearance.hue.bronze"
+  ],
+  "tone:gold": [
+    "appearance.hue.gold"
+  ],
+  "tone:ink-green": [
+    "appearance.hue.ink-green"
+  ],
+  "tone:olive": [
+    "appearance.hue.olive"
+  ],
+  "tone:emerald": [
+    "appearance.hue.emerald"
+  ],
+  "tone:turquoise": [
+    "appearance.hue.turquoise"
+  ],
+  "tone:navy": [
+    "appearance.hue.navy"
+  ],
+  "tone:cobalt": [
+    "appearance.hue.cobalt"
+  ],
+  "tone:silver-blue": [
+    "appearance.hue.silver-blue"
+  ],
+  "tone:indigo": [
+    "appearance.hue.indigo"
+  ],
+  "tone:violet": [
+    "appearance.hue.violet"
+  ],
+  "tone:gray-violet": [
+    "appearance.hue.gray-violet"
+  ],
+  "tone:lotus-pink": [
+    "appearance.hue.lotus-pink"
+  ],
+  "tone:rose": [
+    "appearance.hue.rose"
+  ],
+  "tone:warm-gray": [
+    "appearance.hue.warm-gray"
+  ],
+  "tone:cool-gray": [
+    "appearance.hue.cool-gray"
+  ],
+  "tone:ivory": [
+    "appearance.hue.ivory"
+  ],
+  "tone:charcoal": [
+    "appearance.hue.charcoal"
+  ],
+  "tone:local-density": [
+    "appearance.relation.local-density"
+  ],
+  "tone:midtone-bridge": [
+    "appearance.relation.midtone-bridge"
+  ],
+  "tone:highlight-rolloff": [
+    "appearance.relation.highlight-rolloff"
+  ],
+  "tone:hue-protection": [
+    "appearance.relation.hue-protection"
+  ],
+  "tone:neutral-anchors": [
+    "appearance.relation.neutral-anchors"
+  ],
+  "tone:soft-transition": [
+    "appearance.relation.soft-transition"
+  ],
+  "tone:hard-separation": [
+    "appearance.relation.hard-separation"
+  ],
+  "tone:gamut-aware": [
+    "appearance.relation.gamut-aware"
+  ],
+  "tone:local-adaptation": [
+    "appearance.relation.local-adaptation"
+  ],
+  "tone:chroma-contrast": [
+    "appearance.relation.chroma-contrast"
+  ],
+  "state:wet": [
+    "material.state.wet"
+  ],
+  "state:dry": [
+    "material.state.dry"
+  ],
+  "state:worn": [
+    "material.state.worn"
+  ],
+  "state:weathered": [
+    "material.state.weathered"
+  ],
+  "state:dusty": [
+    "material.state.dusty"
+  ],
+  "state:oxidized": [
+    "material.state.oxidized"
+  ],
+  "state:coated": [
+    "material.state.coated"
+  ],
+  "state:polished": [
+    "material.state.polished"
+  ],
+  "state:brushed": [
+    "material.state.brushed"
+  ],
+  "state:matte": [
+    "material.state.matte"
+  ],
+  "state:oiled": [
+    "material.state.oiled"
+  ],
+  "material:skin": [
+    "material.identity.skin"
+  ],
+  "material:hair": [
+    "material.identity.hair"
+  ],
+  "material:foliage": [
+    "material.identity.foliage"
+  ],
+  "material:wax": [
+    "material.identity.wax"
+  ],
+  "material:cotton": [
+    "material.identity.cotton"
+  ],
+  "material:linen": [
+    "material.identity.linen"
+  ],
+  "material:wool": [
+    "material.identity.wool"
+  ],
+  "material:silk": [
+    "material.identity.silk"
+  ],
+  "material:velvet": [
+    "material.identity.velvet"
+  ],
+  "material:synthetic-fabric": [
+    "material.identity.synthetic-fabric"
+  ],
+  "material:matte-leather": [
+    "material.variant.matte-leather",
+    "material.identity.leather",
+    "material.state.matte"
+  ],
+  "material:oiled-leather": [
+    "material.variant.oiled-leather",
+    "material.identity.leather",
+    "material.state.oiled"
+  ],
+  "material:patent-leather": [
+    "material.variant.patent-leather",
+    "material.identity.leather",
+    "material.state.coated"
+  ],
+  "material:raw-wood": [
+    "material.variant.raw-wood",
+    "material.identity.wood"
+  ],
+  "material:polished-wood": [
+    "material.variant.polished-wood",
+    "material.identity.wood",
+    "material.state.polished"
+  ],
+  "material:lacquered-wood": [
+    "material.variant.lacquered-wood",
+    "material.identity.wood",
+    "material.state.coated"
+  ],
+  "material:weathered-wood": [
+    "material.variant.weathered-wood",
+    "material.identity.wood",
+    "material.state.weathered"
+  ],
+  "material:iron": [
+    "material.identity.iron"
+  ],
+  "material:polished-steel": [
+    "material.variant.polished-steel",
+    "material.identity.steel",
+    "material.state.polished"
+  ],
+  "material:brushed-steel": [
+    "material.variant.brushed-steel",
+    "material.identity.steel",
+    "material.state.brushed"
+  ],
+  "material:worn-steel": [
+    "material.variant.worn-steel",
+    "material.identity.steel",
+    "material.state.worn"
+  ],
+  "material:copper": [
+    "material.identity.copper"
+  ],
+  "material:aluminum": [
+    "material.identity.aluminum"
+  ],
+  "material:gold-silver": [
+    "material.identity.gold-silver"
+  ],
+  "material:painted-metal": [
+    "material.identity.painted-metal"
+  ],
+  "material:marble": [
+    "material.identity.marble"
+  ],
+  "material:granite": [
+    "material.identity.granite"
+  ],
+  "material:sandstone": [
+    "material.identity.sandstone"
+  ],
+  "material:jade": [
+    "material.identity.jade"
+  ],
+  "material:concrete": [
+    "material.identity.concrete"
+  ],
+  "material:brick": [
+    "material.identity.brick"
+  ],
+  "material:plaster": [
+    "material.identity.plaster"
+  ],
+  "material:asphalt": [
+    "material.identity.asphalt"
+  ],
+  "material:unglazed-ceramic": [
+    "material.identity.unglazed-ceramic"
+  ],
+  "material:glazed-ceramic": [
+    "material.identity.glazed-ceramic"
+  ],
+  "material:porcelain": [
+    "material.identity.porcelain"
+  ],
+  "material:clear-glass": [
+    "material.variant.clear-glass",
+    "material.identity.glass"
+  ],
+  "material:frosted-glass": [
+    "material.variant.frosted-glass",
+    "material.identity.glass",
+    "material.state.frosted"
+  ],
+  "material:colored-glass": [
+    "material.variant.colored-glass",
+    "material.identity.glass"
+  ],
+  "material:thick-glass": [
+    "material.variant.thick-glass",
+    "material.identity.glass"
+  ],
+  "material:matte-plastic": [
+    "material.variant.matte-plastic",
+    "material.identity.plastic",
+    "material.state.matte"
+  ],
+  "material:glossy-plastic": [
+    "material.variant.glossy-plastic",
+    "material.identity.plastic"
+  ],
+  "material:rubber": [
+    "material.identity.rubber"
+  ],
+  "material:resin": [
+    "material.identity.resin"
+  ],
+  "material:composite-coating": [
+    "material.identity.composite-coating"
+  ],
+  "material:plain-paper": [
+    "material.variant.plain-paper",
+    "material.identity.paper"
+  ],
+  "material:rice-paper": [
+    "material.identity.rice-paper"
+  ],
+  "material:coated-paper": [
+    "material.variant.coated-paper",
+    "material.identity.paper",
+    "material.state.coated"
+  ],
+  "material:aged-paper": [
+    "material.variant.aged-paper",
+    "material.identity.paper"
+  ],
+  "material:water": [
+    "material.identity.water"
+  ],
+  "material:oil-liquid": [
+    "material.identity.oil-liquid"
+  ],
+  "material:turbid-liquid": [
+    "material.identity.turbid-liquid"
+  ]
+}

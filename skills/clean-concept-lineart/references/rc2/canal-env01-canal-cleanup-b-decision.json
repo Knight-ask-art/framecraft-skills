@@ -1,0 +1,33 @@
+{
+  "case": "canal-env01",
+  "decision": "rejected",
+  "best": {
+    "sha256": "c015309f5e1dd09593943351bfdc9209b6f8ccb1f82c4550b5515ced95a44892",
+    "path": "approved/c015309f5e1dd09593943351bfdc9209b6f8ccb1f82c4550b5515ced95a44892.png",
+    "status": "provisional"
+  },
+  "reasons": [
+    "line_utility-uncertain",
+    "detail_discipline-uncertain"
+  ],
+  "mask_audit": {
+    "base_sha256": "c015309f5e1dd09593943351bfdc9209b6f8ccb1f82c4550b5515ced95a44892",
+    "candidate_sha256": "fdcd41ca9a378fdb50786319cec2ed9a28738d0e81fe61d38c92568624a8a0af",
+    "mask_sha256": "66f5baeac22b95d1730639700719f7f89fb9597bef04e4f25014b5290ddf1764",
+    "size": [
+      1536,
+      1024
+    ],
+    "mask_pixels": 17101,
+    "mask_fraction": 0.010872522989908854,
+    "inside_changed_pixels": 12106,
+    "outside_changed_pixels": 0,
+    "outside_changed_fraction": 0.0,
+    "mask_mean_luma_before": 245.73925501432666,
+    "mask_mean_luma_after": 249.44167007777324,
+    "dark_pixels_in_mask_before": 112,
+    "dark_pixels_changed": 0,
+    "pass": true,
+    "reason": "bounded-change-only"
+  }
+}

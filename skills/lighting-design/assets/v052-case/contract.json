@@ -1,0 +1,332 @@
+{
+  "version": "0.4",
+  "signature_id": "green-workshop-relations",
+  "reference_ids": [
+    "ref-light",
+    "ref-tone"
+  ],
+  "delivery": "signature_only",
+  "scope": "joint",
+  "target_state": {
+    "task_id": "green-herbalist-v052",
+    "mode": "human",
+    "path": "transfer",
+    "medium": "photo",
+    "scene": "Single wide 16:9 restrained period-film still of an adult East Asian herbalist grinding dried roots at a worn stone mortar in a plain traditional pharmacy; hands holding pestle and mortar, looking down. Side-on medium-wide framing, cluttered working bench and muted shelves, room extends behind him.",
+    "intent": "Recreate the supplied light-color relationships, not its subject or objects.",
+    "focus": "Face, broad side of sleeve and focal grinding area",
+    "style": "Naturalistic period-film image, restrained art direction",
+    "protected": [
+      "geometry",
+      "intrinsic_color",
+      "material",
+      "identity",
+      "anatomy",
+      "expression"
+    ],
+    "changes": [],
+    "references": [
+      {
+        "id": "ref-light",
+        "role": "lighting",
+        "locator": "reference.webp",
+        "use": "Analyze light relationships only"
+      },
+      {
+        "id": "ref-tone",
+        "role": "tone",
+        "locator": "reference.webp",
+        "use": "Analyze local color and display relationships only"
+      }
+    ],
+    "lights": [
+      {
+        "id": "left",
+        "kind": "direct",
+        "position": "off-frame and visible opening at far camera-left",
+        "quality": "directional soft fill across left facial planes and rear surfaces",
+        "strength": "bright opening but limited fill",
+        "color": "near-neutral pale daylight",
+        "evidence": "designed"
+      },
+      {
+        "id": "right",
+        "kind": "direct",
+        "position": "above camera-right, angled toward the visible side of the face and outer upper sleeve; partly lateral rather than purely behind",
+        "quality": "strong directional light with broad illuminated planes and locally defined shadow edges",
+        "strength": "dominant focal-side light",
+        "color": "pale neutral with slight warm-green tendency, not golden orange",
+        "evidence": "designed"
+      }
+    ],
+    "regions": [
+      {
+        "id": "sleeve",
+        "spatial": "image-right side of subject",
+        "semantic": "broad sleeve and shoulder",
+        "band": "midtone",
+        "sources": [
+          "right"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "Diffuse fabric on planes facing light",
+        "value": "substantial contiguous lighter plane, clearly above chest shadow",
+        "color": "olive yellow-green lit cloth",
+        "transition": "light fades through folds, not a thin rim",
+        "anchor": "preserve rough woven cloth",
+        "evidence": "designed"
+      },
+      {
+        "id": "face",
+        "spatial": "focal facial planes",
+        "semantic": "face and hands",
+        "band": "midtone",
+        "sources": [
+          "left",
+          "right"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "Natural skin response, small highlights on cheek and forehead",
+        "value": "several readable illuminated facial planes and deeper adjacent shadows",
+        "color": "natural warm skin, not bronze or olive tint",
+        "transition": "form-dependent transitions",
+        "anchor": "preserve identity and age",
+        "evidence": "designed"
+      },
+      {
+        "id": "shadow",
+        "spatial": "center and foreground",
+        "semantic": "chest fabric and foreground",
+        "band": "shadow",
+        "sources": [
+          "left"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "Subdued diffuse fill",
+        "value": "deep but not uniformly black, intermediate fabric folds readable",
+        "color": "dense deep green cloth, distinct from gray-green air",
+        "transition": "irregular locally visible folds",
+        "anchor": "no global crush",
+        "evidence": "designed"
+      },
+      {
+        "id": "work",
+        "spatial": "central grinding area",
+        "semantic": "stone mortar rim, hands and pale existing dried root surfaces",
+        "band": "highlight",
+        "sources": [
+          "right",
+          "left"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "Strong local diffuse or shallow sheen only if material supports it",
+        "value": "small pale bright focal accent above adjacent bench values",
+        "color": "pale neutral, natural material, not amber",
+        "transition": "small irregular highlight boundary",
+        "anchor": "retain actual stone and roots; no invented metallic surface",
+        "evidence": "designed"
+      },
+      {
+        "id": "air",
+        "spatial": "right middle and rear depth",
+        "semantic": "visible air/background layer",
+        "band": "midtone",
+        "sources": [
+          "right",
+          "left"
+        ],
+        "origin": [
+          "lighting",
+          "medium"
+        ],
+        "response": "Broad diffuse atmospheric scattering with partial occlusion",
+        "value": "uneven gray-green bridge between dark roof and lit objects",
+        "color": "desaturated gray-green",
+        "transition": "gradual depth-dependent contrast",
+        "anchor": "avoid a crisp decorative beam",
+        "evidence": "designed"
+      },
+      {
+        "id": "opening",
+        "spatial": "far left",
+        "semantic": "bright daylight opening",
+        "band": "highlight",
+        "sources": [
+          "left"
+        ],
+        "origin": [
+          "lighting"
+        ],
+        "response": "Emitted/visible exterior light",
+        "value": "near-white localized bright opening subordinate to the visual task",
+        "color": "near-neutral pale white",
+        "transition": "natural bright edge transition",
+        "anchor": "do not enlarge solely to raise global highlight count",
+        "evidence": "designed"
+      }
+    ],
+    "appearance": {
+      "adaptation": "Local dark surround and bright focal surfaces; target display relationship, no inferred camera settings.",
+      "surround": "Retain deep foreground, readable middle depth and gray-green atmosphere.",
+      "density": "Separate deep green shaded cloth, warmer olive lit cloth, gray-green air and natural skin at their own value levels; avoid uniform teal or amber.",
+      "look": "Restrained detail in shadow and distance, visible natural local texture, soft distant edges, small bright focal accents; no added grime, automatic grain or uniform sharpening."
+    },
+    "output": {
+      "input_space": "unknown",
+      "work_space": "unknown",
+      "target": "SDR display image",
+      "transform": "none"
+    },
+    "capabilities": {
+      "text": true,
+      "edit": false,
+      "reference": false,
+      "mask": false,
+      "grade": false,
+      "color_management": false,
+      "video": false,
+      "structure": false
+    }
+  },
+  "mappings": [
+    {
+      "relation_id": "r1",
+      "action": "adapt",
+      "regions": [
+        "sleeve",
+        "face",
+        "opening"
+      ],
+      "lights": [
+        "left",
+        "right"
+      ],
+      "dimensions": [
+        "light_field",
+        "shadow_geometry",
+        "value"
+      ],
+      "instruction": "Place the stronger right-side source far enough toward the visible front-side planes to illuminate the sleeve and cheek, with separate weaker left opening contribution.",
+      "reason": "Rebuild the observed relation on target-specific surfaces; do not infer exact source parameters."
+    },
+    {
+      "relation_id": "r2",
+      "action": "adapt",
+      "regions": [
+        "sleeve",
+        "face",
+        "shadow",
+        "air"
+      ],
+      "lights": [],
+      "dimensions": [
+        "value"
+      ],
+      "instruction": "Preserve readable midtones between deep chest and foreground shadows and illuminated surfaces; do not globally lift or crush.",
+      "reason": "Rebuild the observed relation on target-specific surfaces; do not infer exact source parameters."
+    },
+    {
+      "relation_id": "r3",
+      "action": "adapt",
+      "regions": [
+        "sleeve",
+        "face",
+        "shadow",
+        "air",
+        "work"
+      ],
+      "lights": [],
+      "dimensions": [
+        "color"
+      ],
+      "instruction": "Keep dense deep-green shadows, distinct olive-green lit folds and gray-green air, natural warmer skin, and small neutral-bright work accents.",
+      "reason": "Rebuild the observed relation on target-specific surfaces; do not infer exact source parameters."
+    },
+    {
+      "relation_id": "r4",
+      "action": "adapt",
+      "regions": [
+        "sleeve",
+        "face",
+        "shadow"
+      ],
+      "lights": [
+        "right",
+        "left"
+      ],
+      "dimensions": [
+        "light_field",
+        "shadow_geometry",
+        "value"
+      ],
+      "instruction": "Illuminate a broad area of upper arm, sleeve and visible facial planes, not just a narrow backlit rim; retain darker inside folds.",
+      "reason": "Rebuild the observed relation on target-specific surfaces; do not infer exact source parameters."
+    },
+    {
+      "relation_id": "r5",
+      "action": "adapt",
+      "regions": [
+        "work",
+        "opening"
+      ],
+      "lights": [],
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "instruction": "A localized pale highlight on the existing work surface must stand apart from adjacent bench midtones; bright windows alone are insufficient. Preserve matte or subtly glossy material response.",
+      "reason": "Rebuild the observed relation on target-specific surfaces; do not infer exact source parameters."
+    },
+    {
+      "relation_id": "r6",
+      "action": "adapt",
+      "regions": [
+        "air",
+        "shadow"
+      ],
+      "lights": [
+        "right",
+        "left"
+      ],
+      "dimensions": [
+        "light_field",
+        "value",
+        "color"
+      ],
+      "instruction": "Broad uneven gray-green air layer connects lit space with dark background; no separate theatrical smoke stripes.",
+      "reason": "Rebuild the observed relation on target-specific surfaces; do not infer exact source parameters."
+    },
+    {
+      "relation_id": "r7",
+      "action": "adapt",
+      "regions": [
+        "face",
+        "shadow",
+        "air",
+        "work"
+      ],
+      "lights": [],
+      "dimensions": [
+        "value",
+        "color",
+        "output"
+      ],
+      "instruction": "Maintain varied detail and local contrast by depth and light; softer distant texture and restrained bright transitions, no uniform sharpen or added grime.",
+      "reason": "Rebuild the observed relation on target-specific surfaces; do not infer exact source parameters."
+    }
+  ],
+  "allowed_source_content": [],
+  "reuse_reason": ""
+}

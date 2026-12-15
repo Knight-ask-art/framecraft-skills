@@ -1,0 +1,37 @@
+{
+  "as_of": "2026-12-14",
+  "sources": [
+    {
+      "id": "S01",
+      "kind": "official_model_documentation",
+      "url": "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst",
+      "claim": "Official API model ID gpt-image-2.6-sunburst; model positioned for detailed generation and editing.",
+      "scope": "API identity only; not proof of ChatGPT native backend."
+    },
+    {
+      "id": "S02",
+      "kind": "official_prompt_guidance",
+      "url": "https://developers.openai.com/api/docs/guides/image-prompting?model=gpt-image-2.6",
+      "claim": "Describe observable details and framing, delimit literal text, assign reference roles, state what changes and stays, inspect deliberate iterations. Complexity and quality are API controls.",
+      "scope": "Official recommendations, not our comparative tests; no claim of native control exposure."
+    },
+    {
+      "id": "S03",
+      "kind": "official_API_guide",
+      "url": "https://developers.openai.com/api/docs/guides/image-generation",
+      "claim": "API exposes complexity and markup-guided editing; complexity affects planning and may cause unintended changes. Quality is separate.",
+      "scope": "API only. Do not invoke paid external generation or assume native support."
+    },
+    {
+      "id": "S04",
+      "kind": "community_report",
+      "url": "https://community.openai.com/t/severe-decline-in-image-quality-and-character-consistency-after-images-2-6/1421287",
+      "published": "2026-11-26",
+      "claim": "Thread reports identity drift, collateral edits and visual texture/quality concerns after Images 2.6 rollout.",
+      "scope": "Uncontrolled user reports. Model route and causal attribution unverified. Treat F11/F12/F13/F14/F16 as leads only."
+    }
+  ],
+  "unavailable": [
+    "Earlier full deep-research report was not available in the current package."
+  ]
+}

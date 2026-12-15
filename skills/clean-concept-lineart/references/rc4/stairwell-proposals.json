@@ -1,0 +1,1261 @@
+{
+  "schema": 1,
+  "source_sha256": "1ce9d3cc24f9064ca0aa280340f5e50db0a86bcc091bbb151de56d8fc47efdaa",
+  "size": [
+    1536,
+    1024
+  ],
+  "regions_sha256": "c915450dcdf7cace0d9295f2c4b249fa9eda6e889c617ec175588860087e7e94",
+  "detector": "OpenCV LSD on bilateral-filtered source",
+  "candidates": [
+    {
+      "id": "upper-rail-001",
+      "region": "upper-rail",
+      "points": [
+        [
+          713,
+          150
+        ],
+        [
+          824,
+          150
+        ]
+      ],
+      "length_px": 111.25,
+      "status": "unreviewed"
+    },
+    {
+      "id": "upper-rail-002",
+      "region": "upper-rail",
+      "points": [
+        [
+          714,
+          203
+        ],
+        [
+          824,
+          203
+        ]
+      ],
+      "length_px": 110.0,
+      "status": "unreviewed"
+    },
+    {
+      "id": "upper-rail-003",
+      "region": "upper-rail",
+      "points": [
+        [
+          718,
+          255
+        ],
+        [
+          826,
+          255
+        ]
+      ],
+      "length_px": 107.5,
+      "status": "unreviewed"
+    },
+    {
+      "id": "upper-rail-004",
+      "region": "upper-rail",
+      "points": [
+        [
+          827,
+          235
+        ],
+        [
+          719,
+          234
+        ]
+      ],
+      "length_px": 107.5,
+      "status": "unreviewed"
+    },
+    {
+      "id": "upper-rail-005",
+      "region": "upper-rail",
+      "points": [
+        [
+          718,
+          280
+        ],
+        [
+          826,
+          280
+        ]
+      ],
+      "length_px": 107.5,
+      "status": "unreviewed"
+    },
+    {
+      "id": "upper-rail-006",
+      "region": "upper-rail",
+      "points": [
+        [
+          718,
+          229
+        ],
+        [
+          824,
+          229
+        ]
+      ],
+      "length_px": 106.25,
+      "status": "unreviewed"
+    },
+    {
+      "id": "upper-rail-007",
+      "region": "upper-rail",
+      "points": [
+        [
+          826,
+          286
+        ],
+        [
+          719,
+          285
+        ]
+      ],
+      "length_px": 106.25,
+      "status": "unreviewed"
+    },
+    {
+      "id": "upper-rail-008",
+      "region": "upper-rail",
+      "points": [
+        [
+          824,
+          157
+        ],
+        [
+          718,
+          157
+        ]
+      ],
+      "length_px": 106.25,
+      "status": "unreviewed"
+    },
+    {
+      "id": "upper-rail-009",
+      "region": "upper-rail",
+      "points": [
+        [
+          824,
+          260
+        ],
+        [
+          719,
+          260
+        ]
+      ],
+      "length_px": 105.0,
+      "status": "unreviewed"
+    },
+    {
+      "id": "upper-rail-010",
+      "region": "upper-rail",
+      "points": [
+        [
+          719,
+          177
+        ],
+        [
+          823,
+          177
+        ]
+      ],
+      "length_px": 103.75,
+      "status": "unreviewed"
+    },
+    {
+      "id": "upper-rail-011",
+      "region": "upper-rail",
+      "points": [
+        [
+          824,
+          183
+        ],
+        [
+          721,
+          183
+        ]
+      ],
+      "length_px": 103.75,
+      "status": "unreviewed"
+    },
+    {
+      "id": "upper-rail-012",
+      "region": "upper-rail",
+      "points": [
+        [
+          823,
+          209
+        ],
+        [
+          721,
+          209
+        ]
+      ],
+      "length_px": 102.51,
+      "status": "unreviewed"
+    },
+    {
+      "id": "back-wall-001",
+      "region": "back-wall",
+      "points": [
+        [
+          541,
+          303
+        ],
+        [
+          539,
+          151
+        ]
+      ],
+      "length_px": 152.53,
+      "status": "unreviewed"
+    },
+    {
+      "id": "back-wall-002",
+      "region": "back-wall",
+      "points": [
+        [
+          681,
+          211
+        ],
+        [
+          547,
+          211
+        ]
+      ],
+      "length_px": 133.74,
+      "status": "unreviewed"
+    },
+    {
+      "id": "left-wall-001",
+      "region": "left-wall",
+      "points": [
+        [
+          456,
+          221
+        ],
+        [
+          456,
+          92
+        ]
+      ],
+      "length_px": 128.75,
+      "status": "unreviewed"
+    },
+    {
+      "id": "left-wall-002",
+      "region": "left-wall",
+      "points": [
+        [
+          247,
+          27
+        ],
+        [
+          246,
+          153
+        ]
+      ],
+      "length_px": 126.25,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-001",
+      "region": "window-frame",
+      "points": [
+        [
+          1507,
+          202
+        ],
+        [
+          1509,
+          592
+        ]
+      ],
+      "length_px": 390.01,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-002",
+      "region": "window-frame",
+      "points": [
+        [
+          1499,
+          204
+        ],
+        [
+          1501,
+          594
+        ]
+      ],
+      "length_px": 390.01,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-003",
+      "region": "window-frame",
+      "points": [
+        [
+          1419,
+          559
+        ],
+        [
+          1418,
+          252
+        ]
+      ],
+      "length_px": 307.5,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-004",
+      "region": "window-frame",
+      "points": [
+        [
+          1329,
+          563
+        ],
+        [
+          1327,
+          281
+        ]
+      ],
+      "length_px": 282.51,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-005",
+      "region": "window-frame",
+      "points": [
+        [
+          1339,
+          273
+        ],
+        [
+          1339,
+          553
+        ]
+      ],
+      "length_px": 280.0,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-006",
+      "region": "window-frame",
+      "points": [
+        [
+          1342,
+          532
+        ],
+        [
+          1340,
+          279
+        ]
+      ],
+      "length_px": 252.5,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-007",
+      "region": "window-frame",
+      "points": [
+        [
+          1505,
+          457
+        ],
+        [
+          1503,
+          204
+        ]
+      ],
+      "length_px": 252.5,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-008",
+      "region": "window-frame",
+      "points": [
+        [
+          1321,
+          288
+        ],
+        [
+          1322,
+          528
+        ]
+      ],
+      "length_px": 240.0,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-009",
+      "region": "window-frame",
+      "points": [
+        [
+          1336,
+          216
+        ],
+        [
+          1493,
+          43
+        ]
+      ],
+      "length_px": 233.35,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-010",
+      "region": "window-frame",
+      "points": [
+        [
+          1318,
+          489
+        ],
+        [
+          1317,
+          269
+        ]
+      ],
+      "length_px": 220.0,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-011",
+      "region": "window-frame",
+      "points": [
+        [
+          1249,
+          552
+        ],
+        [
+          1248,
+          333
+        ]
+      ],
+      "length_px": 218.75,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-012",
+      "region": "window-frame",
+      "points": [
+        [
+          1245,
+          337
+        ],
+        [
+          1245,
+          553
+        ]
+      ],
+      "length_px": 216.25,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-013",
+      "region": "window-frame",
+      "points": [
+        [
+          1251,
+          336
+        ],
+        [
+          1252,
+          552
+        ]
+      ],
+      "length_px": 216.25,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-014",
+      "region": "window-frame",
+      "points": [
+        [
+          1423,
+          344
+        ],
+        [
+          1423,
+          559
+        ]
+      ],
+      "length_px": 215.0,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-015",
+      "region": "window-frame",
+      "points": [
+        [
+          1346,
+          228
+        ],
+        [
+          1489,
+          74
+        ]
+      ],
+      "length_px": 209.63,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-016",
+      "region": "window-frame",
+      "points": [
+        [
+          1258,
+          343
+        ],
+        [
+          1258,
+          552
+        ]
+      ],
+      "length_px": 208.75,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-017",
+      "region": "window-frame",
+      "points": [
+        [
+          1489,
+          81
+        ],
+        [
+          1348,
+          233
+        ]
+      ],
+      "length_px": 207.15,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-018",
+      "region": "window-frame",
+      "points": [
+        [
+          1432,
+          53
+        ],
+        [
+          1300,
+          211
+        ]
+      ],
+      "length_px": 206.14,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-019",
+      "region": "window-frame",
+      "points": [
+        [
+          1344,
+          240
+        ],
+        [
+          1491,
+          183
+        ]
+      ],
+      "length_px": 157.86,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-020",
+      "region": "window-frame",
+      "points": [
+        [
+          1334,
+          569
+        ],
+        [
+          1482,
+          593
+        ]
+      ],
+      "length_px": 149.4,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-021",
+      "region": "window-frame",
+      "points": [
+        [
+          1344,
+          418
+        ],
+        [
+          1345,
+          552
+        ]
+      ],
+      "length_px": 133.74,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-022",
+      "region": "window-frame",
+      "points": [
+        [
+          1310,
+          193
+        ],
+        [
+          1392,
+          94
+        ]
+      ],
+      "length_px": 128.68,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-023",
+      "region": "window-frame",
+      "points": [
+        [
+          1344,
+          294
+        ],
+        [
+          1344,
+          417
+        ]
+      ],
+      "length_px": 122.51,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-024",
+      "region": "window-frame",
+      "points": [
+        [
+          1405,
+          559
+        ],
+        [
+          1405,
+          441
+        ]
+      ],
+      "length_px": 118.75,
+      "status": "unreviewed"
+    },
+    {
+      "id": "window-frame-025",
+      "region": "window-frame",
+      "points": [
+        [
+          1505,
+          579
+        ],
+        [
+          1505,
+          464
+        ]
+      ],
+      "length_px": 115.0,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-001",
+      "region": "rear-guard",
+      "points": [
+        [
+          1011,
+          592
+        ],
+        [
+          782,
+          592
+        ]
+      ],
+      "length_px": 228.76,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-002",
+      "region": "rear-guard",
+      "points": [
+        [
+          782,
+          588
+        ],
+        [
+          1011,
+          589
+        ]
+      ],
+      "length_px": 228.75,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-003",
+      "region": "rear-guard",
+      "points": [
+        [
+          783,
+          566
+        ],
+        [
+          1011,
+          567
+        ]
+      ],
+      "length_px": 227.51,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-004",
+      "region": "rear-guard",
+      "points": [
+        [
+          1011,
+          571
+        ],
+        [
+          783,
+          570
+        ]
+      ],
+      "length_px": 227.5,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-005",
+      "region": "rear-guard",
+      "points": [
+        [
+          1011,
+          546
+        ],
+        [
+          783,
+          546
+        ]
+      ],
+      "length_px": 227.5,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-006",
+      "region": "rear-guard",
+      "points": [
+        [
+          1011,
+          614
+        ],
+        [
+          784,
+          613
+        ]
+      ],
+      "length_px": 226.25,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-007",
+      "region": "rear-guard",
+      "points": [
+        [
+          1011,
+          639
+        ],
+        [
+          812,
+          640
+        ]
+      ],
+      "length_px": 198.76,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-008",
+      "region": "rear-guard",
+      "points": [
+        [
+          801,
+          609
+        ],
+        [
+          996,
+          610
+        ]
+      ],
+      "length_px": 195.0,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-009",
+      "region": "rear-guard",
+      "points": [
+        [
+          829,
+          635
+        ],
+        [
+          1011,
+          636
+        ]
+      ],
+      "length_px": 181.26,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-010",
+      "region": "rear-guard",
+      "points": [
+        [
+          1171,
+          667
+        ],
+        [
+          1041,
+          668
+        ]
+      ],
+      "length_px": 130.0,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-011",
+      "region": "rear-guard",
+      "points": [
+        [
+          1044,
+          638
+        ],
+        [
+          1173,
+          636
+        ]
+      ],
+      "length_px": 128.75,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-012",
+      "region": "rear-guard",
+      "points": [
+        [
+          1171,
+          547
+        ],
+        [
+          1042,
+          547
+        ]
+      ],
+      "length_px": 128.75,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-013",
+      "region": "rear-guard",
+      "points": [
+        [
+          1171,
+          640
+        ],
+        [
+          1044,
+          641
+        ]
+      ],
+      "length_px": 126.25,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-014",
+      "region": "rear-guard",
+      "points": [
+        [
+          852,
+          661
+        ],
+        [
+          969,
+          660
+        ]
+      ],
+      "length_px": 117.5,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-015",
+      "region": "rear-guard",
+      "points": [
+        [
+          1072,
+          664
+        ],
+        [
+          1171,
+          663
+        ]
+      ],
+      "length_px": 98.76,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-016",
+      "region": "rear-guard",
+      "points": [
+        [
+          1169,
+          694
+        ],
+        [
+          1076,
+          694
+        ]
+      ],
+      "length_px": 93.76,
+      "status": "unreviewed"
+    },
+    {
+      "id": "rear-guard-017",
+      "region": "rear-guard",
+      "points": [
+        [
+          878,
+          692
+        ],
+        [
+          971,
+          688
+        ]
+      ],
+      "length_px": 92.57,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-001",
+      "region": "front-guard",
+      "points": [
+        [
+          698,
+          205
+        ],
+        [
+          641,
+          527
+        ]
+      ],
+      "length_px": 327.59,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-002",
+      "region": "front-guard",
+      "points": [
+        [
+          686,
+          834
+        ],
+        [
+          710,
+          548
+        ]
+      ],
+      "length_px": 287.44,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-003",
+      "region": "front-guard",
+      "points": [
+        [
+          647,
+          514
+        ],
+        [
+          674,
+          358
+        ]
+      ],
+      "length_px": 158.43,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-004",
+      "region": "front-guard",
+      "points": [
+        [
+          676,
+          348
+        ],
+        [
+          700,
+          206
+        ]
+      ],
+      "length_px": 144.67,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-005",
+      "region": "front-guard",
+      "points": [
+        [
+          703,
+          889
+        ],
+        [
+          703,
+          756
+        ]
+      ],
+      "length_px": 133.75,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-006",
+      "region": "front-guard",
+      "points": [
+        [
+          676,
+          468
+        ],
+        [
+          676,
+          584
+        ]
+      ],
+      "length_px": 116.25,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-007",
+      "region": "front-guard",
+      "points": [
+        [
+          662,
+          534
+        ],
+        [
+          660,
+          648
+        ]
+      ],
+      "length_px": 113.76,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-008",
+      "region": "front-guard",
+      "points": [
+        [
+          675,
+          359
+        ],
+        [
+          676,
+          467
+        ]
+      ],
+      "length_px": 107.5,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-009",
+      "region": "front-guard",
+      "points": [
+        [
+          652,
+          528
+        ],
+        [
+          673,
+          426
+        ]
+      ],
+      "length_px": 104.43,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-010",
+      "region": "front-guard",
+      "points": [
+        [
+          662,
+          307
+        ],
+        [
+          681,
+          210
+        ]
+      ],
+      "length_px": 98.3,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-011",
+      "region": "front-guard",
+      "points": [
+        [
+          711,
+          154
+        ],
+        [
+          712,
+          249
+        ]
+      ],
+      "length_px": 95.0,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-012",
+      "region": "front-guard",
+      "points": [
+        [
+          683,
+          203
+        ],
+        [
+          700,
+          119
+        ]
+      ],
+      "length_px": 85.07,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-013",
+      "region": "front-guard",
+      "points": [
+        [
+          666,
+          616
+        ],
+        [
+          667,
+          698
+        ]
+      ],
+      "length_px": 82.52,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-014",
+      "region": "front-guard",
+      "points": [
+        [
+          655,
+          547
+        ],
+        [
+          655,
+          629
+        ]
+      ],
+      "length_px": 82.5,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-015",
+      "region": "front-guard",
+      "points": [
+        [
+          691,
+          273
+        ],
+        [
+          678,
+          349
+        ]
+      ],
+      "length_px": 77.27,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-016",
+      "region": "front-guard",
+      "points": [
+        [
+          676,
+          374
+        ],
+        [
+          689,
+          301
+        ]
+      ],
+      "length_px": 74.8,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-017",
+      "region": "front-guard",
+      "points": [
+        [
+          710,
+          129
+        ],
+        [
+          698,
+          203
+        ]
+      ],
+      "length_px": 74.8,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-018",
+      "region": "front-guard",
+      "points": [
+        [
+          703,
+          296
+        ],
+        [
+          710,
+          226
+        ]
+      ],
+      "length_px": 70.27,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-019",
+      "region": "front-guard",
+      "points": [
+        [
+          667,
+          432
+        ],
+        [
+          654,
+          499
+        ]
+      ],
+      "length_px": 68.42,
+      "status": "unreviewed"
+    },
+    {
+      "id": "front-guard-020",
+      "region": "front-guard",
+      "points": [
+        [
+          661,
+          528
+        ],
+        [
+          673,
+          462
+        ]
+      ],
+      "length_px": 67.42,
+      "status": "unreviewed"
+    }
+  ],
+  "note": "Unreviewed suggestions; shadows, highlights, texture and missed edges are possible."
+}

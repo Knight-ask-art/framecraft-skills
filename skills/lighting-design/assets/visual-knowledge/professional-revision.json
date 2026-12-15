@@ -1,0 +1,2477 @@
+{
+  "version": "0.8.7",
+  "entries": {
+    "light.relation.large-soft-source": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "641a0bab76173e7c699f188604665b5027cf6b35e03b4a651f75f39eb935eb59",
+      "gates": [
+        "apparent-source-extent"
+      ],
+      "knowledge_role": "relation"
+    },
+    "light.relation.small-hard-source": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ac56453105fcf0fb3c248628d41c1402255d923b2628085113b0e48d8c2d90c9",
+      "gates": [
+        "apparent-source-extent"
+      ],
+      "knowledge_role": "relation"
+    },
+    "light.relation.front-light": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "9801e986a93b6e8c913a94a1e63faa5d06fc20d1845b708296b575d5fa1a92e0",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.side-light": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "eef8a6d157eff4b18334308558a8139e64474d380578dc6054f2c913eff3f183",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.back-light": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "f9b4794f96e4d286b152c47261c7a9501a6583688a32f3811d4e7ace8f45995d",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.three-quarter-light": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "d481d968c80e58e570202814bc871978006a29bd644531f1c60f46f57a7b73ed",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.top-light": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "bfeb77ffdb3953972da0bbf6e6fd447d01dbc593d6b313ca01589b4d5f7afdef",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.under-light": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "999db8a52c04726dcd3fe9a8a81e9fd0c05bd22364baf07f4eb08d40d955775f",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.grazing-light": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6a9fbd57e84a91e25360d1e4a9ce65351fdd6783b85b470e9ce3b46e035d4191",
+      "gates": [
+        "receiver-relief"
+      ],
+      "knowledge_role": "relation"
+    },
+    "light.relation.key-dominance": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "75ecb88148312387688df79cac466865614bc272775ca643517555d3441902c3",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.fill-light": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "824d52a6ab1dfee5bf32862eefe7131eed732beeefe03bac3729f09f69a2191e",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.negative-fill": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c2941bd2f37a49d370c1eceacd3009a782f852430a177ef0ec68e0474515e798",
+      "gates": [
+        "occlusion-boundary"
+      ],
+      "knowledge_role": "relation"
+    },
+    "light.relation.rim-separation": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "e2ea6be4a005b959f62c512dea9c9256e8fda27d76cbdfc8fe9a6cb728ed1a22",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.background-pool": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "419e85343bea1a79001b439306e0bea48721a142531a891ed28e932a45bb278b",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.bounce-fill": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "fa730d52807abb8aa4e90dc0acae6d297349645e7e10a349e8d2c3ae2f7acf23",
+      "gates": [],
+      "knowledge_role": "causal-rule"
+    },
+    "light.relation.transmitted-light": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6c02281b5c52d5a732284538f7c94a64998542293c03333dc2f935211bb039ad",
+      "gates": [
+        "transmission-path"
+      ],
+      "knowledge_role": "causal-rule"
+    },
+    "light.relation.contact-shadow": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8a5871881abb9471bc9a2ac79fa29b9acdccf3484b942811f4e5b7eb07dcb9d4",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.cast-shadow": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "711e15bc583651e809096c7e003845c79c69fae6158bc50c3175a143fb419bea",
+      "gates": [
+        "occlusion-boundary"
+      ],
+      "knowledge_role": "relation"
+    },
+    "light.relation.penumbra": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "19d86cd2690cd78b2eadcf627ee7da8ebde9e275e1b7df50b7ef89173ff1aec5",
+      "gates": [
+        "occlusion-boundary",
+        "apparent-source-extent"
+      ],
+      "knowledge_role": "causal-rule"
+    },
+    "light.relation.occlusion": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c8a4db5390b4d10b6f0b13742cd159c6b5f9d052782c2a515ad504149ebaddf4",
+      "gates": [
+        "occlusion-boundary"
+      ],
+      "knowledge_role": "causal-rule"
+    },
+    "light.relation.falloff": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8cbfd2b48ebca9fae2a6fa2862772384664f19d6c16076b83dcf957aa28ad0c6",
+      "gates": [],
+      "knowledge_role": "causal-rule"
+    },
+    "light.relation.window-field": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "0328c869c7703388435dad7a93188abc455766d845ce083baea87560098f6f0e",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.clear-sun": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "a365c1801f061de7d41d442dacfa832648bcd236172836f416099656076c465e",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.overcast-sky": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "cc7fa03a6b66257ed562dda4d8c758dfe9e81133892ee742e12b4710c315e15e",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.low-sun": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "a0e1099eda1dd94d6b5592194bd2de9f518462c015cb532aff0b14c1af0c260a",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.twilight-sky": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "7e3523e66d3d33e79d4dafb0be4efd3af83ad25e8a9613301b753854dd78109b",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.practical-source": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "f78265f4231a601f681f4e8e0cd0b26fd3e4fe1757aa7ec3956a16431afd9d81",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.emissive-surface": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "387803dd9a974e38b22131b1ba1ca3a39a11ec7eb23feed94a1d49771b5aa886",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.mixed-source-separation": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "0d2bec85c96b4113d2e7a3b39c32830f3bdc375a96571fec6d950a85931631a1",
+      "gates": [
+        "source-coverage"
+      ],
+      "knowledge_role": "causal-rule"
+    },
+    "light.relation.source-color-quality": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "920a0d768335631370bd8262c58ee0e631e364591525ec6c5fd0ba74df07d413",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.caustic-pattern": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "24f653b68bd6996f1286bc97d21f98fb633a6e1ca4d19fd56bfab9bff921ef31",
+      "gates": [
+        "optical-convergence-path"
+      ],
+      "knowledge_role": "causal-rule"
+    },
+    "light.relation.light-temporal-continuity": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "a6b8aa90dae7fe06adee26276fcbc95213a08b719c6a8a0b23240eaf5a24953f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ca54a49ceffffab6e93778735d8241c06de3b87e289eb0270de1df62294c95a3",
+      "gates": [
+        "temporal-events"
+      ],
+      "knowledge_role": "relation"
+    },
+    "light.relation.open-shade": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "c2b9412f4a750beb5d8b85a104961332cd797413ed47a724a018682a0f4d4829",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "9dab3f0558e1d482f754dbcccfa4f60fa43ec8ad55f83666c28cc77dcdda6d77",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.moonlit-field": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "c2b9412f4a750beb5d8b85a104961332cd797413ed47a724a018682a0f4d4829",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "2d4989c6deedcc308607763fffc1764dce5f5d6ee5b273abd0bf79399aa7970f",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.cloud-break": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "c2b9412f4a750beb5d8b85a104961332cd797413ed47a724a018682a0f4d4829",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "5d5bea074b2ce05f59f687376d118cf462d6fb5d682a4e6466ace6e9f138a98e",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.dappled-light": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "c2b9412f4a750beb5d8b85a104961332cd797413ed47a724a018682a0f4d4829",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "312a9ca995400d179e4c41f9f39be7e9036a656616b3e33cc6ff894fa236d443",
+      "gates": [
+        "occlusion-boundary"
+      ],
+      "knowledge_role": "relation"
+    },
+    "light.relation.tungsten-source": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "c2b9412f4a750beb5d8b85a104961332cd797413ed47a724a018682a0f4d4829",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "2825747a5fd09ec4be2e45c3c221f980384d93a80098c7030c1be6b8779dafa7",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.candle-source": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "c2b9412f4a750beb5d8b85a104961332cd797413ed47a724a018682a0f4d4829",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ee98764bde91c5bc54cdcfde8f298929643b63ce3742a3fe5d845e6ae04dc3b3",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.led-source": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "c2b9412f4a750beb5d8b85a104961332cd797413ed47a724a018682a0f4d4829",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "2dcff1fa858cf72811e92e7d193d1ce643295b464e78b3e98be345cf19ec4e63",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.fluorescent-source": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "c2b9412f4a750beb5d8b85a104961332cd797413ed47a724a018682a0f4d4829",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "01ce6f1c943ab4bda4fcfe410713cafa4247ce98f2d6eee810dfe8a2ba3c4ac1",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.discharge-sign": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "c2b9412f4a750beb5d8b85a104961332cd797413ed47a724a018682a0f4d4829",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "f16567f063b661f1715075c68e2022ddadc4ba1da23b31f258ead5cbbadd6e50",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.controlled-spot": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "c2b9412f4a750beb5d8b85a104961332cd797413ed47a724a018682a0f4d4829",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "b165d87368e7928335c167a9b2f65a34cec33d755037642d9e4073fcbd0cbf57",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.strip-source": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "c2b9412f4a750beb5d8b85a104961332cd797413ed47a724a018682a0f4d4829",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c1d5ff4493f39d8f90a33ff19fbda594d5823f9581ff37a0357a2ab08a1827ee",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "light.relation.projected-pattern": {
+      "action": "professional-rewrite",
+      "domain": "light",
+      "previous_basis_sha": "c2b9412f4a750beb5d8b85a104961332cd797413ed47a724a018682a0f4d4829",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "665a8d3018e4835e8b1e51fe9f4b1e912a0d5c44b35264df243a87a4039c34a7",
+      "gates": [
+        "projection-path"
+      ],
+      "knowledge_role": "relation"
+    },
+    "appearance.family.neutral-balanced": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "0610d38022642f26e4c99d01819b1adbfc8233bf5d35af459fba9a7bfb628285",
+      "gates": [],
+      "knowledge_role": "look-family"
+    },
+    "appearance.family.lowkey-dense": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "76313503dfea72c62bee1fec49658f606d48ac1509417cdc551c96b424109c3f",
+      "gates": [],
+      "knowledge_role": "look-family"
+    },
+    "appearance.family.highkey-soft": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "53df5e80013b00e00930f269a0f89bd1e6274c9f5450f10452ec9dc53090ce08",
+      "gates": [],
+      "knowledge_role": "look-family"
+    },
+    "appearance.relation.split-temperature": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8d20f2c3cd3585d59bf3fe7a10a2ebd3b366965aefda889c1b8598c5a7ee143f",
+      "gates": [
+        "appearance-zones"
+      ],
+      "knowledge_role": "relation"
+    },
+    "appearance.family.muted-natural": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "53c8d659f087170a6d53ed72f4b5965063a177b63aff2fa5f6b1a5b0fac62ae8",
+      "gates": [],
+      "knowledge_role": "look-family"
+    },
+    "appearance.family.jewel-dense": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "28b36959eabe1c7777667ffd0bfc638d4c6b96e975b80a02ceb1d0b830b21c4c",
+      "gates": [],
+      "knowledge_role": "look-family"
+    },
+    "appearance.family.earth-organic": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "79df056b0e00ca10687c54572702bbdd612b34e81c2a5bdb0db5acdf3e36c56d",
+      "gates": [],
+      "knowledge_role": "look-family"
+    },
+    "appearance.family.pastel-luminous": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "39dbb8f4939831e8ec2c018b4090fbf07bec51f0466743628a9e69e0ddfd9260",
+      "gates": [],
+      "knowledge_role": "look-family"
+    },
+    "appearance.relation.mixed-source-color": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "826bc338c92a8a35be098bc9ff763a8bd782ae7c5ef128a6309010df9ffad022",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.medium.graphic-color": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "716a54d487a6f6cca202a952d64704af81e08658b8048c120135c62198d5f606",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.family.chromatic-monochrome": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8a04b372771b759fe1d370694565982bfda27cf36e7cc78a32672e231381ef0c",
+      "gates": [],
+      "knowledge_role": "look-family"
+    },
+    "appearance.medium.ink-value": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "0bc13dc7ab78230a80473314838f24bc0e38a7a3b63a2c1ada2d2d89c3d26a25",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.hue.vermilion": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "07fa90a9c7007571bfcef39c2a1cb7566c46010fdccb6bdb91409080fee04d01",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.crimson": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "16dd563e01978c609af1b941e3db2dcf6284d5fb7d6c23ae37aa687feb3b2e2d",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.burgundy": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "aeb4d46fd739a0f6430ac1704628a13570db5d4a7f692f0629493dedbdf9dbd2",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.coral": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8b3c3adbd75a74c6def66b4b26a42550848b668f357ede0835742b35956d5620",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.amber": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "71018b64c14daf40a33f982bd7f6f98aa5f72031b71b4c21e0bf118b5919b84d",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.ochre": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "d0ba88639c0800ff4e8b40ec1e3b5d889cc29bdf4f2d9c4ec1e3fc876f9c2ca5",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.bronze": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "f3e738b8ec65cf2ccf891b6b1c4af5d146c8572cd94d9c82afc260b4569e0298",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.gold": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "b939ed524a3b019591262fafbe4d91e3891c1559945c33579140abb01df0bbe5",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.ink-green": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "a58b6c561c15bde2084b29ac8789d64269f66f25cf2bf41e200d5271bf60efd6",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.olive": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6c019835d8886a6ca2ea7717312390425d86105d69f6a3c20a3ca6e114a85975",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.emerald": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c24b6c70f094b2e6083ce3759eac34c7d4bb299e1445586c3084661fb80ac6cb",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.turquoise": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ed3be92d61c5e2195375e00c78a7625c4a709d020a1bde94cc767a08ccb46d56",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.navy": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "50e6f6c1ed2a949888eed3c1544d42fdaf9833df04465b769aa4f2253db206e2",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.cobalt": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "7a3147a7ea0f5c2c0e4763e40eb9d1a8b812df6306d2d55e4a87c0b6407bc000",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.silver-blue": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "1f3c30684038a5d43066434b95c97b31f9e781fa7c0157e771e2c06a7d637b66",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.indigo": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "94ea87f00e2ee060c9778380631424076e149c338afc5e727d51ddd4a3443008",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.violet": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "eb92e95ae50776a82f957d558155192682cd4594040da6bbacf0b409f18ca507",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.gray-violet": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "3d2c1763e3984e1fa19913d50804df576c96b90b2e39f6b029d9af4f5cd3ee73",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.lotus-pink": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "a95c21bd1193c00de23fdd617811946d6bb4fd07af9d7237e4111fd68a52f2fc",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.rose": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "a5278e38eccc223051b497c3420b5968ec18023944c1a631d5d7a571812394a5",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.warm-gray": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "1fecf00ce44108b48de771b15681abd18e1dc97a7f9ca8a417925f0eac35d5d1",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.cool-gray": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "3c02235a5a6ed76d433a4e224617f7a0da5b0ba8e81b424201b89512bf634fdd",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.ivory": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "bdcda975533b78f41dbfcacbf1d26adcff42c9a55ead7600ed605144f71a9f9d",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.hue.charcoal": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "e2f180637ec1bf295db99d344255af691f7115d0690636515c8d8ae9b1229eaf",
+      "gates": [],
+      "knowledge_role": "dimension"
+    },
+    "appearance.relation.local-density": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "b9b4152982242f9988d0e2c0634d1aefc7638dd1271a20fee46fccd6a45ec497",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.midtone-bridge": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "02335f2d86d94b3ea5feacda517ca2e9ad1031de951f94492ab4564e68aa92ed",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.highlight-rolloff": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "d8c9c1b37f14da67f3fbd951f8fbac122c5b767dd9a5550fce21b8096fadeca5",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.hue-protection": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "a13e9ef90ee1b2af0873a727d64b526302c58d68f9573f7680810e56af4e205d",
+      "gates": [],
+      "knowledge_role": "causal-rule"
+    },
+    "appearance.relation.neutral-anchors": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "03e10ae2ca970ed2473dd86c909fa5d5529a2df4551303baea0bf7e2812c283e",
+      "gates": [
+        "neutral-anchor"
+      ],
+      "knowledge_role": "causal-rule"
+    },
+    "appearance.relation.soft-transition": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "1a85ea9d8220b0fdd61891a15e684c2b5c65ec17285ec63b5dff61925dfebbbd",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.hard-separation": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "530ca2cf9c80d820577f135238cfe0375cc7f388d0315356f041a47f0e60f0b5",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.gamut-aware": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "f9e6121e1889a0d3afdbc6a15d413f054d12a92c87b64d96e1bc632b3fca21ca",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.local-adaptation": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "b199a3e1e2e7a6640141fe80f95fd3326f1fdb07a509a1b3b929fc07f03d6f46",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.chroma-contrast": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "928e0820340e2792ff060584021c91c8443eba28be9bc0043509a7eece7176b0",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "085f4a48f0f841f76a7cadcba6605174768521351e700e5b0e4c6dcefb547e15",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.intrinsic-color-protection": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "e651a95285b1a9e6718e83220a56459b8ee7461f6ce2ea716848d1ea940c85af",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "a20c3a6b9611ba647375de621b4e8dcdbae20d9d173464bd070872f8e5bc27d0",
+      "gates": [],
+      "knowledge_role": "causal-rule"
+    },
+    "appearance.relation.value-hierarchy": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "e651a95285b1a9e6718e83220a56459b8ee7461f6ce2ea716848d1ea940c85af",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "281d9af3104ed63762e5b2b142c8ef3ba220f0eaa87636cfe68f9ca0f204bf9a",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.shadow-toe": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "e651a95285b1a9e6718e83220a56459b8ee7461f6ce2ea716848d1ea940c85af",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "95953a7f665f78ad153bdadd29fa58fb12c2c8c3724e72d406e5c66d8ad077dd",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.white-reserve": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "e651a95285b1a9e6718e83220a56459b8ee7461f6ce2ea716848d1ea940c85af",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "b110d0ae340b858a0fe8d6e33e3c4dcf71e257c27ef80d295584d37450ef943f",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.local-contrast": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "e651a95285b1a9e6718e83220a56459b8ee7461f6ce2ea716848d1ea940c85af",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "d1bf3f9a677cabfe59afc65897e0fdc2e657eb074d12793993d83cd3025b2cf2",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.chroma-density": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "e651a95285b1a9e6718e83220a56459b8ee7461f6ce2ea716848d1ea940c85af",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ee4638ba424a439f114e8d81fd38d63b00c27aa569563a65e4acd55591260e96",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.hue-harmony": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "e651a95285b1a9e6718e83220a56459b8ee7461f6ce2ea716848d1ea940c85af",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "2879b0d51627cbfa51d42f8dac2a7b068b394d7c5f6c286b4bbab5070e5852b5",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.shadow-color": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "e651a95285b1a9e6718e83220a56459b8ee7461f6ce2ea716848d1ea940c85af",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "429c9bcb21bc3919df91b3e972ac60e3d2b8214c5d978e102ae1b9db6f0fa7f6",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.neutral-anchors-local": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "e651a95285b1a9e6718e83220a56459b8ee7461f6ce2ea716848d1ea940c85af",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "4c1df5197051134e94cdd97a265026a57d7ff3dc5af45b3885f0a82376617133",
+      "gates": [
+        "neutral-anchor"
+      ],
+      "knowledge_role": "causal-rule"
+    },
+    "appearance.relation.cel-value": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "e651a95285b1a9e6718e83220a56459b8ee7461f6ce2ea716848d1ea940c85af",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "cf906d98fba5264bf0fe372c9b926f2752a984282ef8931b5d24841c64f2fd1d",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.watercolor-wash": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "e651a95285b1a9e6718e83220a56459b8ee7461f6ce2ea716848d1ea940c85af",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "7af3ad09b02abc88b1c138b41b0101f1fe9d3f0f51c1505e4165d38fb397002e",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "appearance.relation.lineart-value": {
+      "action": "professional-rewrite",
+      "domain": "appearance",
+      "previous_basis_sha": "e651a95285b1a9e6718e83220a56459b8ee7461f6ce2ea716848d1ea940c85af",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6c261ac54dfcd4548670f11b68df7f8bea367de1c53e16440d5120ab613cb978",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "material.mechanism.diffuse": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "8b792ea49cbfeca8a88774da5ba5c9fedb6033ac60298e55bbeb8ca511c33f5d",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8ce1bb0cc9e7ba799d5e5236353c2f9e659e34b97c0c210e703fecf55428f125",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.specular": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "aec92dd9b6e36d49aa6b5200f28f5841fc1ae41d0d384c34b362bc567795e9a5",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "649059f005f2c862e69a0386e7d2af0fa19615733bbbaa18fff7bb434bdd4ab4",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.anisotropic": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "569c25f05f1e876283aded9a4fbbbb970ff71edf94e436f7eb167124893ad40f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "58be2a5543c0b860d1370339e0f0a94f1ecf4cd2905cf0e6eb89b7672ef9b864",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.subsurface": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "4ef02c9296264cea62333cddc3de6d6102c2496d6138d1e98910c0e46fc60395",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ea9dac39660f2d2fc82fa05f75733a6a4aba35d6408d2fb8079068b7ec2ce17a",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.transmission": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "b724713857c3c0065a41288720e61589de9d0101ac1c12d66f8b9f5b36d524b4",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "3a8c5343c1e88e360ebaf0c04da43468a3c84ae6c895a889448353b18637782d",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.refraction": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "7765c431a5f2f6cd8988c80a1ca6f062542c8db7cad24b15b05908655a77f683",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "67566529a595eef3ba92f8f73c22050a6eb36f2cf0b673dc957f40f3a6cdfc00",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.absorption": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "f350463c2d55bd76471eea56f1bd0ff3bb51f7cbbf2ceb5341f1e0afb84603a6",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "7dcd7d0f9beda3cb859a11b541e7b6fc2e8e441521c2ab725c86117882694058",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.coat": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "b5a4495ea7e2051c8d4f2dbec646a83ae825cfc7181ffb9e3d62a27668594091",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "a55641c7d634c2e2fa15ff1c55b000936ade16857c8a5aae64142559c8e2452f",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.fuzz": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "bfcc6e5ccdabdf89f13f97c3439fc298724557a8d9eff6db6f0c95d0d91c53d7",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "80fe19cd2b21f636dcbbb09c696550caa3ccf5655151dad6d006b4f5facb210c",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.conductor": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "71b4a1111a664bff985b8b0e6c2c4565cf063b01598c013494adfef27a799b36",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "2c4608d0a538830c50aa8af2ec329ad695147b97b9e93738601f44f68815b913",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.dielectric": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "b901959607c7f5c368e3c8f3fe2c22304a9c2395a69cb9b94666c4ddc6ded38f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c79d8d4a5eef5a8531465fe14b9f1bc64fb95136aba771194d0ae7372b7a4f26",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.fresnel": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "557ecc137878e775fd90d3c96d9d060a7e21ca82853efe1006d16573b918d720",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "faca4286e05d0e188bc80cdb61a58a8404cd4bb4c1c4d2a19ec15168355e1398",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.thin-film": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "997f7f3212e10e098a08afdebf76ed4bbcb6f86e7e68e2908ad80168daf1dcb5",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "dc17a535e2d507d1e6fd77adc94f7cd762cc0595fa34d5161fbbe0ba5be79a7a",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.roughness": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "ac33338833fd250f8e2853ff11290ba998f11fe1057d3b98a680b8c7e43bdf1b",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "11c40ce1cd721924509ed33d16ef089c9dc29cfd0792498895867b5b408a3e3d",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.mechanism.emission": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "7f780c6ec497da2cca9d76eda48fdddf481f464b4387d46239f9149f3f32bc76",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "a502cc87c38261cb3dfb3684b7d00f85dae9f8215b8d1b091914f8bb7d967866",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "material.state.wet": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "6dd7b824a0aaaf0b18162b02c66dce7f9345df743f0b2fd3b06d44276c421064",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "79ddb994aedff41e79062f7c377f9b8fee8a9ed370b2e253a9ba7e356fd0cedb",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.dry": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "6dd7b824a0aaaf0b18162b02c66dce7f9345df743f0b2fd3b06d44276c421064",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c9c0475c841a03148b3d1aace60e779902f2d763aebaf3040c7f77f29bdcc927",
+      "gates": [],
+      "knowledge_role": "state"
+    },
+    "material.state.worn": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "6dd7b824a0aaaf0b18162b02c66dce7f9345df743f0b2fd3b06d44276c421064",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "298245fa9068f4ae65b89600f85716ed04b1fbdbdd152d1c6c518e5081e549cc",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.weathered": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "6dd7b824a0aaaf0b18162b02c66dce7f9345df743f0b2fd3b06d44276c421064",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "348e0b60527a4363cbc7733a5ee8fa79dcaf4d45cd32cafe531e4fd736ac1a1f",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.dusty": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "6dd7b824a0aaaf0b18162b02c66dce7f9345df743f0b2fd3b06d44276c421064",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "924eb8d2d151d0b129c4e190343c3c6b4045e6899382b6f7c786e8d760801afc",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.oxidized": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "6dd7b824a0aaaf0b18162b02c66dce7f9345df743f0b2fd3b06d44276c421064",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ce7621cd84a6da7d2c0223ed928d77096c1eb20f02b4265b707dc77f63064c9a",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.coated": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "6dd7b824a0aaaf0b18162b02c66dce7f9345df743f0b2fd3b06d44276c421064",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "bab2369c8f36fd6552aa76b726c1a4207786490ba73513ffadb06f7188992752",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.polished": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "6dd7b824a0aaaf0b18162b02c66dce7f9345df743f0b2fd3b06d44276c421064",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "9afc6a7f984acb5b9548aebda44b4828cabb8d8da1896bc932ae1778bc116fa8",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.brushed": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "6dd7b824a0aaaf0b18162b02c66dce7f9345df743f0b2fd3b06d44276c421064",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "bf1f2cbe47017b6baa03cab07d55e0eafb67a7838eb3dccab0ab43aa9ab47ab6",
+      "gates": [
+        "state-coverage",
+        "finish-direction"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.matte": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "6dd7b824a0aaaf0b18162b02c66dce7f9345df743f0b2fd3b06d44276c421064",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "f902609c641cdc3c04a9d38ba2bc6a4f0ecd02fbb7e38982c59ecda71c0f0f25",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.oiled": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "6dd7b824a0aaaf0b18162b02c66dce7f9345df743f0b2fd3b06d44276c421064",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "0f15452ddfa5febea6cde9863317d24a4d8d5800162fca888eebd32503c35500",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.frosted": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "e8ece2d378a5b54fdd6ed35558c731270f87b19d6f4b407b43c515b81459906a",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6156d45f7968c92d07d85be5ad5b937bea3b88a706272814b7d059ba6ed907ee",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.contaminated": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "e8ece2d378a5b54fdd6ed35558c731270f87b19d6f4b407b43c515b81459906a",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c300419bf0895a065a9566c24c4464440e26693653409ab8a1c06a1a269fadfd",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.flaking": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "e8ece2d378a5b54fdd6ed35558c731270f87b19d6f4b407b43c515b81459906a",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ca563aa8b76fe33db2a44886ca22d76dad265643b0d2d3c06830dcbd8f3f2cc8",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.identity.steel": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "beef4957a3018b656b9b98b42336b1a06555f5e8b900aa47ca67addd2a289c33",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "2b7235d9795b7b5884dfcf661171d3a17b89ef296ceccb913ced607da4eb4ab4",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.wood": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "beef4957a3018b656b9b98b42336b1a06555f5e8b900aa47ca67addd2a289c33",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "306efa10107c3aca67409972e6b237a18ca2e140db430f0a1478f4c450132890",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.leather": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "beef4957a3018b656b9b98b42336b1a06555f5e8b900aa47ca67addd2a289c33",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "7533fcacdbfd7080a32e90631017df9ff5166e59d9828c590d10645a19699754",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.plastic": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "beef4957a3018b656b9b98b42336b1a06555f5e8b900aa47ca67addd2a289c33",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "cc81cd94310f75b2ed49bfbb8d018006b6d3e3228dd4d4726377946997fb40aa",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.glass": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "beef4957a3018b656b9b98b42336b1a06555f5e8b900aa47ca67addd2a289c33",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "17f44cad1678ec6b12ce973d22b46986ca9189e2253c56dfbba4c942652b6443",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.paper": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "beef4957a3018b656b9b98b42336b1a06555f5e8b900aa47ca67addd2a289c33",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "39755138079fa559337f892a31998ee0ff594e118902e201bb6890d6b9aa4bfd",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.skin": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "9e972c7b552d6a8bfdb4f3527b1ddb66643c5e748875cf8cb2d0be18dffe1e3d",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.hair": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "e4aa1c21fde3f8dbd912d5fa9d4f571562be736f6b3fbac1c31a9425ad508ca8",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.foliage": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "3a02406007afcf1734b6a9cfa8a21a82f25b939e00f397f9dfd4d5dedfcb2a1a",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.wax": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "dc58d7cc763d6517dcaa0115061a2f04c3116f9d02ccadb64f10b96f2a96a5bb",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.cotton": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "9307a3dea573bb4c4c429df335b6522858579f3e0b6ca74f6be483b42efe1705",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.linen": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "9cdf20e6a93001d75893c19329e816a66f0ace695ae2df3991f419eee2b18546",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.wool": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c07fd0e95347cefb75fa5e78dcff33f3c81017be1b4e2b7506413a475f60bd7e",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.silk": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8030d1c4a6e670194fa09ab9975fb706c4d73aceac6e9eda49258bed5ce7e60e",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.velvet": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6d2152c4af6b4dd550237c84606fbdb745f303e3026f9e740c142e6f5b390113",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.synthetic-fabric": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "4d7b79518a23fdf579fc3ee9d876c5c299bb85d40945f48226a7d08d418d482f",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.variant.matte-leather": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "e8c7e0e0630509917934f78b5981567d4ef050a3234d8e1dc57a414cae5f18da",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.oiled-leather": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "f850f89a6ea4e74961645f3910753d323f1195cf9c1b5634de05b79487098cdc",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.patent-leather": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "b8548ee13e91533d90db816ed39ac3ab642b6c088015651eb3947a8942880c87",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.raw-wood": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "5d496965832e41c30f359590ab6da4cfcb9b07a96d1f5d5a3fc2e76aa2393c49",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.polished-wood": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c8c8292c66e41378fad9715cc8ed1dfa4788526efea912f3d401d8a9feeb986c",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.lacquered-wood": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "bdd7b8b4134c7468ba15a5a348de37d3e9a21a7c603c6f12547b115d4fd836db",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.weathered-wood": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "b24dc1452218f708cc31981fa1f914610be136b9030528612bbdcd57390e6b3e",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.identity.iron": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6704f44b9fa448560c224d340b8ba4ba9df1142f2793daaed81c2e322223791f",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.variant.polished-steel": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "57044c3dd209e5b1cb1c976ff36dd6d1973f3c9a8fbd1859228a46205638fb05",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.brushed-steel": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "58b5e9149a7c220466fdfd20c94a039390bad460c4dcf5cf229056a1edbf9dc9",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.worn-steel": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8b7a41847643891918fc11309bad769795874607bc2ec77bc1d1ae5311b3851e",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.identity.copper": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "adab821cc7fd0f34a1397443ea80d1c3015656711a6ae1dca198aec6f8b78e85",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.aluminum": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "eacc3bf6f3ec6d6fbf108d1896a42608aabb98e1f1d878d20e070ccd434c163e",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.gold-silver": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "43cf0b6f08ecce93813c091465ca03a0837d9dc7e074f677931e4487bf441333",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.painted-metal": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "278589a60e28eb4d0ef8027380de1e0ba104189e65bcf6060801b62a5a99c689",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.marble": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c41c9d2e0b3fa8bc6383083ea81eb6321a064561c1749ad12d223657067e7a85",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.granite": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "9b76395e5b17710cc2af68310c7841b6c1ec1def002ee83ff059b84b24c9ea6e",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.sandstone": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "fdc2c9f730725d9a6749e0fb07ca7a1945216efa5c3b284ae199fc1f6dd67d3e",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.jade": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ef493840c8d573f9e3655eb2ce034f851231f8bcffda1a4b8e954f5c16d9c607",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.concrete": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "4f947d35058ffaae6b93215fc20917bd1468eb9bbdcba95aee5c61243e59915e",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.brick": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ce3255041673135e1848ed9d9e36c8c896ded25452ff5d59f0deb49c06a1ddc6",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.plaster": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ad55364d14f1a59e2d33427cc41c233f288e2f82b37683ffc853d6a62524c2d5",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.asphalt": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "d75ebc2b776a573c3aeb553026202c3cba88af0518b93306fc774db5b86d9db3",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.unglazed-ceramic": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "db1a4fb1b13f9392a09fe93c89fbeac32ade18508bcdc465b8589229df6e8a38",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.glazed-ceramic": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "814de734dabdae92212a9aaa0d8444c569fd77c882d38e78a9561f20bb26fa75",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.porcelain": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "bbc2645f08e8553a98cf08ef19bdca1de1c8f126cf1ebadc23cacc60cb248558",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.variant.clear-glass": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "77ae4f89772cbd1e88264af21e661acc3ae65e15a614f8aa842a6f47964b1409",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.frosted-glass": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "9b7143959cec675d0e5a00378d6aef5c306007234f4208622707efc7e7122369",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.colored-glass": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "3a92d28bc247a3d3ea2ee7b1a31f62ab91367adb300a1a0471700da6c6fed344",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.thick-glass": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "4f220ec8b162a0c3867187cb3bb525bbb6512b1ac94c2c274c6e3df4fb562474",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.matte-plastic": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8c55b3e0900844d01232ea812617da48679d38735141c682c40136c1d54c1747",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.glossy-plastic": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "b02cbbdb76d95e91f945befd28f3ded0898dc14455844eeef582c6a4ffc01d58",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.identity.rubber": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "3884429f5a01efd2252773d696c8d453ff3288fa2014fe8108b5864265a6dddc",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.resin": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6f8dd6da2badd8a0e7ffac4562db0fb767ec1a4f2a4651b14efd7626ba8605cc",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.composite-coating": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "e8aebd58b999e354f7d6e0c07e799dc4177b1bbdc52a1fe47aef95f51ba3384e",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.variant.plain-paper": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8e2cd93b3d6f53082713cbd6b832b90583611a2010aaa9b7473b5a49abbaa271",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.identity.rice-paper": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "60a1b29821a9ce8826e8cab4a4db340f2148c76b1834d62466ca1ae178a67df5",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.variant.coated-paper": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "46e4383945a28ba36ca1ea793458dd223e210bcee75c9abd31679fab3577cf79",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.variant.aged-paper": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ab6453af8b08eebf90c22ecab09fdbc15c947dfd1b4c175ba55be8a568afdc12",
+      "gates": [],
+      "knowledge_role": "variant"
+    },
+    "material.identity.water": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "5896b642fa7d0841371c33f629e1ceec6ddd52113405a23a249dfceb2e6e4d39",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.oil-liquid": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "372b2ccbaf6e321b8ba32195a2f3111d43dc8c31f209a54b619ad220fa54f3e0",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.turbid-liquid": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "af6eda43bbd5c801b360ceec60f9b61f7113ba0702b11152de2e1b9f826c6071",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "f2810cd95b9e9d62f5718b99e5758dc7d6fcfc58610b67a0aa1ab6f012520616",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.mirror": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "65ad3e61249c7ca8b7ed563b091757716653d02db4ad2d0a341f295079154893",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "cc1e9364854d49af91b66127810c40ca468707da8fd67f6a4db5f58fb7f3dcb8",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.ice": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "65ad3e61249c7ca8b7ed563b091757716653d02db4ad2d0a341f295079154893",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "f27afb1db7a463e55b0ae6a158dc49c7768347dda241a91f3895361692989d9f",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.snow": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "65ad3e61249c7ca8b7ed563b091757716653d02db4ad2d0a341f295079154893",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "fd52eee435c6838a7147202959ca62a7a9bf567bbc1d896f97e16c88ab5c63ab",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.pearl": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "65ad3e61249c7ca8b7ed563b091757716653d02db4ad2d0a341f295079154893",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "a2e9efec64f115be629b06fef50652f8bd98f92cb2a563319f4f6e8e3e46d8ac",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.transparent-gem": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "65ad3e61249c7ca8b7ed563b091757716653d02db4ad2d0a341f295079154893",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "daee30f74b76b64affb62ba8aab54684747aa9d385bc3f7129cc92d6173b297c",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.fur": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "65ad3e61249c7ca8b7ed563b091757716653d02db4ad2d0a341f295079154893",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "50dda9c8b714f570d626e108591f878aa32bb53bae501f68eb9bf2890d2edca1",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.acrylic-sheet": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "65ad3e61249c7ca8b7ed563b091757716653d02db4ad2d0a341f295079154893",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "b5778dcb183a9c0f90757711c67c550bee402f289b45ef37cb420eaa04a3a8ab",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.latex": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "65ad3e61249c7ca8b7ed563b091757716653d02db4ad2d0a341f295079154893",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "9a4bc939ebbbe1b039ea9d2c73f83c85cc395b2c1ce8092f72d5c2fc5323a548",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.foam": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "65ad3e61249c7ca8b7ed563b091757716653d02db4ad2d0a341f295079154893",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "9d80ffdedd8b6bb33eb144ae0dfbe46530d3219926491770702c2c18ff622812",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.soil": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "65ad3e61249c7ca8b7ed563b091757716653d02db4ad2d0a341f295079154893",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "136b4afa18063743ff0bb1a1e6982baa9e3bc05436a8acd91c1ee70c89d44097",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.ink-layer": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "65ad3e61249c7ca8b7ed563b091757716653d02db4ad2d0a341f295079154893",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "81462f99d8fc8b2540c8983dc3ef1acb2e412f9c611794a4c80098b63198de2d",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.identity.pigment-paint": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "65ad3e61249c7ca8b7ed563b091757716653d02db4ad2d0a341f295079154893",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "0133fb07c511d3bc13694a07e0083d38454a2cb03d23e6985b46bc16e7410ad4",
+      "gates": [],
+      "knowledge_role": "identity"
+    },
+    "material.state.condensation": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "b7c6fd4b7fab8515ac22ee2b150b4968efe7ed611c1f865475edc074119e3c95",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "03899d5e98149b3f57169c073cbfa244921fd35a690624746cfaa88d1b6474c7",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "material.state.ice-film": {
+      "action": "professional-rewrite",
+      "domain": "material",
+      "previous_basis_sha": "b7c6fd4b7fab8515ac22ee2b150b4968efe7ed611c1f865475edc074119e3c95",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "39268d0ecda2945a12bb77d52e9ae22b621372c222944f4107fd96e5c960c481",
+      "gates": [
+        "state-coverage"
+      ],
+      "knowledge_role": "state"
+    },
+    "filter.capture.nd": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "333bd9e20ef406f7faec57df683e1bf726eba4a5993966b13b82c2ad462316b4",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "filter.capture.gnd": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6b17269aa48294b735de295b514f33c0f68527383f5b90a7d342957726f752b4",
+      "gates": [
+        "image-space-boundary"
+      ],
+      "knowledge_role": "relation"
+    },
+    "filter.capture.polarizer": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "2a2c873ddc1cae86d03710e3b18a003636fe146937bc178281dae7e866b5a6f4",
+      "gates": [
+        "polarized-interface"
+      ],
+      "knowledge_role": "relation"
+    },
+    "filter.capture.color-conversion": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "d852f388b2b1f5bcbcf81426f28d365c84b9394ae456615d85616e89026e7a4e",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "filter.capture.optical-diffusion": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "299b8893262820d51aa1949ae1bb0df8146456bbc1554f4ad8e8f0d3a25e6102",
+      "gates": [
+        "bright-feature"
+      ],
+      "knowledge_role": "relation"
+    },
+    "filter.capture.soft-focus": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "d6249384aa4917a5962af19e769122fe11d51113f7e9f0fa2c5a6c7dfa996124",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "filter.capture.star-filter": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "d237d1b4870f807e8a2ffcad88f4e9295a3bb5ce5a371b070cb537546b010188",
+      "gates": [
+        "bright-feature"
+      ],
+      "knowledge_role": "relation"
+    },
+    "filter.capture.black-white-filter": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c47dd012a8808df370043efcacde308a1cc4de2ef8d0f1771838ddd97ddf061f",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "filter.imaging.flare": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "f8a8cfa7b09652d70f795e5de1d56360efb5434445b2e0134af022afbf5a9f60",
+      "gates": [
+        "bright-feature"
+      ],
+      "knowledge_role": "relation"
+    },
+    "filter.imaging.halation": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "286b95ffa043cd6c7db44ec482a1a19c7951500527492fb95ca068a35642c342",
+      "gates": [
+        "bright-feature"
+      ],
+      "knowledge_role": "relation"
+    },
+    "filter.imaging.film-grain": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ce28245026b85ebdc0b09e878f464b69d54a0be5d6f25e2824394cf509bec273",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "filter.imaging.sensor-noise": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "086a93b1f058263f0f376eb1cb377a1abb5127c4b8b7146f0aef8aad20b5eb3c",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "filter.imaging.chromatic-aberration": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "09f8d609e2aa20f792b94e0dff367e7b21a783eb2441807456b40b5609dfcf2a",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "filter.imaging.optical-vignette": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6d4838d27c672d74c61fb107e494723109116dba57d31f2697b327fbd4e933aa",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "filter.post.exposure-curve": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "af4f508c69de4154933e9ac3e7c204243243b2f88d219ce94a75cf633adcf6c1",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "filter.post.split-toning": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "3fd4a96fb9e7ae199f9673845010570300a28553bd1da070ea7e9af71d9b5762",
+      "gates": [
+        "appearance-zones"
+      ],
+      "knowledge_role": "relation"
+    },
+    "filter.post.white-balance": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "dfb8506d56a4f87e6db718a5efaeb09ecf4e70e12cab16a58e737185846139d1",
+      "gates": [
+        "neutral-anchor"
+      ],
+      "knowledge_role": "relation"
+    },
+    "filter.post.lut": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6d16808175cae70b60aaa14e005f6fd37ef6e78f15c07c17a85deb982616d281",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "filter.post.bloom": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "0115af4864824eabe926dd68bd64c039a2b1c0e137ca83bf2b506f08eb3c4a92",
+      "gates": [
+        "bright-feature"
+      ],
+      "knowledge_role": "relation"
+    },
+    "filter.post.digital-vignette": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "5fd9051e6fa4f8cfb35e651962f7fbb631523307fda03b65d46e89034db9690a",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "filter.post.local-dodge-burn": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "05e59f5cfbf07c5c78ce31df3a20eb65720d2d430495dd47e823f75b45adca60",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "filter.simulation.film-look": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "26683ebf76a160dc0f2840c0eef9263c6bce414c3f4f5f9467572a99a3e7eef0",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "filter.simulation.bleach-bypass-look": {
+      "action": "professional-rewrite",
+      "domain": "filter",
+      "previous_basis_sha": "eca337809e86c4a7bc07fc5e8b43bb873f5d3389b04ab85620e3752ec237b5ae",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "7c14a76f13572dfdc99d1b5ed9d237069889a97d37d241cd6e678bb94e60f79b",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "medium.relation.clear-air": {
+      "action": "professional-rewrite",
+      "domain": "medium",
+      "previous_basis_sha": "880d1a0637704430b6ed7e69b23659c037799085b1ef0275dfd1215e7fd5b326",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "799d139b1997511d1211876475cb417b8a5ff30c433612b635aceaa76250d95d",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "medium.relation.fog": {
+      "action": "professional-rewrite",
+      "domain": "medium",
+      "previous_basis_sha": "880d1a0637704430b6ed7e69b23659c037799085b1ef0275dfd1215e7fd5b326",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "9978011251c0cef08abd0a810f8adc6b37c424f27da371c2fb1dcd6771623431",
+      "gates": [
+        "medium-extent"
+      ],
+      "knowledge_role": "relation"
+    },
+    "medium.relation.haze": {
+      "action": "professional-rewrite",
+      "domain": "medium",
+      "previous_basis_sha": "880d1a0637704430b6ed7e69b23659c037799085b1ef0275dfd1215e7fd5b326",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8d45245ec96d3a395ce4ce126c0e849a418bb67ae721aec925aadcac47e2fac3",
+      "gates": [
+        "medium-extent"
+      ],
+      "knowledge_role": "relation"
+    },
+    "medium.relation.smoke": {
+      "action": "professional-rewrite",
+      "domain": "medium",
+      "previous_basis_sha": "880d1a0637704430b6ed7e69b23659c037799085b1ef0275dfd1215e7fd5b326",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "798f4aedc3dc7d29687ca59008aa73c9cbc67870fd6a8e90f1108e063114edc0",
+      "gates": [
+        "medium-extent"
+      ],
+      "knowledge_role": "relation"
+    },
+    "medium.relation.dust-in-air": {
+      "action": "professional-rewrite",
+      "domain": "medium",
+      "previous_basis_sha": "880d1a0637704430b6ed7e69b23659c037799085b1ef0275dfd1215e7fd5b326",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "2897cc385637d78b55a8bb9735aa4d60224040da61746322dd741ba978dea7e1",
+      "gates": [
+        "medium-extent"
+      ],
+      "knowledge_role": "relation"
+    },
+    "medium.relation.volumetric-beam": {
+      "action": "professional-rewrite",
+      "domain": "medium",
+      "previous_basis_sha": "880d1a0637704430b6ed7e69b23659c037799085b1ef0275dfd1215e7fd5b326",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "3d43ab3b0242898d3c99bcbf0b1a1c7353be72c6ea3c7124f912b5de3250e1bf",
+      "gates": [
+        "scattering-path"
+      ],
+      "knowledge_role": "causal-rule"
+    },
+    "medium.relation.aerial-perspective": {
+      "action": "professional-rewrite",
+      "domain": "medium",
+      "previous_basis_sha": "880d1a0637704430b6ed7e69b23659c037799085b1ef0275dfd1215e7fd5b326",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "26e54085a9f43c506c4c4249c96af5945a528678570667f24c1898ca4d50de5b",
+      "gates": [
+        "depth-order"
+      ],
+      "knowledge_role": "relation"
+    },
+    "medium.relation.underwater": {
+      "action": "professional-rewrite",
+      "domain": "medium",
+      "previous_basis_sha": "880d1a0637704430b6ed7e69b23659c037799085b1ef0275dfd1215e7fd5b326",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "31b9c88ff4a820ab00dee1114b811051f41977097a9d9f9cf9c6e43234ce1ed8",
+      "gates": [
+        "medium-extent"
+      ],
+      "knowledge_role": "relation"
+    },
+    "medium.relation.rain-particles": {
+      "action": "professional-rewrite",
+      "domain": "medium",
+      "previous_basis_sha": "880d1a0637704430b6ed7e69b23659c037799085b1ef0275dfd1215e7fd5b326",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c4356f2af0d13ae18ba64ef27b3994eaa3ac2c15bcafe767cf14e1f0691fd62d",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "medium.relation.snow-particles": {
+      "action": "professional-rewrite",
+      "domain": "medium",
+      "previous_basis_sha": "880d1a0637704430b6ed7e69b23659c037799085b1ef0275dfd1215e7fd5b326",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "928e1639f86b8d96b5aeb77524831f3230b9b27b58dc29da19599b041f50a90a",
+      "gates": [],
+      "knowledge_role": "relation"
+    },
+    "medium.relation.light-through-water": {
+      "action": "professional-rewrite",
+      "domain": "medium",
+      "previous_basis_sha": "880d1a0637704430b6ed7e69b23659c037799085b1ef0275dfd1215e7fd5b326",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "166dad819ac0ae6605e21dd1879934554ffa78816b8b29732498db6a4fbee546",
+      "gates": [
+        "transmission-path"
+      ],
+      "knowledge_role": "causal-rule"
+    },
+    "perception.concept.lightness-colorfulness": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "3686112923df0cdd76d9be0f113ed1e8ee20abc5860e480354efe031a80f8f9e",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "perception.concept.chromatic-adaptation": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "996aee3e0465cc756ff31b7336ceb7370d48fa0c6b5b13054aab17c173d35c16",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "perception.concept.simultaneous-contrast": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "0daebab0dac33963048746ac20d7516ab2b6164c237365f87ebf2adfb51f8a78",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "perception.concept.scene-display": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "bff617ee7c1c3fc973aaf2f57e7af06f5122aae9d09cdd460bdefe1b7a7fe8ae",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "perception.concept.icc-profile": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ad0f5ff5a5ec51015d15ad6aeb29a1140ad9bf377a697688c38382961d7eda61",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "perception.concept.ocio-pipeline": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "afbe237da2429ce25044cd166d3505b5a491fa425317e5a822c8321206bc80d6",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "perception.concept.output-transform": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "f9ddc620dc356e8eee1e6b03abf3ec45fbb1eedd6364768745a8cd11cf47d491",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "perception.concept.highlight-rolloff-principle": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "2d81e6622ffb5260ab240c4c9966d1734ff247435c90bed9d1fbbf3ac8424265",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "perception.concept.chroma-gamut": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6b2a8865b073330c13927688f23fc0410c5b58b0dd366fb18d37b993fba6cd9d",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "perception.concept.cct-spd": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "a59dad3247dbe0dfe7c9cf1dee3eb05bc09965c2a10c4365f67fc06d97117f7d",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "perception.concept.hdr-sdr": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8e93f4a285d2a087099a2f98049ce9386083ba54ea8c8ea985f1c98bc2dcb546",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "perception.concept.local-vs-global": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "15bdc4e76942f80d3f6e4e9b060bcdca9e8ea74876daa3097fc1fb42c70203af",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "perception.concept.material-illuminant": {
+      "action": "professional-rewrite",
+      "domain": "perception",
+      "previous_basis_sha": "698bb178fe168956c66794cc632a7c736cc931955c7d77a40cf9e25540d4227f",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "738e56d7fcf2cfa84a30a5f36a5476681deaf5be449dfd9dab439d6431e8528f",
+      "gates": [],
+      "knowledge_role": "explanation"
+    },
+    "transfer.rule.observe-infer-design": {
+      "action": "professional-rewrite",
+      "domain": "transfer",
+      "previous_basis_sha": "26c0591936d4e0eae4a5cb475bf7604b02b9741878d667d04a9fa9625ec85075",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "cf5883b421b88334b9bd3db9dcc3c8e33bc4a9c0f42268f0235295beac66cc37",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "transfer.rule.role-isolation": {
+      "action": "professional-rewrite",
+      "domain": "transfer",
+      "previous_basis_sha": "26c0591936d4e0eae4a5cb475bf7604b02b9741878d667d04a9fa9625ec85075",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6e562992649244e2f879a46e769082496917111964cdeef743949ec0f4477786",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "transfer.rule.receiver-rebinding": {
+      "action": "professional-rewrite",
+      "domain": "transfer",
+      "previous_basis_sha": "26c0591936d4e0eae4a5cb475bf7604b02b9741878d667d04a9fa9625ec85075",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "a3db7fb2353bd506069c60c5b6eb4728b4d67ee3e176e06971a6281654beb7ee",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "transfer.rule.macro-meso-micro": {
+      "action": "professional-rewrite",
+      "domain": "transfer",
+      "previous_basis_sha": "26c0591936d4e0eae4a5cb475bf7604b02b9741878d667d04a9fa9625ec85075",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "f5263a48484b70fe57838f447142185b438cba1ebcd0119ccf2288f1cf97ac13",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "transfer.rule.carrier-validation": {
+      "action": "professional-rewrite",
+      "domain": "transfer",
+      "previous_basis_sha": "26c0591936d4e0eae4a5cb475bf7604b02b9741878d667d04a9fa9625ec85075",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "39826f6f1b56748ffb51705d4d0d8d9164d83128463e9b680425e9f0a09d4f44",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "transfer.rule.medium-abstraction": {
+      "action": "professional-rewrite",
+      "domain": "transfer",
+      "previous_basis_sha": "26c0591936d4e0eae4a5cb475bf7604b02b9741878d667d04a9fa9625ec85075",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "8a031c5a3abe11dddd3855340b1c6badd4f2ac8ff26c035fae551703bd1b5b3d",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "transfer.rule.unknown-material": {
+      "action": "professional-rewrite",
+      "domain": "transfer",
+      "previous_basis_sha": "26c0591936d4e0eae4a5cb475bf7604b02b9741878d667d04a9fa9625ec85075",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "c88952fc33470947365993cd28c9a1712f28486e6cc9492a15e735fa571ab509",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "transfer.rule.minimal-repair": {
+      "action": "professional-rewrite",
+      "domain": "transfer",
+      "previous_basis_sha": "26c0591936d4e0eae4a5cb475bf7604b02b9741878d667d04a9fa9625ec85075",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "d53094466b2caaf5b4e82011698855c27a8b39f12efd0d5d7de93bbf672097c1",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "transfer.rule.anti-regression": {
+      "action": "professional-rewrite",
+      "domain": "transfer",
+      "previous_basis_sha": "26c0591936d4e0eae4a5cb475bf7604b02b9741878d667d04a9fa9625ec85075",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "e24ae0b987a3438264a1cc5709e730b6a610cc75d7dbca6df0c6b436164256b8",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "transfer.rule.execution-evidence": {
+      "action": "professional-rewrite",
+      "domain": "transfer",
+      "previous_basis_sha": "26c0591936d4e0eae4a5cb475bf7604b02b9741878d667d04a9fa9625ec85075",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "6d9f9d0cc95d4005b3a3c41089959de9f41818b80f102d74f643e9680a5e5833",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "transfer.rule.color-lock-transfer": {
+      "action": "professional-rewrite",
+      "domain": "transfer",
+      "previous_basis_sha": "26c0591936d4e0eae4a5cb475bf7604b02b9741878d667d04a9fa9625ec85075",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "ea5322fd813f6723325ae17e5ec4a9c52da4edea0f8f9d731a1f97893f47d9c8",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "transfer.rule.reference-uncertainty": {
+      "action": "professional-rewrite",
+      "domain": "transfer",
+      "previous_basis_sha": "26c0591936d4e0eae4a5cb475bf7604b02b9741878d667d04a9fa9625ec85075",
+      "review_scope": "Authored professional revision and structural validation; independent per-claim source certification and image testing not performed.",
+      "current_basis_sha": "599d17de2265e2e8f09ce27dc04215fd2654e07dd4fb3311959127ce467fb4e8",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "light.relation.side-back-light": {
+      "action": "new-authored-direction",
+      "domain": "light",
+      "previous_basis_sha": null,
+      "review_scope": "Authored mechanism informed by existing directional light practice; no independent source review or visual test.",
+      "current_basis_sha": "e6b76fcf10b76a453ac5a1fc2362e094e4668d97bae9faccde8e64d4b28ef277",
+      "gates": [],
+      "knowledge_role": "relation"
+    }
+  },
+  "limits": [
+    "Targeted authored qualitative professional revision; not independent full scientific or human expert audit.",
+    "Source registry dates/access modes distinguish the research report from direct build verification.",
+    "No visual validation or physical parameters measured."
+  ],
+  "baseline_version": "0.8.5",
+  "visual_validation": "not_performed"
+}

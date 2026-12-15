@@ -1,0 +1,25 @@
+{
+  "case": "coast-env04",
+  "mode": "relight",
+  "scene": "Unoccupied eroded rocky coastal fjord",
+  "camera": "Exact source camera and 3:2 crop",
+  "aspect": [
+    3,
+    2
+  ],
+  "landmarks": [
+    "near rock shelves",
+    "cliffs",
+    "open sea",
+    "distant horizon"
+  ],
+  "geometry": [
+    "preserve exact shoreline, rock massing and occlusion"
+  ],
+  "source": {
+    "path": "../../assets/rc2/coast-env04-provisional.png",
+    "sha256": "83b73ad4ddaaa446078df4f1bd13cd2fe42eb4994a368e26450404b343b8170b",
+    "role": "lineart"
+  },
+  "look": "Photorealistic cool blue sea, light gray rocks, overcast diffuse daylight; no visible ink outlines."
+}

@@ -1,0 +1,134 @@
+{
+  "version": "0.6",
+  "state": {
+    "path": "generate",
+    "medium": "photo",
+    "protected": [
+      "geometry",
+      "identity",
+      "material",
+      "intrinsic_color",
+      "medium"
+    ],
+    "changes": [],
+    "references": [],
+    "output": {
+      "input_space": "unknown",
+      "work_space": "unknown",
+      "target": "SDR display image",
+      "transform": "none"
+    },
+    "capabilities": {
+      "text": true,
+      "edit": false,
+      "reference": false,
+      "mask": false,
+      "grade": false,
+      "color_management": false,
+      "video": false,
+      "structure": false
+    },
+    "task_id": "dual-skin-mixed-v086",
+    "mode": "human",
+    "scene": "Two adult musicians, a dark-skinned Black woman on the left playing violin and a light-skinned East Asian man on the right playing cello. No stage fog.",
+    "intent": "Separate cool left and warm right illumination while preserving individual pigmentation and natural local values.",
+    "focus": "Separate cool left and warm right illumination while preserving individual pigmentation and natural local values.",
+    "style": "Natural stage photograph, no global two-color wash",
+    "lights": [
+      {
+        "id": "blue",
+        "kind": "direct",
+        "position": "stage left",
+        "quality": "broad directional",
+        "strength": "dominant on left performer",
+        "color": "cool blue",
+        "evidence": "designed"
+      },
+      {
+        "id": "amber",
+        "kind": "direct",
+        "position": "stage right",
+        "quality": "broad directional",
+        "strength": "dominant on right performer",
+        "color": "warm amber",
+        "evidence": "designed"
+      }
+    ],
+    "regions": [
+      {
+        "id": "left",
+        "semantic": "left performer facial skin",
+        "spatial": "left",
+        "band": "all",
+        "sources": [
+          "blue",
+          "amber"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "individual deep skin with selective glints",
+        "value": "retain dark skin depth and midtone detail",
+        "color": "individual intrinsic pigmentation",
+        "transition": "preserve existing geometric boundaries",
+        "anchor": "left performer facial skin",
+        "evidence": "designed",
+        "material_id": "material.identity.skin"
+      },
+      {
+        "id": "right",
+        "semantic": "right performer facial skin",
+        "spatial": "right",
+        "band": "all",
+        "sources": [
+          "blue",
+          "amber"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "individual lighter skin with restrained glints",
+        "value": "retain existing light skin hierarchy",
+        "color": "individual intrinsic pigmentation",
+        "transition": "preserve existing geometric boundaries",
+        "anchor": "right performer facial skin",
+        "evidence": "designed",
+        "material_id": "material.identity.skin"
+      }
+    ],
+    "appearance": {
+      "adaptation": "as designed for this synthetic scene",
+      "surround": "actual specified background",
+      "density": "preserve local value and color separation",
+      "look": "Natural stage photograph, no global two-color wash"
+    }
+  },
+  "transfer": null,
+  "relations": [
+    {
+      "id": "base_field",
+      "axis": "light",
+      "scale": "meso",
+      "regions": [
+        "left",
+        "right"
+      ],
+      "sources": [
+        "blue",
+        "amber"
+      ],
+      "reference_relations": [],
+      "intent": "design",
+      "dimensions": [
+        "light_field"
+      ],
+      "instruction": "Maintain two local receiving fields and their crossover; preserve the performers, instruments, pose and intrinsic pigmentation.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    }
+  ],
+  "anchors": [],
+  "guide": null
+}

@@ -1,0 +1,41 @@
+{
+  "version": "0.8.7",
+  "task_id": "cel-value-character-v086",
+  "color_policy": "inherit",
+  "bindings": [
+    {
+      "entry": "appearance.relation.cel-value",
+      "regions": [
+        "face",
+        "coat"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "required",
+      "reason": "Explicit current target and reviewed conditions."
+    },
+    {
+      "entry": "material.identity.skin",
+      "regions": [
+        "face"
+      ],
+      "sources": [
+        "key"
+      ],
+      "dimensions": [
+        "value"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "preferred",
+      "reason": "Explicit current target and reviewed conditions."
+    }
+  ],
+  "facts": [],
+  "reference_evidence": [],
+  "effect_authorizations": []
+}

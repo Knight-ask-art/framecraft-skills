@@ -1,0 +1,13 @@
+interface:
+  display_name: 写实摄影 v2.0
+  short_description: 按拍摄目的、参考分工与实际输入生成并修复自然可信的照片
+  default_prompt: $realistic-photography 请按当前题材与拍摄条件生成或编辑照片，保留指定参考的用途和不可改项。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

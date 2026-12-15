@@ -1,0 +1,23 @@
+{
+  "protocol": "light-color-handoff-record/2.0",
+  "kind": "capability",
+  "handoff_id": "sha256:8e96798c3a72102e05d2ad7fb54225492d2a2f52ba8a4d59c80f035ccbe81296",
+  "compiler_id": "example-independent-model-skill",
+  "interface": "synthetic test interface",
+  "model": "synthetic model",
+  "model_version": null,
+  "capabilities": {
+    "text": true,
+    "image_reference": false,
+    "edit_source": false,
+    "multiple_references": false,
+    "mask": false,
+    "regional_guidance": false,
+    "reference_roles_native": false,
+    "exact_color_values": false,
+    "exact_locality": false
+  },
+  "trace": "full",
+  "basis": "Test fixture only; not a provider.",
+  "record_id": "sha256:192fa309c65d4eb9aabae8ee49c2b7d700c5873bcbdcd834cbb8b5dadfba112f"
+}

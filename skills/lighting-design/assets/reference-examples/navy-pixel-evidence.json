@@ -1,0 +1,700 @@
+{
+  "status": "pixel_evidence_only",
+  "sha256": "6b7d514ec797e52a139c1598b2175d31566017400cbe1bd26220f9c278b7bf1d",
+  "image": {
+    "source_mode": "RGB",
+    "profile_status": "assumed_srgb",
+    "embedded_profile_description": null,
+    "size": [
+      880,
+      1100
+    ]
+  },
+  "opaque_pixels": 968000,
+  "excluded_nonopaque_pixels": 0,
+  "sampling": "deterministic raster-order stratified sample per region; no blending",
+  "max_samples": 200000,
+  "global": {
+    "status": "measured",
+    "sample_count": 200000,
+    "relative_linear_srgb_Y": {
+      "p5": 0.00113,
+      "p25": 0.00205,
+      "p50": 0.00363,
+      "p75": 0.01327,
+      "p95": 0.11799
+    },
+    "oklab_L": {
+      "p5": 0.10389,
+      "p25": 0.1273,
+      "p50": 0.15386,
+      "p75": 0.23676,
+      "p95": 0.49156
+    },
+    "oklab_chroma": {
+      "p5": 0.01009,
+      "p25": 0.02402,
+      "p50": 0.03051,
+      "p75": 0.03736,
+      "p95": 0.05338
+    },
+    "near_neutral_fraction": 0.27746,
+    "any_channel_at_255_fraction": 0.0,
+    "all_channels_at_0_fraction": 1e-05,
+    "bands": [
+      {
+        "L_range": [
+          0,
+          0.2
+        ],
+        "fraction": 0.69127,
+        "chroma_median": 0.02983,
+        "near_neutral_fraction_within_band": 0.26428,
+        "hue_bins_30deg_fraction_of_colored": [
+          9e-05,
+          6e-05,
+          1e-05,
+          0.0,
+          0.0,
+          0.0,
+          1e-05,
+          0.04198,
+          0.9573,
+          0.00055,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "L_range": [
+          0.2,
+          0.4
+        ],
+        "fraction": 0.20008,
+        "chroma_median": 0.03675,
+        "near_neutral_fraction_within_band": 0.37223,
+        "hue_bins_30deg_fraction_of_colored": [
+          0.01377,
+          0.03025,
+          0.00143,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.00641,
+          0.94781,
+          0.0002,
+          0.0,
+          0.00012
+        ]
+      },
+      {
+        "L_range": [
+          0.4,
+          0.6
+        ],
+        "fraction": 0.07643,
+        "chroma_median": 0.03853,
+        "near_neutral_fraction_within_band": 0.20255,
+        "hue_bins_30deg_fraction_of_colored": [
+          0.07376,
+          0.15859,
+          0.03109,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.00025,
+          0.72713,
+          0.00919,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "L_range": [
+          0.6,
+          0.8
+        ],
+        "fraction": 0.02746,
+        "chroma_median": 0.04567,
+        "near_neutral_fraction_within_band": 0.16548,
+        "hue_bins_30deg_fraction_of_colored": [
+          0.00698,
+          0.20855,
+          0.09577,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.68499,
+          0.00371,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "L_range": [
+          0.8,
+          1
+        ],
+        "fraction": 0.00477,
+        "chroma_median": 0.03829,
+        "near_neutral_fraction_within_band": 0.05666,
+        "hue_bins_30deg_fraction_of_colored": [
+          0.00111,
+          0.13237,
+          0.22136,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.64516,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "eligible_pixels": 968000
+  },
+  "regions": {
+    "lit_cheek": {
+      "status": "measured",
+      "sample_count": 2448,
+      "relative_linear_srgb_Y": {
+        "p5": 0.0093,
+        "p25": 0.03011,
+        "p50": 0.04827,
+        "p75": 0.08284,
+        "p95": 0.1729
+      },
+      "oklab_L": {
+        "p5": 0.21365,
+        "p25": 0.31659,
+        "p50": 0.36941,
+        "p75": 0.43907,
+        "p95": 0.56223
+      },
+      "oklab_chroma": {
+        "p5": 0.01993,
+        "p25": 0.02764,
+        "p50": 0.03428,
+        "p75": 0.04729,
+        "p95": 0.0699
+      },
+      "near_neutral_fraction": 0.1585,
+      "any_channel_at_255_fraction": 0.0,
+      "all_channels_at_0_fraction": 0.00041,
+      "bands": [
+        {
+          "L_range": [
+            0,
+            0.2
+          ],
+          "fraction": 0.04248,
+          "chroma_median": 0.01946,
+          "near_neutral_fraction_within_band": 0.59615,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.80952,
+            0.11905,
+            0.0,
+            0.0,
+            0.02381,
+            0.0,
+            0.0,
+            0.0,
+            0.04762,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "L_range": [
+            0.2,
+            0.4
+          ],
+          "fraction": 0.57639,
+          "chroma_median": 0.0375,
+          "near_neutral_fraction_within_band": 0.10985,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.69904,
+            0.30096,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "L_range": [
+            0.4,
+            0.6
+          ],
+          "fraction": 0.34845,
+          "chroma_median": 0.03227,
+          "near_neutral_fraction_within_band": 0.19461,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.58079,
+            0.41776,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.00146
+          ]
+        },
+        {
+          "L_range": [
+            0.6,
+            0.8
+          ],
+          "fraction": 0.03023,
+          "chroma_median": 0.03755,
+          "near_neutral_fraction_within_band": 0.05405,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.27143,
+            0.7,
+            0.01429,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.01429
+          ]
+        },
+        {
+          "L_range": [
+            0.8,
+            1
+          ],
+          "fraction": 0.00245,
+          "chroma_median": 0.03214,
+          "near_neutral_fraction_within_band": 0.16667,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.4,
+            0.6,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "eligible_pixels": 2448,
+      "selection": {
+        "method": "user_or_reviewer_box",
+        "box": [
+          0.595,
+          0.25,
+          0.632,
+          0.315
+        ]
+      }
+    },
+    "navy_lapel": {
+      "status": "measured",
+      "sample_count": 5940,
+      "relative_linear_srgb_Y": {
+        "p5": 0.00221,
+        "p25": 0.00311,
+        "p50": 0.00449,
+        "p75": 0.00826,
+        "p95": 0.03869
+      },
+      "oklab_L": {
+        "p5": 0.12966,
+        "p25": 0.14667,
+        "p50": 0.16534,
+        "p75": 0.20285,
+        "p95": 0.33853
+      },
+      "oklab_chroma": {
+        "p5": 0.02947,
+        "p25": 0.03449,
+        "p50": 0.04169,
+        "p75": 0.04878,
+        "p95": 0.05606
+      },
+      "near_neutral_fraction": 0.00438,
+      "any_channel_at_255_fraction": 0.0,
+      "all_channels_at_0_fraction": 0.0,
+      "bands": [
+        {
+          "L_range": [
+            0,
+            0.2
+          ],
+          "fraction": 0.73519,
+          "chroma_median": 0.03833,
+          "near_neutral_fraction_within_band": 0.00595,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.01244,
+            0.98733,
+            0.00023,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "L_range": [
+            0.2,
+            0.4
+          ],
+          "fraction": 0.25017,
+          "chroma_median": 0.05138,
+          "near_neutral_fraction_within_band": 0.0,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.99933,
+            0.00067,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "L_range": [
+            0.4,
+            0.6
+          ],
+          "fraction": 0.01465,
+          "chroma_median": 0.0441,
+          "near_neutral_fraction_within_band": 0.0,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.98851,
+            0.01149,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "L_range": [
+            0.6,
+            0.8
+          ],
+          "fraction": 0.0,
+          "chroma_median": null,
+          "near_neutral_fraction_within_band": null,
+          "hue_bins_30deg_fraction_of_colored": null
+        },
+        {
+          "L_range": [
+            0.8,
+            1
+          ],
+          "fraction": 0.0,
+          "chroma_median": null,
+          "near_neutral_fraction_within_band": null,
+          "hue_bins_30deg_fraction_of_colored": null
+        }
+      ],
+      "eligible_pixels": 5940,
+      "selection": {
+        "method": "user_or_reviewer_box",
+        "box": [
+          0.57,
+          0.47,
+          0.63,
+          0.57
+        ]
+      }
+    },
+    "dark_coat": {
+      "status": "measured",
+      "sample_count": 10780,
+      "relative_linear_srgb_Y": {
+        "p5": 0.00083,
+        "p25": 0.00113,
+        "p50": 0.00252,
+        "p75": 0.00361,
+        "p95": 0.00517
+      },
+      "oklab_L": {
+        "p5": 0.09346,
+        "p25": 0.10389,
+        "p50": 0.13576,
+        "p75": 0.15386,
+        "p95": 0.17315
+      },
+      "oklab_chroma": {
+        "p5": 0.01898,
+        "p25": 0.02318,
+        "p50": 0.03226,
+        "p75": 0.03989,
+        "p95": 0.04613
+      },
+      "near_neutral_fraction": 0.33599,
+      "any_channel_at_255_fraction": 0.0,
+      "all_channels_at_0_fraction": 0.0,
+      "bands": [
+        {
+          "L_range": [
+            0,
+            0.2
+          ],
+          "fraction": 0.99824,
+          "chroma_median": 0.03226,
+          "near_neutral_fraction_within_band": 0.33659,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.01485,
+            0.98389,
+            0.00126,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "L_range": [
+            0.2,
+            0.4
+          ],
+          "fraction": 0.00176,
+          "chroma_median": 0.05328,
+          "near_neutral_fraction_within_band": 0.0,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "L_range": [
+            0.4,
+            0.6
+          ],
+          "fraction": 0.0,
+          "chroma_median": null,
+          "near_neutral_fraction_within_band": null,
+          "hue_bins_30deg_fraction_of_colored": null
+        },
+        {
+          "L_range": [
+            0.6,
+            0.8
+          ],
+          "fraction": 0.0,
+          "chroma_median": null,
+          "near_neutral_fraction_within_band": null,
+          "hue_bins_30deg_fraction_of_colored": null
+        },
+        {
+          "L_range": [
+            0.8,
+            1
+          ],
+          "fraction": 0.0,
+          "chroma_median": null,
+          "near_neutral_fraction_within_band": null,
+          "hue_bins_30deg_fraction_of_colored": null
+        }
+      ],
+      "eligible_pixels": 10780,
+      "selection": {
+        "method": "user_or_reviewer_box",
+        "box": [
+          0.23,
+          0.66,
+          0.34,
+          0.76
+        ]
+      }
+    },
+    "cool_window": {
+      "status": "measured",
+      "sample_count": 12727,
+      "relative_linear_srgb_Y": {
+        "p5": 0.02884,
+        "p25": 0.03573,
+        "p50": 0.05015,
+        "p75": 0.06801,
+        "p95": 0.09352
+      },
+      "oklab_L": {
+        "p5": 0.30604,
+        "p25": 0.32871,
+        "p50": 0.36813,
+        "p75": 0.4072,
+        "p95": 0.45259
+      },
+      "oklab_chroma": {
+        "p5": 0.04483,
+        "p25": 0.04984,
+        "p50": 0.05259,
+        "p75": 0.05677,
+        "p95": 0.06215
+      },
+      "near_neutral_fraction": 0.0,
+      "any_channel_at_255_fraction": 0.0,
+      "all_channels_at_0_fraction": 0.0,
+      "bands": [
+        {
+          "L_range": [
+            0,
+            0.2
+          ],
+          "fraction": 0.0,
+          "chroma_median": null,
+          "near_neutral_fraction_within_band": null,
+          "hue_bins_30deg_fraction_of_colored": null
+        },
+        {
+          "L_range": [
+            0.2,
+            0.4
+          ],
+          "fraction": 0.70189,
+          "chroma_median": 0.05226,
+          "near_neutral_fraction_within_band": 0.0,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "L_range": [
+            0.4,
+            0.6
+          ],
+          "fraction": 0.29803,
+          "chroma_median": 0.05575,
+          "near_neutral_fraction_within_band": 0.0,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.00026,
+            0.99974,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "L_range": [
+            0.6,
+            0.8
+          ],
+          "fraction": 8e-05,
+          "chroma_median": 0.03696,
+          "near_neutral_fraction_within_band": 0.0,
+          "hue_bins_30deg_fraction_of_colored": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "L_range": [
+            0.8,
+            1
+          ],
+          "fraction": 0.0,
+          "chroma_median": null,
+          "near_neutral_fraction_within_band": null,
+          "hue_bins_30deg_fraction_of_colored": null
+        }
+      ],
+      "eligible_pixels": 12727,
+      "selection": {
+        "method": "user_or_reviewer_box",
+        "box": [
+          0.86,
+          0.18,
+          0.96,
+          0.31
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "Display-referred relative sRGB/OKLab, not scene radiance, EV, Kelvin or absolute HDR.",
+    "No semantic detection or separation of illumination, albedo and grading.",
+    "Box/mask labels come from reviewer, not automatic recognition.",
+    "Endpoint channel fractions do not prove clipping in camera. Hue bins ignore near-neutral chroma <0.025."
+  ]
+}

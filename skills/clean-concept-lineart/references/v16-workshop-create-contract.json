@@ -1,0 +1,26 @@
+{
+  "case": "workshop-env02",
+  "mode": "create",
+  "scene": "Unoccupied modern mechanical workshop interior",
+  "camera": "Eye-level rectilinear interior view with a central aisle",
+  "aspect": [
+    3,
+    2
+  ],
+  "landmarks": [
+    "Left workbench with vise",
+    "Central open aisle",
+    "Rear stair and supported mezzanine",
+    "Right lathe and large windows"
+  ],
+  "geometry": [
+    "Stair leads to upper level",
+    "Steel columns carry roof beams and mezzanine",
+    "Lathe and workbench rest on floor",
+    "Conduits connect along the structure"
+  ],
+  "exclude": [
+    "Traditional town architecture",
+    "Outdoor scenery"
+  ]
+}

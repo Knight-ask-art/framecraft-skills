@@ -1,0 +1,30 @@
+[
+  {
+    "file": "assets/rc6/sea-arch-attempt-a.png",
+    "sha256": "a77e39a3c8db759063c2ed655443af34e2bbb28992926b82cd0e13777da8e5ab",
+    "width": 1536,
+    "height": 1024,
+    "aspect_ratio": 1.5,
+    "transparent_pixels_pct": 0.0,
+    "near_white_luma_250_255_pct": 72.5768,
+    "near_black_luma_0_48_pct": 1.881,
+    "intermediate_luma_49_249_pct": 25.5423,
+    "channel_spread_over_12_pct": 0.0032,
+    "dark_core_5px_pct": 0.0,
+    "interpretation": "Descriptive pixel statistics only. Intermediate pixels can be antialiasing; dark cores can be intentional strokes. No metric proves scene match, absence of figures, realistic geometry, lighting neutrality or production readiness. Inspect visually."
+  },
+  {
+    "file": "rejected-scene-drift.png",
+    "sha256": "d668b4422a46c7fef735b88e30d32cdece4dbc5c24218e5adc50b7b79b714a47",
+    "width": 1536,
+    "height": 1024,
+    "aspect_ratio": 1.5,
+    "transparent_pixels_pct": 0.0,
+    "near_white_luma_250_255_pct": 44.2076,
+    "near_black_luma_0_48_pct": 6.8401,
+    "intermediate_luma_49_249_pct": 48.9522,
+    "channel_spread_over_12_pct": 0.0063,
+    "dark_core_5px_pct": 0.0006,
+    "interpretation": "Descriptive pixel statistics only. Intermediate pixels can be antialiasing; dark cores can be intentional strokes. No metric proves scene match, absence of figures, realistic geometry, lighting neutrality or production readiness. Inspect visually."
+  }
+]

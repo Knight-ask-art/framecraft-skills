@@ -1,0 +1,17 @@
+{
+  "proposal_sha256": "3675fd7fabb5c9ba05376c652538f7a0b6805567e424ec999120126e7722bb40",
+  "approved_ids": [
+    "kb-12483e7a35908b925f7287c9c15b",
+    "kb-1b68bf681a88f392496481d2f78d",
+    "kb-3357e848272f374918ad737ab228",
+    "kb-3b419bbf8e756f6553ed9d745213",
+    "kb-430a8098332e740517838ff9fe12",
+    "kb-49921a7f2075ea9787257e69e68a",
+    "kb-59fb3b4a1d1c12fd7f624345b4a6",
+    "kb-66ee4f5b2abc7e7642b8b39cae08",
+    "kb-81a18c6a4a22f000b5283a61f8da",
+    "kb-a3aa5b4c4e6921a9049661400b5c",
+    "kb-c5a8f95728bfe7ee214778e94db9"
+  ],
+  "semantic_review": "reviewed_against_current_user_host_and_graph"
+}

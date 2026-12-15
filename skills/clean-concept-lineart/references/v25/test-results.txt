@@ -1,0 +1,30 @@
+test_actor_failure_veto (__main__.Gate.test_actor_failure_veto) ... ok
+test_actor_original_veto (__main__.Gate.test_actor_original_veto) ... ok
+test_character_mode (__main__.Gate.test_character_mode) ... ok
+test_conversion_requires_binding (__main__.Gate.test_conversion_requires_binding) ... ok
+test_crop_coverage (__main__.Gate.test_crop_coverage) ... ok
+test_init_promote (__main__.Gate.test_init_promote) ... ok
+test_locked_contract (__main__.Gate.test_locked_contract) ... ok
+test_malformed_review (__main__.Gate.test_malformed_review) ... ok
+test_missing_actor (__main__.Gate.test_missing_actor) ... ok
+test_no_improvement (__main__.Gate.test_no_improvement) ... ok
+test_no_legacy_environment_gate (__main__.Gate.test_no_legacy_environment_gate) ... ok
+test_original_snapshot_tamper (__main__.Gate.test_original_snapshot_tamper) ... ok
+test_rejection_across_case (__main__.Gate.test_rejection_across_case) ... ok
+test_relation_unknown_actor (__main__.Gate.test_relation_unknown_actor) ... ok
+test_relationship_best_veto (__main__.Gate.test_relationship_best_veto) ... ok
+test_unchanged (__main__.Gate.test_unchanged) ... ok
+test_wrong_base (__main__.Gate.test_wrong_base) ... ok
+test_catalog (__main__.Routing.test_catalog) ... ok
+test_character_isolated (__main__.Routing.test_character_isolated) ... ok
+test_chinese_tags (__main__.Routing.test_chinese_tags) ... ok
+test_environment_isolated (__main__.Routing.test_environment_isolated) ... ok
+test_fantasy_analog (__main__.Routing.test_fantasy_analog) ... ok
+test_rejected_watermill (__main__.Routing.test_rejected_watermill) ... ok
+test_scene_layers (__main__.Routing.test_scene_layers) ... ok
+test_wrong_mode_setting (__main__.Routing.test_wrong_mode_setting) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 4.273s
+
+OK

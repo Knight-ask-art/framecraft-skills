@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sunburst Image Guard"
+  short_description: "Sunburst native image safeguards, QA and execution lab"
+  default_prompt: "Use Sunburst Image Guard to preserve my image intent and prevent relevant generation or editing errors. Use native creation only and verify actual output."

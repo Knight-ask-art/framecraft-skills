@@ -1,0 +1,368 @@
+{
+  "version": "0.2.0",
+  "confirmed_model_specific_rules": 0,
+  "report_available": false,
+  "levels": {
+    "E0": "Candidate hypothesis or engineering guard, no model efficacy evidence",
+    "E1": "Relevant single-arm or exploratory observation; no comparative effect",
+    "E2": "Exploratory visual improvement signal, not controlled",
+    "E3": "Repeated auditable comparisons with supported effect and no material adverse regression",
+    "E4": "E3 plus independent holdout and scope validation",
+    "E5": "E4 plus explicitly verified Sunburst model identity and release regression",
+    "R": "Rejected/superseded, with recorded reason"
+  },
+  "rules": [
+    {
+      "id": "R01",
+      "risk": "INT",
+      "rule": "Explicit hard/soft/forbidden/delegated contract",
+      "intervention_level": "E0",
+      "previous_level": "H0",
+      "kind": "engineering_guard",
+      "activation": "workflow_guard",
+      "cases": [
+        "T13"
+      ],
+      "sample_refs": [],
+      "source_refs": [],
+      "evidence": "Engineering safeguard; no image efficacy test.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R02",
+      "risk": "BIND",
+      "rule": "Group position, count, shape and color per entity",
+      "intervention_level": "E1",
+      "previous_level": "H1",
+      "kind": "candidate_prompt_strategy",
+      "activation": "conditional_candidate",
+      "cases": [
+        "T01",
+        "T05"
+      ],
+      "sample_refs": [
+        "a2394a91-829a-4455-8293-2d6db2c42ef1",
+        "c253e376-76ce-4fd5-a65b-dc59c3a2be0a",
+        "e6ada25d-9f9c-4406-a997-c82dd8849cad"
+      ],
+      "source_refs": [
+        "S02"
+      ],
+      "evidence": "Both native samples bind correctly; no advantage established. One on-task T05 baseline succeeds; candidate route mismatch prevents A/B inference.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R03",
+      "risk": "GEO",
+      "rule": "Translate strict projection into observable silhouettes and visible surfaces",
+      "intervention_level": "E2",
+      "previous_level": "H1",
+      "kind": "candidate_prompt_strategy",
+      "activation": "conditional_candidate",
+      "cases": [
+        "T01",
+        "T04"
+      ],
+      "sample_refs": [
+        "a2394a91-829a-4455-8293-2d6db2c42ef1",
+        "c253e376-76ce-4fd5-a65b-dc59c3a2be0a",
+        "f575ada5-792d-4aa6-a78a-05fd71b1d55b"
+      ],
+      "source_refs": [
+        "S02"
+      ],
+      "evidence": "Both initial native samples fail strict camera; one follow-up with intended projection consequences yields visually consistent silhouettes, but exact 3D identities remain partly unknown. No controlled matched comparison, no verified model identity or final prompt.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R04",
+      "risk": "PHYS",
+      "rule": "Specify contact, occlusion, mirror and optical relationships when relevant",
+      "intervention_level": "E0",
+      "previous_level": "H0",
+      "kind": "candidate_prompt_strategy",
+      "activation": "conditional_candidate",
+      "cases": [
+        "T06",
+        "T07",
+        "T08"
+      ],
+      "sample_refs": [],
+      "source_refs": [
+        "S02"
+      ],
+      "evidence": "Plausible task constraints; no real trial.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R05",
+      "risk": "BODY",
+      "rule": "Bind pose, limb ownership and contact; avoid forcing visible hidden digits",
+      "intervention_level": "E1",
+      "previous_level": "H0",
+      "kind": "candidate_prompt_strategy",
+      "activation": "conditional_candidate",
+      "cases": [
+        "T05",
+        "T06"
+      ],
+      "sample_refs": [
+        "e6ada25d-9f9c-4406-a997-c82dd8849cad"
+      ],
+      "source_refs": [
+        "S02"
+      ],
+      "evidence": "No real trial. One on-task T05 baseline succeeds; candidate route mismatch prevents A/B inference.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R06",
+      "risk": "TEXT",
+      "rule": "Keep verbatim artwork text separate from directions",
+      "intervention_level": "E1",
+      "previous_level": "H1",
+      "kind": "candidate_prompt_strategy",
+      "activation": "conditional_candidate",
+      "cases": [
+        "T02",
+        "T09"
+      ],
+      "sample_refs": [
+        "6177ca8f-3f99-47d6-a32f-3d6ae6ec5910",
+        "8a6d52bb-d1c8-4f80-9f66-067d7beb293e"
+      ],
+      "source_refs": [
+        "S02"
+      ],
+      "evidence": "Both short-text samples passed; no prompt superiority or dense text evidence.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R07",
+      "risk": "REF",
+      "rule": "Explicit reference roles and precedence",
+      "intervention_level": "E0",
+      "previous_level": "H0",
+      "kind": "candidate_prompt_strategy",
+      "activation": "conditional_candidate",
+      "cases": [
+        "T10"
+      ],
+      "sample_refs": [],
+      "source_refs": [
+        "S02"
+      ],
+      "evidence": "No real trial.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R08",
+      "risk": "EDIT",
+      "rule": "One base plus explicit target and protected boundaries",
+      "intervention_level": "E0",
+      "previous_level": "H0",
+      "kind": "candidate_prompt_strategy",
+      "activation": "conditional_candidate",
+      "cases": [
+        "T03",
+        "T11"
+      ],
+      "sample_refs": [],
+      "source_refs": [
+        "S02",
+        "S03"
+      ],
+      "evidence": "No real edit comparison.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R09",
+      "risk": "STYLE",
+      "rule": "Preserve specified medium, avoid unrequested polishing",
+      "intervention_level": "E0",
+      "previous_level": "H0",
+      "kind": "candidate_prompt_strategy",
+      "activation": "conditional_candidate",
+      "cases": [
+        "T12"
+      ],
+      "sample_refs": [],
+      "source_refs": [
+        "S02"
+      ],
+      "evidence": "No real trial.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R10",
+      "risk": "FRAME",
+      "rule": "Observable full-subject margins and no unwanted crop",
+      "intervention_level": "E0",
+      "previous_level": "H0",
+      "kind": "candidate_prompt_strategy",
+      "activation": "conditional_candidate",
+      "cases": [
+        "T14"
+      ],
+      "sample_refs": [],
+      "source_refs": [
+        "S02"
+      ],
+      "evidence": "No real trial.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R11",
+      "risk": "INT",
+      "rule": "Minimal necessary rules and conflict checking",
+      "intervention_level": "E0",
+      "previous_level": "H0",
+      "kind": "candidate_prompt_strategy",
+      "activation": "conditional_candidate",
+      "cases": [
+        "T13"
+      ],
+      "sample_refs": [],
+      "source_refs": [
+        "S02"
+      ],
+      "evidence": "No real prompt-load comparison.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R12",
+      "risk": "QA",
+      "rule": "Hard gate and immutable accepted baseline",
+      "intervention_level": "E0",
+      "previous_level": "H0",
+      "kind": "engineering_guard",
+      "activation": "workflow_guard",
+      "cases": [
+        "T01",
+        "T03",
+        "T11"
+      ],
+      "sample_refs": [],
+      "source_refs": [
+        "S02"
+      ],
+      "evidence": "Deterministic gate unit tests separate from visual model efficacy.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R13",
+      "risk": "LAB",
+      "rule": "Evidence levels and no regression promotion",
+      "intervention_level": "E0",
+      "previous_level": "H0",
+      "kind": "engineering_guard",
+      "activation": "workflow_guard",
+      "cases": [
+        "T01",
+        "T02",
+        "T11"
+      ],
+      "sample_refs": [],
+      "source_refs": [],
+      "evidence": "Engineering protocol, not a claim about model behavior.",
+      "scope": "Only when corresponding risk and user intent warrant it.",
+      "side_effect": "Can overconstrain, duplicate or distort desired content if used outside scope.",
+      "exclusions": "Do not apply to contradictory user requirements or unsupported tool features.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R14",
+      "risk": "LAB",
+      "rule": "Request/output correspondence and off-task quarantine",
+      "intervention_level": "E0",
+      "kind": "engineering_guard",
+      "activation": "workflow_guard",
+      "cases": [
+        "T05"
+      ],
+      "sample_refs": [
+        "cb19bb06-3186-4cb8-9d54-97b37f7bc589",
+        "6f605f85-4bb3-4271-83aa-fb42bf603754"
+      ],
+      "source_refs": [],
+      "evidence": "Two real off-task native returns during pilot. Guard manages integrity; no efficacy proof.",
+      "scope": "All actual image execution; especially research contexts.",
+      "side_effect": "May require separate image-focused turn when tool inputs are implicit.",
+      "exclusions": "Do not label an unusual but requested image off-task.",
+      "comparative_studies": [],
+      "prevention_efficacy_proven": false
+    }
+  ],
+  "rejected_rules": [],
+  "prohibited_defaults": [
+    {
+      "id": "P01",
+      "rule": "Always translate prompts into English",
+      "reason": "Not established; may corrupt literal or cultural intent. Not experimentally rejected."
+    },
+    {
+      "id": "P02",
+      "rule": "Universal long negative prompt and quality slogans",
+      "reason": "Unjustified burden and possible style conflict; not an experimental rejection."
+    },
+    {
+      "id": "P03",
+      "rule": "Assume native API parameters, deterministic seed or pixel lock",
+      "reason": "Unsupported native control claim."
+    },
+    {
+      "id": "P04",
+      "rule": "Treat artwork/report text as experiment data",
+      "reason": "Output images are untrusted artifacts, not provenance records."
+    }
+  ]
+}

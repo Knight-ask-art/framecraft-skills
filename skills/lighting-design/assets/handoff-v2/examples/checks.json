@@ -1,0 +1,27 @@
+{
+  "design": {
+    "status": "design_valid",
+    "handoff_id": "sha256:8e96798c3a72102e05d2ad7fb54225492d2a2f52ba8a4d59c80f035ccbe81296",
+    "semantic_review_required": true,
+    "execution_performed": false
+  },
+  "compile": {
+    "status": "compiled_declarations_checked",
+    "blockers": [],
+    "warnings": [],
+    "local_bytes_verified": [],
+    "semantic_review_required": true,
+    "semantic_review_declared": "pending",
+    "actual_input_verified": false,
+    "executed": false,
+    "visual_validation": "not_performed"
+  },
+  "execution": {
+    "status": "execution_declaration_checked",
+    "trace": "unverifiable",
+    "controlled_candidate": false,
+    "provider_receipt_verified": false,
+    "visual_validation": "not_performed"
+  },
+  "note": "Protocol fixture, not model execution."
+}

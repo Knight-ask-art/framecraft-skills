@@ -1,0 +1,290 @@
+{
+  "protocol": "light-color-handoff/2.0",
+  "task": {
+    "id": "directional-fog-v086",
+    "operation": "generate",
+    "logical_path": "generate",
+    "mode": "environment",
+    "medium": "photo",
+    "design_revision": "sha256:a73355e3d9ce2f6f80354d0119bb18fcb3da3c63ba40366f356237ba1f146e87",
+    "context": [
+      {
+        "id": "ctx:scene",
+        "owner": "user",
+        "text": "Empty stone corridor with sparse fog in the middle distance and one directional daylight shaft from a high slit. No people."
+      },
+      {
+        "id": "ctx:medium_focus",
+        "owner": "user",
+        "text": "photo; Natural architectural photograph, no white veil. Focus: A localized visible shaft only along the fog path; stone edges remain legible."
+      }
+    ],
+    "primary": null,
+    "guide_status": "not_requested",
+    "scene_only": true
+  },
+  "scope": {
+    "owner": "lighting-design",
+    "protected": [
+      {
+        "target": "geometry",
+        "strength": "required"
+      },
+      {
+        "target": "material",
+        "strength": "required"
+      },
+      {
+        "target": "intrinsic_color",
+        "strength": "required"
+      },
+      {
+        "target": "medium",
+        "strength": "required"
+      }
+    ],
+    "allowed_changes": []
+  },
+  "relations": [
+    {
+      "id": "lc:appearance:intent",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "A localized visible shaft only along the fog path; stone edges remain legible.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:base_field",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current graph relation; reference mappings and approved catalog provenance stay in the local audit."
+      },
+      "targets": [
+        "air",
+        "stone"
+      ],
+      "sources": [
+        "slit"
+      ],
+      "dimensions": [
+        "light_field"
+      ],
+      "fallback_text": "Retain the single directional source, near stone structure and local fog path.",
+      "review": "Inspect actual target region and adjacent area.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-9b00105db62b397465f6b463422e",
+      "kind": "medium",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "medium.relation.fog",
+          "pbrt-transmittance",
+          "design"
+        ]
+      },
+      "targets": [
+        "air"
+      ],
+      "sources": [
+        "slit"
+      ],
+      "dimensions": [
+        "light_field"
+      ],
+      "fallback_text": "For scattering air along the shaft only from slit: Let contrast and transmission change with declared distance/density; preserve actual near-field structure and fog boundaries. On scattering air along the shaft, keep the medium distribution localized.",
+      "review": "Inspect scattering air along the shaft and its neighbors: Let contrast and transmission change with declared distance/density; preserve actual near-field structure and fog boundaries. Avoid: No opaque uniform white screen or wet surfaces inferred from fog.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-d866f5a7b67c3658863480f130f0",
+      "kind": "medium",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "medium.relation.volumetric-beam",
+          "pbrt-phase",
+          "design"
+        ]
+      },
+      "targets": [
+        "air"
+      ],
+      "sources": [
+        "slit"
+      ],
+      "dimensions": [
+        "light_field"
+      ],
+      "fallback_text": "For scattering air along the shaft only from slit: Reveal only the specified source path through the overlapping scattering region; retain occlusion and density-dependent visibility.",
+      "review": "Inspect scattering air along the shaft and its neighbors: Reveal only the specified source path through the overlapping scattering region; retain occlusion and density-dependent visibility. Avoid: No beams in clean air or through opaque blockers.",
+      "requires": []
+    },
+    {
+      "id": "lc:light:slit",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "air",
+        "stone"
+      ],
+      "sources": [
+        "slit"
+      ],
+      "dimensions": [],
+      "fallback_text": "Light slit: high left opening; narrow directional; dominant along one shaft; neutral daylight; reaches scattering air along the shaft, unoccupied stone corridor",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:air",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "air"
+      ],
+      "sources": [
+        "slit"
+      ],
+      "dimensions": [],
+      "fallback_text": "scattering air along the shaft (mid-distance; receiving slit): localized illuminated suspended droplets; preserve existing geometric boundaries; depth-dependent contrast; near neutral. Keep unchanged: scattering air along the shaft.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:stone",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "stone"
+      ],
+      "sources": [
+        "slit"
+      ],
+      "dimensions": [],
+      "fallback_text": "unoccupied stone corridor (near and far boundaries; receiving slit): matte illuminated surfaces and occlusion; preserve existing geometric boundaries; near structure legible; natural gray stone. Keep unchanged: unoccupied stone corridor.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:adaptation",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Color appearance context: as designed for this synthetic scene",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:surround",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Viewing surround: actual specified background",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:density",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "preserve local value and color separation",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:look",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Natural architectural photograph, no white veil",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    }
+  ],
+  "references": [],
+  "appearance_context": {
+    "color": {
+      "encoding": "unknown",
+      "space": "unknown",
+      "precision": "descriptive"
+    }
+  },
+  "extensions": {
+    "lighting-design.causal-relations": {
+      "version": "1.0",
+      "edges": [
+        {
+          "dependent": "lc:relation:kb-d866f5a7b67c3658863480f130f0",
+          "prerequisites": [
+            "lc:relation:kb-9b00105db62b397465f6b463422e"
+          ]
+        }
+      ]
+    }
+  },
+  "handoff_id": "sha256:d1d3f8dbfea74f4d8db89ce616a2b45618bb1e4d6e1ab6fee41d7c4d8b97a90c"
+}

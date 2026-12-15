@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "date": "2026-12-14",
+  "skill": "Clean Concept Lineart V2.3 Research Preview",
+  "case": "v23-canyon-001",
+  "status": "exploratory_source_only_attempts_rejected",
+  "source": {
+    "name": "canyon-target.png",
+    "sha256": "ca3e246f75424ccebcb5be7e8b64ffa11de86f805c81b6d2c2e88db941cfd959",
+    "manifest_match": true,
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "role": "synthetic source; immutable",
+    "seen_by_assistant": true,
+    "generator_binding_verified": false
+  },
+  "tool": "built-in image generator",
+  "model_version": null,
+  "seed": null,
+  "external_paid_calls": 0,
+  "attempts": [
+    {
+      "name": "wide_detailed_black_and_white_line_art_illustrati.png",
+      "sha256": "1e206a2ed5fc5f7a6a4aad93d09a85d56ded831b3590af9df70cbcaa57cd3fe5",
+      "gen_id": "717c37cb-e699-4226-9de6-99578f3b3ece",
+      "seed": null,
+      "prompt_metadata": "",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "scene_category_hit": true,
+      "source_binding_verified": false,
+      "accepted": false,
+      "eligible_as_base": false
+    },
+    {
+      "name": "a_wide_detailed_black_and_white_line_art_ink_draw.png",
+      "sha256": "6cd631982c93fd1ba0aaba7520718dc5c44ba70e8fd3b7fc56f00ea244b89767",
+      "gen_id": "fe54ea85-7960-48d2-9c87-7901863c1d19",
+      "seed": null,
+      "prompt_metadata": "",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "scene_category_hit": true,
+      "source_binding_verified": false,
+      "accepted": false,
+      "eligible_as_base": false
+    }
+  ],
+  "review": {
+    "regions": [
+      "left rock shelf",
+      "right cliff",
+      "dry channel"
+    ],
+    "crop_comparison": "original, candidate 1, candidate 2",
+    "observations": [
+      "rock mass and fracture layout redesigned",
+      "right cliff has more regular columnar forms than source",
+      "overhangs contain dense tonal hatching",
+      "channel and foreground rocks displaced or invented",
+      "source binding not verifiable"
+    ]
+  },
+  "arms": {
+    "A1": "exploratory; scene category hit, picture rejected",
+    "A2": "independent isolated repeat not verified; second output is not a controlled A2",
+    "B": "blocked pending isolated actual two-image selection and usable baseline",
+    "C": "blocked pending actual three-image selection and usable baseline",
+    "D": "blocked pending actual four-image selection and usable baseline"
+  },
+  "historical_best_promotions": 0,
+  "rejected_reuse_allowed": false,
+  "historical_archive_changed": false,
+  "architecture_verdict": "not established"
+}

@@ -1,0 +1,13 @@
+interface:
+  display_name: Midjourney V9 创作助手
+  short_description: 核对 MJ 风格参考代码、编写提示词、分配参考图用途并复查画面
+  default_prompt: 使用 $midjourney-v9 把我的想法整理成可复制的 MJ 提示词，保留画风并检查参数和参考图用途。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

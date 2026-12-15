@@ -1,0 +1,53 @@
+{
+  "case": "canal-env01",
+  "mode": "repair",
+  "baseline_sha256": "c015309f5e1dd09593943351bfdc9209b6f8ccb1f82c4550b5515ced95a44892",
+  "candidate_sha256": "1eb71e7ea17d573e6a7dc19d94906799a162292682426d0d6c8e733fb6d5292f",
+  "contract_sha256": "7647fafb29a9b3bc082a9c9f1f21791e06739f4b95bb5ec2fe2ba9960086bc36",
+  "source_sha256": null,
+  "mask_sha256": "66f5baeac22b95d1730639700719f7f89fb9597bef04e4f25014b5290ddf1764",
+  "actual_base_sha256": "c015309f5e1dd09593943351bfdc9209b6f8ccb1f82c4550b5515ced95a44892",
+  "conditioning_verified": true,
+  "inspection_complete": true,
+  "matched_run": true,
+  "scope_status": "pass",
+  "deliverable_status": "pass",
+  "absolute_status": "provisional",
+  "source_alignment": "not-applicable",
+  "source_evidence": "Text-created baseline; candidate compared to the immutable historical best.",
+  "summary": "Promote gentle cleanup only as the provisional incumbent; unresolved bridge/other construction and generation repeatability remain.",
+  "comparisons": {
+    "scene_fidelity": {
+      "verdict": "same",
+      "evidence": "Same canal, buildings and bridge; unchanged outside the local permission mask."
+    },
+    "camera_fidelity": {
+      "verdict": "same",
+      "evidence": "Exact 1536x1024 raster and pixel-identical framing outside mask."
+    },
+    "geometry": {
+      "verdict": "same",
+      "evidence": "Column silhouettes, eave joints, and steps unchanged in native-scale comparison."
+    },
+    "occlusion": {
+      "verdict": "same",
+      "evidence": "All major overlapping structures and contacts remain in the same positions."
+    },
+    "realism": {
+      "verdict": "same",
+      "evidence": "Same spatial construction and silhouette; compare whole image plus pillar crops."
+    },
+    "line_utility": {
+      "verdict": "better",
+      "evidence": "Gentle pass reduces light, repetitive wood-grain interference; primary column boundaries, seams, and dark strokes stay intact."
+    },
+    "neutrality": {
+      "verdict": "better",
+      "evidence": "Localized pale marks are reduced; no dark strokes changed in pixel audit."
+    },
+    "detail_discipline": {
+      "verdict": "better",
+      "evidence": "Selected faint interior grain recedes without erasing the identity of the wood column."
+    }
+  }
+}

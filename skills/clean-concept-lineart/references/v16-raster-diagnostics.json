@@ -1,0 +1,58 @@
+[
+  {
+    "file": "assets/regression/workshop-env02-provisional.png",
+    "sha256": "8ac6dad4e5dd7bfa48db07a5f1ca7a9b3b19710c71e2c7083281867f22ba9001",
+    "width": 1536,
+    "height": 1024,
+    "aspect_ratio": 1.5,
+    "transparent_pixels_pct": 0.0,
+    "near_white_luma_250_255_pct": 72.3427,
+    "near_black_luma_0_48_pct": 3.9162,
+    "intermediate_luma_49_249_pct": 23.7411,
+    "channel_spread_over_12_pct": 0.0003,
+    "dark_core_5px_pct": 0.0,
+    "interpretation": "Descriptive pixel statistics only. Intermediate pixels can be antialiasing; dark cores can be intentional strokes. No metric proves scene match, absence of figures, realistic geometry, lighting neutrality or production readiness. Inspect visually."
+  },
+  {
+    "file": "a_highly_detailed_clean_professional_black_and_w.png",
+    "sha256": "041d7229647ff0cd6b365245e6bc775e079a266dc4274739f5f97aa314c7c10d",
+    "width": 1672,
+    "height": 941,
+    "aspect_ratio": 1.776833,
+    "transparent_pixels_pct": 0.0,
+    "near_white_luma_250_255_pct": 46.7562,
+    "near_black_luma_0_48_pct": 2.6765,
+    "intermediate_luma_49_249_pct": 50.5673,
+    "channel_spread_over_12_pct": 0.0011,
+    "dark_core_5px_pct": 0.0,
+    "interpretation": "Descriptive pixel statistics only. Intermediate pixels can be antialiasing; dark cores can be intentional strokes. No metric proves scene match, absence of figures, realistic geometry, lighting neutrality or production readiness. Inspect visually."
+  },
+  {
+    "file": "a_highly_detailed_clean_black_and_white_architect.png",
+    "sha256": "7fbfb61138cba6ddb434410bd71f020f1ded1ba5a3bdedc7ec4b49a948ff1628",
+    "width": 1672,
+    "height": 941,
+    "aspect_ratio": 1.776833,
+    "transparent_pixels_pct": 0.0,
+    "near_white_luma_250_255_pct": 36.0458,
+    "near_black_luma_0_48_pct": 2.1218,
+    "intermediate_luma_49_249_pct": 61.8324,
+    "channel_spread_over_12_pct": 0.0039,
+    "dark_core_5px_pct": 0.0001,
+    "interpretation": "Descriptive pixel statistics only. Intermediate pixels can be antialiasing; dark cores can be intentional strokes. No metric proves scene match, absence of figures, realistic geometry, lighting neutrality or production readiness. Inspect visually."
+  },
+  {
+    "file": "a_highly_detailed_crisp_black_and_white_architect.png",
+    "sha256": "429b91a082dd9fd3839be12cb4ac3ba78ea443b3a595d08f5863c3363fe12a24",
+    "width": 1672,
+    "height": 941,
+    "aspect_ratio": 1.776833,
+    "transparent_pixels_pct": 0.0,
+    "near_white_luma_250_255_pct": 47.6827,
+    "near_black_luma_0_48_pct": 2.2792,
+    "intermediate_luma_49_249_pct": 50.0381,
+    "channel_spread_over_12_pct": 0.0016,
+    "dark_core_5px_pct": 0.0004,
+    "interpretation": "Descriptive pixel statistics only. Intermediate pixels can be antialiasing; dark cores can be intentional strokes. No metric proves scene match, absence of figures, realistic geometry, lighting neutrality or production readiness. Inspect visually."
+  }
+]

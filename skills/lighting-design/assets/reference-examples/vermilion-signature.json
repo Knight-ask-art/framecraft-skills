@@ -1,0 +1,164 @@
+{
+  "version": "0.4",
+  "signature_id": "vermilion-relations",
+  "source_mode": "environment",
+  "source": {
+    "path": "vermilion-reference.jpg",
+    "sha256": "f4e5f4db526fae2126e578c962490a9b0598e13711af490ccb68f0a73ff7d1e1"
+  },
+  "profile": "assumed_srgb",
+  "evidence": [
+    {
+      "id": "e1",
+      "region": "red vertical supports, paving",
+      "observation": "Bright narrow warm patches and slanting shadows, with dark covered recesses.",
+      "status": "observed",
+      "confidence": "high"
+    },
+    {
+      "id": "e2",
+      "region": "gray stone and roof",
+      "observation": "Open surfaces retain cool/neutral gray-blue away from warm direct illumination.",
+      "status": "observed",
+      "confidence": "high"
+    },
+    {
+      "id": "e3",
+      "region": "red paint and curtains",
+      "observation": "Red remains distinguishable from orange light and from near-black recesses.",
+      "status": "observed",
+      "confidence": "high"
+    },
+    {
+      "id": "e4",
+      "region": "metal fittings, stone, wood",
+      "observation": "Bronze has small glints; stone broad rough shading; painted wood has directionally varying highlights.",
+      "status": "observed",
+      "confidence": "high"
+    },
+    {
+      "id": "e5",
+      "region": "upper corridor",
+      "observation": "A few warm practical fixtures visible; surrounding ceiling remains dark.",
+      "status": "observed",
+      "confidence": "high"
+    },
+    {
+      "id": "e6",
+      "region": "whole image",
+      "observation": "Warm directional sunlight and cooler open-sky fill are a plausible explanation.",
+      "status": "inferred",
+      "confidence": "medium",
+      "alternative": "Color grade and material contrasts may also contribute; exact source geometry and color temperature are unknown."
+    },
+    {
+      "id": "e7",
+      "region": "depth",
+      "observation": "Farther covered space is darker than the near sunlit accent; the courtyard itself has readable detail.",
+      "status": "observed",
+      "confidence": "high"
+    }
+  ],
+  "relations": [
+    {
+      "id": "r1",
+      "aspect": "light",
+      "relationship": "Directional warm patches oppose a broad, less intense cool-neutral ambient fill.",
+      "evidence_ids": [
+        "e1",
+        "e2",
+        "e6"
+      ],
+      "confidence": "medium",
+      "origin": "lighting",
+      "recompute": "Rebuild source direction, opening and occluders."
+    },
+    {
+      "id": "r2",
+      "aspect": "value",
+      "relationship": "Selective lit accents are brightest while sheltered areas are substantially darker but readable.",
+      "evidence_ids": [
+        "e1",
+        "e7"
+      ],
+      "confidence": "high",
+      "origin": "mixed",
+      "recompute": "Rebuild shadow shapes and the target focal hierarchy."
+    },
+    {
+      "id": "r3",
+      "aspect": "color",
+      "relationship": "Warm saturated red is a material accent; surrounding gray surfaces remain less chromatic and cooler outside the direct light.",
+      "evidence_ids": [
+        "e2",
+        "e3"
+      ],
+      "confidence": "high",
+      "origin": "mixed",
+      "recompute": "Choose authorized red material anchor; preserve target base colors."
+    },
+    {
+      "id": "r4",
+      "aspect": "material",
+      "relationship": "Rough diffuse surfaces, painted surfaces and reflective hardware respond differently.",
+      "evidence_ids": [
+        "e4"
+      ],
+      "confidence": "high",
+      "origin": "material",
+      "recompute": "Determine reflection shape from new materials and geometry."
+    },
+    {
+      "id": "r5",
+      "aspect": "transition",
+      "relationship": "Directional light makes distinct cast-shadow boundaries with local softer transition from diffuse fill.",
+      "evidence_ids": [
+        "e1"
+      ],
+      "confidence": "high",
+      "origin": "lighting",
+      "recompute": "Reconstruct projected shadows from new blockers."
+    },
+    {
+      "id": "r6",
+      "aspect": "perception",
+      "relationship": "Red remains visibly red in intermediate shadows; restrained contrast to near-neutral gray maintains density.",
+      "evidence_ids": [
+        "e2",
+        "e3"
+      ],
+      "confidence": "high",
+      "origin": "mixed",
+      "recompute": "Protect distinct material hues; set black level according to target."
+    },
+    {
+      "id": "r7",
+      "aspect": "output",
+      "relationship": "Localized highlights stay luminous without bathing every region in warm color.",
+      "evidence_ids": [
+        "e1",
+        "e2",
+        "e5"
+      ],
+      "confidence": "high",
+      "origin": "mixed",
+      "recompute": "Preserve highlight hue separation and believable rolloff."
+    }
+  ],
+  "uncertainties": [
+    "Image is generated, not a measured physical capture.",
+    "Actual lamp placement, exposure and output grade are not known.",
+    "JPEG derivative may change fine colors."
+  ],
+  "excluded_content": [
+    "戏台",
+    "红柱",
+    "灯笼",
+    "courtyard theatre",
+    "opera pavilion",
+    "red columns",
+    "ornate lanterns",
+    "lattice doors",
+    "tiled roof"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "version": "0.8.7",
+  "cases": [
+    {
+      "case": "authorized-filter-simulation",
+      "status": "design_valid",
+      "relations": 16,
+      "candidates": 2,
+      "handoff_id": "sha256:0a623c26e48adbfc2a5425745469fee1d4cd050651e358fd6d351e8e5dd2e35a",
+      "visual_validation": "not_performed"
+    },
+    {
+      "case": "cel-value-character",
+      "status": "design_valid",
+      "relations": 9,
+      "candidates": 3,
+      "handoff_id": "sha256:ad6b6be19c92c3afecffcc0f44b169399fe7dc50a46330ce50bdae2903aaa579",
+      "visual_validation": "not_performed"
+    },
+    {
+      "case": "directional-fog",
+      "status": "design_valid",
+      "relations": 11,
+      "candidates": 2,
+      "handoff_id": "sha256:d1d3f8dbfea74f4d8db89ce616a2b45618bb1e4d6e1ab6fee41d7c4d8b97a90c",
+      "visual_validation": "not_performed"
+    },
+    {
+      "case": "dual-skin-mixed",
+      "status": "design_valid",
+      "relations": 21,
+      "candidates": 11,
+      "handoff_id": "sha256:63d5667a66f9cdc358245ed056b796f64bf3547d73dae39897a88de92e8c61f8",
+      "visual_validation": "not_performed"
+    },
+    {
+      "case": "highkey-ceramic",
+      "status": "design_valid",
+      "relations": 25,
+      "candidates": 11,
+      "handoff_id": "sha256:7d2665dc358d5874200135731c9464a5542a950928eafceccdf99d88050b1d24",
+      "visual_validation": "not_performed"
+    },
+    {
+      "case": "mixed-light-wet-glass",
+      "status": "design_valid",
+      "relations": 28,
+      "candidates": 16,
+      "handoff_id": "sha256:4a90e0ae8ad1de4e893696375b05eabefe5879c15a8860f838e5a0a5913c8f46",
+      "visual_validation": "not_performed"
+    },
+    {
+      "case": "monochrome-ink",
+      "status": "design_valid",
+      "relations": 12,
+      "candidates": 4,
+      "handoff_id": "sha256:f1dac7e74cdb56eee798c044e4c28056fac9ef96c8c4d03bab64883032e51d6e",
+      "visual_validation": "not_performed"
+    },
+    {
+      "case": "thick-glass-path",
+      "status": "design_valid",
+      "relations": 12,
+      "candidates": 3,
+      "handoff_id": "sha256:faf329940b4919591bf972c2bedcd4128be6f8ac8bd6fee82e24fbccdf28a180",
+      "visual_validation": "not_performed"
+    }
+  ],
+  "visual_validation": "not_performed"
+}

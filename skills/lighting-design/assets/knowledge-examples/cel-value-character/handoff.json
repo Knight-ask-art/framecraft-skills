@@ -1,0 +1,275 @@
+{
+  "protocol": "light-color-handoff/2.0",
+  "task": {
+    "id": "cel-value-character-v086",
+    "operation": "generate",
+    "logical_path": "generate",
+    "mode": "human",
+    "medium": "illustration",
+    "design_revision": "sha256:3f20a096819d66c7e241542f81cb35ed081e88e65e3a10b9840e20d4c32d510b",
+    "context": [
+      {
+        "id": "ctx:scene",
+        "owner": "user",
+        "text": "One adult stylized animated character in a navy coat on a simple pale background. Keep the character design and linework unchanged."
+      },
+      {
+        "id": "ctx:medium_focus",
+        "owner": "user",
+        "text": "illustration; Two-dimensional cel illustration, flat fills and authored contours. Focus: Clear discrete lit/shadow value planes; keep the established coat palette."
+      }
+    ],
+    "primary": null,
+    "guide_status": "not_requested",
+    "scene_only": true
+  },
+  "scope": {
+    "owner": "lighting-design",
+    "protected": [
+      {
+        "target": "geometry",
+        "strength": "required"
+      },
+      {
+        "target": "identity",
+        "strength": "required"
+      },
+      {
+        "target": "medium",
+        "strength": "required"
+      },
+      {
+        "target": "color",
+        "strength": "required"
+      },
+      {
+        "target": "material",
+        "strength": "required"
+      }
+    ],
+    "allowed_changes": []
+  },
+  "relations": [
+    {
+      "id": "lc:appearance:intent",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Clear discrete lit/shadow value planes; keep the established coat palette.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:base_field",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current graph relation; reference mappings and approved catalog provenance stay in the local audit."
+      },
+      "targets": [
+        "face",
+        "coat"
+      ],
+      "sources": [
+        "key"
+      ],
+      "dimensions": [
+        "light_field"
+      ],
+      "fallback_text": "Use the existing illustrated lit and shadow planes from upper left, not photographic diffusion.",
+      "review": "Inspect actual target region and adjacent area.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-705aeb4447e1689a7feae10c4c77",
+      "kind": "value",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.relation.cel-value",
+          "design"
+        ]
+      },
+      "targets": [
+        "coat",
+        "face"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "For navy coat planes, character face planes only: Use the existing cel value language. Keep the existing approved mark, shape and medium language. Preserve existing color relationships; do not add color.",
+      "review": "Inspect navy coat planes, character face planes and its neighbors: Use the existing cel value language. Keep the existing approved mark, shape and medium language. Preserve existing color relationships; do not add color. Avoid: No photo gradients, skin texture or lens effects.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-97fc94b5fb1e61bd54e46c09ad9e",
+      "kind": "value",
+      "strength": "preferred",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.relation.cel-value",
+          "material.identity.skin",
+          "design",
+          "pbrt-reflection",
+          "openpbr",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "face"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "On character face planes, For the existing skin, use anatomical or organic form planes with local material-specific accents in discrete lit and shadow shapes; avoid smooth photorealistic gradients unless already approved. Preserve existing color relationships; do not add color.",
+      "review": "Check the same-region response and neighboring distinctions.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-9c19359f3cce9a969d7bc6e406fc",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "material.identity.skin",
+          "design",
+          "pbrt-reflection",
+          "openpbr",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "face"
+      ],
+      "sources": [
+        "key"
+      ],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "For character face planes only from key: For the existing skin, use anatomical or organic form planes with local material-specific accents in discrete lit and shadow shapes; avoid smooth photorealistic gradients unless already approved. Keep the existing approved mark, shape and medium language. Preserve existing color relationships; do not add color.",
+      "review": "Inspect character face planes and its neighbors: For the existing skin, use anatomical or organic form planes with local material-specific accents in discrete lit and shadow shapes; avoid smooth photorealistic gradients unless already approved. Keep the existing approved mark, shape and medium language. Preserve existing color relationships; do not add color. Avoid: Uniform glossy coating, invented pores, skin whitening.",
+      "requires": []
+    },
+    {
+      "id": "lc:light:key",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "face",
+        "coat"
+      ],
+      "sources": [
+        "key"
+      ],
+      "dimensions": [],
+      "fallback_text": "Light key: upper left; directional stylized; dominant; neutral; reaches character face planes, navy coat planes",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:face",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "face"
+      ],
+      "sources": [
+        "key"
+      ],
+      "dimensions": [],
+      "fallback_text": "character face planes (upper center; receiving key): flat authored shapes; preserve existing geometric boundaries; discrete lit and shadow values. Keep unchanged: character face planes.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:coat",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "coat"
+      ],
+      "sources": [
+        "key"
+      ],
+      "dimensions": [],
+      "fallback_text": "navy coat planes (lower center; receiving key): flat authored folds; preserve existing geometric boundaries; ordered cel values. Keep unchanged: navy coat planes.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:look",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Two-dimensional cel illustration, flat fills and authored contours",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    }
+  ],
+  "references": [],
+  "appearance_context": {
+    "color": {
+      "encoding": "unknown",
+      "space": "unknown",
+      "precision": "descriptive"
+    }
+  },
+  "extensions": {
+    "lighting-design.causal-relations": {
+      "version": "1.0",
+      "edges": [
+        {
+          "dependent": "lc:relation:kb-97fc94b5fb1e61bd54e46c09ad9e",
+          "prerequisites": [
+            "lc:relation:kb-705aeb4447e1689a7feae10c4c77",
+            "lc:relation:kb-9c19359f3cce9a969d7bc6e406fc"
+          ]
+        }
+      ]
+    }
+  },
+  "handoff_id": "sha256:ad6b6be19c92c3afecffcc0f44b169399fe7dc50a46330ce50bdae2903aaa579"
+}

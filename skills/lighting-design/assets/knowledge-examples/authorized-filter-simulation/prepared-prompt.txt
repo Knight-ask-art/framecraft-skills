@@ -1,0 +1,19 @@
+A single pale ceramic tea set and folded apricot linen on an ivory table in a bright north-facing studio. Wide horizontal still-life composition; no people.
+Clean luminous high-key pastel material rendering.
+photo; airy editorial product photograph, restrained natural softness. Focus: porcelain shapes and gentle separation from linen
+Preserve: scene geometry and objects, material and surface state, intrinsic material colors and pigmentation, medium and drawing style
+Light window: large north window camera left; broad diffuse daylight; main soft source; neutral cool-white; reaches ivory tabletop, pale ceramic tea set, folded linen
+Light bounce: ivory right wall; broad weak fill; gentle fill; near-neutral; reflected from window; reaches ivory tabletop, pale ceramic tea set, folded linen
+ivory tabletop (foreground and midground; receiving window, bounce): matte diffuse surface; smooth gentle gradients; luminous with soft contact shadows; ivory, near neutral. Keep unchanged: table material.
+pale ceramic tea set (center; receiving window, bounce): broad restrained glaze reflection; soft edge transition; bright form with distinct rim and volume; pale warm white. Keep unchanged: ceramic shapes.
+folded linen (beside tea set; receiving window, bounce): subtle matte folds; gentle fold shadows; slightly lower than porcelain; soft apricot. Keep unchanged: linen weave.
+Keep porcelain luminous and linen slightly darker, with no forced dark ground or hard black cutoff.
+Separate ivory, warm-white glaze and pale apricot by material and small local color differences, not a uniform tint.
+A broad soft daylight field and ivory bounce keep the three surfaces luminous; contacts still have gentle localized shadow.
+For pale ceramic tea set only: Simulate restrained source-linked highlight spread and mild local contrast softening; retain meaningful contours, texture and identity.
+Glaze has soft broad reflection and legible curved volume; matte tabletop has quieter transitions.
+For pale ceramic tea set only from bounce, window: Preserve pale body form, controlled glaze reflection and possible thin rim translucency if geometry/light support it.
+Color appearance context: bright diffuse surround
+Viewing surround: light ivory walls and floor
+high-value pastel colors remain distinct without deepening the palette
+soft luminous editorial image; no fog, heavy contrast or added grain

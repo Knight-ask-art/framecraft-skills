@@ -1,0 +1,396 @@
+{
+  "protocol": "light-color-handoff/2.0",
+  "task": {
+    "id": "authorized-filter-simulation-v086",
+    "operation": "generate",
+    "logical_path": "generate",
+    "mode": "environment",
+    "medium": "photo",
+    "design_revision": "sha256:b01c4e8903fbee2d36e890e2cf12896f478b26835c7175989c858f1179c4e8b6",
+    "context": [
+      {
+        "id": "ctx:scene",
+        "owner": "user",
+        "text": "A single pale ceramic tea set and folded apricot linen on an ivory table in a bright north-facing studio. Wide horizontal still-life composition; no people."
+      },
+      {
+        "id": "ctx:medium_focus",
+        "owner": "user",
+        "text": "photo; airy editorial product photograph, restrained natural softness. Focus: porcelain shapes and gentle separation from linen"
+      }
+    ],
+    "primary": null,
+    "guide_status": "authored_spec_only_not_bound",
+    "scene_only": true
+  },
+  "scope": {
+    "owner": "lighting-design",
+    "protected": [
+      {
+        "target": "geometry",
+        "strength": "required"
+      },
+      {
+        "target": "material",
+        "strength": "required"
+      },
+      {
+        "target": "intrinsic_color",
+        "strength": "required"
+      },
+      {
+        "target": "medium",
+        "strength": "required"
+      }
+    ],
+    "allowed_changes": []
+  },
+  "relations": [
+    {
+      "id": "lc:appearance:intent",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Clean luminous high-key pastel material rendering.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:daylight",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current graph relation; reference mappings and approved catalog provenance stay in the local audit."
+      },
+      "targets": [
+        "table",
+        "porcelain",
+        "linen"
+      ],
+      "sources": [
+        "window",
+        "bounce"
+      ],
+      "dimensions": [
+        "light_field"
+      ],
+      "fallback_text": "A broad soft daylight field and ivory bounce keep the three surfaces luminous; contacts still have gentle localized shadow.",
+      "review": "Inspect actual target region and adjacent area.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:high_key",
+      "kind": "value",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current graph relation; reference mappings and approved catalog provenance stay in the local audit."
+      },
+      "targets": [
+        "table",
+        "porcelain",
+        "linen"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "Keep porcelain luminous and linen slightly darker, with no forced dark ground or hard black cutoff.",
+      "review": "Inspect actual target region and adjacent area.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:pastels",
+      "kind": "color",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current graph relation; reference mappings and approved catalog provenance stay in the local audit."
+      },
+      "targets": [
+        "table",
+        "porcelain",
+        "linen"
+      ],
+      "sources": [],
+      "dimensions": [
+        "color"
+      ],
+      "fallback_text": "Separate ivory, warm-white glaze and pale apricot by material and small local color differences, not a uniform tint.",
+      "review": "Inspect actual target region and adjacent area.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:glaze",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current graph relation; reference mappings and approved catalog provenance stay in the local audit."
+      },
+      "targets": [
+        "porcelain",
+        "table"
+      ],
+      "sources": [
+        "window",
+        "bounce"
+      ],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "Glaze has soft broad reflection and legible curved volume; matte tabletop has quieter transitions.",
+      "review": "Inspect actual target region and adjacent area.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-5f0b3704f07b06234d4172a2b636",
+      "kind": "texture",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "filter.capture.optical-diffusion",
+          "tiffen",
+          "design"
+        ]
+      },
+      "targets": [
+        "porcelain"
+      ],
+      "sources": [],
+      "dimensions": [
+        "output",
+        "value"
+      ],
+      "fallback_text": "For pale ceramic tea set only: Simulate restrained source-linked highlight spread and mild local contrast softening; retain meaningful contours, texture and identity.",
+      "review": "Inspect pale ceramic tea set and its neighbors: Simulate restrained source-linked highlight spread and mild local contrast softening; retain meaningful contours, texture and identity. Avoid: Not Gaussian blur, fog, skin smoothing or mandatory bloom on every edge.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-f00587acd56d02f554a2bd26e054",
+      "kind": "surface",
+      "strength": "preferred",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "material.identity.porcelain",
+          "design",
+          "pbrt-reflection",
+          "openpbr",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "porcelain"
+      ],
+      "sources": [
+        "bounce",
+        "window"
+      ],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "For pale ceramic tea set only from bounce, window: Preserve pale body form, controlled glaze reflection and possible thin rim translucency if geometry/light support it.",
+      "review": "Inspect pale ceramic tea set and its neighbors: Preserve pale body form, controlled glaze reflection and possible thin rim translucency if geometry/light support it. Avoid: Clipped white silhouette or obligatory glowing edges.",
+      "requires": []
+    },
+    {
+      "id": "lc:light:window",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "table",
+        "porcelain",
+        "linen"
+      ],
+      "sources": [
+        "window"
+      ],
+      "dimensions": [],
+      "fallback_text": "Light window: large north window camera left; broad diffuse daylight; main soft source; neutral cool-white; reaches ivory tabletop, pale ceramic tea set, folded linen",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:light:bounce",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "table",
+        "porcelain",
+        "linen"
+      ],
+      "sources": [
+        "bounce"
+      ],
+      "dimensions": [],
+      "fallback_text": "Light bounce: ivory right wall; broad weak fill; gentle fill; near-neutral; reflected from window; reaches ivory tabletop, pale ceramic tea set, folded linen",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:table",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "table"
+      ],
+      "sources": [
+        "window",
+        "bounce"
+      ],
+      "dimensions": [],
+      "fallback_text": "ivory tabletop (foreground and midground; receiving window, bounce): matte diffuse surface; smooth gentle gradients; luminous with soft contact shadows; ivory, near neutral. Keep unchanged: table material.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:porcelain",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "porcelain"
+      ],
+      "sources": [
+        "window",
+        "bounce"
+      ],
+      "dimensions": [],
+      "fallback_text": "pale ceramic tea set (center; receiving window, bounce): broad restrained glaze reflection; soft edge transition; bright form with distinct rim and volume; pale warm white. Keep unchanged: ceramic shapes.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:linen",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "linen"
+      ],
+      "sources": [
+        "window",
+        "bounce"
+      ],
+      "dimensions": [],
+      "fallback_text": "folded linen (beside tea set; receiving window, bounce): subtle matte folds; gentle fold shadows; slightly lower than porcelain; soft apricot. Keep unchanged: linen weave.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:adaptation",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Color appearance context: bright diffuse surround",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:surround",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Viewing surround: light ivory walls and floor",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:density",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "high-value pastel colors remain distinct without deepening the palette",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:look",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "soft luminous editorial image; no fog, heavy contrast or added grain",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    }
+  ],
+  "references": [],
+  "appearance_context": {
+    "color": {
+      "encoding": "unknown",
+      "space": "unknown",
+      "precision": "descriptive"
+    }
+  },
+  "extensions": {},
+  "handoff_id": "sha256:0a623c26e48adbfc2a5425745469fee1d4cd050651e358fd6d351e8e5dd2e35a"
+}

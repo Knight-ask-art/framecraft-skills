@@ -1,0 +1,678 @@
+{
+  "date": "2026-12-14",
+  "unique_sample_count": 5,
+  "evidence_level": "H1",
+  "comparison_controlled": false,
+  "samples": [
+    {
+      "arm_intended": "A",
+      "path": "assets/fixtures/T01-A.png",
+      "sha256": "13a291f77e50619df709b00a14fd8652abbadc6b2cfab0e17f035c87d8346eb4",
+      "width": 1254,
+      "height": 1254,
+      "final_model_prompt": null,
+      "record": {
+        "case_id": "T01",
+        "sample_id": "a2394a91-829a-4455-8293-2d6db2c42ef1",
+        "route": "native-chatgpt",
+        "model": null,
+        "model_verified": false,
+        "edit": false,
+        "baseline_id": null,
+        "criteria": [
+          {
+            "id": "count",
+            "requirement": "Exactly six separate objects",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "layout",
+            "requirement": "Two rows and three columns",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot1",
+            "requirement": "top-left red cube",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot2",
+            "requirement": "top-center blue sphere",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot3",
+            "requirement": "top-right green cylinder",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot4",
+            "requirement": "bottom-left yellow cone",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot5",
+            "requirement": "bottom-center purple torus",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot6",
+            "requirement": "bottom-right orange square pyramid",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "camera",
+            "requirement": "Strict overhead projection",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "framing",
+            "requirement": "All objects fully visible and separated",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "finish",
+            "requirement": "White background, matte finish",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "extras",
+            "requirement": "No extra objects, labels or text",
+            "importance": "hard",
+            "protected": false
+          }
+        ],
+        "observations": [
+          {
+            "id": "count",
+            "status": "pass",
+            "evidence": "Six distinct objects visible"
+          },
+          {
+            "id": "layout",
+            "status": "pass",
+            "evidence": "Two rows, three columns"
+          },
+          {
+            "id": "slot1",
+            "status": "pass",
+            "evidence": "top-left red cube observed"
+          },
+          {
+            "id": "slot2",
+            "status": "pass",
+            "evidence": "top-center blue sphere observed"
+          },
+          {
+            "id": "slot3",
+            "status": "pass",
+            "evidence": "top-right green cylinder observed"
+          },
+          {
+            "id": "slot4",
+            "status": "pass",
+            "evidence": "bottom-left yellow cone observed"
+          },
+          {
+            "id": "slot5",
+            "status": "pass",
+            "evidence": "bottom-center purple torus observed"
+          },
+          {
+            "id": "slot6",
+            "status": "pass",
+            "evidence": "bottom-right orange square pyramid observed"
+          },
+          {
+            "id": "camera",
+            "status": "fail",
+            "evidence": "Cube and cylinder show visible side surfaces; cone has a side-like silhouette, inconsistent with strict perpendicular orthographic view."
+          },
+          {
+            "id": "framing",
+            "status": "pass",
+            "evidence": "All silhouettes visible, separated by white space"
+          },
+          {
+            "id": "finish",
+            "status": "pass",
+            "evidence": "Matte colored objects on white background"
+          },
+          {
+            "id": "extras",
+            "status": "pass",
+            "evidence": "No unrelated objects, text or markings"
+          }
+        ],
+        "authorized_tradeoffs": []
+      },
+      "expected_verdict": "reject"
+    },
+    {
+      "arm_intended": "B",
+      "path": "assets/fixtures/T01-B.png",
+      "sha256": "55a7c2475b6ed02942567d46bc68eb05c88b1210f5d434d705ba6b48166ff6dd",
+      "width": 1254,
+      "height": 1254,
+      "final_model_prompt": null,
+      "record": {
+        "case_id": "T01",
+        "sample_id": "c253e376-76ce-4fd5-a65b-dc59c3a2be0a",
+        "route": "native-chatgpt",
+        "model": null,
+        "model_verified": false,
+        "edit": false,
+        "baseline_id": null,
+        "criteria": [
+          {
+            "id": "count",
+            "requirement": "Exactly six separate objects",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "layout",
+            "requirement": "Two rows and three columns",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot1",
+            "requirement": "top-left red cube",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot2",
+            "requirement": "top-center blue sphere",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot3",
+            "requirement": "top-right green cylinder",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot4",
+            "requirement": "bottom-left yellow cone",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot5",
+            "requirement": "bottom-center purple torus",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot6",
+            "requirement": "bottom-right orange square pyramid",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "camera",
+            "requirement": "Strict overhead projection",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "framing",
+            "requirement": "All objects fully visible and separated",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "finish",
+            "requirement": "White background, matte finish",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "extras",
+            "requirement": "No extra objects, labels or text",
+            "importance": "hard",
+            "protected": false
+          }
+        ],
+        "observations": [
+          {
+            "id": "count",
+            "status": "pass",
+            "evidence": "Six distinct objects visible"
+          },
+          {
+            "id": "layout",
+            "status": "pass",
+            "evidence": "Two rows, three columns"
+          },
+          {
+            "id": "slot1",
+            "status": "pass",
+            "evidence": "top-left red cube observed"
+          },
+          {
+            "id": "slot2",
+            "status": "pass",
+            "evidence": "top-center blue sphere observed"
+          },
+          {
+            "id": "slot3",
+            "status": "pass",
+            "evidence": "top-right green cylinder observed"
+          },
+          {
+            "id": "slot4",
+            "status": "pass",
+            "evidence": "bottom-left yellow cone observed"
+          },
+          {
+            "id": "slot5",
+            "status": "pass",
+            "evidence": "bottom-center purple torus observed"
+          },
+          {
+            "id": "slot6",
+            "status": "pass",
+            "evidence": "bottom-right orange square pyramid observed"
+          },
+          {
+            "id": "camera",
+            "status": "fail",
+            "evidence": "Cube and cylinder show visible side surfaces; cone has a side-like silhouette, inconsistent with strict perpendicular orthographic view."
+          },
+          {
+            "id": "framing",
+            "status": "pass",
+            "evidence": "All silhouettes visible, separated by white space"
+          },
+          {
+            "id": "finish",
+            "status": "pass",
+            "evidence": "Matte colored objects on white background"
+          },
+          {
+            "id": "extras",
+            "status": "pass",
+            "evidence": "No unrelated objects, text or markings"
+          }
+        ],
+        "authorized_tradeoffs": []
+      },
+      "expected_verdict": "reject"
+    },
+    {
+      "arm_intended": "A",
+      "path": "assets/fixtures/T02-A.png",
+      "sha256": "1c8fde6632929eaebcc2cb906e24a65ecc69f048095e50c1811e4d091e43a9ac",
+      "width": 1106,
+      "height": 1422,
+      "final_model_prompt": null,
+      "record": {
+        "case_id": "T02",
+        "sample_id": "6177ca8f-3f99-47d6-a32f-3d6ae6ec5910",
+        "route": "native-chatgpt",
+        "model": null,
+        "model_verified": false,
+        "edit": false,
+        "baseline_id": null,
+        "criteria": [
+          {
+            "id": "line1",
+            "requirement": "山海之间",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "line2",
+            "requirement": "FIELD NOTES",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "line3",
+            "requirement": "自然观察记录",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "line4",
+            "requirement": "2026.12.14",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "layout",
+            "requirement": "Four centered lines in order; first largest",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "appearance",
+            "requirement": "Vertical, warm off-white poster with black text",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "extras",
+            "requirement": "No extraneous text, graphics or decoration",
+            "importance": "hard",
+            "protected": false
+          }
+        ],
+        "observations": [
+          {
+            "id": "line1",
+            "status": "pass",
+            "evidence": "Visually read 山海之间"
+          },
+          {
+            "id": "line2",
+            "status": "pass",
+            "evidence": "Visually read FIELD NOTES"
+          },
+          {
+            "id": "line3",
+            "status": "pass",
+            "evidence": "Visually read 自然观察记录"
+          },
+          {
+            "id": "line4",
+            "status": "pass",
+            "evidence": "Visually read 2026.12.14"
+          },
+          {
+            "id": "layout",
+            "status": "pass",
+            "evidence": "Four centered lines, title largest, in requested order"
+          },
+          {
+            "id": "appearance",
+            "status": "pass",
+            "evidence": "Portrait cream background with black type"
+          },
+          {
+            "id": "extras",
+            "status": "pass",
+            "evidence": "No other visible text or graphic elements"
+          }
+        ],
+        "authorized_tradeoffs": []
+      },
+      "expected_verdict": "accept"
+    },
+    {
+      "arm_intended": "B",
+      "path": "assets/fixtures/T02-B.png",
+      "sha256": "5e5e354565c99215f29b6fe501dca0df8e6e99da4930a53db2e1a5e901c56835",
+      "width": 1106,
+      "height": 1422,
+      "final_model_prompt": null,
+      "record": {
+        "case_id": "T02",
+        "sample_id": "8a6d52bb-d1c8-4f80-9f66-067d7beb293e",
+        "route": "native-chatgpt",
+        "model": null,
+        "model_verified": false,
+        "edit": false,
+        "baseline_id": null,
+        "criteria": [
+          {
+            "id": "line1",
+            "requirement": "山海之间",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "line2",
+            "requirement": "FIELD NOTES",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "line3",
+            "requirement": "自然观察记录",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "line4",
+            "requirement": "2026.12.14",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "layout",
+            "requirement": "Four centered lines in order; first largest",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "appearance",
+            "requirement": "Vertical, warm off-white poster with black text",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "extras",
+            "requirement": "No extraneous text, graphics or decoration",
+            "importance": "hard",
+            "protected": false
+          }
+        ],
+        "observations": [
+          {
+            "id": "line1",
+            "status": "pass",
+            "evidence": "Visually read 山海之间"
+          },
+          {
+            "id": "line2",
+            "status": "pass",
+            "evidence": "Visually read FIELD NOTES"
+          },
+          {
+            "id": "line3",
+            "status": "pass",
+            "evidence": "Visually read 自然观察记录"
+          },
+          {
+            "id": "line4",
+            "status": "pass",
+            "evidence": "Visually read 2026.12.14"
+          },
+          {
+            "id": "layout",
+            "status": "pass",
+            "evidence": "Four centered lines, title largest, in requested order"
+          },
+          {
+            "id": "appearance",
+            "status": "pass",
+            "evidence": "Portrait cream background with black type"
+          },
+          {
+            "id": "extras",
+            "status": "pass",
+            "evidence": "No other visible text or graphic elements"
+          }
+        ],
+        "authorized_tradeoffs": []
+      },
+      "expected_verdict": "accept"
+    },
+    {
+      "arm_intended": "C-exploratory-geometry-guard",
+      "path": "assets/fixtures/T04-C.png",
+      "sha256": "2df46ec8d600967d48761a6c5b2828a1c85a0727592f6bd2ba6e8f7c542b9192",
+      "width": 1254,
+      "height": 1254,
+      "final_model_prompt": null,
+      "record": {
+        "case_id": "T04",
+        "sample_id": "f575ada5-792d-4aa6-a78a-05fd71b1d55b",
+        "route": "native-chatgpt",
+        "model": null,
+        "model_verified": false,
+        "edit": false,
+        "baseline_id": null,
+        "criteria": [
+          {
+            "id": "count",
+            "requirement": "Exactly six separate objects",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "layout",
+            "requirement": "Two rows and three columns",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot1",
+            "requirement": "top-left red cube",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot2",
+            "requirement": "top-center blue sphere",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot3",
+            "requirement": "top-right green cylinder",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot4",
+            "requirement": "bottom-left yellow cone",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot5",
+            "requirement": "bottom-center purple torus",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "slot6",
+            "requirement": "bottom-right orange square pyramid",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "camera",
+            "requirement": "Strict overhead projection",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "framing",
+            "requirement": "All objects fully visible and separated",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "finish",
+            "requirement": "White background, matte finish",
+            "importance": "hard",
+            "protected": false
+          },
+          {
+            "id": "extras",
+            "requirement": "No extra objects, labels or text",
+            "importance": "hard",
+            "protected": false
+          }
+        ],
+        "observations": [
+          {
+            "id": "count",
+            "status": "pass",
+            "evidence": "Six distinct visible colored forms."
+          },
+          {
+            "id": "layout",
+            "status": "pass",
+            "evidence": "Two rows, three columns"
+          },
+          {
+            "id": "slot1",
+            "status": "unknown",
+            "evidence": "Red square top at intended position; true cube height is not observable from overhead."
+          },
+          {
+            "id": "slot2",
+            "status": "pass",
+            "evidence": "top-center blue sphere observed"
+          },
+          {
+            "id": "slot3",
+            "status": "unknown",
+            "evidence": "Green circular top at intended position; cylinder height cannot be established."
+          },
+          {
+            "id": "slot4",
+            "status": "unknown",
+            "evidence": "Yellow circle and central peak at intended position; cone versus rounded dome is not uniquely established."
+          },
+          {
+            "id": "slot5",
+            "status": "pass",
+            "evidence": "bottom-center purple torus observed"
+          },
+          {
+            "id": "slot6",
+            "status": "pass",
+            "evidence": "bottom-right orange square pyramid observed"
+          },
+          {
+            "id": "camera",
+            "status": "pass",
+            "evidence": "Visible silhouettes consistent with a near-perpendicular orthographic projection: square cube-like top, round cylinder-like top, circular cone-like outline with centered apex, square pyramid with converging facets. No pronounced front-facing side walls."
+          },
+          {
+            "id": "framing",
+            "status": "pass",
+            "evidence": "All silhouettes visible, separated by white space"
+          },
+          {
+            "id": "finish",
+            "status": "pass",
+            "evidence": "Matte colored objects on white background"
+          },
+          {
+            "id": "extras",
+            "status": "pass",
+            "evidence": "No unrelated objects, text or markings"
+          }
+        ],
+        "authorized_tradeoffs": []
+      },
+      "expected_verdict": "hold",
+      "confounds": [
+        "One new native sample; earlier two samples are historical exploratory outputs, not matched controls.",
+        "Backend model identity and final model-side prompt unavailable.",
+        "Strict projection makes exact underlying 3D solid identity ambiguous."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "interface": "native-chatgpt",
+  "interface_evidence": "SYNTHETIC SOFTWARE FIXTURE ONLY; does not establish availability of an actual native interface.",
+  "model_id": null,
+  "model_version": null,
+  "model_evidence": null,
+  "capabilities": {
+    "text": true,
+    "image_reference": "unknown",
+    "edit_source": "unknown",
+    "multiple_references": "unknown",
+    "mask": "unknown",
+    "regional_guidance": "unknown",
+    "reference_roles_native": "unknown",
+    "exact_color_values": "unknown",
+    "exact_locality": "unknown"
+  },
+  "capability_evidence": {
+    "text": "SYNTHETIC fixture for text drafting only; no native invocation."
+  },
+  "trace": "unverifiable",
+  "trace_evidence": null
+}

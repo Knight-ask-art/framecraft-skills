@@ -1,0 +1,303 @@
+{
+  "release": "v0.2.2-handoff.1",
+  "baseline_archive_sha256": "80f2940c3a6c029eaaafbc43b3a9cd263473ef5e550dac1fca33d6358a79fb74",
+  "upstream_archive_sha256": "bccf5aa416f5347038dab111fd8aeaead98395c62be4be98d576fb284f2ec65f",
+  "protected_previous_files": [
+    {
+      "path": "agents/openai.yaml",
+      "sha256": "66b0851d4be2190ed9a026b365598eab07236aebcb4545d80590fa8977b568aa"
+    },
+    {
+      "path": "assets/fixtures/T01-A.png",
+      "sha256": "13a291f77e50619df709b00a14fd8652abbadc6b2cfab0e17f035c87d8346eb4"
+    },
+    {
+      "path": "assets/fixtures/T01-B.png",
+      "sha256": "55a7c2475b6ed02942567d46bc68eb05c88b1210f5d434d705ba6b48166ff6dd"
+    },
+    {
+      "path": "assets/fixtures/T02-A.png",
+      "sha256": "1c8fde6632929eaebcc2cb906e24a65ecc69f048095e50c1811e4d091e43a9ac"
+    },
+    {
+      "path": "assets/fixtures/T02-B.png",
+      "sha256": "5e5e354565c99215f29b6fe501dca0df8e6e99da4930a53db2e1a5e901c56835"
+    },
+    {
+      "path": "assets/fixtures/T04-C.png",
+      "sha256": "2df46ec8d600967d48761a6c5b2828a1c85a0727592f6bd2ba6e8f7c542b9192"
+    },
+    {
+      "path": "assets/fixtures/T05-A-01.png",
+      "sha256": "82b75544bd3e8310bcdc3d03dcd877e12f5fa07f7fb3a0548177bd3a9d7ea43a"
+    },
+    {
+      "path": "assets/quarantine/T05-B-offtask-01.png",
+      "sha256": "8efe5877554b6779fd5b6b706341129121b91c7a57b9fe79de971d5fa5db1847"
+    },
+    {
+      "path": "assets/quarantine/T05-B-offtask-02.png",
+      "sha256": "65f55990df52d147e621cad18e3889696b905110c6ff9afea85f43388e9bbbc9"
+    },
+    {
+      "path": "assets/quarantine/V021-smoke-offtask-01.png",
+      "sha256": "b2a8f4d1cc6af4a44b2a12aed1a18565af50efa8b63df595d0f0048678d7b498"
+    },
+    {
+      "path": "assets/quarantine/V022-smoke-offtask-01.png",
+      "sha256": "ef52f34c7e44b201c3d76a2cbd51afa259154d42c28eae53695af52f63aef6f8"
+    },
+    {
+      "path": "references/anatomy-and-interaction.md",
+      "sha256": "417474348d47a3a0145bdf13e0840560a6eecd5aefd6feaf25bcb19833d43816"
+    },
+    {
+      "path": "references/benchmark-protocol.md",
+      "sha256": "b19c35feff2709df78e7e1f377ed4e9f90f5a7c8fe53492a6220b91943412d5a"
+    },
+    {
+      "path": "references/benchmarks.json",
+      "sha256": "d371e1f743eae04bef4d624c53fbba976eb42756c39fdc452ef6d030c60a99e3"
+    },
+    {
+      "path": "references/editing-and-recovery.md",
+      "sha256": "89c6cb8434b88efe2dc14f36dc0e44953502f4f9e2b73ae9908d77d9612fbe5f"
+    },
+    {
+      "path": "references/evidence-registry-v01.json",
+      "sha256": "730df5022dbbf5bd532aa99d5b229204fdafc3183f048b090f626ba8cf50f556"
+    },
+    {
+      "path": "references/evidence-registry.json",
+      "sha256": "28bcd5685f6955ea8c656fe306e88d3f8bf7452a30f9785e5750c61eef9fb106"
+    },
+    {
+      "path": "references/execution-integrity.md",
+      "sha256": "abbb97ea0913e139ab9ae6c4c86e7921f713094378c065b4642126f89ace789b"
+    },
+    {
+      "path": "references/failure-taxonomy.json",
+      "sha256": "4b79ce951417be3c01e31c5afc839b7c9f1a9e3f6a6a1cb771b8f2004bf30b90"
+    },
+    {
+      "path": "references/lab-plan.json",
+      "sha256": "298c0f7adc2fa63bf4da2a92db3faf1732afec9dd5baf63c3d164a141861901f"
+    },
+    {
+      "path": "references/model-contract.md",
+      "sha256": "bcd59cf4c10923009c17cd3c2b3850f2735421d521735503b2da65ae70175759"
+    },
+    {
+      "path": "references/pilot-records.json",
+      "sha256": "f1d22fd77950596129793b7ec4f6388f0529f8cb57f79dde5ee67ab31e50004b"
+    },
+    {
+      "path": "references/pilot-report.md",
+      "sha256": "a965c32a6097b8f321f86e50f86c34bc238b8d207ebb911d7c83253d45daae3b"
+    },
+    {
+      "path": "references/prompt-compiler.md",
+      "sha256": "5733a1a0242f980c096bee7171b2dc9009af64476d8c720508be1bfa6cc8482b"
+    },
+    {
+      "path": "references/record-format.md",
+      "sha256": "8bfbf40efb5097bd37ca2c7d0ab91bab00996bd36a9ebba548e97408a80865f9"
+    },
+    {
+      "path": "references/reference-fidelity.md",
+      "sha256": "57aa97f58d50ba707851e70e857131f0641309cfeabcacf597182ccf6d6b4822"
+    },
+    {
+      "path": "references/risk-routing.md",
+      "sha256": "60a00529388d8916a22f6425d4d66345530829ea50e4360c194bd595014a089f"
+    },
+    {
+      "path": "references/sources.json",
+      "sha256": "8b187e99fa77cf1e80f4d6a9400434539488bd75d89a583c932007a675c3f396"
+    },
+    {
+      "path": "references/spatial-and-physical.md",
+      "sha256": "ebf940683bf5249c8e63fa3201b34982d57e49bee09ddf6f3a86b856b28c1c40"
+    },
+    {
+      "path": "references/study-format.md",
+      "sha256": "b18b607022a2cb3ce77528fdc61023b3d48c18a4bcc009108f5b94504e5492cf"
+    },
+    {
+      "path": "references/text-fidelity.md",
+      "sha256": "f9ce3abe057791b8091899d0ff75794c853947a2390a3998699bab5060d0190a"
+    },
+    {
+      "path": "references/v02-pilot-records.json",
+      "sha256": "f6678ac8ae0db50188f9a88bcad19ff870e59ac954bd0401c55c1a835758317a"
+    },
+    {
+      "path": "references/v02-research-report.md",
+      "sha256": "0ac4d16f6aa1b48be1659e3dbcd357dd8b987348a5a6d6f9978d89ccf03fe897"
+    },
+    {
+      "path": "references/v021-architecture-lab.md",
+      "sha256": "f7d3acfdd4c422946c47024a82d02744b77c8d4df19b5f827711b592254ccda8"
+    },
+    {
+      "path": "references/v021-baseline-manifest.json",
+      "sha256": "bc9c8eb156200f58092355d132c23f027a54e3db61b5f87396c398b6d8752185"
+    },
+    {
+      "path": "references/v021-execution-contract.md",
+      "sha256": "9c0b9b67576440cb1d7ae13cc092e697d81066ba2ca4aebf00f4723301cc6029"
+    },
+    {
+      "path": "references/v021-image-only-handoff.md",
+      "sha256": "3108a50ce4b12002786e3a34c7d748138e9805e7623ec7e73ec7c99f16e755f2"
+    },
+    {
+      "path": "references/v021-intent-fixtures.json",
+      "sha256": "67434e3ef3500cbd1449bb393760b1cdb6c60265f3632b1691bf2db9d9fb9bf7"
+    },
+    {
+      "path": "references/v021-lab-plan.json",
+      "sha256": "00cdfaac98a423036ebf016a7d75dff22e7f5edf77e621c4b8896357e6c28b6f"
+    },
+    {
+      "path": "references/v021-observation.json",
+      "sha256": "7508ac914afbcf0bb4a94fc403fe9166a0bae2725521395c35f4a5eea2d037dd"
+    },
+    {
+      "path": "references/v021-prompt-variants.json",
+      "sha256": "60c56db180f9c1af5697df1b10d6d4dbf6dc40b4713268a63568f048308ef2d7"
+    },
+    {
+      "path": "references/v021-research-report.md",
+      "sha256": "f3aa1a1e7826ae304ff1f7fcf9e0ce8a0cd36f35836420c8e66b237ce54f4376"
+    },
+    {
+      "path": "references/v022-baseline-manifest.json",
+      "sha256": "2e7b99f9675de00aa545d295a0b21e606c3c4d1bcc04b735d5cd8ed365dab96e"
+    },
+    {
+      "path": "references/v022-empty-log.json",
+      "sha256": "2ccc175a79ef8c7c02d387212f44d2861443cd06844d370758df74f9b9973126"
+    },
+    {
+      "path": "references/v022-observation.json",
+      "sha256": "6e53e4e4800abc04b7f1847fc2ae235810dbe81cd658c48f7f7e3e6696718d59"
+    },
+    {
+      "path": "references/v022-research-report.md",
+      "sha256": "e98053f18e14104250f79ef527a4f0f994bebd66ef6f88c0c7bbc95ecc1ee5f5"
+    },
+    {
+      "path": "references/v022-screen-plan.json",
+      "sha256": "d222877e01f0b63d2ed3487fd7178cfb445ce7f1aef36d1f8fcb0fe3af28660a"
+    },
+    {
+      "path": "references/v022-screen-protocol.md",
+      "sha256": "f6774de7c93b006b47cd08aa4a6ad3995c7cae5231be9979ef008887c5a095fe"
+    },
+    {
+      "path": "references/visual-acceptance.md",
+      "sha256": "61a5065c24999575a4cab556b2afd2657038c0a5413ed8095b404399148864d7"
+    },
+    {
+      "path": "scripts/check_lab.py",
+      "sha256": "adb39f761c20b3ba5b9ca9fbe502791fec6c40cb95d60b0bb806696e6ba12ca4"
+    },
+    {
+      "path": "scripts/check_record.py",
+      "sha256": "9a8fa80432681db9f93e0ddc74f94163212b19a4427428d5c25cc9b3392a21db"
+    },
+    {
+      "path": "scripts/check_trial.py",
+      "sha256": "a22746fee95a4a08fd319587f668b93f2293c3c0dc19df589185fbbee6bc622b"
+    },
+    {
+      "path": "scripts/check_v021.py",
+      "sha256": "b16133cbb3a02f9a34b4914ec8f4592872982fa2c356cf0964da48afa415c7b2"
+    },
+    {
+      "path": "scripts/execution_contract.py",
+      "sha256": "e1520e57856f00d6f94db61278e2c7eb632e9b6249939c30be515ed207feb6f2"
+    },
+    {
+      "path": "scripts/route_risks.py",
+      "sha256": "7b189dde3dfbdc0db011cf28bb2ac3c951bc056f9ebc131fbfa216ad000cb494"
+    },
+    {
+      "path": "scripts/screen_lab.py",
+      "sha256": "dd20436a8ccb64bfb7e1704a7dbf0ee69ee30ae5f1d05d4ca5c21f9c7bf9fc04"
+    },
+    {
+      "path": "scripts/test_check_record.py",
+      "sha256": "739ab83bdf96925b13d3c36c9f0920c03e77db3574a7c9ff21eaf3b361fe91e8"
+    },
+    {
+      "path": "scripts/test_v02.py",
+      "sha256": "b7211d975713ae12a12bed5c72a8d200c19c13492c4fbb56c20b4fe97aa9ebaf"
+    },
+    {
+      "path": "scripts/test_v021.py",
+      "sha256": "ee3b1bfb69b14fabc8b57f3a48961d68f3ef95f8338c164e930313e07530d6ef"
+    },
+    {
+      "path": "scripts/test_v022.py",
+      "sha256": "16bc04f58817c6aa8743288f2f6219a8d0854df67ff3e47e89a04b83213d3760"
+    }
+  ],
+  "upstream_original_files": [
+    {
+      "path": "references/handoff-rc2-upstream-readme.md",
+      "sha256": "a1c2f42416e5c0f64c9ad7b3501d7fabeed5410a3626b4f7365c049445e2f571"
+    },
+    {
+      "path": "assets/handoff-v2/examples/README.md",
+      "sha256": "f64645ab024b0234319badbc75a3db9ae8895e5191b9586139fc4d62d2eadf31"
+    },
+    {
+      "path": "assets/handoff-v2/examples/capability.json",
+      "sha256": "b0254bb09dfb8471ee8201416c3eac253af8b9a020f42f6b6fbbd88c397fafa8"
+    },
+    {
+      "path": "assets/handoff-v2/examples/checks.json",
+      "sha256": "4905023447d4b212430eeed24b5a91ad4b90c149efc45687ab7bcd3280c02a9d"
+    },
+    {
+      "path": "assets/handoff-v2/examples/compile.json",
+      "sha256": "756604ddd937630f75c6183f282ae307ed836a6ba67d3b6b6e884a5f69392621"
+    },
+    {
+      "path": "assets/handoff-v2/examples/compiled.txt",
+      "sha256": "b7567d3701329383f0b122c6956dca7853ce1885f93082ba3462284e7374331b"
+    },
+    {
+      "path": "assets/handoff-v2/examples/handoff.json",
+      "sha256": "c0d749c7749b199548363a8f24174be7cfd4f615d40674d3bd5c4110e314f453"
+    },
+    {
+      "path": "assets/handoff-v2/examples/not-submitted.json",
+      "sha256": "80d743f3fb036c9c26e30ccd3406740a82e170542978cfbc462682a6279508e2"
+    },
+    {
+      "path": "assets/handoff-v2/handoff.schema.json",
+      "sha256": "dcf3eaf7eb7b5a66bc17a96f3cd7c3c0c81996d037adb4dde829e0595f9ec4e3"
+    },
+    {
+      "path": "assets/handoff-v2/record.schema.json",
+      "sha256": "abbb6d17a34805e49b6970c64a8d69a3f8da959a3298ab381bc31c9b5be40e62"
+    },
+    {
+      "path": "references/model-handoff-v084.md",
+      "sha256": "bd8d4c2a6ef4d5d36e8d221019494a062f10d070b1041e4178a401b8aae39ef8"
+    },
+    {
+      "path": "scripts/handoff-requirements.txt",
+      "sha256": "1769f5ebaa6e093abb8f3b8e60e7ad3eec7abaf342f8fc64f1310bac1b3066aa"
+    },
+    {
+      "path": "assets/handoff-v2/upstream/handoff_contract.py.txt",
+      "sha256": "3122244ec533e8a51cdf198ea22f8c04891ab6e30dcbd5870b165b4072c6b3e6"
+    }
+  ],
+  "runtime_checker_sha256": "1512c3dba925dd87325090faeaf0778463dfb307c448c4ad2d58138ed3a605b6",
+  "runtime_patch": "Two optional extensions lookups: h['extensions'].get( -> h.get('extensions',{}).get("
+}

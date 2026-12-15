@@ -1,0 +1,96 @@
+{
+  "version": "0.8.7",
+  "task_id": "highkey-ceramic-v086",
+  "color_policy": "authorized_color",
+  "bindings": [
+    {
+      "entry": "appearance.family.highkey-soft",
+      "regions": [
+        "porcelain",
+        "linen"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "preferred",
+      "reason": "Explicit current target and reviewed conditions."
+    },
+    {
+      "entry": "material.identity.porcelain",
+      "regions": [
+        "porcelain"
+      ],
+      "sources": [
+        "window",
+        "bounce"
+      ],
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "preferred",
+      "reason": "Explicit current target and reviewed conditions."
+    },
+    {
+      "entry": "material.identity.linen",
+      "regions": [
+        "linen"
+      ],
+      "sources": [
+        "window",
+        "bounce"
+      ],
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "preferred",
+      "reason": "Explicit current target and reviewed conditions."
+    },
+    {
+      "entry": "light.relation.large-soft-source",
+      "regions": [
+        "porcelain",
+        "linen"
+      ],
+      "sources": [
+        "window"
+      ],
+      "dimensions": [
+        "light_field"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "required",
+      "reason": "Explicit current target and reviewed conditions."
+    }
+  ],
+  "facts": [
+    {
+      "entries": [
+        "light.relation.large-soft-source"
+      ],
+      "predicate": "apparent-source-extent",
+      "regions": [
+        "porcelain",
+        "linen"
+      ],
+      "sources": [
+        "window"
+      ],
+      "evidence": "designed",
+      "note": "The authored large nearby window has broad apparent extent relative to the tea set and linen.",
+      "extent": "large"
+    }
+  ],
+  "reference_evidence": [],
+  "effect_authorizations": []
+}

@@ -1,0 +1,2600 @@
+{
+  "absorption": [
+    "material.mechanism.absorption"
+  ],
+  "acrylic sheet": [
+    "material.identity.acrylic-sheet"
+  ],
+  "aerial perspective": [
+    "medium.relation.aerial-perspective"
+  ],
+  "aged paper": [
+    "material.variant.aged-paper"
+  ],
+  "airborne dust": [
+    "medium.relation.dust-in-air"
+  ],
+  "aluminum": [
+    "material.identity.aluminum"
+  ],
+  "amber": [
+    "appearance.hue.amber"
+  ],
+  "anisotropy": [
+    "material.mechanism.anisotropic"
+  ],
+  "appearance.family.chromatic-monochrome": [
+    "appearance.family.chromatic-monochrome"
+  ],
+  "appearance.family.earth-organic": [
+    "appearance.family.earth-organic"
+  ],
+  "appearance.family.highkey-soft": [
+    "appearance.family.highkey-soft"
+  ],
+  "appearance.family.jewel-dense": [
+    "appearance.family.jewel-dense"
+  ],
+  "appearance.family.lowkey-dense": [
+    "appearance.family.lowkey-dense"
+  ],
+  "appearance.family.muted-natural": [
+    "appearance.family.muted-natural"
+  ],
+  "appearance.family.neutral-balanced": [
+    "appearance.family.neutral-balanced"
+  ],
+  "appearance.family.pastel-luminous": [
+    "appearance.family.pastel-luminous"
+  ],
+  "appearance.hue.amber": [
+    "appearance.hue.amber"
+  ],
+  "appearance.hue.bronze": [
+    "appearance.hue.bronze"
+  ],
+  "appearance.hue.burgundy": [
+    "appearance.hue.burgundy"
+  ],
+  "appearance.hue.charcoal": [
+    "appearance.hue.charcoal"
+  ],
+  "appearance.hue.cobalt": [
+    "appearance.hue.cobalt"
+  ],
+  "appearance.hue.cool-gray": [
+    "appearance.hue.cool-gray"
+  ],
+  "appearance.hue.coral": [
+    "appearance.hue.coral"
+  ],
+  "appearance.hue.crimson": [
+    "appearance.hue.crimson"
+  ],
+  "appearance.hue.emerald": [
+    "appearance.hue.emerald"
+  ],
+  "appearance.hue.gold": [
+    "appearance.hue.gold"
+  ],
+  "appearance.hue.gray-violet": [
+    "appearance.hue.gray-violet"
+  ],
+  "appearance.hue.indigo": [
+    "appearance.hue.indigo"
+  ],
+  "appearance.hue.ink-green": [
+    "appearance.hue.ink-green"
+  ],
+  "appearance.hue.ivory": [
+    "appearance.hue.ivory"
+  ],
+  "appearance.hue.lotus-pink": [
+    "appearance.hue.lotus-pink"
+  ],
+  "appearance.hue.navy": [
+    "appearance.hue.navy"
+  ],
+  "appearance.hue.ochre": [
+    "appearance.hue.ochre"
+  ],
+  "appearance.hue.olive": [
+    "appearance.hue.olive"
+  ],
+  "appearance.hue.rose": [
+    "appearance.hue.rose"
+  ],
+  "appearance.hue.silver-blue": [
+    "appearance.hue.silver-blue"
+  ],
+  "appearance.hue.turquoise": [
+    "appearance.hue.turquoise"
+  ],
+  "appearance.hue.vermilion": [
+    "appearance.hue.vermilion"
+  ],
+  "appearance.hue.violet": [
+    "appearance.hue.violet"
+  ],
+  "appearance.hue.warm-gray": [
+    "appearance.hue.warm-gray"
+  ],
+  "appearance.medium.graphic-color": [
+    "appearance.medium.graphic-color"
+  ],
+  "appearance.medium.ink-value": [
+    "appearance.medium.ink-value"
+  ],
+  "appearance.relation.cel-value": [
+    "appearance.relation.cel-value"
+  ],
+  "appearance.relation.chroma-contrast": [
+    "appearance.relation.chroma-contrast"
+  ],
+  "appearance.relation.chroma-density": [
+    "appearance.relation.chroma-density"
+  ],
+  "appearance.relation.gamut-aware": [
+    "appearance.relation.gamut-aware"
+  ],
+  "appearance.relation.hard-separation": [
+    "appearance.relation.hard-separation"
+  ],
+  "appearance.relation.highlight-rolloff": [
+    "appearance.relation.highlight-rolloff"
+  ],
+  "appearance.relation.hue-harmony": [
+    "appearance.relation.hue-harmony"
+  ],
+  "appearance.relation.hue-protection": [
+    "appearance.relation.hue-protection"
+  ],
+  "appearance.relation.intrinsic-color-protection": [
+    "appearance.relation.intrinsic-color-protection"
+  ],
+  "appearance.relation.lineart-value": [
+    "appearance.relation.lineart-value"
+  ],
+  "appearance.relation.local-adaptation": [
+    "appearance.relation.local-adaptation"
+  ],
+  "appearance.relation.local-contrast": [
+    "appearance.relation.local-contrast"
+  ],
+  "appearance.relation.local-density": [
+    "appearance.relation.local-density"
+  ],
+  "appearance.relation.midtone-bridge": [
+    "appearance.relation.midtone-bridge"
+  ],
+  "appearance.relation.mixed-source-color": [
+    "appearance.relation.mixed-source-color"
+  ],
+  "appearance.relation.neutral-anchors": [
+    "appearance.relation.neutral-anchors"
+  ],
+  "appearance.relation.neutral-anchors-local": [
+    "appearance.relation.neutral-anchors-local"
+  ],
+  "appearance.relation.shadow-color": [
+    "appearance.relation.shadow-color"
+  ],
+  "appearance.relation.shadow-toe": [
+    "appearance.relation.shadow-toe"
+  ],
+  "appearance.relation.soft-transition": [
+    "appearance.relation.soft-transition"
+  ],
+  "appearance.relation.split-temperature": [
+    "appearance.relation.split-temperature"
+  ],
+  "appearance.relation.value-hierarchy": [
+    "appearance.relation.value-hierarchy"
+  ],
+  "appearance.relation.watercolor-wash": [
+    "appearance.relation.watercolor-wash"
+  ],
+  "appearance.relation.white-reserve": [
+    "appearance.relation.white-reserve"
+  ],
+  "asphalt": [
+    "material.identity.asphalt"
+  ],
+  "atmospheric haze": [
+    "medium.relation.haze"
+  ],
+  "background light pool": [
+    "light.relation.background-pool"
+  ],
+  "backlighting": [
+    "light.relation.back-light"
+  ],
+  "bleach-bypass-like appearance": [
+    "filter.simulation.bleach-bypass-look"
+  ],
+  "bloom": [
+    "filter.post.bloom"
+  ],
+  "blue hour": [
+    "light.relation.twilight-sky"
+  ],
+  "blue-hour": [
+    "light.relation.twilight-sky"
+  ],
+  "bounce fill": [
+    "light.relation.bounce-fill"
+  ],
+  "brick": [
+    "material.identity.brick"
+  ],
+  "broken-cloud sunlight": [
+    "light.relation.cloud-break"
+  ],
+  "bronze": [
+    "appearance.hue.bronze"
+  ],
+  "brushed": [
+    "material.state.brushed"
+  ],
+  "brushed steel": [
+    "material.variant.brushed-steel"
+  ],
+  "burgundy": [
+    "appearance.hue.burgundy"
+  ],
+  "candle": [
+    "light.relation.candle-source"
+  ],
+  "candlelight": [
+    "light.relation.candle-source"
+  ],
+  "cast shadow": [
+    "light.relation.cast-shadow"
+  ],
+  "caustic pattern": [
+    "light.relation.caustic-pattern"
+  ],
+  "cct versus spectral distribution": [
+    "perception.concept.cct-spd"
+  ],
+  "cel-shaded value planes": [
+    "appearance.relation.cel-value"
+  ],
+  "charcoal": [
+    "appearance.hue.charcoal"
+  ],
+  "chroma contrast": [
+    "appearance.relation.chroma-contrast"
+  ],
+  "chroma density": [
+    "appearance.relation.chroma-density"
+  ],
+  "chroma versus gamut mapping": [
+    "perception.concept.chroma-gamut"
+  ],
+  "chromatic aberration appearance": [
+    "filter.imaging.chromatic-aberration"
+  ],
+  "chromatic adaptation": [
+    "perception.concept.chromatic-adaptation"
+  ],
+  "chromatic monochrome": [
+    "appearance.family.chromatic-monochrome"
+  ],
+  "circular polarizer (cpl)": [
+    "filter.capture.polarizer"
+  ],
+  "clear air": [
+    "medium.relation.clear-air"
+  ],
+  "clear direct sunlight": [
+    "light.relation.clear-sun"
+  ],
+  "clear glass": [
+    "material.variant.clear-glass"
+  ],
+  "coat layer": [
+    "material.mechanism.coat"
+  ],
+  "coated": [
+    "material.state.coated"
+  ],
+  "coated paper": [
+    "material.variant.coated-paper"
+  ],
+  "cobalt": [
+    "appearance.hue.cobalt"
+  ],
+  "color conversion filter": [
+    "filter.capture.color-conversion"
+  ],
+  "color-locked transfer": [
+    "transfer.rule.color-lock-transfer"
+  ],
+  "colored glass": [
+    "material.variant.colored-glass"
+  ],
+  "composite coating": [
+    "material.identity.composite-coating"
+  ],
+  "concrete": [
+    "material.identity.concrete"
+  ],
+  "conductor": [
+    "material.mechanism.conductor"
+  ],
+  "contact shadow": [
+    "light.relation.contact-shadow"
+  ],
+  "controlled spot illumination": [
+    "light.relation.controlled-spot"
+  ],
+  "cool gray": [
+    "appearance.hue.cool-gray"
+  ],
+  "copper": [
+    "material.identity.copper"
+  ],
+  "coral": [
+    "appearance.hue.coral"
+  ],
+  "cotton": [
+    "material.identity.cotton"
+  ],
+  "cpl": [
+    "filter.capture.polarizer"
+  ],
+  "crimson": [
+    "appearance.hue.crimson"
+  ],
+  "dappled illumination": [
+    "light.relation.dappled-light"
+  ],
+  "deep green": [
+    "appearance.hue.ink-green"
+  ],
+  "dielectric": [
+    "material.mechanism.dielectric"
+  ],
+  "diffuse scattering": [
+    "material.mechanism.diffuse"
+  ],
+  "digital bloom": [
+    "filter.post.bloom"
+  ],
+  "digital vignette": [
+    "filter.post.digital-vignette"
+  ],
+  "discharge or luminous signage": [
+    "light.relation.discharge-sign"
+  ],
+  "display exposure / tone curve": [
+    "filter.post.exposure-curve"
+  ],
+  "dry": [
+    "material.state.dry"
+  ],
+  "dusty": [
+    "material.state.dusty"
+  ],
+  "earth organic": [
+    "appearance.family.earth-organic"
+  ],
+  "emerald": [
+    "appearance.hue.emerald"
+  ],
+  "emission": [
+    "material.mechanism.emission"
+  ],
+  "emissive surface": [
+    "light.relation.emissive-surface"
+  ],
+  "execution evidence": [
+    "transfer.rule.execution-evidence"
+  ],
+  "existing contamination": [
+    "material.state.contaminated"
+  ],
+  "existing flaking": [
+    "material.state.flaking"
+  ],
+  "existing ice film": [
+    "material.state.ice-film"
+  ],
+  "facial skin": [
+    "material.identity.skin"
+  ],
+  "fill contribution": [
+    "light.relation.fill-light"
+  ],
+  "film grain appearance": [
+    "filter.imaging.film-grain"
+  ],
+  "film-like color response": [
+    "filter.simulation.film-look"
+  ],
+  "filter.capture.black-white-filter": [
+    "filter.capture.black-white-filter"
+  ],
+  "filter.capture.color-conversion": [
+    "filter.capture.color-conversion"
+  ],
+  "filter.capture.gnd": [
+    "filter.capture.gnd"
+  ],
+  "filter.capture.nd": [
+    "filter.capture.nd"
+  ],
+  "filter.capture.optical-diffusion": [
+    "filter.capture.optical-diffusion"
+  ],
+  "filter.capture.polarizer": [
+    "filter.capture.polarizer"
+  ],
+  "filter.capture.soft-focus": [
+    "filter.capture.soft-focus"
+  ],
+  "filter.capture.star-filter": [
+    "filter.capture.star-filter"
+  ],
+  "filter.imaging.chromatic-aberration": [
+    "filter.imaging.chromatic-aberration"
+  ],
+  "filter.imaging.film-grain": [
+    "filter.imaging.film-grain"
+  ],
+  "filter.imaging.flare": [
+    "filter.imaging.flare"
+  ],
+  "filter.imaging.halation": [
+    "filter.imaging.halation"
+  ],
+  "filter.imaging.optical-vignette": [
+    "filter.imaging.optical-vignette"
+  ],
+  "filter.imaging.sensor-noise": [
+    "filter.imaging.sensor-noise"
+  ],
+  "filter.post.bloom": [
+    "filter.post.bloom"
+  ],
+  "filter.post.digital-vignette": [
+    "filter.post.digital-vignette"
+  ],
+  "filter.post.exposure-curve": [
+    "filter.post.exposure-curve"
+  ],
+  "filter.post.local-dodge-burn": [
+    "filter.post.local-dodge-burn"
+  ],
+  "filter.post.lut": [
+    "filter.post.lut"
+  ],
+  "filter.post.split-toning": [
+    "filter.post.split-toning"
+  ],
+  "filter.post.white-balance": [
+    "filter.post.white-balance"
+  ],
+  "filter.simulation.bleach-bypass-look": [
+    "filter.simulation.bleach-bypass-look"
+  ],
+  "filter.simulation.film-look": [
+    "filter.simulation.film-look"
+  ],
+  "fluorescent": [
+    "light.relation.fluorescent-source"
+  ],
+  "fluorescent light source": [
+    "light.relation.fluorescent-source"
+  ],
+  "foam and porous polymer": [
+    "material.identity.foam"
+  ],
+  "fog": [
+    "medium.relation.fog"
+  ],
+  "fog / mist": [
+    "medium.relation.fog"
+  ],
+  "foliage": [
+    "material.identity.foliage"
+  ],
+  "fresnel behavior": [
+    "material.mechanism.fresnel"
+  ],
+  "frontal lighting": [
+    "light.relation.front-light"
+  ],
+  "frosted glass": [
+    "material.variant.frosted-glass"
+  ],
+  "frosted or etched": [
+    "material.state.frosted"
+  ],
+  "fur": [
+    "material.identity.fur"
+  ],
+  "fuzz / sheen": [
+    "material.mechanism.fuzz"
+  ],
+  "gamut aware": [
+    "appearance.relation.gamut-aware"
+  ],
+  "glass": [
+    "material.identity.glass"
+  ],
+  "glazed ceramic": [
+    "material.identity.glazed-ceramic"
+  ],
+  "glossy plastic": [
+    "material.variant.glossy-plastic"
+  ],
+  "glow": [
+    "filter.imaging.halation",
+    "filter.post.bloom",
+    "light.relation.emissive-surface",
+    "medium.relation.volumetric-beam"
+  ],
+  "gobo": [
+    "light.relation.projected-pattern"
+  ],
+  "god rays": [
+    "medium.relation.volumetric-beam"
+  ],
+  "gold": [
+    "appearance.hue.gold"
+  ],
+  "gold silver": [
+    "material.identity.gold-silver"
+  ],
+  "golden hour": [
+    "light.relation.low-sun"
+  ],
+  "golden-hour": [
+    "light.relation.low-sun"
+  ],
+  "graduated nd (gnd)": [
+    "filter.capture.gnd"
+  ],
+  "granite": [
+    "material.identity.granite"
+  ],
+  "graphic color": [
+    "appearance.medium.graphic-color"
+  ],
+  "gray violet": [
+    "appearance.hue.gray-violet"
+  ],
+  "grazing illumination": [
+    "light.relation.grazing-light"
+  ],
+  "hair": [
+    "material.identity.hair"
+  ],
+  "halation-like highlight fringe": [
+    "filter.imaging.halation"
+  ],
+  "hard light": [
+    "light.relation.small-hard-source"
+  ],
+  "hard separation": [
+    "appearance.relation.hard-separation"
+  ],
+  "hdr versus sdr viewing": [
+    "perception.concept.hdr-sdr"
+  ],
+  "hdr 与 sdr": [
+    "perception.concept.hdr-sdr"
+  ],
+  "highkey soft": [
+    "appearance.family.highkey-soft"
+  ],
+  "highlight carrier validation": [
+    "transfer.rule.carrier-validation"
+  ],
+  "highlight rolloff": [
+    "appearance.relation.highlight-rolloff"
+  ],
+  "highlight rolloff principle": [
+    "perception.concept.highlight-rolloff-principle"
+  ],
+  "hue harmony": [
+    "appearance.relation.hue-harmony"
+  ],
+  "hue protection": [
+    "appearance.relation.hue-protection"
+  ],
+  "icc profile": [
+    "perception.concept.icc-profile"
+  ],
+  "icc 色彩配置": [
+    "perception.concept.icc-profile"
+  ],
+  "ice": [
+    "material.identity.ice"
+  ],
+  "incandescent": [
+    "light.relation.tungsten-source"
+  ],
+  "indigo": [
+    "appearance.hue.indigo"
+  ],
+  "ink green": [
+    "appearance.hue.ink-green"
+  ],
+  "ink layer": [
+    "material.identity.ink-layer"
+  ],
+  "ink value": [
+    "appearance.medium.ink-value"
+  ],
+  "intrinsic color protection": [
+    "appearance.relation.intrinsic-color-protection"
+  ],
+  "iron": [
+    "material.identity.iron"
+  ],
+  "ivory": [
+    "appearance.hue.ivory"
+  ],
+  "jade": [
+    "material.identity.jade"
+  ],
+  "jewel dense": [
+    "appearance.family.jewel-dense"
+  ],
+  "key light dominance": [
+    "light.relation.key-dominance"
+  ],
+  "lacquered wood": [
+    "material.variant.lacquered-wood"
+  ],
+  "large apparent soft source": [
+    "light.relation.large-soft-source"
+  ],
+  "latex and elastomer": [
+    "material.identity.latex"
+  ],
+  "leaf shadows": [
+    "light.relation.dappled-light"
+  ],
+  "leather": [
+    "material.identity.leather"
+  ],
+  "led": [
+    "light.relation.led-source"
+  ],
+  "led light source": [
+    "light.relation.led-source"
+  ],
+  "led 光源": [
+    "light.relation.led-source"
+  ],
+  "lens flare": [
+    "filter.imaging.flare"
+  ],
+  "light through water": [
+    "medium.relation.light-through-water"
+  ],
+  "light.relation.back-light": [
+    "light.relation.back-light"
+  ],
+  "light.relation.background-pool": [
+    "light.relation.background-pool"
+  ],
+  "light.relation.bounce-fill": [
+    "light.relation.bounce-fill"
+  ],
+  "light.relation.candle-source": [
+    "light.relation.candle-source"
+  ],
+  "light.relation.cast-shadow": [
+    "light.relation.cast-shadow"
+  ],
+  "light.relation.caustic-pattern": [
+    "light.relation.caustic-pattern"
+  ],
+  "light.relation.clear-sun": [
+    "light.relation.clear-sun"
+  ],
+  "light.relation.cloud-break": [
+    "light.relation.cloud-break"
+  ],
+  "light.relation.contact-shadow": [
+    "light.relation.contact-shadow"
+  ],
+  "light.relation.controlled-spot": [
+    "light.relation.controlled-spot"
+  ],
+  "light.relation.dappled-light": [
+    "light.relation.dappled-light"
+  ],
+  "light.relation.discharge-sign": [
+    "light.relation.discharge-sign"
+  ],
+  "light.relation.emissive-surface": [
+    "light.relation.emissive-surface"
+  ],
+  "light.relation.falloff": [
+    "light.relation.falloff"
+  ],
+  "light.relation.fill-light": [
+    "light.relation.fill-light"
+  ],
+  "light.relation.fluorescent-source": [
+    "light.relation.fluorescent-source"
+  ],
+  "light.relation.front-light": [
+    "light.relation.front-light"
+  ],
+  "light.relation.grazing-light": [
+    "light.relation.grazing-light"
+  ],
+  "light.relation.key-dominance": [
+    "light.relation.key-dominance"
+  ],
+  "light.relation.large-soft-source": [
+    "light.relation.large-soft-source"
+  ],
+  "light.relation.led-source": [
+    "light.relation.led-source"
+  ],
+  "light.relation.light-temporal-continuity": [
+    "light.relation.light-temporal-continuity"
+  ],
+  "light.relation.low-sun": [
+    "light.relation.low-sun"
+  ],
+  "light.relation.mixed-source-separation": [
+    "light.relation.mixed-source-separation"
+  ],
+  "light.relation.moonlit-field": [
+    "light.relation.moonlit-field"
+  ],
+  "light.relation.negative-fill": [
+    "light.relation.negative-fill"
+  ],
+  "light.relation.occlusion": [
+    "light.relation.occlusion"
+  ],
+  "light.relation.open-shade": [
+    "light.relation.open-shade"
+  ],
+  "light.relation.overcast-sky": [
+    "light.relation.overcast-sky"
+  ],
+  "light.relation.penumbra": [
+    "light.relation.penumbra"
+  ],
+  "light.relation.practical-source": [
+    "light.relation.practical-source"
+  ],
+  "light.relation.projected-pattern": [
+    "light.relation.projected-pattern"
+  ],
+  "light.relation.rim-separation": [
+    "light.relation.rim-separation"
+  ],
+  "light.relation.side-back-light": [
+    "light.relation.side-back-light"
+  ],
+  "light.relation.side-light": [
+    "light.relation.side-light"
+  ],
+  "light.relation.small-hard-source": [
+    "light.relation.small-hard-source"
+  ],
+  "light.relation.source-color-quality": [
+    "light.relation.source-color-quality"
+  ],
+  "light.relation.strip-source": [
+    "light.relation.strip-source"
+  ],
+  "light.relation.three-quarter-light": [
+    "light.relation.three-quarter-light"
+  ],
+  "light.relation.top-light": [
+    "light.relation.top-light"
+  ],
+  "light.relation.transmitted-light": [
+    "light.relation.transmitted-light"
+  ],
+  "light.relation.tungsten-source": [
+    "light.relation.tungsten-source"
+  ],
+  "light.relation.twilight-sky": [
+    "light.relation.twilight-sky"
+  ],
+  "light.relation.under-light": [
+    "light.relation.under-light"
+  ],
+  "light.relation.window-field": [
+    "light.relation.window-field"
+  ],
+  "lightness versus colorfulness": [
+    "perception.concept.lightness-colorfulness"
+  ],
+  "line-art value constraints": [
+    "appearance.relation.lineart-value"
+  ],
+  "linen": [
+    "material.identity.linen"
+  ],
+  "local adaptation": [
+    "appearance.relation.local-adaptation"
+  ],
+  "local contrast": [
+    "appearance.relation.local-contrast"
+  ],
+  "local density": [
+    "appearance.relation.local-density"
+  ],
+  "local dodge and burn": [
+    "filter.post.local-dodge-burn"
+  ],
+  "local neutral anchors": [
+    "appearance.relation.neutral-anchors-local"
+  ],
+  "local versus global appearance": [
+    "perception.concept.local-vs-global"
+  ],
+  "lookup table (lut)": [
+    "filter.post.lut"
+  ],
+  "lotus pink": [
+    "appearance.hue.lotus-pink"
+  ],
+  "low-angle sun": [
+    "light.relation.low-sun"
+  ],
+  "lowkey dense": [
+    "appearance.family.lowkey-dense"
+  ],
+  "macro, meso, micro transfer": [
+    "transfer.rule.macro-meso-micro"
+  ],
+  "marble": [
+    "material.identity.marble"
+  ],
+  "material versus illuminant color": [
+    "perception.concept.material-illuminant"
+  ],
+  "material.identity.acrylic-sheet": [
+    "material.identity.acrylic-sheet"
+  ],
+  "material.identity.aluminum": [
+    "material.identity.aluminum"
+  ],
+  "material.identity.asphalt": [
+    "material.identity.asphalt"
+  ],
+  "material.identity.brick": [
+    "material.identity.brick"
+  ],
+  "material.identity.composite-coating": [
+    "material.identity.composite-coating"
+  ],
+  "material.identity.concrete": [
+    "material.identity.concrete"
+  ],
+  "material.identity.copper": [
+    "material.identity.copper"
+  ],
+  "material.identity.cotton": [
+    "material.identity.cotton"
+  ],
+  "material.identity.foam": [
+    "material.identity.foam"
+  ],
+  "material.identity.foliage": [
+    "material.identity.foliage"
+  ],
+  "material.identity.fur": [
+    "material.identity.fur"
+  ],
+  "material.identity.glass": [
+    "material.identity.glass"
+  ],
+  "material.identity.glazed-ceramic": [
+    "material.identity.glazed-ceramic"
+  ],
+  "material.identity.gold-silver": [
+    "material.identity.gold-silver"
+  ],
+  "material.identity.granite": [
+    "material.identity.granite"
+  ],
+  "material.identity.hair": [
+    "material.identity.hair"
+  ],
+  "material.identity.ice": [
+    "material.identity.ice"
+  ],
+  "material.identity.ink-layer": [
+    "material.identity.ink-layer"
+  ],
+  "material.identity.iron": [
+    "material.identity.iron"
+  ],
+  "material.identity.jade": [
+    "material.identity.jade"
+  ],
+  "material.identity.latex": [
+    "material.identity.latex"
+  ],
+  "material.identity.leather": [
+    "material.identity.leather"
+  ],
+  "material.identity.linen": [
+    "material.identity.linen"
+  ],
+  "material.identity.marble": [
+    "material.identity.marble"
+  ],
+  "material.identity.mirror": [
+    "material.identity.mirror"
+  ],
+  "material.identity.oil-liquid": [
+    "material.identity.oil-liquid"
+  ],
+  "material.identity.painted-metal": [
+    "material.identity.painted-metal"
+  ],
+  "material.identity.paper": [
+    "material.identity.paper"
+  ],
+  "material.identity.pearl": [
+    "material.identity.pearl"
+  ],
+  "material.identity.pigment-paint": [
+    "material.identity.pigment-paint"
+  ],
+  "material.identity.plaster": [
+    "material.identity.plaster"
+  ],
+  "material.identity.plastic": [
+    "material.identity.plastic"
+  ],
+  "material.identity.porcelain": [
+    "material.identity.porcelain"
+  ],
+  "material.identity.resin": [
+    "material.identity.resin"
+  ],
+  "material.identity.rice-paper": [
+    "material.identity.rice-paper"
+  ],
+  "material.identity.rubber": [
+    "material.identity.rubber"
+  ],
+  "material.identity.sandstone": [
+    "material.identity.sandstone"
+  ],
+  "material.identity.silk": [
+    "material.identity.silk"
+  ],
+  "material.identity.skin": [
+    "material.identity.skin"
+  ],
+  "material.identity.snow": [
+    "material.identity.snow"
+  ],
+  "material.identity.soil": [
+    "material.identity.soil"
+  ],
+  "material.identity.steel": [
+    "material.identity.steel"
+  ],
+  "material.identity.synthetic-fabric": [
+    "material.identity.synthetic-fabric"
+  ],
+  "material.identity.transparent-gem": [
+    "material.identity.transparent-gem"
+  ],
+  "material.identity.turbid-liquid": [
+    "material.identity.turbid-liquid"
+  ],
+  "material.identity.unglazed-ceramic": [
+    "material.identity.unglazed-ceramic"
+  ],
+  "material.identity.velvet": [
+    "material.identity.velvet"
+  ],
+  "material.identity.water": [
+    "material.identity.water"
+  ],
+  "material.identity.wax": [
+    "material.identity.wax"
+  ],
+  "material.identity.wood": [
+    "material.identity.wood"
+  ],
+  "material.identity.wool": [
+    "material.identity.wool"
+  ],
+  "material.mechanism.absorption": [
+    "material.mechanism.absorption"
+  ],
+  "material.mechanism.anisotropic": [
+    "material.mechanism.anisotropic"
+  ],
+  "material.mechanism.coat": [
+    "material.mechanism.coat"
+  ],
+  "material.mechanism.conductor": [
+    "material.mechanism.conductor"
+  ],
+  "material.mechanism.dielectric": [
+    "material.mechanism.dielectric"
+  ],
+  "material.mechanism.diffuse": [
+    "material.mechanism.diffuse"
+  ],
+  "material.mechanism.emission": [
+    "material.mechanism.emission"
+  ],
+  "material.mechanism.fresnel": [
+    "material.mechanism.fresnel"
+  ],
+  "material.mechanism.fuzz": [
+    "material.mechanism.fuzz"
+  ],
+  "material.mechanism.refraction": [
+    "material.mechanism.refraction"
+  ],
+  "material.mechanism.roughness": [
+    "material.mechanism.roughness"
+  ],
+  "material.mechanism.specular": [
+    "material.mechanism.specular"
+  ],
+  "material.mechanism.subsurface": [
+    "material.mechanism.subsurface"
+  ],
+  "material.mechanism.thin-film": [
+    "material.mechanism.thin-film"
+  ],
+  "material.mechanism.transmission": [
+    "material.mechanism.transmission"
+  ],
+  "material.state.brushed": [
+    "material.state.brushed"
+  ],
+  "material.state.coated": [
+    "material.state.coated"
+  ],
+  "material.state.condensation": [
+    "material.state.condensation"
+  ],
+  "material.state.contaminated": [
+    "material.state.contaminated"
+  ],
+  "material.state.dry": [
+    "material.state.dry"
+  ],
+  "material.state.dusty": [
+    "material.state.dusty"
+  ],
+  "material.state.flaking": [
+    "material.state.flaking"
+  ],
+  "material.state.frosted": [
+    "material.state.frosted"
+  ],
+  "material.state.ice-film": [
+    "material.state.ice-film"
+  ],
+  "material.state.matte": [
+    "material.state.matte"
+  ],
+  "material.state.oiled": [
+    "material.state.oiled"
+  ],
+  "material.state.oxidized": [
+    "material.state.oxidized"
+  ],
+  "material.state.polished": [
+    "material.state.polished"
+  ],
+  "material.state.weathered": [
+    "material.state.weathered"
+  ],
+  "material.state.wet": [
+    "material.state.wet"
+  ],
+  "material.state.worn": [
+    "material.state.worn"
+  ],
+  "material.variant.aged-paper": [
+    "material.variant.aged-paper"
+  ],
+  "material.variant.brushed-steel": [
+    "material.variant.brushed-steel"
+  ],
+  "material.variant.clear-glass": [
+    "material.variant.clear-glass"
+  ],
+  "material.variant.coated-paper": [
+    "material.variant.coated-paper"
+  ],
+  "material.variant.colored-glass": [
+    "material.variant.colored-glass"
+  ],
+  "material.variant.frosted-glass": [
+    "material.variant.frosted-glass"
+  ],
+  "material.variant.glossy-plastic": [
+    "material.variant.glossy-plastic"
+  ],
+  "material.variant.lacquered-wood": [
+    "material.variant.lacquered-wood"
+  ],
+  "material.variant.matte-leather": [
+    "material.variant.matte-leather"
+  ],
+  "material.variant.matte-plastic": [
+    "material.variant.matte-plastic"
+  ],
+  "material.variant.oiled-leather": [
+    "material.variant.oiled-leather"
+  ],
+  "material.variant.patent-leather": [
+    "material.variant.patent-leather"
+  ],
+  "material.variant.plain-paper": [
+    "material.variant.plain-paper"
+  ],
+  "material.variant.polished-steel": [
+    "material.variant.polished-steel"
+  ],
+  "material.variant.polished-wood": [
+    "material.variant.polished-wood"
+  ],
+  "material.variant.raw-wood": [
+    "material.variant.raw-wood"
+  ],
+  "material.variant.thick-glass": [
+    "material.variant.thick-glass"
+  ],
+  "material.variant.weathered-wood": [
+    "material.variant.weathered-wood"
+  ],
+  "material.variant.worn-steel": [
+    "material.variant.worn-steel"
+  ],
+  "matte": [
+    "material.state.matte"
+  ],
+  "matte leather": [
+    "material.variant.matte-leather"
+  ],
+  "matte plastic": [
+    "material.variant.matte-plastic"
+  ],
+  "medium-preserving abstraction": [
+    "transfer.rule.medium-abstraction"
+  ],
+  "medium.relation.aerial-perspective": [
+    "medium.relation.aerial-perspective"
+  ],
+  "medium.relation.clear-air": [
+    "medium.relation.clear-air"
+  ],
+  "medium.relation.dust-in-air": [
+    "medium.relation.dust-in-air"
+  ],
+  "medium.relation.fog": [
+    "medium.relation.fog"
+  ],
+  "medium.relation.haze": [
+    "medium.relation.haze"
+  ],
+  "medium.relation.light-through-water": [
+    "medium.relation.light-through-water"
+  ],
+  "medium.relation.rain-particles": [
+    "medium.relation.rain-particles"
+  ],
+  "medium.relation.smoke": [
+    "medium.relation.smoke"
+  ],
+  "medium.relation.snow-particles": [
+    "medium.relation.snow-particles"
+  ],
+  "medium.relation.underwater": [
+    "medium.relation.underwater"
+  ],
+  "medium.relation.volumetric-beam": [
+    "medium.relation.volumetric-beam"
+  ],
+  "midtone bridge": [
+    "appearance.relation.midtone-bridge"
+  ],
+  "minimal repair": [
+    "transfer.rule.minimal-repair"
+  ],
+  "mirror": [
+    "material.identity.mirror"
+  ],
+  "mist": [
+    "filter.capture.optical-diffusion",
+    "medium.relation.fog"
+  ],
+  "mixed illumination": [
+    "appearance.relation.mixed-source-color"
+  ],
+  "mixed source separation": [
+    "light.relation.mixed-source-separation"
+  ],
+  "monochrome contrast filtration": [
+    "filter.capture.black-white-filter"
+  ],
+  "moonlight": [
+    "light.relation.moonlit-field"
+  ],
+  "moonlit field": [
+    "light.relation.moonlit-field"
+  ],
+  "muted natural": [
+    "appearance.family.muted-natural"
+  ],
+  "navy": [
+    "appearance.hue.navy"
+  ],
+  "nd": [
+    "filter.capture.nd"
+  ],
+  "negative fill": [
+    "light.relation.negative-fill"
+  ],
+  "neon": [
+    "light.relation.discharge-sign"
+  ],
+  "neutral anchors": [
+    "appearance.relation.neutral-anchors"
+  ],
+  "neutral balanced": [
+    "appearance.family.neutral-balanced"
+  ],
+  "neutral density (nd)": [
+    "filter.capture.nd"
+  ],
+  "non-regression acceptance": [
+    "transfer.rule.anti-regression"
+  ],
+  "observation, inference and design": [
+    "transfer.rule.observe-infer-design"
+  ],
+  "occlusion": [
+    "light.relation.occlusion"
+  ],
+  "ochre": [
+    "appearance.hue.ochre"
+  ],
+  "ocio 色彩流程": [
+    "perception.concept.ocio-pipeline"
+  ],
+  "oil liquid": [
+    "material.identity.oil-liquid"
+  ],
+  "oiled": [
+    "material.state.oiled"
+  ],
+  "oiled leather": [
+    "material.variant.oiled-leather"
+  ],
+  "olive": [
+    "appearance.hue.olive"
+  ],
+  "open shade": [
+    "light.relation.open-shade"
+  ],
+  "opencolorio pipeline": [
+    "perception.concept.ocio-pipeline"
+  ],
+  "optical diffusion / mist filter": [
+    "filter.capture.optical-diffusion"
+  ],
+  "optical soft focus": [
+    "filter.capture.soft-focus"
+  ],
+  "optical vignetting": [
+    "filter.imaging.optical-vignette"
+  ],
+  "output transform": [
+    "perception.concept.output-transform"
+  ],
+  "overcast skylight": [
+    "light.relation.overcast-sky"
+  ],
+  "oxidized": [
+    "material.state.oxidized"
+  ],
+  "painted metal": [
+    "material.identity.painted-metal"
+  ],
+  "paper": [
+    "material.identity.paper"
+  ],
+  "pastel luminous": [
+    "appearance.family.pastel-luminous"
+  ],
+  "patent leather": [
+    "material.variant.patent-leather"
+  ],
+  "pearl and nacre": [
+    "material.identity.pearl"
+  ],
+  "penumbra": [
+    "light.relation.penumbra"
+  ],
+  "perception.concept.cct-spd": [
+    "perception.concept.cct-spd"
+  ],
+  "perception.concept.chroma-gamut": [
+    "perception.concept.chroma-gamut"
+  ],
+  "perception.concept.chromatic-adaptation": [
+    "perception.concept.chromatic-adaptation"
+  ],
+  "perception.concept.hdr-sdr": [
+    "perception.concept.hdr-sdr"
+  ],
+  "perception.concept.highlight-rolloff-principle": [
+    "perception.concept.highlight-rolloff-principle"
+  ],
+  "perception.concept.icc-profile": [
+    "perception.concept.icc-profile"
+  ],
+  "perception.concept.lightness-colorfulness": [
+    "perception.concept.lightness-colorfulness"
+  ],
+  "perception.concept.local-vs-global": [
+    "perception.concept.local-vs-global"
+  ],
+  "perception.concept.material-illuminant": [
+    "perception.concept.material-illuminant"
+  ],
+  "perception.concept.ocio-pipeline": [
+    "perception.concept.ocio-pipeline"
+  ],
+  "perception.concept.output-transform": [
+    "perception.concept.output-transform"
+  ],
+  "perception.concept.scene-display": [
+    "perception.concept.scene-display"
+  ],
+  "perception.concept.simultaneous-contrast": [
+    "perception.concept.simultaneous-contrast"
+  ],
+  "pigment paint layer": [
+    "material.identity.pigment-paint"
+  ],
+  "plain paper": [
+    "material.variant.plain-paper"
+  ],
+  "plaster": [
+    "material.identity.plaster"
+  ],
+  "plastic": [
+    "material.identity.plastic"
+  ],
+  "point source": [
+    "light.relation.small-hard-source"
+  ],
+  "polarizer": [
+    "filter.capture.polarizer"
+  ],
+  "polished": [
+    "material.state.polished"
+  ],
+  "polished steel": [
+    "material.variant.polished-steel"
+  ],
+  "polished wood": [
+    "material.variant.polished-wood"
+  ],
+  "porcelain": [
+    "material.identity.porcelain"
+  ],
+  "porcelain ceramic": [
+    "material.identity.porcelain"
+  ],
+  "practical light source": [
+    "light.relation.practical-source"
+  ],
+  "pro-mist": [
+    "filter.capture.optical-diffusion"
+  ],
+  "projected pattern light": [
+    "light.relation.projected-pattern"
+  ],
+  "rain particles": [
+    "medium.relation.rain-particles"
+  ],
+  "raw wood": [
+    "material.variant.raw-wood"
+  ],
+  "receiver rebinding": [
+    "transfer.rule.receiver-rebinding"
+  ],
+  "reference uncertainty": [
+    "transfer.rule.reference-uncertainty"
+  ],
+  "reference-role isolation": [
+    "transfer.rule.role-isolation"
+  ],
+  "refraction": [
+    "material.mechanism.refraction"
+  ],
+  "resin": [
+    "material.identity.resin"
+  ],
+  "rice paper": [
+    "material.identity.rice-paper"
+  ],
+  "rim separation": [
+    "light.relation.rim-separation"
+  ],
+  "rose": [
+    "appearance.hue.rose"
+  ],
+  "roughness": [
+    "material.mechanism.roughness"
+  ],
+  "rubber": [
+    "material.identity.rubber"
+  ],
+  "sandstone": [
+    "material.identity.sandstone"
+  ],
+  "scene versus display referred": [
+    "perception.concept.scene-display"
+  ],
+  "sensor noise appearance": [
+    "filter.imaging.sensor-noise"
+  ],
+  "shadow color relationship": [
+    "appearance.relation.shadow-color"
+  ],
+  "shadow toe": [
+    "appearance.relation.shadow-toe"
+  ],
+  "side back light": [
+    "light.relation.side-back-light"
+  ],
+  "side lighting": [
+    "light.relation.side-light"
+  ],
+  "side-back light": [
+    "light.relation.side-back-light"
+  ],
+  "silk": [
+    "material.identity.silk"
+  ],
+  "silver blue": [
+    "appearance.hue.silver-blue"
+  ],
+  "simultaneous contrast": [
+    "perception.concept.simultaneous-contrast"
+  ],
+  "skin": [
+    "material.identity.skin"
+  ],
+  "sky shade": [
+    "light.relation.open-shade"
+  ],
+  "small apparent hard source": [
+    "light.relation.small-hard-source"
+  ],
+  "smoke": [
+    "medium.relation.smoke"
+  ],
+  "snow cover": [
+    "material.identity.snow"
+  ],
+  "snow particles": [
+    "medium.relation.snow-particles"
+  ],
+  "soft transition": [
+    "appearance.relation.soft-transition"
+  ],
+  "softbox": [
+    "light.relation.large-soft-source"
+  ],
+  "soil": [
+    "material.identity.soil"
+  ],
+  "source color rendition": [
+    "light.relation.source-color-quality"
+  ],
+  "spatial falloff": [
+    "light.relation.falloff"
+  ],
+  "specular component": [
+    "material.mechanism.specular"
+  ],
+  "split temperature": [
+    "appearance.relation.split-temperature"
+  ],
+  "split toning": [
+    "filter.post.split-toning"
+  ],
+  "spotlight": [
+    "light.relation.controlled-spot"
+  ],
+  "star filter": [
+    "filter.capture.star-filter"
+  ],
+  "steel": [
+    "material.identity.steel"
+  ],
+  "strip area source": [
+    "light.relation.strip-source"
+  ],
+  "strip light": [
+    "light.relation.strip-source"
+  ],
+  "subsurface scattering": [
+    "material.mechanism.subsurface"
+  ],
+  "sun breaks": [
+    "light.relation.cloud-break"
+  ],
+  "surface condensation": [
+    "material.state.condensation"
+  ],
+  "synthetic fabric": [
+    "material.identity.synthetic-fabric"
+  ],
+  "temporal light continuity": [
+    "light.relation.light-temporal-continuity"
+  ],
+  "thick glass": [
+    "material.variant.thick-glass"
+  ],
+  "thin-film interference": [
+    "material.mechanism.thin-film"
+  ],
+  "three-quarter backlight": [
+    "light.relation.side-back-light"
+  ],
+  "three-quarter key": [
+    "light.relation.three-quarter-light"
+  ],
+  "top lighting": [
+    "light.relation.top-light"
+  ],
+  "transfer.rule.anti-regression": [
+    "transfer.rule.anti-regression"
+  ],
+  "transfer.rule.carrier-validation": [
+    "transfer.rule.carrier-validation"
+  ],
+  "transfer.rule.color-lock-transfer": [
+    "transfer.rule.color-lock-transfer"
+  ],
+  "transfer.rule.execution-evidence": [
+    "transfer.rule.execution-evidence"
+  ],
+  "transfer.rule.macro-meso-micro": [
+    "transfer.rule.macro-meso-micro"
+  ],
+  "transfer.rule.medium-abstraction": [
+    "transfer.rule.medium-abstraction"
+  ],
+  "transfer.rule.minimal-repair": [
+    "transfer.rule.minimal-repair"
+  ],
+  "transfer.rule.observe-infer-design": [
+    "transfer.rule.observe-infer-design"
+  ],
+  "transfer.rule.receiver-rebinding": [
+    "transfer.rule.receiver-rebinding"
+  ],
+  "transfer.rule.reference-uncertainty": [
+    "transfer.rule.reference-uncertainty"
+  ],
+  "transfer.rule.role-isolation": [
+    "transfer.rule.role-isolation"
+  ],
+  "transfer.rule.unknown-material": [
+    "transfer.rule.unknown-material"
+  ],
+  "transmission": [
+    "material.mechanism.transmission"
+  ],
+  "transmitted illumination": [
+    "light.relation.transmitted-light"
+  ],
+  "transparent gemstone": [
+    "material.identity.transparent-gem"
+  ],
+  "tungsten source": [
+    "light.relation.tungsten-source"
+  ],
+  "turbid liquid": [
+    "material.identity.turbid-liquid"
+  ],
+  "turquoise": [
+    "appearance.hue.turquoise"
+  ],
+  "twilight sky": [
+    "light.relation.twilight-sky"
+  ],
+  "underlighting": [
+    "light.relation.under-light"
+  ],
+  "underwater light transport": [
+    "medium.relation.underwater"
+  ],
+  "unglazed ceramic": [
+    "material.identity.unglazed-ceramic"
+  ],
+  "unknown material response": [
+    "transfer.rule.unknown-material"
+  ],
+  "value hierarchy": [
+    "appearance.relation.value-hierarchy"
+  ],
+  "velvet": [
+    "material.identity.velvet"
+  ],
+  "vermilion": [
+    "appearance.hue.vermilion"
+  ],
+  "violet": [
+    "appearance.hue.violet"
+  ],
+  "volumetric beam": [
+    "medium.relation.volumetric-beam"
+  ],
+  "warm": [
+    "appearance.relation.split-temperature",
+    "filter.capture.color-conversion",
+    "light.relation.source-color-quality"
+  ],
+  "warm gray": [
+    "appearance.hue.warm-gray"
+  ],
+  "water": [
+    "material.identity.water"
+  ],
+  "watercolor wash values": [
+    "appearance.relation.watercolor-wash"
+  ],
+  "wax": [
+    "material.identity.wax"
+  ],
+  "weathered": [
+    "material.state.weathered"
+  ],
+  "weathered wood": [
+    "material.variant.weathered-wood"
+  ],
+  "wet": [
+    "material.state.wet"
+  ],
+  "white balance adjustment": [
+    "filter.post.white-balance"
+  ],
+  "white reserve": [
+    "appearance.relation.white-reserve"
+  ],
+  "window illumination": [
+    "light.relation.window-field"
+  ],
+  "wood": [
+    "material.identity.wood"
+  ],
+  "wool": [
+    "material.identity.wool"
+  ],
+  "worn": [
+    "material.state.worn"
+  ],
+  "worn steel": [
+    "material.variant.worn-steel"
+  ],
+  "三尺度迁移": [
+    "transfer.rule.macro-meso-micro"
+  ],
+  "丝绸": [
+    "material.identity.silk"
+  ],
+  "中性密度滤镜": [
+    "filter.capture.nd"
+  ],
+  "中性平衡": [
+    "appearance.family.neutral-balanced"
+  ],
+  "中性锚点": [
+    "appearance.relation.neutral-anchors"
+  ],
+  "中间调衔接": [
+    "appearance.relation.midtone-bridge"
+  ],
+  "主光层级": [
+    "light.relation.key-dominance"
+  ],
+  "乳胶与弹性涂层": [
+    "material.identity.latex"
+  ],
+  "云层漏光": [
+    "light.relation.cloud-break"
+  ],
+  "云隙日光": [
+    "light.relation.cloud-break"
+  ],
+  "亚克力板": [
+    "material.identity.acrylic-sheet"
+  ],
+  "亮端过渡": [
+    "appearance.relation.highlight-rolloff"
+  ],
+  "亮面塑料": [
+    "material.variant.glossy-plastic"
+  ],
+  "介电体响应": [
+    "material.mechanism.dielectric"
+  ],
+  "传感器噪声": [
+    "filter.imaging.sensor-noise"
+  ],
+  "低彩自然": [
+    "appearance.family.muted-natural"
+  ],
+  "低角度日光": [
+    "light.relation.low-sun"
+  ],
+  "低调": [
+    "appearance.family.lowkey-dense"
+  ],
+  "低调浓郁": [
+    "appearance.family.lowkey-dense"
+  ],
+  "体积光": [
+    "medium.relation.volumetric-beam"
+  ],
+  "体积光束": [
+    "medium.relation.volumetric-beam"
+  ],
+  "侧光": [
+    "light.relation.side-light"
+  ],
+  "侧逆光": [
+    "light.relation.side-back-light"
+  ],
+  "偏光镜": [
+    "filter.capture.polarizer"
+  ],
+  "偏振滤镜": [
+    "filter.capture.polarizer"
+  ],
+  "光学扩散滤镜": [
+    "filter.capture.optical-diffusion"
+  ],
+  "光学暗角": [
+    "filter.imaging.optical-vignette"
+  ],
+  "光晕": [
+    "filter.imaging.halation",
+    "filter.post.bloom",
+    "light.relation.emissive-surface",
+    "medium.relation.volumetric-beam"
+  ],
+  "光源色彩质量": [
+    "light.relation.source-color-quality"
+  ],
+  "兽毛绒毛": [
+    "material.identity.fur"
+  ],
+  "冰": [
+    "material.identity.ice"
+  ],
+  "冷暖分离": [
+    "appearance.relation.split-temperature"
+  ],
+  "冷暖对比": [
+    "appearance.relation.split-temperature"
+  ],
+  "冷暖色分离": [
+    "appearance.relation.split-temperature"
+  ],
+  "冷灰": [
+    "appearance.hue.cool-gray"
+  ],
+  "减光镜": [
+    "filter.capture.nd"
+  ],
+  "凝结水珠": [
+    "material.state.condensation"
+  ],
+  "分离色调": [
+    "filter.post.split-toning"
+  ],
+  "剥落": [
+    "material.state.flaking"
+  ],
+  "动态光连续性": [
+    "light.relation.light-temporal-continuity"
+  ],
+  "半影": [
+    "light.relation.penumbra"
+  ],
+  "单色体系": [
+    "appearance.family.chromatic-monochrome"
+  ],
+  "厚壁玻璃": [
+    "material.variant.thick-glass"
+  ],
+  "原木": [
+    "material.variant.raw-wood"
+  ],
+  "参考反解不确定性": [
+    "transfer.rule.reference-uncertainty"
+  ],
+  "参考图职责隔离": [
+    "transfer.rule.role-isolation"
+  ],
+  "反弹补光": [
+    "light.relation.bounce-fill"
+  ],
+  "发光": [
+    "light.relation.emissive-surface"
+  ],
+  "发光二极管": [
+    "light.relation.led-source"
+  ],
+  "发光招牌": [
+    "light.relation.discharge-sign"
+  ],
+  "发光表面": [
+    "light.relation.emissive-surface"
+  ],
+  "受光区重新绑定": [
+    "transfer.rule.receiver-rebinding"
+  ],
+  "古铜": [
+    "appearance.hue.bronze"
+  ],
+  "叶片": [
+    "material.identity.foliage"
+  ],
+  "各向异性": [
+    "material.mechanism.anisotropic"
+  ],
+  "合成织物": [
+    "material.identity.synthetic-fabric"
+  ],
+  "同时对比": [
+    "perception.concept.simultaneous-contrast"
+  ],
+  "吸收": [
+    "material.mechanism.absorption"
+  ],
+  "哑光": [
+    "material.state.matte"
+  ],
+  "哑光塑料": [
+    "material.variant.matte-plastic"
+  ],
+  "哑光皮革": [
+    "material.variant.matte-leather"
+  ],
+  "固有色保护": [
+    "appearance.relation.intrinsic-color-protection"
+  ],
+  "图案投影": [
+    "light.relation.projected-pattern"
+  ],
+  "场景域与显示域": [
+    "perception.concept.scene-display"
+  ],
+  "场景实用光源": [
+    "light.relation.practical-source"
+  ],
+  "塑料": [
+    "material.identity.plastic"
+  ],
+  "墨层": [
+    "material.identity.ink-layer"
+  ],
+  "墨绿": [
+    "appearance.hue.ink-green"
+  ],
+  "复合涂层": [
+    "material.identity.composite-coating"
+  ],
+  "多光源覆盖分离": [
+    "light.relation.mixed-source-separation"
+  ],
+  "大地有机": [
+    "appearance.family.earth-organic"
+  ],
+  "大柔光": [
+    "light.relation.large-soft-source"
+  ],
+  "大理石": [
+    "material.identity.marble"
+  ],
+  "大面积柔光": [
+    "light.relation.large-soft-source"
+  ],
+  "天鹅绒": [
+    "material.identity.velvet"
+  ],
+  "媒介抽象迁移": [
+    "transfer.rule.medium-abstraction"
+  ],
+  "宝石浓彩": [
+    "appearance.family.jewel-dense"
+  ],
+  "宣纸": [
+    "material.identity.rice-paper"
+  ],
+  "导体响应": [
+    "material.mechanism.conductor"
+  ],
+  "小面积硬光": [
+    "light.relation.small-hard-source"
+  ],
+  "局部与全局": [
+    "perception.concept.local-vs-global"
+  ],
+  "局部中性锚点": [
+    "appearance.relation.neutral-anchors-local"
+  ],
+  "局部加深减淡": [
+    "filter.post.local-dodge-burn"
+  ],
+  "局部对比": [
+    "appearance.relation.local-contrast"
+  ],
+  "局部彩度反差": [
+    "appearance.relation.chroma-contrast"
+  ],
+  "局部色彩密度": [
+    "appearance.relation.local-density"
+  ],
+  "局部色彩适应": [
+    "appearance.relation.local-adaptation"
+  ],
+  "局部色相保护": [
+    "appearance.relation.hue-protection"
+  ],
+  "干燥": [
+    "material.state.dry"
+  ],
+  "底光": [
+    "light.relation.under-light"
+  ],
+  "开放阴影": [
+    "light.relation.open-shade"
+  ],
+  "户外阴影": [
+    "light.relation.open-shade"
+  ],
+  "投射阴影": [
+    "light.relation.cast-shadow"
+  ],
+  "投影图案光": [
+    "light.relation.projected-pattern"
+  ],
+  "折射": [
+    "material.mechanism.refraction"
+  ],
+  "抛光": [
+    "material.state.polished"
+  ],
+  "抛光木": [
+    "material.variant.polished-wood"
+  ],
+  "抛光钢": [
+    "material.variant.polished-steel"
+  ],
+  "拉丝": [
+    "material.state.brushed"
+  ],
+  "拉丝钢": [
+    "material.variant.brushed-steel"
+  ],
+  "掠射光": [
+    "light.relation.grazing-light"
+  ],
+  "接触阴影": [
+    "light.relation.contact-shadow"
+  ],
+  "数字暗角": [
+    "filter.post.digital-vignette"
+  ],
+  "数字泛光": [
+    "filter.post.bloom"
+  ],
+  "斑驳光": [
+    "light.relation.dappled-light"
+  ],
+  "斜前方光": [
+    "light.relation.three-quarter-light"
+  ],
+  "日光灯": [
+    "light.relation.fluorescent-source"
+  ],
+  "日出日落光": [
+    "light.relation.low-sun"
+  ],
+  "旧纸": [
+    "material.variant.aged-paper"
+  ],
+  "明度与彩度": [
+    "perception.concept.lightness-colorfulness"
+  ],
+  "明度层级": [
+    "appearance.relation.value-hierarchy"
+  ],
+  "星芒滤镜": [
+    "filter.capture.star-filter"
+  ],
+  "普通纸": [
+    "material.variant.plain-paper"
+  ],
+  "晴天直射": [
+    "light.relation.clear-sun"
+  ],
+  "暖光": [
+    "light.relation.source-color-quality"
+  ],
+  "暖灰": [
+    "appearance.hue.warm-gray"
+  ],
+  "暖色滤镜": [
+    "filter.capture.color-conversion"
+  ],
+  "暖调": [
+    "appearance.relation.split-temperature"
+  ],
+  "暗部曲线": [
+    "appearance.relation.shadow-toe"
+  ],
+  "暗部色彩关系": [
+    "appearance.relation.shadow-color"
+  ],
+  "暮光天幕": [
+    "light.relation.twilight-sky"
+  ],
+  "曝光与曲线": [
+    "filter.post.exposure-curve"
+  ],
+  "最小修复": [
+    "transfer.rule.minimal-repair"
+  ],
+  "月光": [
+    "light.relation.moonlit-field"
+  ],
+  "月光环境": [
+    "light.relation.moonlit-field"
+  ],
+  "有色玻璃": [
+    "material.variant.colored-glass"
+  ],
+  "木材": [
+    "material.identity.wood"
+  ],
+  "未知材质处理": [
+    "transfer.rule.unknown-material"
+  ],
+  "朱红": [
+    "appearance.hue.vermilion"
+  ],
+  "材料色与光源色": [
+    "perception.concept.material-illuminant"
+  ],
+  "条形灯": [
+    "light.relation.strip-source"
+  ],
+  "条形面光源": [
+    "light.relation.strip-source"
+  ],
+  "松石绿": [
+    "appearance.hue.turquoise"
+  ],
+  "柔光滤镜": [
+    "filter.capture.optical-diffusion"
+  ],
+  "柔光箱": [
+    "light.relation.large-soft-source"
+  ],
+  "柔和色彩过渡": [
+    "appearance.relation.soft-transition"
+  ],
+  "柔焦滤镜": [
+    "filter.capture.soft-focus"
+  ],
+  "查找表": [
+    "filter.post.lut"
+  ],
+  "树影光斑": [
+    "light.relation.dappled-light"
+  ],
+  "树脂": [
+    "material.identity.resin"
+  ],
+  "棉布": [
+    "material.identity.cotton"
+  ],
+  "橄榄绿": [
+    "appearance.hue.olive"
+  ],
+  "橡胶": [
+    "material.identity.rubber"
+  ],
+  "次表面散射": [
+    "material.mechanism.subsurface"
+  ],
+  "毛发": [
+    "material.identity.hair"
+  ],
+  "氧化": [
+    "material.state.oxidized"
+  ],
+  "水": [
+    "material.identity.water"
+  ],
+  "水下光色": [
+    "medium.relation.underwater"
+  ],
+  "水墨明度": [
+    "appearance.medium.ink-value"
+  ],
+  "水彩晕染明度": [
+    "appearance.relation.watercolor-wash"
+  ],
+  "水泥混凝土": [
+    "material.identity.concrete"
+  ],
+  "水面下光束": [
+    "medium.relation.light-through-water"
+  ],
+  "沥青": [
+    "material.identity.asphalt"
+  ],
+  "油润": [
+    "material.state.oiled"
+  ],
+  "油润皮革": [
+    "material.variant.oiled-leather"
+  ],
+  "油类液体": [
+    "material.identity.oil-liquid"
+  ],
+  "泡沫与多孔聚合物": [
+    "material.identity.foam"
+  ],
+  "泥土土壤": [
+    "material.identity.soil"
+  ],
+  "浑浊液体": [
+    "material.identity.turbid-liquid"
+  ],
+  "涂层": [
+    "material.state.coated"
+  ],
+  "涂漆金属": [
+    "material.identity.painted-metal"
+  ],
+  "深绿": [
+    "appearance.hue.ink-green"
+  ],
+  "混合彩光": [
+    "appearance.relation.mixed-source-color"
+  ],
+  "清澈空气": [
+    "medium.relation.clear-air"
+  ],
+  "渐变中灰滤镜": [
+    "filter.capture.gnd"
+  ],
+  "湿润": [
+    "material.state.wet"
+  ],
+  "漂白旁路外观": [
+    "filter.simulation.bleach-bypass-look"
+  ],
+  "漆木": [
+    "material.variant.lacquered-wood"
+  ],
+  "漆皮": [
+    "material.variant.patent-leather"
+  ],
+  "漫反射": [
+    "material.mechanism.diffuse"
+  ],
+  "火焰照明": [
+    "light.relation.candle-source"
+  ],
+  "灰泥": [
+    "material.identity.plaster"
+  ],
+  "灰紫": [
+    "appearance.hue.gray-violet"
+  ],
+  "炭黑": [
+    "appearance.hue.charcoal"
+  ],
+  "烛光": [
+    "light.relation.candle-source"
+  ],
+  "烟": [
+    "medium.relation.smoke"
+  ],
+  "焦散光斑": [
+    "light.relation.caustic-pattern"
+  ],
+  "玉石": [
+    "material.identity.jade"
+  ],
+  "玫瑰": [
+    "appearance.hue.rose"
+  ],
+  "玻璃": [
+    "material.identity.glass"
+  ],
+  "珊瑚": [
+    "appearance.hue.coral"
+  ],
+  "珍珠与珠母": [
+    "material.identity.pearl"
+  ],
+  "琥珀": [
+    "appearance.hue.amber"
+  ],
+  "瓷器": [
+    "material.identity.porcelain"
+  ],
+  "瓷质": [
+    "material.identity.porcelain"
+  ],
+  "留白高光": [
+    "appearance.relation.white-reserve"
+  ],
+  "白平衡": [
+    "filter.post.white-balance"
+  ],
+  "白炽灯": [
+    "light.relation.tungsten-source"
+  ],
+  "皮肤": [
+    "material.identity.skin"
+  ],
+  "皮革": [
+    "material.identity.leather"
+  ],
+  "真实执行证据": [
+    "transfer.rule.execution-evidence"
+  ],
+  "砂岩": [
+    "material.identity.sandstone"
+  ],
+  "砖块": [
+    "material.identity.brick"
+  ],
+  "硬光": [
+    "light.relation.small-hard-source"
+  ],
+  "硬边色块分离": [
+    "appearance.relation.hard-separation"
+  ],
+  "磨损": [
+    "material.state.worn"
+  ],
+  "磨损钢": [
+    "material.variant.worn-steel"
+  ],
+  "磨砂半透明玻璃": [
+    "material.variant.frosted-glass"
+  ],
+  "磨砂玻璃": [
+    "material.variant.frosted-glass"
+  ],
+  "磨砂蚀刻": [
+    "material.state.frosted"
+  ],
+  "积尘": [
+    "material.state.dusty"
+  ],
+  "积雪": [
+    "material.identity.snow"
+  ],
+  "空气尘埃": [
+    "medium.relation.dust-in-air"
+  ],
+  "空气透视": [
+    "medium.relation.aerial-perspective"
+  ],
+  "空间衰减": [
+    "light.relation.falloff"
+  ],
+  "窗户光场": [
+    "light.relation.window-field"
+  ],
+  "粉彩": [
+    "appearance.family.pastel-luminous"
+  ],
+  "粗糙度分布": [
+    "material.mechanism.roughness"
+  ],
+  "粗陶": [
+    "material.identity.unglazed-ceramic"
+  ],
+  "紫罗兰": [
+    "appearance.hue.violet"
+  ],
+  "纸张": [
+    "material.identity.paper"
+  ],
+  "线稿明度约束": [
+    "appearance.relation.lineart-value"
+  ],
+  "绒毛散射": [
+    "material.mechanism.fuzz"
+  ],
+  "绛红": [
+    "appearance.hue.crimson"
+  ],
+  "综合色彩关系": [
+    "appearance.relation.hue-harmony"
+  ],
+  "羊毛": [
+    "material.identity.wool"
+  ],
+  "翡翠绿": [
+    "appearance.hue.emerald"
+  ],
+  "聚光束": [
+    "light.relation.controlled-spot"
+  ],
+  "聚光灯": [
+    "light.relation.controlled-spot"
+  ],
+  "背景光区": [
+    "light.relation.background-pool"
+  ],
+  "胶片光晕": [
+    "filter.imaging.halation"
+  ],
+  "胶片外观": [
+    "filter.simulation.film-look"
+  ],
+  "胶片颗粒": [
+    "filter.imaging.film-grain"
+  ],
+  "自发光": [
+    "material.mechanism.emission"
+  ],
+  "色块表现": [
+    "appearance.medium.graphic-color"
+  ],
+  "色域与彩度压缩": [
+    "perception.concept.chroma-gamut"
+  ],
+  "色域保护": [
+    "appearance.relation.gamut-aware"
+  ],
+  "色差": [
+    "filter.imaging.chromatic-aberration"
+  ],
+  "色彩密度": [
+    "appearance.relation.chroma-density"
+  ],
+  "色温与光谱": [
+    "perception.concept.cct-spd"
+  ],
+  "色温转换滤镜": [
+    "filter.capture.color-conversion"
+  ],
+  "色适应": [
+    "perception.concept.chromatic-adaptation"
+  ],
+  "花岗岩": [
+    "material.identity.granite"
+  ],
+  "荧光灯光": [
+    "light.relation.fluorescent-source"
+  ],
+  "菲涅耳角度依赖": [
+    "material.mechanism.fresnel"
+  ],
+  "蓝调时刻": [
+    "light.relation.twilight-sky"
+  ],
+  "薄膜干涉": [
+    "material.mechanism.thin-film"
+  ],
+  "薄雾": [
+    "medium.relation.fog"
+  ],
+  "薄霭": [
+    "medium.relation.haze"
+  ],
+  "藏青": [
+    "appearance.hue.navy"
+  ],
+  "藕粉": [
+    "appearance.hue.lotus-pink"
+  ],
+  "蜡质表面": [
+    "material.identity.wax"
+  ],
+  "补光": [
+    "light.relation.fill-light"
+  ],
+  "表面涂层": [
+    "material.mechanism.coat"
+  ],
+  "覆冰": [
+    "material.state.ice-film"
+  ],
+  "观察推断设计分离": [
+    "transfer.rule.observe-infer-design"
+  ],
+  "象牙白": [
+    "appearance.hue.ivory"
+  ],
+  "负补光": [
+    "light.relation.negative-fill"
+  ],
+  "赛璐璐明度": [
+    "appearance.relation.cel-value"
+  ],
+  "赭石": [
+    "appearance.hue.ochre"
+  ],
+  "轮廓分离光": [
+    "light.relation.rim-separation"
+  ],
+  "输出变换": [
+    "perception.concept.output-transform"
+  ],
+  "逆光": [
+    "light.relation.back-light"
+  ],
+  "透射": [
+    "material.mechanism.transmission"
+  ],
+  "透射受光": [
+    "light.relation.transmitted-light"
+  ],
+  "透明宝石": [
+    "material.identity.transparent-gem"
+  ],
+  "透明玻璃": [
+    "material.variant.clear-glass"
+  ],
+  "通透粉彩": [
+    "appearance.family.pastel-luminous"
+  ],
+  "遮蔽": [
+    "light.relation.occlusion"
+  ],
+  "酒红": [
+    "appearance.hue.burgundy"
+  ],
+  "釉面陶瓷": [
+    "material.identity.glazed-ceramic"
+  ],
+  "金银": [
+    "material.identity.gold-silver"
+  ],
+  "鎏金": [
+    "appearance.hue.gold"
+  ],
+  "钢": [
+    "material.identity.steel"
+  ],
+  "钨丝灯": [
+    "light.relation.tungsten-source"
+  ],
+  "钨丝灯光": [
+    "light.relation.tungsten-source"
+  ],
+  "钴蓝": [
+    "appearance.hue.cobalt"
+  ],
+  "铁": [
+    "material.identity.iron"
+  ],
+  "铜": [
+    "material.identity.copper"
+  ],
+  "铜版纸": [
+    "material.variant.coated-paper"
+  ],
+  "铝": [
+    "material.identity.aluminum"
+  ],
+  "银蓝": [
+    "appearance.hue.silver-blue"
+  ],
+  "锁色迁移": [
+    "transfer.rule.color-lock-transfer"
+  ],
+  "镜头眩光": [
+    "filter.imaging.flare"
+  ],
+  "镜面": [
+    "material.identity.mirror"
+  ],
+  "镜面分量": [
+    "material.mechanism.specular"
+  ],
+  "防退化验收": [
+    "transfer.rule.anti-regression"
+  ],
+  "阴天天光": [
+    "light.relation.overcast-sky"
+  ],
+  "附着污物": [
+    "material.state.contaminated"
+  ],
+  "雨滴受光": [
+    "medium.relation.rain-particles"
+  ],
+  "雪粒受光": [
+    "medium.relation.snow-particles"
+  ],
+  "雾": [
+    "medium.relation.fog"
+  ],
+  "雾气": [
+    "medium.relation.fog"
+  ],
+  "霓虹与放电灯": [
+    "light.relation.discharge-sign"
+  ],
+  "霓虹灯": [
+    "light.relation.discharge-sign"
+  ],
+  "靛蓝": [
+    "appearance.hue.indigo"
+  ],
+  "面部皮肤": [
+    "material.identity.skin"
+  ],
+  "顶光": [
+    "light.relation.top-light"
+  ],
+  "顺光": [
+    "light.relation.front-light"
+  ],
+  "颜料漆层": [
+    "material.identity.pigment-paint"
+  ],
+  "风化": [
+    "material.state.weathered"
+  ],
+  "风化木": [
+    "material.variant.weathered-wood"
+  ],
+  "高光肩部": [
+    "perception.concept.highlight-rolloff-principle"
+  ],
+  "高光载体验证": [
+    "transfer.rule.carrier-validation"
+  ],
+  "高调柔光": [
+    "appearance.family.highkey-soft"
+  ],
+  "麻布": [
+    "material.identity.linen"
+  ],
+  "黄昏天光": [
+    "light.relation.twilight-sky"
+  ],
+  "黄金时刻": [
+    "light.relation.low-sun"
+  ],
+  "黑白色彩滤镜": [
+    "filter.capture.black-white-filter"
+  ]
+}

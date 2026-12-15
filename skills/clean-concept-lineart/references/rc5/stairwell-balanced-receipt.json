@@ -1,0 +1,19 @@
+{
+  "source_sha256": "1ce9d3cc24f9064ca0aa280340f5e50db0a86bcc091bbb151de56d8fc47efdaa",
+  "trace_sha256": "8be9c9e266ef08ab0d65a796f1c8c4e0fa7ac27ef122c1f84cffe985915ecab1",
+  "finish_sha256": "a2bfbdbd9e0e9861cf8191fc563a60c20d386f788f53363179cc359824e4e0bf",
+  "output_sha256": "797e7f68d5be8a8b6af3bf9e143df3e3b1d5d780eec8fcc539dc6299bf0eccf2",
+  "profile": "balanced",
+  "size": [
+    1536,
+    1024
+  ],
+  "centerline_count": 155,
+  "tapered_paths": 0,
+  "depth_counts": {
+    "near": 17,
+    "middle": 44,
+    "far": 94
+  },
+  "note": "Presentation variant of reviewed vector control map; not an independently accepted finished line art."
+}

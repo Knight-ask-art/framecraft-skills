@@ -1,0 +1,32 @@
+{
+  "case": "workshop-env02",
+  "decision": "rejected",
+  "best": {
+    "sha256": "8ac6dad4e5dd7bfa48db07a5f1ca7a9b3b19710c71e2c7083281867f22ba9001",
+    "path": "approved/8ac6dad4e5dd7bfa48db07a5f1ca7a9b3b19710c71e2c7083281867f22ba9001.png",
+    "status": "provisional"
+  },
+  "reasons": [
+    "no-proven-improvement"
+  ],
+  "mask_audit": {
+    "base_sha256": "8ac6dad4e5dd7bfa48db07a5f1ca7a9b3b19710c71e2c7083281867f22ba9001",
+    "candidate_sha256": "7f4a4d80777f905a3c471f4e1e1c4b1672b3ff3068313f86e73864667d5e7e70",
+    "mask_sha256": "3fb6e748d6469085dbbee6dc58367e6009673520bbc2d2f8c6d759c1b70112a5",
+    "size": [
+      1536,
+      1024
+    ],
+    "mask_pixels": 164188,
+    "mask_fraction": 0.10438791910807292,
+    "inside_changed_pixels": 117010,
+    "outside_changed_pixels": 0,
+    "outside_changed_fraction": 0.0,
+    "mask_mean_luma_before": 254.157776451385,
+    "mask_mean_luma_after": 254.91668696859696,
+    "dark_pixels_in_mask_before": 0,
+    "dark_pixels_changed": 0,
+    "pass": true,
+    "reason": "bounded-change-only"
+  }
+}

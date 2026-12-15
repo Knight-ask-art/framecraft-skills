@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "url",
+    "version",
+    "license",
+    "scope",
+    "publication_date",
+    "accessed_at",
+    "verified_at",
+    "license_status",
+    "access_mode",
+    "source_class"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "url": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "publication_date": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verified_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license_status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "access_mode": {
+      "type": "string",
+      "enum": [
+        "research-report",
+        "prior-registry",
+        "local-authored",
+        "direct-official-web"
+      ]
+    },
+    "source_class": {
+      "type": "string",
+      "enum": [
+        "standard",
+        "peer-reviewed-or-textbook",
+        "technical-spec",
+        "manufacturer-technical",
+        "professional-practice",
+        "local-validated",
+        "design-rule"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

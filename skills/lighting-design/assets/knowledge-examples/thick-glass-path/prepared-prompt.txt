@@ -1,0 +1,15 @@
+A single thick clear sculpted glass object and a matte white receiving surface under one directional studio light.
+Background remains visible through glass; a small localized convergent pattern falls only on the receiver.
+photo; Restrained product photograph, real interfaces and no added rainbow. Focus: Background remains visible through glass; a small localized convergent pattern falls only on the receiver.
+Preserve: scene geometry and objects, material and surface state, intrinsic material colors and pigmentation, medium and drawing style
+Light spot: upper left; compact directional; main; neutral; reaches thick clear curved glass, matte white receiving plane
+thick clear curved glass (middle; receiving spot): refracting body with localized reflections; preserve existing geometric boundaries; transparent layered edges; clear. Keep unchanged: thick clear curved glass.
+matte white receiving plane (below glass; receiving spot): diffuse plane with designated focused patch; preserve existing geometric boundaries; distinct from glass; white. Keep unchanged: matte white receiving plane.
+One directional light reaches the curved glass and the receiving plane; keep object and plane geometry.
+For matte white receiving plane only from spot: Show a localized focused or redirected light pattern only along the specified reflective/refractive carrier and receiver path. On matte white receiving plane, constrain the refractive light path to the specified carrier thick clear curved glass (authored thick glass).
+For thick clear curved glass only from spot: Multiple interfaces and path length can alter apparent distortion, absorption and reflective patches.
+For thick clear curved glass only: Preserve actual transmitted/absorbed color distinct from reflection.
+Color appearance context: as designed for this synthetic scene
+Viewing surround: actual specified background
+preserve local value and color separation
+Restrained product photograph, real interfaces and no added rainbow

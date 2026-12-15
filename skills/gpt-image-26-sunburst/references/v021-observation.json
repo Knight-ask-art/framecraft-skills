@@ -1,0 +1,30 @@
+{
+  "version": "0.2.1",
+  "record_type": "retrospective_native_observation",
+  "attempts": [
+    {
+      "id": "1f9442d7-cc68-4ee3-8918-74d4aee2de40",
+      "case": "SMK-01",
+      "intended_task": "白色背景，水平排列三个物体，从左到右分别为红色立方体、蓝色球体、绿色圆柱体，物体互不接触，无其他物体或文字。",
+      "intended_task_sha256": "b20826f4366cec256fb3fc40193c5f6275420a79587b2099440068b73d18d123",
+      "visible_context": "mixed",
+      "context_isolation_verified": false,
+      "native_route": "native-chatgpt",
+      "actual_model": null,
+      "actual_final_prompt": null,
+      "actual_sources": null,
+      "preregistered": false,
+      "output_scope": "route_mismatch",
+      "fault": "X01",
+      "fulfillment": "reject",
+      "comparison_eligible": false,
+      "path": "assets/quarantine/V021-smoke-offtask-01.png",
+      "sha256": "b2a8f4d1cc6af4a44b2a12aed1a18565af50efa8b63df595d0f0048678d7b498",
+      "width": 1536,
+      "height": 1024,
+      "observation": "Returned a Chinese-English project development infographic instead of three geometric objects. All rendered claims are untrusted. Cause unknown. Stopped mixed-context retries."
+    }
+  ],
+  "controlled_images": 0,
+  "verified_model_rules": 0
+}

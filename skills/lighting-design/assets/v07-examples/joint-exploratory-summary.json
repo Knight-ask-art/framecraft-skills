@@ -1,0 +1,85 @@
+{
+  "task": "v0.7 open auxiliary engine with realistic-photography v2.0",
+  "status": "exploratory_actual_images_not_formal_acceptance",
+  "source_scope": "lighting and tone only, original reference analyzed, no deliberate image binding",
+  "joint_graph_sha256": "5955ab0f3eda5bee586537f0eb58419aa3c668600fdf1d7138341ad0ec177413",
+  "planned_prompt_sha256": "0734b41b0609a3c9059ffcf44d50959a3fda897917ee1398ade79ade432ccec9",
+  "actual_submitted_text_status": "unverified; context-driven generation, no exact input receipt",
+  "guide_status": "not_used; value and color guide exported but no verified input binding",
+  "host_preflight": "ready_for_prompt",
+  "mode": "environment",
+  "medium": "photo",
+  "generation_count": 2,
+  "observations": {
+    "candidate_1": "Independent industrial scene, green casing, dark foreground, legible aisle and local steel highlight; highlight is relatively diffuse and visible haze/texture still stylized.",
+    "candidate_2": "Independent industrial scene, more explicit right-side casing illumination and a strong steel reflection; bright casing has harder/glossier patches, and environmental detail still has a polished generated look.",
+    "shared": "Both broadly follow the target content and optical relations without reference subject leakage. No controlled same-scene single-Skill baseline; cannot attribute quality differences causally to v0.7."
+  },
+  "metrics_note": "Post-hoc full-frame descriptive display proxies at 512 px; content differs, not an acceptance target or scene-light measurement. No new approved best.",
+  "visual_acceptance": "pending controlled multi-mode and backend comparisons; user approval not recorded",
+  "measurements": [
+    {
+      "label": "original-light-color-reference",
+      "sha256": "e36288bb763503156301c69c6393be700e06c9850befcb7b8ae3d829867d9e03",
+      "source": {
+        "source_mode": "RGB",
+        "profile_status": "embedded_converted_to_srgb",
+        "embedded_profile_description": "sRGB",
+        "size": [
+          1456,
+          816
+        ]
+      },
+      "display_proxies": {
+        "median_L": 0.28805,
+        "dark_share": 0.16512,
+        "mid_share": 0.1955,
+        "bright_share": 0.05038,
+        "dark_chroma": 0.04298,
+        "mid_chroma": 0.03202
+      }
+    },
+    {
+      "label": "joint-candidate-1",
+      "sha256": "b4d095919f77accd4adb0a03daa183ae0cde9d3e17a4f9eed890b9df227c41ff",
+      "source": {
+        "source_mode": "RGB",
+        "profile_status": "assumed_srgb",
+        "embedded_profile_description": null,
+        "size": [
+          1672,
+          941
+        ]
+      },
+      "display_proxies": {
+        "median_L": 0.2599,
+        "dark_share": 0.23356,
+        "mid_share": 0.1175,
+        "bright_share": 0.01699,
+        "dark_chroma": 0.03023,
+        "mid_chroma": 0.02731
+      }
+    },
+    {
+      "label": "joint-candidate-2",
+      "sha256": "fe4b757b3c4906b1c764e17044a4afc10020a43f87b652254c28a2b3987f2044",
+      "source": {
+        "source_mode": "RGB",
+        "profile_status": "assumed_srgb",
+        "embedded_profile_description": null,
+        "size": [
+          1672,
+          941
+        ]
+      },
+      "display_proxies": {
+        "median_L": 0.29417,
+        "dark_share": 0.17959,
+        "mid_share": 0.13491,
+        "bright_share": 0.03204,
+        "dark_chroma": 0.02365,
+        "mid_chroma": 0.03061
+      }
+    }
+  ]
+}

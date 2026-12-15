@@ -1,0 +1,753 @@
+{
+  "schema_version": 1,
+  "skill_version": "1.1.1",
+  "target_model": "Midjourney V9",
+  "verification": {
+    "status": "verified",
+    "checked_at": "2026-12-14",
+    "timezone": "Asia/Singapore",
+    "sources": [
+      "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+      "https://docs.midjourney.com/hc/en-us/articles/32023408776205-Prompt-Basics",
+      "https://docs.midjourney.com/hc/en-us/articles/32180011136653-Style-Reference",
+      "https://docs.midjourney.com/hc/en-us/articles/32040250122381-Inspiration-Images",
+      "https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model",
+      "https://docs.midjourney.com/hc/en-us/articles/32433330574221-Personalization",
+      "https://docs.midjourney.com/hc/en-us/articles/32016412137741-GPU-Speed-Fast-Relax-Turbo",
+      "https://docs.midjourney.com/hc/en-us/articles/32173351982093-No",
+      "https://docs.midjourney.com/hc/en-us/articles/32604356340877-Seeds",
+      "https://docs.midjourney.com/hc/en-us/articles/32196176868109-Stylize",
+      "https://docs.midjourney.com/hc/en-us/articles/32099348346765-Chaos-Variety",
+      "https://docs.midjourney.com/hc/en-us/articles/32390120435085-Weird",
+      "https://docs.midjourney.com/hc/en-us/articles/35577175650957-Draft-Conversational-Modes",
+      "https://updates.midjourney.com/v7-update-editor-and-exp/",
+      "https://docs.midjourney.com/hc/en-us/articles/32859204029709-Parameter-List",
+      "https://docs.midjourney.com/hc/en-us/articles/39193335040013-Moodboards"
+    ],
+    "scope": "Offline documentation snapshot. Verification is scoped per route, platform and constraint; a verified parameter can contain unresolved combinations. Not live account, UI observation or renderer validation."
+  },
+  "routes": {
+    "v9": {
+      "verified": true,
+      "expected_version": "9",
+      "requires_explicit_version": true,
+      "max_prompt_chars": 4096,
+      "length_scope": "body",
+      "allow_image_only_min": 2,
+      "requires_text": false,
+      "allow_text_weights": false,
+      "disallowed_reference_roles": [
+        "edit"
+      ]
+    },
+    "edit": {
+      "verified": true,
+      "expected_model": "V8.2 Edit Model",
+      "requires_reference": "edit",
+      "max_reference_count": 4,
+      "requires_text": true,
+      "length_scope": "body",
+      "scope": "Text-prompt editing only. Action-only Select, Reframe or Add workflows are outside this text checker; do not require invented text for them."
+    }
+  },
+  "parameters": {
+    "v": {
+      "aliases": [
+        "version"
+      ],
+      "kind": "choice",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "choices": [
+        "9"
+      ],
+      "min_values": 1,
+      "max_values": 1,
+      "unsupported_routes": [
+        "edit"
+      ]
+    },
+    "ar": {
+      "aliases": [
+        "aspect"
+      ],
+      "kind": "ratio",
+      "routes": [
+        "v9",
+        "edit"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model"
+      ],
+      "min_values": 1,
+      "max_values": 1,
+      "ratio_limits_by_route": {
+        "v9": {
+          "max_ratio": 14,
+          "max_ratio_by_parameter": {
+            "hd": 4
+          }
+        }
+      },
+      "note": "The numeric limits are verified for V9 generation only. Edit Model supports aspect overrides, but edit-specific numeric bounds were not established; review explicit edit ratios instead of importing generation limits."
+    },
+    "raw": {
+      "aliases": [],
+      "kind": "flag",
+      "routes": [
+        "v9",
+        "edit"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model"
+      ]
+    },
+    "s": {
+      "aliases": [
+        "stylize"
+      ],
+      "kind": "number",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://docs.midjourney.com/hc/en-us/articles/32196176868109-Stylize"
+      ],
+      "min": 0,
+      "max": 1000,
+      "integer": false
+    },
+    "c": {
+      "aliases": [
+        "chaos"
+      ],
+      "kind": "number",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://docs.midjourney.com/hc/en-us/articles/32099348346765-Chaos-Variety"
+      ],
+      "min": 0,
+      "max": 100,
+      "integer": false
+    },
+    "w": {
+      "aliases": [
+        "weird"
+      ],
+      "kind": "number",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://docs.midjourney.com/hc/en-us/articles/32390120435085-Weird"
+      ],
+      "min": 0,
+      "max": 3000,
+      "integer": false
+    },
+    "seed": {
+      "aliases": [],
+      "kind": "number",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://docs.midjourney.com/hc/en-us/articles/32604356340877-Seeds"
+      ],
+      "min": 0,
+      "max": 4294967295,
+      "integer": true
+    },
+    "iw": {
+      "aliases": [],
+      "kind": "number",
+      "routes": [
+        "v9",
+        "edit"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32040250122381-Inspiration-Images",
+        "https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model"
+      ],
+      "min": 0,
+      "max": 3,
+      "integer": false,
+      "requires_reference": "inspiration"
+    },
+    "sw": {
+      "aliases": [],
+      "kind": "number",
+      "routes": [
+        "v9",
+        "edit"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32180011136653-Style-Reference",
+        "https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model",
+        "https://docs.midjourney.com/hc/en-us/articles/39193335040013-Moodboards"
+      ],
+      "min": 0,
+      "max": 1000,
+      "integer": false,
+      "requires_reference": "style",
+      "incompatible_with_moodboards": true,
+      "moodboard_constraint_note": "This incompatibility is independently documented even when other details of the parameter remain unverified. Known Moodboard: block; unknown explicit --p value type: review."
+    },
+    "no": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://docs.midjourney.com/hc/en-us/articles/32173351982093-No"
+      ],
+      "min_values": 1
+    },
+    "thinking": {
+      "aliases": [],
+      "kind": "flag",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ]
+    },
+    "hd": {
+      "aliases": [],
+      "kind": "flag",
+      "routes": [
+        "v9",
+        "edit"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model"
+      ],
+      "conflicts": [
+        "sd"
+      ]
+    },
+    "sd": {
+      "aliases": [],
+      "kind": "flag",
+      "routes": [
+        "v9",
+        "edit"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://docs.midjourney.com/hc/en-us/articles/32859204029709-Parameter-List",
+        "https://docs.midjourney.com/hc/en-us/articles/32016412137741-GPU-Speed-Fast-Relax-Turbo"
+      ],
+      "conflicts": [
+        "hd"
+      ]
+    },
+    "tile": {
+      "aliases": [],
+      "kind": "choice",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "choices": [
+        "x",
+        "y"
+      ],
+      "min_values": 0,
+      "max_values": 1,
+      "unsupported_routes": [
+        "edit"
+      ]
+    },
+    "sref": {
+      "aliases": [],
+      "kind": "references",
+      "routes": [
+        "v9",
+        "edit"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32180011136653-Style-Reference",
+        "https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model"
+      ],
+      "reference_role": "style",
+      "allow_codes": true,
+      "allow_random": true,
+      "allow_weights": true,
+      "min_values": 1,
+      "requires_text": true,
+      "weight_targets": [
+        "url"
+      ],
+      "min_weight_exclusive": 0,
+      "note": "Positive URL weights are the documented Discord example subset. Web uses Styles sliders; typed Web URL weights, code weights and zero weights require review, not a claim that the service rejects them.",
+      "weight_platforms": [
+        "discord"
+      ]
+    },
+    "p": {
+      "aliases": [
+        "profile"
+      ],
+      "kind": "optional_text",
+      "routes": [
+        "v9",
+        "edit"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32433330574221-Personalization",
+        "https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model",
+        "https://docs.midjourney.com/hc/en-us/articles/39193335040013-Moodboards"
+      ],
+      "min_values": 0,
+      "note": "Bare --p uses an account default. Explicit values may be Personalization profiles or Moodboards; do not infer the type from an opaque code. Web Moodboards are chosen in Styles, profiles in Personalization. Offline lint does not establish existence or migration.",
+      "value_role": "profile_or_moodboard"
+    },
+    "edit": {
+      "aliases": [],
+      "kind": "references",
+      "routes": [
+        "edit"
+      ],
+      "platforms": [
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model"
+      ],
+      "reference_role": "edit",
+      "allow_codes": false,
+      "allow_random": false,
+      "allow_weights": false,
+      "min_values": 1,
+      "max_values": 4,
+      "unsupported_routes": [
+        "v9"
+      ]
+    },
+    "fast": {
+      "aliases": [],
+      "kind": "flag",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://docs.midjourney.com/hc/en-us/articles/32016412137741-GPU-Speed-Fast-Relax-Turbo"
+      ],
+      "conflicts": [
+        "relax"
+      ]
+    },
+    "relax": {
+      "aliases": [],
+      "kind": "flag",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://docs.midjourney.com/hc/en-us/articles/32016412137741-GPU-Speed-Fast-Relax-Turbo"
+      ],
+      "conflicts": [
+        "fast"
+      ],
+      "note": "Account entitlement and queue are not checked offline."
+    },
+    "draft": {
+      "aliases": [],
+      "kind": "flag",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": false,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://docs.midjourney.com/hc/en-us/articles/32016412137741-GPU-Speed-Fast-Relax-Turbo",
+        "https://docs.midjourney.com/hc/en-us/articles/32180011136653-Style-Reference",
+        "https://docs.midjourney.com/hc/en-us/articles/35577175650957-Draft-Conversational-Modes"
+      ],
+      "note": "V9 feature support is confirmed. V9-specific interface/Discord coverage, batch count and combinations are unresolved in conflicting detail pages. Review, not unsupported."
+    },
+    "exp": {
+      "aliases": [],
+      "kind": "number",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": false,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+        "https://updates.midjourney.com/v7-update-editor-and-exp/"
+      ],
+      "min": 0,
+      "max": 100,
+      "integer": true,
+      "note": "V9 compatibility is confirmed. Bounds come from the 2025-04-30 V7 announcement; reconfirm V9 bounds before delivery."
+    },
+    "sv": {
+      "aliases": [],
+      "kind": "number",
+      "routes": [
+        "v9"
+      ],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": false,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32180011136653-Style-Reference",
+        "https://docs.midjourney.com/hc/en-us/articles/39193335040013-Moodboards"
+      ],
+      "integer": true,
+      "note": "Style-version selection is documented for V6/V7. V9 route/implicit model changes are not established.",
+      "incompatible_with_moodboards": true,
+      "moodboard_constraint_note": "This incompatibility is independently documented even when other details of the parameter remain unverified. Known Moodboard: block; unknown explicit --p value type: review."
+    },
+    "q": {
+      "aliases": [
+        "quality"
+      ],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "V9 quality parameter is unsupported; resolution and upscaling are distinct controls.",
+      "min_values": 0
+    },
+    "oref": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "Legacy Omni Reference; choose Edit Model for identity-critical tasks.",
+      "min_values": 0
+    },
+    "ow": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "Legacy Omni weight; not a V9 reference control.",
+      "min_values": 0
+    },
+    "cref": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "Legacy character reference; choose Edit Model.",
+      "min_values": 0
+    },
+    "cw": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "Legacy character weight; not a V9 reference control.",
+      "min_values": 0
+    },
+    "turbo": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "Turbo is unsupported for V9; select a supported speed if needed.",
+      "min_values": 0
+    },
+    "niji": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "A separate model family; do not combine it with V9 generation.",
+      "min_values": 0
+    },
+    "4k": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "Use the Upscale action; no --4k prompt flag was verified.",
+      "min_values": 0
+    },
+    "style": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "For Raw mode use --raw. --style raw is a legacy form.",
+      "min_values": 0
+    },
+    "steps": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "Not a documented Midjourney control.",
+      "min_values": 0
+    },
+    "cfg": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "Not a documented Midjourney control.",
+      "min_values": 0
+    },
+    "sampler": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "Not a documented Midjourney control.",
+      "min_values": 0
+    },
+    "negative": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "Use --no when relevant.",
+      "min_values": 0
+    },
+    "lora": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "Not a documented Midjourney control.",
+      "min_values": 0
+    },
+    "upscale": {
+      "aliases": [],
+      "kind": "text",
+      "routes": [],
+      "platforms": [
+        "web",
+        "discord"
+      ],
+      "verified": true,
+      "sources": [
+        "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version"
+      ],
+      "note": "Use the actual Upscale action.",
+      "min_values": 0
+    }
+  }
+}

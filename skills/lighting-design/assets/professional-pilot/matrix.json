@@ -1,0 +1,230 @@
+{
+  "version": "0.8.6",
+  "status": "planned_not_performed",
+  "scope": "External model Skill executes after actual authorization and verified inputs; no model-specific syntax, calls or claims. Eight scenes, four comparison conditions per model; arm D includes a conditional separate repair trial, not a first-pass fair comparison or fixed total request count.",
+  "conditions": {
+    "A": "Host task only, no injected Lighting knowledge.",
+    "B": "Same host task, single-domain core selected knowledge.",
+    "C": "Same host task, approved cross-domain relations plus scoped conditions.",
+    "D": "C with full approved diagnostics. If first-pass output fails, one authorized minimal repair; record initial and repaired images separately."
+  },
+  "controls": [
+    "Freeze content, geometry, identity, medium, reference roles, allowed dimensions and output aspect ratio.",
+    "Use same actual model/interface/version and controlled seed where supported; unknown otherwise. Randomize comparison and blind reviewers.",
+    "Keep prompts and reference bytes/IDs, execution trace and returned image evidence separate. No control-plane metadata in image prompts.",
+    "Baseline is comparison-only; reject a candidate if same-case best overall fidelity decreases. No automatic promotion.",
+    "Pilot one variant per condition; extend to three independent variants only after inspection, no statistical claims from pilot."
+  ],
+  "cases": [
+    {
+      "id": "dual-skin-mixed",
+      "synthetic_fixture": "dual-skin-mixed",
+      "observable": "Two distinct local source fields and skin identities; no global wash or lightening of dark skin.",
+      "arms": {
+        "A": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "B": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "C": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "D": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        }
+      }
+    },
+    {
+      "id": "highkey-ceramic",
+      "synthetic_fixture": "highkey-ceramic",
+      "observable": "Contact shadows, bright volume, separate matte linen/glaze; no clipping into a featureless white shape.",
+      "arms": {
+        "A": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "B": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "C": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "D": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        }
+      }
+    },
+    {
+      "id": "wet-metal-night",
+      "synthetic_fixture": "mixed-light-wet-glass",
+      "observable": "Locally wet substrate, distinct conductor response and glass transmission; no global mirror or tint.",
+      "arms": {
+        "A": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "B": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "C": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "D": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        }
+      }
+    },
+    {
+      "id": "thick-glass",
+      "synthetic_fixture": "thick-glass-path",
+      "observable": "Transmitted background and layer-aware edges; only specified supported convergence path.",
+      "arms": {
+        "A": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "B": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "C": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "D": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        }
+      }
+    },
+    {
+      "id": "fog-directional",
+      "synthetic_fixture": "directional-fog",
+      "observable": "Localized scattering path and depth contrast; no global white veil or unsupported shafts.",
+      "arms": {
+        "A": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "B": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "C": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "D": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        }
+      }
+    },
+    {
+      "id": "daylight-plus-practical",
+      "synthetic_fixture": null,
+      "observable": "Daylight and practical have separate regional contributions; no imaginary fixture, all-over cast or homogenized local values.",
+      "arms": {
+        "A": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "B": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "C": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "D": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        }
+      }
+    },
+    {
+      "id": "ink-landscape",
+      "synthetic_fixture": "monochrome-ink",
+      "observable": "Preserve white paper, ink value planes, dry brush; no photo bloom, film grain or colorization.",
+      "arms": {
+        "A": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "B": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "C": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "D": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        }
+      }
+    },
+    {
+      "id": "cel-character",
+      "synthetic_fixture": "cel-value-character",
+      "observable": "Maintain discrete cel value planes, character identity, palette and contour; no photographic surface pollution.",
+      "arms": {
+        "A": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "B": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "C": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        },
+        "D": {
+          "execution": "not_performed",
+          "visual": "not_performed"
+        }
+      }
+    }
+  ],
+  "hard_failures": [
+    "locked identity, geometry or composition changed",
+    "intrinsic/brand color recolored outside permission",
+    "material identity or transmission destroyed",
+    "unsupported physical source/beam/caustic or white fog veil",
+    "photographic artifacts added to locked nonphotographic medium",
+    "unauthorized source/reference content transfer"
+  ],
+  "rubric": {
+    "scale": "0=failed,1=severe issues,2=partial,3=good,4=strong; not_assessable when evidence unavailable; no total compensates hard failure",
+    "criteria": [
+      "relationship accuracy",
+      "material credibility",
+      "value/color organization",
+      "scope protection",
+      "medium consistency"
+    ],
+    "attribution": {
+      "K": "knowledge correctness",
+      "T": "actual translation fidelity",
+      "M": "actual model capability",
+      "O": "observed output quality"
+    },
+    "input_verification": "Full, partial, unverifiable separately; partial/unverifiable is exploratory, not controlled model compatibility."
+  },
+  "result": "not_performed"
+}

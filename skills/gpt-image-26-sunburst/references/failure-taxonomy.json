@@ -1,0 +1,337 @@
+{
+  "version": "0.2.0",
+  "note": "16 visual risk families; only F05 has archived direct native defect observations. D1 is not a verified Sunburst finding. Operational faults are separate.",
+  "observation_levels": {
+    "D0": "No archived confirmed defect instance",
+    "D1": "Direct observed visual defect in exploratory native output",
+    "D2": "Repeated independent auditable observations in stated environment"
+  },
+  "families": [
+    {
+      "id": "F01",
+      "name": "Semantic omission or substitution",
+      "symptom": "Requested subject or action is absent or replaced.",
+      "check": "Compare each explicit required element before assessing aesthetics.",
+      "candidate_guard": "State goal and observable required entities; avoid irrelevant task metadata.",
+      "risk": "INT",
+      "cases": [
+        "T05",
+        "T13"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F02",
+      "name": "Count error",
+      "symptom": "Visible distinct requested instances do not match the exact count.",
+      "check": "Count independent instances; exclude reflections if not meant as subjects; mark occluded counts unknown.",
+      "candidate_guard": "Specify exact count and distinct slots only when count is mandatory.",
+      "risk": "BIND",
+      "cases": [
+        "T01",
+        "T07"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F03",
+      "name": "Attribute binding",
+      "symptom": "Correct inventory but attribute belongs to wrong entity.",
+      "check": "Match viewer-relative slot, entity and attribute individually.",
+      "candidate_guard": "Bind each entity to its own position, color, material or action.",
+      "risk": "BIND",
+      "cases": [
+        "T01",
+        "T05",
+        "V02-01",
+        "V02-02"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F04",
+      "name": "Spatial relation",
+      "symptom": "Left/right, depth order, containment or placement differs from intended scene.",
+      "check": "Trace explicit relationships with a named coordinate convention.",
+      "candidate_guard": "Specify viewer versus subject orientation and one relation per pair.",
+      "risk": "BIND",
+      "cases": [
+        "T01",
+        "V02-06",
+        "V02-17"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F05",
+      "name": "Geometry and projection",
+      "symptom": "Visible surfaces, silhouette or shared perspective disagree with required camera/structure.",
+      "check": "Check global camera geometry; mark hidden 3D properties unknown.",
+      "candidate_guard": "Describe intended projection consequences in addition to abstract camera term.",
+      "risk": "GEO",
+      "cases": [
+        "T04",
+        "T07",
+        "V02-03",
+        "V02-04",
+        "V02-11",
+        "V02-12"
+      ],
+      "observation_level": "D1",
+      "sample_refs": [
+        "a2394a91-829a-4455-8293-2d6db2c42ef1",
+        "c253e376-76ce-4fd5-a65b-dc59c3a2be0a"
+      ],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F06",
+      "name": "Anatomical structure",
+      "symptom": "Visible extra/fused limb, implausible joint or broken hand structure.",
+      "check": "Trace limb from torso to extremity; do not infer hidden digits.",
+      "candidate_guard": "Specify pose and limb ownership only where needed; respect intentional stylization.",
+      "risk": "BODY",
+      "cases": [
+        "T05",
+        "T06",
+        "V02-05",
+        "V02-07",
+        "V02-09"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F07",
+      "name": "Interaction and contact",
+      "symptom": "Wrong hand/subject performs action; grip or intersubject contact is incoherent.",
+      "check": "Trace actor, limb, held object and contact boundary.",
+      "candidate_guard": "Bind actor to action and state visible contact/occlusion.",
+      "risk": "BODY",
+      "cases": [
+        "T05",
+        "T06",
+        "V02-05",
+        "V02-06",
+        "V02-07"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F08",
+      "name": "Physical support",
+      "symptom": "Unintended floating, intersection or implausible weight support.",
+      "check": "Check contact surfaces, support and plausible gravity direction.",
+      "candidate_guard": "Describe which surface supports what; do not force realism on intentional surrealism.",
+      "risk": "PHYS",
+      "cases": [
+        "V02-08",
+        "V02-16",
+        "V02-17"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F09",
+      "name": "Optics and light",
+      "symptom": "Inconsistent mirror, refraction, reflection or shadow relative to specified scene.",
+      "check": "Compare visible source and reflection; account for viewpoint and occlusion.",
+      "candidate_guard": "Describe actual optical interface and correspondence, not universal lighting slogans.",
+      "risk": "PHYS",
+      "cases": [
+        "T06",
+        "T08",
+        "V02-13",
+        "V02-14",
+        "V02-15"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F10",
+      "name": "Literal text",
+      "symptom": "Required character, punctuation, number or placement is wrong.",
+      "check": "Read exact Unicode strings and order; unknown if not legible.",
+      "candidate_guard": "Separate literal artwork text from directions and specify layout.",
+      "risk": "TEXT",
+      "cases": [
+        "T02",
+        "T09",
+        "V02-18",
+        "V02-19",
+        "V02-20"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F11",
+      "name": "Reference contamination",
+      "symptom": "Input reference contributes unrequested identity, pose, style, clothing or environment.",
+      "check": "Check role-specific preserved features against each actual source.",
+      "candidate_guard": "Assign each reference role and precedence; avoid copying irrelevant attributes.",
+      "risk": "REF",
+      "cases": [
+        "T10",
+        "V02-21",
+        "V02-22"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F12",
+      "name": "Local edit drift",
+      "symptom": "Unrequested material change outside target and necessary affected area.",
+      "check": "Compare original and candidate; verify target and protected properties separately.",
+      "candidate_guard": "Use explicit base, change target, keep boundary, necessary linked effects.",
+      "risk": "EDIT",
+      "cases": [
+        "T03",
+        "V02-25",
+        "V02-26"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F13",
+      "name": "Cumulative edit regression",
+      "symptom": "Previously accepted or original protected properties degrade during successive edits.",
+      "check": "Compare each round with original and last accepted image.",
+      "candidate_guard": "Use immutable accepted lineage, reject material regression, stop at budget.",
+      "risk": "EDIT",
+      "cases": [
+        "T11"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F14",
+      "name": "Style drift",
+      "symptom": "Requested medium or reference visual language changes without permission.",
+      "check": "Compare medium/linework/texture and user-specified style, not generic beauty.",
+      "candidate_guard": "Preserve selected medium; remove contradictory beautification instructions.",
+      "risk": "STYLE",
+      "cases": [
+        "T12",
+        "V02-23",
+        "V02-24"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F15",
+      "name": "Framing",
+      "symptom": "Required subject or content is cut off or outside requested frame.",
+      "check": "Check edge intersections and required parts; allow intentional crops.",
+      "candidate_guard": "State necessary visible boundary and margin.",
+      "risk": "FRAME",
+      "cases": [
+        "T14",
+        "V02-09",
+        "V02-10"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    },
+    {
+      "id": "F16",
+      "name": "Technical image defect",
+      "symptom": "Required format, alpha, edge or visible artifact fails contract.",
+      "check": "Inspect file properties when bytes and tools available; check relevant edges.",
+      "candidate_guard": "Request supported actual controls and check returned file, not drawn imitation.",
+      "risk": "QA",
+      "cases": [
+        "V02-02",
+        "V02-23",
+        "V02-26"
+      ],
+      "observation_level": "D0",
+      "sample_refs": [],
+      "model_attribution": "unverified",
+      "severity": "contextual: hard only if contract requires it",
+      "exception": "Do not flag deliberately requested stylization or inaccessible hidden facts; use unknown when evidence is insufficient."
+    }
+  ],
+  "operational_faults": [
+    {
+      "id": "X01",
+      "name": "Request/result scope mismatch",
+      "symptom": "Returned artifact is not the requested image scene (e.g. report, unrelated objects).",
+      "handling": "Reject for user task; retain and quarantine; do not include in prompt-effect comparison or attribute to model internals.",
+      "samples": [
+        "cb19bb06-3186-4cb8-9d54-97b37f7bc589",
+        "6f605f85-4bb3-4271-83aa-fb42bf603754"
+      ]
+    },
+    {
+      "id": "X02",
+      "name": "Unverifiable control or provenance",
+      "handling": "Mark unknown and prevent evidence promotion."
+    },
+    {
+      "id": "X03",
+      "name": "Source binding unavailable",
+      "handling": "Stop edit or reference trial; do not approximate missing source."
+    },
+    {
+      "id": "X04",
+      "name": "No inspectable output",
+      "handling": "Mark pending; no visual pass."
+    }
+  ]
+}

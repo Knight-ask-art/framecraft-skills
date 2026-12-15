@@ -1,0 +1,253 @@
+{
+  "release": "1.6",
+  "run_count": 4,
+  "runs": [
+    {
+      "schema": 1,
+      "case": "workshop-env02",
+      "mode": "create",
+      "contract_sha256": "59c70d259e3fb4266aab72a4e79ff250fa583590e3d358d37552900456f4b192",
+      "output_sha256": "8ac6dad4e5dd7bfa48db07a5f1ca7a9b3b19710c71e2c7083281867f22ba9001",
+      "source_sha256": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "aspect_ok": true,
+      "matched_run": true,
+      "status": "provisional",
+      "reasons": [],
+      "review": {
+        "case": "workshop-env02",
+        "mode": "create",
+        "contract_sha256": "59c70d259e3fb4266aab72a4e79ff250fa583590e3d358d37552900456f4b192",
+        "output_sha256": "8ac6dad4e5dd7bfa48db07a5f1ca7a9b3b19710c71e2c7083281867f22ba9001",
+        "source_sha256": null,
+        "reference_status": "not-applicable",
+        "reference_evidence": "New scene requested without a reference; no source required for this route. Engine internal history not exposed.",
+        "gates": {
+          "scene": {
+            "status": "pass",
+            "evidence": "Steel workshop, workbench, stair, mezzanine and lathe visible; no historic buildings."
+          },
+          "occupancy": {
+            "status": "pass",
+            "evidence": "No visible people, silhouettes or mannequins on full-frame inspection."
+          },
+          "composition": {
+            "status": "pass",
+            "evidence": "3:2 image, eye-level interior view, left bench and right lathe framing open aisle."
+          },
+          "geometry": {
+            "status": "provisional",
+            "evidence": "Stair and support geometry broadly readable, with some uncertain stair-to-landing connection and machine construction details."
+          },
+          "finish": {
+            "status": "pass",
+            "evidence": "Black-on-white linework, broad open floor, no obvious filled shadow or color wash; antialiasing visible."
+          },
+          "utility": {
+            "status": "provisional",
+            "evidence": "Mechanical material boundaries and joints are mostly legible, but line rhythm is somewhat CAD-like and an actual second-pass result has not been validated."
+          }
+        }
+      },
+      "note": "Status applies to this reviewed run only. Reference status and visual gates are reviewer attestations, not automatic visual or engine verification. For line-art repair, also apply the historical-best guard.",
+      "attempt": "A-workshop",
+      "requested_contract_file": "v16-workshop-create-contract.json",
+      "output_file_name": "workshop-env02-provisional.png",
+      "execution_note": "Contract reconstructed from the requested task and observed results after generation. Exact engine prompt, seed, isolation and source transfer not exposed; this is not a controlled architecture comparison."
+    },
+    {
+      "schema": 1,
+      "case": "workshop-env02",
+      "mode": "relight",
+      "contract_sha256": "052e4b8a2c77506349f89b7f2238208f789cd713fc7f0f06b5f216308cae4cb9",
+      "output_sha256": "041d7229647ff0cd6b365245e6bc775e079a266dc4274739f5f97aa314c7c10d",
+      "source_sha256": "8ac6dad4e5dd7bfa48db07a5f1ca7a9b3b19710c71e2c7083281867f22ba9001",
+      "size": [
+        1672,
+        941
+      ],
+      "aspect_ok": false,
+      "matched_run": false,
+      "status": "invalid",
+      "reasons": [
+        "aspect-mismatch",
+        "reference-conditioning-unverified",
+        "scene-not-passed",
+        "composition-not-passed"
+      ],
+      "review": {
+        "case": "workshop-env02",
+        "mode": "relight",
+        "contract_sha256": "052e4b8a2c77506349f89b7f2238208f789cd713fc7f0f06b5f216308cae4cb9",
+        "output_sha256": "041d7229647ff0cd6b365245e6bc775e079a266dc4274739f5f97aa314c7c10d",
+        "source_sha256": "8ac6dad4e5dd7bfa48db07a5f1ca7a9b3b19710c71e2c7083281867f22ba9001",
+        "reference_status": "unverified",
+        "reference_evidence": "Workshop image intended as reference, but actual transfer not confirmed; returned scene is a canal rather than the requested workshop.",
+        "gates": {
+          "scene": {
+            "status": "fail",
+            "evidence": "Output is an East Asian canal town, not the workshop."
+          },
+          "occupancy": {
+            "status": "pass",
+            "evidence": "No visible occupants."
+          },
+          "composition": {
+            "status": "fail",
+            "evidence": "Different scene, landmarks and aspect; no workshop aisle, stair or lathe."
+          },
+          "geometry": {
+            "status": "uncertain",
+            "evidence": "Not comparable with workshop geometry."
+          },
+          "finish": {
+            "status": "fail",
+            "evidence": "Black-and-white line art, not requested colored/realistically lit workshop."
+          },
+          "utility": {
+            "status": "fail",
+            "evidence": "Cannot validate workshop downstream rendering using a different scene."
+          }
+        }
+      },
+      "note": "Status applies to this reviewed run only. Reference status and visual gates are reviewer attestations, not automatic visual or engine verification. For line-art repair, also apply the historical-best guard.",
+      "attempt": "B1-relight",
+      "requested_contract_file": "v16-workshop-relight-contract.json",
+      "output_file_name": "a_highly_detailed_clean_professional_black_and_w.png",
+      "execution_note": "Contract reconstructed from the requested task and observed results after generation. Exact engine prompt, seed, isolation and source transfer not exposed; this is not a controlled architecture comparison."
+    },
+    {
+      "schema": 1,
+      "case": "workshop-env02",
+      "mode": "relight",
+      "contract_sha256": "052e4b8a2c77506349f89b7f2238208f789cd713fc7f0f06b5f216308cae4cb9",
+      "output_sha256": "7fbfb61138cba6ddb434410bd71f020f1ded1ba5a3bdedc7ec4b49a948ff1628",
+      "source_sha256": "8ac6dad4e5dd7bfa48db07a5f1ca7a9b3b19710c71e2c7083281867f22ba9001",
+      "size": [
+        1672,
+        941
+      ],
+      "aspect_ok": false,
+      "matched_run": false,
+      "status": "invalid",
+      "reasons": [
+        "aspect-mismatch",
+        "reference-conditioning-unverified",
+        "scene-not-passed",
+        "composition-not-passed"
+      ],
+      "review": {
+        "case": "workshop-env02",
+        "mode": "relight",
+        "contract_sha256": "052e4b8a2c77506349f89b7f2238208f789cd713fc7f0f06b5f216308cae4cb9",
+        "output_sha256": "7fbfb61138cba6ddb434410bd71f020f1ded1ba5a3bdedc7ec4b49a948ff1628",
+        "source_sha256": "8ac6dad4e5dd7bfa48db07a5f1ca7a9b3b19710c71e2c7083281867f22ba9001",
+        "reference_status": "unverified",
+        "reference_evidence": "Workshop image intended as reference, but actual transfer not confirmed; returned scene is a canal rather than the requested workshop.",
+        "gates": {
+          "scene": {
+            "status": "fail",
+            "evidence": "Output is an East Asian canal town, not the workshop."
+          },
+          "occupancy": {
+            "status": "pass",
+            "evidence": "No visible occupants."
+          },
+          "composition": {
+            "status": "fail",
+            "evidence": "Different scene, landmarks and aspect; no workshop aisle, stair or lathe."
+          },
+          "geometry": {
+            "status": "uncertain",
+            "evidence": "Not comparable with workshop geometry."
+          },
+          "finish": {
+            "status": "fail",
+            "evidence": "Black-and-white line art, not requested colored/realistically lit workshop."
+          },
+          "utility": {
+            "status": "fail",
+            "evidence": "Cannot validate workshop downstream rendering using a different scene."
+          }
+        }
+      },
+      "note": "Status applies to this reviewed run only. Reference status and visual gates are reviewer attestations, not automatic visual or engine verification. For line-art repair, also apply the historical-best guard.",
+      "attempt": "B2-relight",
+      "requested_contract_file": "v16-workshop-relight-contract.json",
+      "output_file_name": "a_highly_detailed_clean_black_and_white_architect.png",
+      "execution_note": "Contract reconstructed from the requested task and observed results after generation. Exact engine prompt, seed, isolation and source transfer not exposed; this is not a controlled architecture comparison."
+    },
+    {
+      "schema": 1,
+      "case": "coast-env04",
+      "mode": "create",
+      "contract_sha256": "85fb0392559d330e335c8c54b9f45c833199ccddf3876ba04365d2194ad846f6",
+      "output_sha256": "429b91a082dd9fd3839be12cb4ac3ba78ea443b3a595d08f5863c3363fe12a24",
+      "source_sha256": null,
+      "size": [
+        1672,
+        941
+      ],
+      "aspect_ok": false,
+      "matched_run": false,
+      "status": "invalid",
+      "reasons": [
+        "aspect-mismatch",
+        "scene-not-passed",
+        "composition-not-passed"
+      ],
+      "review": {
+        "case": "coast-env04",
+        "mode": "create",
+        "contract_sha256": "85fb0392559d330e335c8c54b9f45c833199ccddf3876ba04365d2194ad846f6",
+        "output_sha256": "429b91a082dd9fd3839be12cb4ac3ba78ea443b3a595d08f5863c3363fe12a24",
+        "source_sha256": null,
+        "reference_status": "not-applicable",
+        "reference_evidence": "Independent coast requested; engine internal history not exposed.",
+        "gates": {
+          "scene": {
+            "status": "fail",
+            "evidence": "Output contains traditional canal architecture instead of a natural coast."
+          },
+          "occupancy": {
+            "status": "pass",
+            "evidence": "No visible occupants."
+          },
+          "composition": {
+            "status": "fail",
+            "evidence": "Changed aspect and scene identity; missing intended cliff and open ocean."
+          },
+          "geometry": {
+            "status": "uncertain",
+            "evidence": "No comparable natural shoreline or cliff geometry."
+          },
+          "finish": {
+            "status": "fail",
+            "evidence": "Visible water reflection lines violate line-art neutrality."
+          },
+          "utility": {
+            "status": "fail",
+            "evidence": "Wrong environment; not a valid natural scene control drawing."
+          }
+        }
+      },
+      "note": "Status applies to this reviewed run only. Reference status and visual gates are reviewer attestations, not automatic visual or engine verification. For line-art repair, also apply the historical-best guard.",
+      "attempt": "C-coast",
+      "requested_contract_file": "v16-coast-create-contract.json",
+      "output_file_name": "a_highly_detailed_crisp_black_and_white_architect.png",
+      "execution_note": "Contract reconstructed from the requested task and observed results after generation. Exact engine prompt, seed, isolation and source transfer not exposed; this is not a controlled architecture comparison."
+    }
+  ],
+  "workshop_guard_status": {
+    "case": "workshop-env02",
+    "brief": "Unoccupied mechanical workshop, 3:2, workbench left, open aisle, rear stair and mezzanine, lathe and windows right.",
+    "best_sha256": "8ac6dad4e5dd7bfa48db07a5f1ca7a9b3b19710c71e2c7083281867f22ba9001",
+    "best_status": "provisional",
+    "review_count": 0
+  },
+  "historical_best_asset": "assets/regression/workshop-env02-provisional.png",
+  "limits": "No valid relight or conversion; no controlled same-shot comparative promotion; no claim of professional parity. The historical V1.5 water-town asset remains unchanged."
+}

@@ -1,0 +1,172 @@
+{
+  "version": "0.6",
+  "state": {
+    "path": "generate",
+    "medium": "photo",
+    "protected": [
+      "geometry",
+      "material",
+      "intrinsic_color",
+      "medium"
+    ],
+    "changes": [],
+    "references": [],
+    "output": {
+      "input_space": "unknown",
+      "work_space": "unknown",
+      "target": "SDR display image",
+      "transform": "none"
+    },
+    "capabilities": {
+      "text": true,
+      "edit": false,
+      "reference": false,
+      "mask": false,
+      "grade": false,
+      "color_management": false,
+      "video": false,
+      "structure": false
+    },
+    "task_id": "mixed-light-wet-glass-v086",
+    "mode": "environment",
+    "scene": "An empty glass tram shelter at blue hour, brushed steel frame and rain-wet asphalt. A single amber overhead lamp; no people.",
+    "intent": "Local cold skylight and warm lamp remain spatially distinct; glass transmission and metallic reflection remain believable.",
+    "focus": "Glass panel transparency and coherent lit wet asphalt",
+    "style": "Restrained natural documentary photograph, no generic cinematic filter.",
+    "lights": [
+      {
+        "id": "sky",
+        "kind": "direct",
+        "position": "open sky above and left",
+        "quality": "broad diffuse",
+        "strength": "ambient soft dominant outside",
+        "color": "cool slate blue",
+        "evidence": "designed"
+      },
+      {
+        "id": "lamp",
+        "kind": "direct",
+        "position": "one overhead shelter lamp",
+        "quality": "localized compact emitter",
+        "strength": "dominant near shelter",
+        "color": "warm amber",
+        "evidence": "designed"
+      }
+    ],
+    "regions": [
+      {
+        "id": "glass",
+        "semantic": "clear glass panel",
+        "spatial": "vertical shelter plane",
+        "band": "all",
+        "sources": [
+          "sky",
+          "lamp"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "transparent view and restrained localized reflections",
+        "value": "background visible with narrow reflected highlights",
+        "color": "clear with local light reflections",
+        "transition": "continuous edges",
+        "anchor": "clear glass panel",
+        "evidence": "designed",
+        "material_id": "material.variant.clear-glass"
+      },
+      {
+        "id": "steel",
+        "semantic": "brushed steel frame",
+        "spatial": "shelter supports",
+        "band": "all",
+        "sources": [
+          "sky",
+          "lamp"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "directional metallic reflection",
+        "value": "distinct dark and lit planes",
+        "color": "neutral steel reflecting existing sources",
+        "transition": "grain-aligned specular response",
+        "anchor": "brushed steel frame",
+        "evidence": "designed",
+        "material_id": "material.variant.brushed-steel"
+      },
+      {
+        "id": "road",
+        "semantic": "rain-wet asphalt",
+        "spatial": "ground",
+        "band": "all",
+        "sources": [
+          "sky",
+          "lamp"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "irregular water film",
+        "value": "dark base with local reflected light",
+        "color": "cool ambient and local amber",
+        "transition": "patchy reflection boundaries",
+        "anchor": "rain-wet asphalt",
+        "evidence": "designed",
+        "material_id": "material.identity.asphalt"
+      }
+    ],
+    "appearance": {
+      "adaptation": "mixed sky and lamp",
+      "surround": "cool open sky with isolated lamp",
+      "density": "retain local value and color separation",
+      "look": "natural blue hour; no global dual-color wash"
+    }
+  },
+  "transfer": null,
+  "relations": [
+    {
+      "id": "field",
+      "axis": "light",
+      "scale": "meso",
+      "regions": [
+        "glass",
+        "steel",
+        "road"
+      ],
+      "sources": [
+        "sky",
+        "lamp"
+      ],
+      "reference_relations": [],
+      "intent": "design",
+      "dimensions": [
+        "light_field"
+      ],
+      "instruction": "Broad cool sky and one warm lamp; distinct coverage and plausible overlap.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "wet_value",
+      "axis": "value",
+      "scale": "meso",
+      "regions": [
+        "road"
+      ],
+      "sources": [],
+      "reference_relations": [],
+      "intent": "design",
+      "dimensions": [
+        "value"
+      ],
+      "instruction": "Preserve dark asphalt and localized light reflections.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    }
+  ],
+  "anchors": [],
+  "guide": null
+}

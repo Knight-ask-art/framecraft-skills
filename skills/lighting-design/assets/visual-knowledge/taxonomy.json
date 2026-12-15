@@ -1,0 +1,54 @@
+{
+  "version": "0.8.7",
+  "domains": {
+    "light": [
+      "continuity",
+      "direction",
+      "multi-source",
+      "quality",
+      "role",
+      "shadow",
+      "source",
+      "spectral",
+      "transport"
+    ],
+    "appearance": [
+      "hue-direction",
+      "look-family",
+      "medium-constraint",
+      "regional-relation"
+    ],
+    "material": [
+      "finish-variant",
+      "optical-mechanism",
+      "substrate",
+      "surface-state"
+    ],
+    "filter": [
+      "capture",
+      "imaging",
+      "post",
+      "simulation"
+    ],
+    "medium": [
+      "depth",
+      "particles",
+      "transport"
+    ],
+    "perception": [
+      "adaptation",
+      "management",
+      "perception",
+      "spectral",
+      "value"
+    ],
+    "transfer": [
+      "asset",
+      "evidence",
+      "medium",
+      "relation",
+      "review",
+      "scale"
+    ]
+  }
+}

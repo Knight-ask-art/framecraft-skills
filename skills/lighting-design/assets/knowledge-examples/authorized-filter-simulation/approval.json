@@ -1,0 +1,8 @@
+{
+  "proposal_sha256": "a7fea0eec4583b8e7e4099e707e31778edae4f77619d9e04394ed2b6d9d78283",
+  "approved_ids": [
+    "kb-5f0b3704f07b06234d4172a2b636",
+    "kb-f00587acd56d02f554a2bd26e054"
+  ],
+  "semantic_review": "reviewed_against_current_user_host_and_graph"
+}

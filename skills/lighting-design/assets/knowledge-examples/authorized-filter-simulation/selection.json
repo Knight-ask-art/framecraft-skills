@@ -1,0 +1,66 @@
+{
+  "version": "0.8.7",
+  "task_id": "authorized-filter-simulation-v086",
+  "color_policy": "authorized_color",
+  "bindings": [
+    {
+      "entry": "material.identity.porcelain",
+      "regions": [
+        "porcelain"
+      ],
+      "sources": [
+        "window",
+        "bounce"
+      ],
+      "dimensions": [
+        "value"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "preferred",
+      "reason": "Explicit current target and reviewed conditions."
+    },
+    {
+      "entry": "filter.capture.optical-diffusion",
+      "regions": [
+        "porcelain"
+      ],
+      "sources": [],
+      "dimensions": [
+        "output"
+      ],
+      "evidence": "designed",
+      "use": "simulation",
+      "priority": "required",
+      "reason": "Explicitly requested restrained optical diffusion appearance simulation; not real filter capture."
+    }
+  ],
+  "facts": [
+    {
+      "entries": [
+        "filter.capture.optical-diffusion"
+      ],
+      "predicate": "bright-feature",
+      "regions": [
+        "porcelain"
+      ],
+      "sources": [],
+      "evidence": "designed",
+      "note": "A broad existing glaze reflection is the designated bright feature. Only appearance simulation is authorized."
+    }
+  ],
+  "reference_evidence": [],
+  "effect_authorizations": [
+    {
+      "entry": "filter.capture.optical-diffusion",
+      "regions": [
+        "porcelain"
+      ],
+      "dimensions": [
+        "output",
+        "value"
+      ],
+      "reason": "Authored synthetic design fixture explicitly requests this visual effect; not physical capture."
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "protocol": "light-color-handoff-record/2.0",
+  "kind": "compile",
+  "handoff_id": "sha256:8e96798c3a72102e05d2ad7fb54225492d2a2f52ba8a4d59c80f035ccbe81296",
+  "compiler_id": "example-independent-model-skill",
+  "capability_id": "sha256:192fa309c65d4eb9aabae8ee49c2b7d700c5873bcbdcd834cbb8b5dadfba112f",
+  "status": "compiled",
+  "declared_changes": [],
+  "mappings": [
+    {
+      "id": "lc:appearance:intent",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Clean luminous high-key pastel material rendering.",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:relation:daylight",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "A broad soft daylight field and ivory bounce keep the three surfaces luminous; contacts still have gentle localized shadow.",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:relation:high_key",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Keep porcelain luminous and linen slightly darker, with no forced dark ground or hard black cutoff.",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:relation:pastels",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Separate ivory, warm-white glaze and pale apricot by material and small local color differences, not a uniform tint.",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:relation:glaze",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Glaze has soft broad reflection and legible curved volume; matte tabletop has quieter transitions.",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:light:window",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Light window: large north window camera left; broad diffuse daylight; main soft source; neutral cool-white; reaches ivory tabletop, pale ceramic tea set, folded linen",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:light:bounce",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Light bounce: ivory right wall; broad weak fill; gentle fill; near-neutral; reflected from window; reaches ivory tabletop, pale ceramic tea set, folded linen",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:region:table",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "ivory tabletop (foreground and midground; receiving window, bounce): matte diffuse surface; smooth gentle gradients; luminous with soft contact shadows; ivory, near neutral. Keep unchanged: table material.",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:region:porcelain",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "pale ceramic tea set (center; receiving window, bounce): broad restrained glaze reflection; soft edge transition; bright form with distinct rim and volume; pale warm white. Keep unchanged: ceramic shapes.",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:region:linen",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "folded linen (beside tea set; receiving window, bounce): subtle matte folds; gentle fold shadows; slightly lower than porcelain; soft apricot. Keep unchanged: linen weave.",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:appearance:adaptation",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Color appearance context: bright diffuse surround",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:appearance:surround",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Viewing surround: light ivory walls and floor",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:appearance:density",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "high-value pastel colors remain distinct without deepening the palette",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lc:appearance:look",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "soft luminous editorial image; no fog, heavy contrast or added grain",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "ctx:scene",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "A single pale ceramic tea set and folded apricot linen on an ivory table in a bright north-facing studio. Wide horizontal still-life composition; no people.",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "ctx:medium_focus",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "photo; airy editorial product photograph, restrained natural softness. Focus: porcelain shapes and gentle separation from linen",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "ctx:field:capture_profile",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Photograph from slightly above table height with a moderate normal angle of view; keep ceramic rims and adjacent linen in focus, ordinary depth falloff behind them, and preserve bright glaze detail without a second color grade.",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lock:geometry",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Preserve geometry",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lock:material",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Preserve material",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lock:intrinsic_color",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Preserve intrinsic_color",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    },
+    {
+      "id": "lock:medium",
+      "support": "translated",
+      "disposition": "mapped",
+      "method": "text",
+      "excerpt": "Preserve medium",
+      "reference_ids": [],
+      "note": "Synthetic text mapping; no provider."
+    }
+  ],
+  "references": [],
+  "compiled_text_digest": "sha256:b7567d3701329383f0b122c6956dca7853ce1885f93082ba3462284e7374331b",
+  "semantic_review": {
+    "status": "pending",
+    "reviewer": null,
+    "note": "Synthetic mapping only."
+  },
+  "note": "Test fixture.",
+  "record_id": "sha256:5734d44858fec5cf8614682a0150e001e316e851f7e91da6c6485625970b2db7"
+}

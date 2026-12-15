@@ -1,0 +1,591 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "domain",
+    "kind",
+    "facet",
+    "name_zh",
+    "name_en",
+    "aliases",
+    "tags",
+    "media",
+    "stage",
+    "observable",
+    "basis",
+    "intent",
+    "conditions",
+    "avoid",
+    "repair",
+    "status",
+    "version",
+    "clauses",
+    "requires",
+    "related",
+    "conflicts",
+    "exclusive_group",
+    "min_sources",
+    "protect",
+    "variables",
+    "use",
+    "requires_any",
+    "source_refs",
+    "knowledge_role",
+    "verification",
+    "gates",
+    "semantic_slots",
+    "links"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "light",
+        "appearance",
+        "material",
+        "filter",
+        "medium",
+        "perception",
+        "transfer"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "family",
+        "direction",
+        "relation",
+        "identity",
+        "variant",
+        "state",
+        "mechanism",
+        "source",
+        "effect",
+        "concept",
+        "rule"
+      ]
+    },
+    "facet": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name_zh": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name_en": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "photo",
+          "video",
+          "3d",
+          "illustration",
+          "lineart",
+          "other"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "scene",
+        "appearance",
+        "capture",
+        "imaging",
+        "post",
+        "simulation",
+        "interpretation"
+      ]
+    },
+    "observable": {
+      "type": "string",
+      "minLength": 1
+    },
+    "basis": {
+      "type": "string",
+      "minLength": 1
+    },
+    "intent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "conditions": {
+      "type": "string",
+      "minLength": 1
+    },
+    "avoid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repair": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "deprecated"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "dimension",
+          "text",
+          "abstract",
+          "locked_color",
+          "requires_dimensions",
+          "abstract_locked"
+        ],
+        "properties": {
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "light_field",
+              "shadow_geometry",
+              "value",
+              "color",
+              "output"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "abstract": {
+            "type": "string"
+          },
+          "locked_color": {
+            "type": "string"
+          },
+          "requires_dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "light_field",
+                "shadow_geometry",
+                "value",
+                "color",
+                "output"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "abstract_locked": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "exclusive_group": {
+      "type": "string"
+    },
+    "min_sources": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8
+    },
+    "protect": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "use": {
+      "type": "string",
+      "enum": [
+        "design",
+        "review",
+        "simulation"
+      ]
+    },
+    "requires_any": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true
+      },
+      "uniqueItems": true
+    },
+    "material_profile": {
+      "type": "object",
+      "properties": {
+        "eligible_families": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "material_family": {
+          "type": "string"
+        },
+        "mechanisms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "specular_carrier": {
+          "type": "string",
+          "enum": [
+            "",
+            "weak",
+            "conditional",
+            "strong_conditional"
+          ]
+        },
+        "scale_response": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "variant_of": {
+          "type": "string"
+        },
+        "implicit_states": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "profile_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "view_dependence": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "filter_profile": {
+      "type": "object",
+      "properties": {
+        "mechanism_stage": {
+          "type": "string",
+          "enum": [
+            "scene",
+            "appearance",
+            "capture",
+            "imaging",
+            "post",
+            "simulation",
+            "interpretation"
+          ]
+        },
+        "requires_real_optics_for_physical_claim": {
+          "type": "boolean"
+        },
+        "visual_simulation_allowed": {
+          "type": "boolean"
+        },
+        "requires_verified_transform_for_exact_claim": {
+          "type": "boolean"
+        },
+        "non_equivalents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "mechanism_stage",
+        "requires_real_optics_for_physical_claim",
+        "visual_simulation_allowed",
+        "requires_verified_transform_for_exact_claim",
+        "non_equivalents"
+      ],
+      "additionalProperties": false
+    },
+    "medium_profile": {
+      "type": "object",
+      "properties": {
+        "transport_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "density_field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path_length": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scattering": {
+          "type": "string",
+          "minLength": 1
+        },
+        "absorption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "boundary": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "transport_scope",
+        "density_field",
+        "path_length",
+        "scattering",
+        "absorption",
+        "boundary"
+      ],
+      "additionalProperties": false
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "claim_scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "claim_type": {
+            "type": "string",
+            "enum": [
+              "authored-design",
+              "general-mechanism-or-practice"
+            ]
+          }
+        },
+        "required": [
+          "source_id",
+          "claim_scope",
+          "claim_type"
+        ],
+        "additionalProperties": false
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "knowledge_role": {
+      "type": "string",
+      "enum": [
+        "causal-rule",
+        "diagnostic",
+        "dimension",
+        "explanation",
+        "identity",
+        "look-family",
+        "relation",
+        "state",
+        "variant"
+      ]
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "structure": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "structurally-tested"
+          ]
+        },
+        "visual": {
+          "type": "string",
+          "enum": [
+            "not_performed",
+            "visually-piloted",
+            "cross-model-validated"
+          ]
+        },
+        "semantic_scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "structure",
+        "visual",
+        "semantic_scope"
+      ],
+      "additionalProperties": false
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "apparent-source-extent",
+          "appearance-zones",
+          "bright-feature",
+          "depth-order",
+          "finish-direction",
+          "image-space-boundary",
+          "medium-extent",
+          "neutral-anchor",
+          "occlusion-boundary",
+          "optical-convergence-path",
+          "polarized-interface",
+          "projection-path",
+          "receiver-relief",
+          "scattering-path",
+          "source-coverage",
+          "state-coverage",
+          "temporal-events",
+          "transmission-path"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "semantic_slots": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "links": {
+      "type": "object",
+      "properties": {
+        "modulates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "explains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "does_not_imply": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

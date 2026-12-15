@@ -1,0 +1,789 @@
+{
+  "protocol": "light-color-handoff/2.0",
+  "task": {
+    "id": "mixed-light-wet-glass-v086",
+    "operation": "generate",
+    "logical_path": "generate",
+    "mode": "environment",
+    "medium": "photo",
+    "design_revision": "sha256:b4c4f9b4b53a53df2ea8559939deab67f4e2582b0b1bc48df8621f4f4e602ae7",
+    "context": [
+      {
+        "id": "ctx:scene",
+        "owner": "user",
+        "text": "An empty glass tram shelter at blue hour, brushed steel frame and rain-wet asphalt. A single amber overhead lamp; no people."
+      },
+      {
+        "id": "ctx:medium_focus",
+        "owner": "user",
+        "text": "photo; Restrained natural documentary photograph, no generic cinematic filter.. Focus: Glass panel transparency and coherent lit wet asphalt"
+      }
+    ],
+    "primary": null,
+    "guide_status": "not_requested",
+    "scene_only": true
+  },
+  "scope": {
+    "owner": "lighting-design",
+    "protected": [
+      {
+        "target": "geometry",
+        "strength": "required"
+      },
+      {
+        "target": "material",
+        "strength": "required"
+      },
+      {
+        "target": "intrinsic_color",
+        "strength": "required"
+      },
+      {
+        "target": "medium",
+        "strength": "required"
+      }
+    ],
+    "allowed_changes": []
+  },
+  "relations": [
+    {
+      "id": "lc:appearance:intent",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Local cold skylight and warm lamp remain spatially distinct; glass transmission and metallic reflection remain believable.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:field",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current graph relation; reference mappings and approved catalog provenance stay in the local audit."
+      },
+      "targets": [
+        "glass",
+        "steel",
+        "road"
+      ],
+      "sources": [
+        "sky",
+        "lamp"
+      ],
+      "dimensions": [
+        "light_field"
+      ],
+      "fallback_text": "Broad cool sky and one warm lamp; distinct coverage and plausible overlap.",
+      "review": "Inspect actual target region and adjacent area.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:wet_value",
+      "kind": "value",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current graph relation; reference mappings and approved catalog provenance stay in the local audit."
+      },
+      "targets": [
+        "road"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "Preserve dark asphalt and localized light reflections.",
+      "review": "Inspect actual target region and adjacent area.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-025a55b68547320709b165774202",
+      "kind": "color",
+      "strength": "preferred",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.relation.mixed-source-color",
+          "material.identity.asphalt",
+          "design",
+          "pbrt-reflection",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "road"
+      ],
+      "sources": [],
+      "dimensions": [
+        "color"
+      ],
+      "fallback_text": "On rain-wet asphalt, express the assigned color relationship through its existing body values and actual surface reflection; preserve neighboring material distinctions.",
+      "review": "Check the same-region response and neighboring distinctions.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-0296943ad1031da372ff500c9f0f",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "material.variant.brushed-steel",
+          "design",
+          "pbrt-specular",
+          "openpbr"
+        ]
+      },
+      "targets": [
+        "steel"
+      ],
+      "sources": [
+        "lamp",
+        "sky"
+      ],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "For brushed steel frame only from lamp, sky: Elongate the reflection along the finish direction with adjacent darker reflected bands.",
+      "review": "Inspect brushed steel frame and its neighbors: Elongate the reflection along the finish direction with adjacent darker reflected bands. Avoid: Invented scratch direction or uniform white bands.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-0d897a4c0e1989ad25154d6b15cf",
+      "kind": "color",
+      "strength": "preferred",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.relation.mixed-source-color",
+          "material.variant.brushed-steel",
+          "design",
+          "pbrt-specular",
+          "openpbr"
+        ]
+      },
+      "targets": [
+        "steel"
+      ],
+      "sources": [],
+      "dimensions": [
+        "color"
+      ],
+      "fallback_text": "On brushed steel frame, express the assigned color relationship through its existing body values and actual surface reflection; preserve neighboring material distinctions.",
+      "review": "Check the same-region response and neighboring distinctions.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-0dfe4f737f3b7a9ed1cbeaa74fa3",
+      "kind": "color",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "material.variant.clear-glass",
+          "design",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "glass"
+      ],
+      "sources": [],
+      "dimensions": [
+        "color"
+      ],
+      "fallback_text": "For clear glass panel only: Separate source reflection from transmitted scene and any known absorption tint.",
+      "review": "Inspect clear glass panel and its neighbors: Separate source reflection from transmitted scene and any known absorption tint. Avoid: Opaque gray glass or uniformly glowing outline.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-40f64288b42c828edf4c178f6bdd",
+      "kind": "value",
+      "strength": "preferred",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.relation.mixed-source-color",
+          "material.variant.clear-glass",
+          "design",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "glass"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "On clear glass panel, express the assigned value relationship through its existing transmitted/body values and surface reflection; preserve neighboring material distinctions.",
+      "review": "Check the same-region response and neighboring distinctions.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-43638a4a56ad566e67b3bd5a0265",
+      "kind": "value",
+      "strength": "preferred",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.relation.mixed-source-color",
+          "material.variant.brushed-steel",
+          "design",
+          "pbrt-specular",
+          "openpbr"
+        ]
+      },
+      "targets": [
+        "steel"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "On brushed steel frame, express the assigned value relationship through its existing body values and actual surface reflection; preserve neighboring material distinctions.",
+      "review": "Check the same-region response and neighboring distinctions.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-53c134014a76b11c2153bbd8694a",
+      "kind": "value",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.relation.mixed-source-color",
+          "design"
+        ]
+      },
+      "targets": [
+        "glass",
+        "road",
+        "steel"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "For clear glass panel, rain-wet asphalt, brushed steel frame only: Preserve the existing boundaries of receiving light pools and the local value hierarchy; do not redesign shadows.",
+      "review": "Inspect clear glass panel, rain-wet asphalt, brushed steel frame and its neighbors: Preserve the existing boundaries of receiving light pools and the local value hierarchy; do not redesign shadows. Avoid: No uniform cyan/magenta wash or universal neutral skin correction.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-5524b7328daceda945983c5f1011",
+      "kind": "color",
+      "strength": "preferred",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.relation.mixed-source-color",
+          "material.variant.clear-glass",
+          "design",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "glass"
+      ],
+      "sources": [],
+      "dimensions": [
+        "color"
+      ],
+      "fallback_text": "On clear glass panel, express the assigned color relationship through its existing transmitted/body values and surface reflection; preserve neighboring material distinctions.",
+      "review": "Check the same-region response and neighboring distinctions.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-5dbd3d24b2a4dbf2808496acc648",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "light.relation.mixed-source-separation",
+          "design"
+        ]
+      },
+      "targets": [
+        "glass",
+        "road",
+        "steel"
+      ],
+      "sources": [
+        "lamp",
+        "sky"
+      ],
+      "dimensions": [
+        "light_field"
+      ],
+      "fallback_text": "For clear glass panel, rain-wet asphalt, brushed steel frame only from lamp, sky: Keep each source's dominant receiving areas, overlaps, occlusions and unaffected regions distinct; transitions follow actual reach. On clear glass panel, lamp secondary, sky dominant. On rain-wet asphalt, lamp dominant, sky secondary. On brushed steel frame, lamp dominant, sky secondary.",
+      "review": "Inspect clear glass panel, rain-wet asphalt, brushed steel frame and its neighbors: Keep each source's dominant receiving areas, overlaps, occlusions and unaffected regions distinct; transitions follow actual reach. Avoid: No uniform two-color wash or extra fill.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-65d6b8d3d0ce6893e45cadffa918",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "material.variant.clear-glass",
+          "design",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "glass"
+      ],
+      "sources": [
+        "lamp",
+        "sky"
+      ],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "For clear glass panel only from lamp, sky: Keep visible transmitted background with geometry-dependent reflection/refraction; edge response varies with angle.",
+      "review": "Inspect clear glass panel and its neighbors: Keep visible transmitted background with geometry-dependent reflection/refraction; edge response varies with angle. Avoid: Opaque gray glass or uniformly glowing outline.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-828b899cbaa06de3bfbece5c5ca7",
+      "kind": "surface",
+      "strength": "preferred",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "material.state.wet",
+          "design"
+        ]
+      },
+      "targets": [
+        "road"
+      ],
+      "sources": [
+        "lamp",
+        "sky"
+      ],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "For rain-wet asphalt only from lamp, sky: Where existing water forms an actual surface film, show reflection consistent with its continuity and underlying substrate. Porous absorbent areas may instead darken or soften without a mirror layer; preserve dry areas. On rain-wet asphalt, keep the surface-state coverage partial.",
+      "review": "Inspect rain-wet asphalt and its neighbors: Where existing water forms an actual surface film, show reflection consistent with its continuity and underlying substrate. Porous absorbent areas may instead darken or soften without a mirror layer; preserve dry areas. Avoid: Do not create puddles, drips, rain or sweat absent in the task.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-83e43f47d1a389bf65489cdc1149",
+      "kind": "value",
+      "strength": "preferred",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.relation.mixed-source-color",
+          "material.identity.asphalt",
+          "design",
+          "pbrt-reflection",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "road"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "On rain-wet asphalt, express the assigned value relationship through its existing body values and actual surface reflection; preserve neighboring material distinctions.",
+      "review": "Check the same-region response and neighboring distinctions.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-b22eb71fb4e4bf219aaf5a96ed31",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "material.identity.asphalt",
+          "design",
+          "pbrt-reflection",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "road"
+      ],
+      "sources": [
+        "lamp",
+        "sky"
+      ],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "For rain-wet asphalt only from lamp, sky: Aggregate is matte when dry; preserve road markings and local grazing response.",
+      "review": "Inspect rain-wet asphalt and its neighbors: Aggregate is matte when dry; preserve road markings and local grazing response. Avoid: Automatic wet neon reflections.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-c87a9bf498a532093f2c22bfaa95",
+      "kind": "color",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.relation.mixed-source-color",
+          "design"
+        ]
+      },
+      "targets": [
+        "glass",
+        "road",
+        "steel"
+      ],
+      "sources": [],
+      "dimensions": [
+        "color"
+      ],
+      "fallback_text": "For clear glass panel, rain-wet asphalt, brushed steel frame only: Preserve each selected source color in its coverage and mixed transition; preserve intended saturated emission.",
+      "review": "Inspect clear glass panel, rain-wet asphalt, brushed steel frame and its neighbors: Preserve each selected source color in its coverage and mixed transition; preserve intended saturated emission. Avoid: No uniform cyan/magenta wash or universal neutral skin correction.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-e03eba2ea5c4c5089dff949e74ec",
+      "kind": "color",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "material.identity.asphalt",
+          "design",
+          "pbrt-reflection",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "road"
+      ],
+      "sources": [],
+      "dimensions": [
+        "color"
+      ],
+      "fallback_text": "For rain-wet asphalt only: Retain dark neutral material, with local color only from existing lights/grade.",
+      "review": "Inspect rain-wet asphalt and its neighbors: Retain dark neutral material, with local color only from existing lights/grade. Avoid: Automatic wet neon reflections.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-edbf6491194153d2ad1037408d3c",
+      "kind": "color",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "material.variant.brushed-steel",
+          "design",
+          "pbrt-specular",
+          "openpbr"
+        ]
+      },
+      "targets": [
+        "steel"
+      ],
+      "sources": [],
+      "dimensions": [
+        "color"
+      ],
+      "fallback_text": "For brushed steel frame only: Keep source-color reflection distinct from subtle metal tint.",
+      "review": "Inspect brushed steel frame and its neighbors: Keep source-color reflection distinct from subtle metal tint. Avoid: Invented scratch direction or uniform white bands.",
+      "requires": []
+    },
+    {
+      "id": "lc:light:sky",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "glass",
+        "steel",
+        "road"
+      ],
+      "sources": [
+        "sky"
+      ],
+      "dimensions": [],
+      "fallback_text": "Light sky: open sky above and left; broad diffuse; ambient soft dominant outside; cool slate blue; reaches clear glass panel, brushed steel frame, rain-wet asphalt",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:light:lamp",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "glass",
+        "steel",
+        "road"
+      ],
+      "sources": [
+        "lamp"
+      ],
+      "dimensions": [],
+      "fallback_text": "Light lamp: one overhead shelter lamp; localized compact emitter; dominant near shelter; warm amber; reaches clear glass panel, brushed steel frame, rain-wet asphalt",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:glass",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "glass"
+      ],
+      "sources": [
+        "sky",
+        "lamp"
+      ],
+      "dimensions": [],
+      "fallback_text": "clear glass panel (vertical shelter plane; receiving sky, lamp): transparent view and restrained localized reflections; continuous edges; background visible with narrow reflected highlights; clear with local light reflections. Keep unchanged: clear glass panel.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:steel",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "steel"
+      ],
+      "sources": [
+        "sky",
+        "lamp"
+      ],
+      "dimensions": [],
+      "fallback_text": "brushed steel frame (shelter supports; receiving sky, lamp): directional metallic reflection; grain-aligned specular response; distinct dark and lit planes; neutral steel reflecting existing sources. Keep unchanged: brushed steel frame.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:road",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "road"
+      ],
+      "sources": [
+        "sky",
+        "lamp"
+      ],
+      "dimensions": [],
+      "fallback_text": "rain-wet asphalt (ground; receiving sky, lamp): irregular water film; patchy reflection boundaries; dark base with local reflected light; cool ambient and local amber. Keep unchanged: rain-wet asphalt.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:adaptation",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Color appearance context: mixed sky and lamp",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:surround",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Viewing surround: cool open sky with isolated lamp",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:density",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "retain local value and color separation",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:look",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "natural blue hour; no global dual-color wash",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    }
+  ],
+  "references": [],
+  "appearance_context": {
+    "color": {
+      "encoding": "unknown",
+      "space": "unknown",
+      "precision": "descriptive"
+    }
+  },
+  "extensions": {
+    "lighting-design.causal-relations": {
+      "version": "1.0",
+      "edges": [
+        {
+          "dependent": "lc:relation:kb-025a55b68547320709b165774202",
+          "prerequisites": [
+            "lc:relation:kb-c87a9bf498a532093f2c22bfaa95",
+            "lc:relation:kb-e03eba2ea5c4c5089dff949e74ec"
+          ]
+        },
+        {
+          "dependent": "lc:relation:kb-0d897a4c0e1989ad25154d6b15cf",
+          "prerequisites": [
+            "lc:relation:kb-c87a9bf498a532093f2c22bfaa95",
+            "lc:relation:kb-edbf6491194153d2ad1037408d3c"
+          ]
+        },
+        {
+          "dependent": "lc:relation:kb-40f64288b42c828edf4c178f6bdd",
+          "prerequisites": [
+            "lc:relation:kb-53c134014a76b11c2153bbd8694a",
+            "lc:relation:kb-65d6b8d3d0ce6893e45cadffa918"
+          ]
+        },
+        {
+          "dependent": "lc:relation:kb-43638a4a56ad566e67b3bd5a0265",
+          "prerequisites": [
+            "lc:relation:kb-0296943ad1031da372ff500c9f0f",
+            "lc:relation:kb-53c134014a76b11c2153bbd8694a"
+          ]
+        },
+        {
+          "dependent": "lc:relation:kb-53c134014a76b11c2153bbd8694a",
+          "prerequisites": [
+            "lc:relation:kb-5dbd3d24b2a4dbf2808496acc648"
+          ]
+        },
+        {
+          "dependent": "lc:relation:kb-5524b7328daceda945983c5f1011",
+          "prerequisites": [
+            "lc:relation:kb-0dfe4f737f3b7a9ed1cbeaa74fa3",
+            "lc:relation:kb-c87a9bf498a532093f2c22bfaa95"
+          ]
+        },
+        {
+          "dependent": "lc:relation:kb-828b899cbaa06de3bfbece5c5ca7",
+          "prerequisites": [
+            "lc:relation:kb-b22eb71fb4e4bf219aaf5a96ed31"
+          ]
+        },
+        {
+          "dependent": "lc:relation:kb-83e43f47d1a389bf65489cdc1149",
+          "prerequisites": [
+            "lc:relation:kb-53c134014a76b11c2153bbd8694a",
+            "lc:relation:kb-b22eb71fb4e4bf219aaf5a96ed31"
+          ]
+        },
+        {
+          "dependent": "lc:relation:kb-c87a9bf498a532093f2c22bfaa95",
+          "prerequisites": [
+            "lc:relation:kb-5dbd3d24b2a4dbf2808496acc648"
+          ]
+        }
+      ]
+    }
+  },
+  "handoff_id": "sha256:4a90e0ae8ad1de4e893696375b05eabefe5879c15a8860f838e5a0a5913c8f46"
+}

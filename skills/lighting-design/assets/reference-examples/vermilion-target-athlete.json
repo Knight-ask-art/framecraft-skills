@@ -1,0 +1,285 @@
+{
+  "version": "0.4",
+  "signature_id": "vermilion-relations",
+  "reference_ids": [
+    "ref-light",
+    "ref-tone"
+  ],
+  "delivery": "signature_only",
+  "scope": "joint",
+  "target_state": {
+    "task_id": "vermilion-athlete",
+    "mode": "human",
+    "path": "transfer",
+    "medium": "photo",
+    "scene": "An adult athlete wearing a vermilion warm-up jacket stands under a modern stadium entrance awning with concrete walls, looking toward the field; candid waist-up view.",
+    "intent": "Recreate the reference light and color relationships on this independent scene, using its own geometry and material response.",
+    "focus": "Athlete, clothing and natural facial volume",
+    "style": "Naturalistic restrained image",
+    "protected": [
+      "geometry",
+      "intrinsic_color",
+      "material",
+      "identity",
+      "anatomy",
+      "expression"
+    ],
+    "changes": [],
+    "references": [
+      {
+        "id": "ref-light",
+        "role": "lighting",
+        "locator": "vermilion-reference.jpg",
+        "use": "Reference light relationship only"
+      },
+      {
+        "id": "ref-tone",
+        "role": "tone",
+        "locator": "vermilion-reference.jpg",
+        "use": "Reference color relationship only"
+      }
+    ],
+    "lights": [
+      {
+        "id": "key",
+        "kind": "direct",
+        "position": "low afternoon light entering from the open right side",
+        "quality": "directional warm light with relatively defined shadow edges",
+        "strength": "dominant on focal surfaces",
+        "color": "warm near-neutral",
+        "evidence": "designed"
+      },
+      {
+        "id": "fill",
+        "kind": "direct",
+        "position": "open side and room surfaces",
+        "quality": "broad soft ambient",
+        "strength": "subordinate, keeps shaded surfaces legible",
+        "color": "cool-neutral",
+        "evidence": "designed"
+      }
+    ],
+    "regions": [
+      {
+        "id": "red",
+        "spatial": "principal lit and shaded surfaces",
+        "semantic": "vermilion woven jacket",
+        "band": "all",
+        "sources": [
+          "key",
+          "fill"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "woven textile, modest soft highlights and folds",
+        "value": "selected bright accents, lower-value red sides",
+        "color": "vermilion material, warmer where lit",
+        "transition": "directional to shaded",
+        "anchor": "retain red material hue",
+        "evidence": "designed"
+      },
+      {
+        "id": "neutral",
+        "spatial": "surround and floor",
+        "semantic": "gray stadium concrete",
+        "band": "midtone",
+        "sources": [
+          "key",
+          "fill"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "rough diffuse plane, credible cast shadows",
+        "value": "subordinate but readable",
+        "color": "gray-neutral, cooler outside direct light",
+        "transition": "defined shadow direction with ambient softness",
+        "anchor": "retain neutral material",
+        "evidence": "designed"
+      },
+      {
+        "id": "accent",
+        "spatial": "small local detail",
+        "semantic": "small zipper hardware",
+        "band": "highlight",
+        "sources": [
+          "key",
+          "fill"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "small material-specific reflection",
+        "value": "limited bright accent",
+        "color": "warm reflection without global cast",
+        "transition": "controlled rolloff",
+        "anchor": "zipper material",
+        "evidence": "designed"
+      },
+      {
+        "id": "skin",
+        "spatial": "face and hands",
+        "semantic": "natural skin",
+        "band": "midtone",
+        "sources": [
+          "key",
+          "fill"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "skin-specific diffuse and restrained specular response",
+        "value": "readable subject volume",
+        "color": "natural pigmentation and localized source color",
+        "transition": "smooth natural form shadows",
+        "anchor": "identity and intrinsic skin tone",
+        "evidence": "designed"
+      }
+    ],
+    "appearance": {
+      "adaptation": "Designed relative color relationship; not measured original lighting",
+      "surround": "Target-relative viewing context",
+      "density": "Dense red and cooler gray are distinguishable across lit and shaded areas.",
+      "look": "No broad red wash; local warm light, neutral-cool fill and readable dark material."
+    },
+    "output": {
+      "input_space": "unknown",
+      "work_space": "unknown",
+      "target": "SDR display image",
+      "transform": "none"
+    },
+    "capabilities": {
+      "text": true,
+      "edit": false,
+      "reference": false,
+      "mask": false,
+      "grade": false,
+      "color_management": false,
+      "video": false,
+      "structure": false
+    }
+  },
+  "mappings": [
+    {
+      "relation_id": "r1",
+      "action": "adapt",
+      "regions": [
+        "red",
+        "neutral"
+      ],
+      "lights": [
+        "key",
+        "fill"
+      ],
+      "dimensions": [
+        "light_field",
+        "shadow_geometry",
+        "value",
+        "color"
+      ],
+      "instruction": "Let low afternoon light entering from the open right side create directional warm accents; awning and body orientation governs the actual cast shadows. Broad cool-neutral fill supports unlit surfaces.",
+      "reason": "Re-solve the relation for the selected target geometry, material and focus."
+    },
+    {
+      "relation_id": "r2",
+      "action": "adapt",
+      "regions": [
+        "red",
+        "neutral"
+      ],
+      "lights": [],
+      "dimensions": [
+        "value"
+      ],
+      "instruction": "Reserve the highest broad values for selected lit surfaces; keep the sheltered region lower but distinguishable.",
+      "reason": "Re-solve the relation for the selected target geometry, material and focus."
+    },
+    {
+      "relation_id": "r3",
+      "action": "adapt",
+      "regions": [
+        "red",
+        "neutral",
+        "skin"
+      ],
+      "lights": [],
+      "dimensions": [
+        "color"
+      ],
+      "instruction": "Use vermilion woven jacket as the red color carrier. Preserve the cooler neutral materials and intrinsic skin pigmentation.",
+      "reason": "Re-solve the relation for the selected target geometry, material and focus."
+    },
+    {
+      "relation_id": "r4",
+      "action": "adapt",
+      "regions": [
+        "red",
+        "neutral",
+        "accent"
+      ],
+      "lights": [],
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "instruction": "Respect target material response: woven textile, modest soft highlights and folds; keep neutral rough surfaces and small zipper hardware optically distinct.",
+      "reason": "Re-solve the relation for the selected target geometry, material and focus."
+    },
+    {
+      "relation_id": "r5",
+      "action": "adapt",
+      "regions": [
+        "red",
+        "neutral"
+      ],
+      "lights": [
+        "key",
+        "fill"
+      ],
+      "dimensions": [
+        "light_field",
+        "shadow_geometry",
+        "value"
+      ],
+      "instruction": "Rebuild shadow boundaries for the new target and soften transitions only through plausible diffuse fill.",
+      "reason": "Re-solve the relation for the selected target geometry, material and focus."
+    },
+    {
+      "relation_id": "r6",
+      "action": "adapt",
+      "regions": [
+        "red",
+        "neutral"
+      ],
+      "lights": [],
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "instruction": "Keep red recognizable on shaded material; maintain neutral-gray contrast without blackening all surfaces.",
+      "reason": "Re-solve the relation for the selected target geometry, material and focus."
+    },
+    {
+      "relation_id": "r7",
+      "action": "adapt",
+      "regions": [
+        "accent",
+        "red"
+      ],
+      "lights": [],
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "instruction": "Restrict bright warm accents to real local reflections and lit areas, with smooth highlight transitions.",
+      "reason": "Re-solve the relation for the selected target geometry, material and focus."
+    }
+  ],
+  "allowed_source_content": [],
+  "reuse_reason": ""
+}

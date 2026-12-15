@@ -1,0 +1,88 @@
+{
+  "task_id": "replace-with-current-task",
+  "mode": "environment",
+  "path": "edit",
+  "medium": "photo",
+  "candidate": null,
+  "original": null,
+  "baseline": null,
+  "baseline_approved": false,
+  "target": {
+    "status": "unknown",
+    "evidence": "Pending actual image review."
+  },
+  "reviewer": "",
+  "gates": {
+    "L0": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "L1": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "L2": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "L3": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "L4": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "L6": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "C1": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "C2": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "C3": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "C4": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "C5": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "E1": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "E2": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "E3": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    },
+    "E4": {
+      "status": "unknown",
+      "evidence": "Pending actual review."
+    }
+  },
+  "state": null,
+  "comparisons": {
+    "original": {
+      "status": "unknown",
+      "evidence": "Pending actual comparison."
+    },
+    "baseline": {
+      "status": "unknown",
+      "evidence": "Pending actual comparison."
+    }
+  }
+}

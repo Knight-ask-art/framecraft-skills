@@ -1,0 +1,12 @@
+{
+  "baseline_sha256": "8ac6dad4e5dd7bfa48db07a5f1ca7a9b3b19710c71e2c7083281867f22ba9001",
+  "contract_sha256": "c5bb94bd0d3505c2cd19bf70a2200e16948ce6c324e4ec43543de63202e1b24e",
+  "source_sha256": null,
+  "scope_status": "pass",
+  "deliverable_status": "pass",
+  "source_alignment": "not-applicable",
+  "source_evidence": "Text-created environment; no original photograph or external geometry reference exists.",
+  "inspection_complete": true,
+  "status": "provisional",
+  "evidence": "Full frame and previous detail review show an empty industrial interior, recognizable stairs and equipment. Mechanical drafting feel and geometry questions remain; provisional only."
+}

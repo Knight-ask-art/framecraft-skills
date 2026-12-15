@@ -1,0 +1,490 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LCS v0.3",
+  "description": "Semantic state; not a recovered physical light field.",
+  "type": "object",
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "[a-zA-Z0-9_-]+"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "environment",
+        "human"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "enum": [
+        "generate",
+        "edit",
+        "transfer",
+        "grade"
+      ]
+    },
+    "medium": {
+      "type": "string",
+      "enum": [
+        "photo",
+        "illustration",
+        "lineart",
+        "3d",
+        "video",
+        "other"
+      ]
+    },
+    "scene": {
+      "type": "string",
+      "minLength": 1
+    },
+    "intent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "focus": {
+      "type": "string",
+      "minLength": 1
+    },
+    "style": {
+      "type": "string",
+      "minLength": 1
+    },
+    "protected": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "identity",
+          "anatomy",
+          "expression",
+          "geometry",
+          "framing",
+          "camera",
+          "intrinsic_color",
+          "material",
+          "medium",
+          "light_field",
+          "shadow_geometry",
+          "value",
+          "color",
+          "output"
+        ]
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "identity",
+          "anatomy",
+          "expression",
+          "geometry",
+          "framing",
+          "camera",
+          "intrinsic_color",
+          "material",
+          "medium",
+          "light_field",
+          "shadow_geometry",
+          "value",
+          "color",
+          "output"
+        ]
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "[a-zA-Z0-9_-]+"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "source",
+              "identity",
+              "structure",
+              "lighting",
+              "tone",
+              "style",
+              "baseline"
+            ]
+          },
+          "locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "use": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "locator",
+          "use"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "lights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "[a-zA-Z0-9_-]+"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "indirect"
+            ]
+          },
+          "position": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quality": {
+            "type": "string",
+            "minLength": 1
+          },
+          "strength": {
+            "type": "string",
+            "minLength": 1
+          },
+          "color": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "inferred",
+              "designed",
+              "unknown"
+            ]
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "[a-zA-Z0-9_-]+"
+          },
+          "source_identity": {
+            "type": "string",
+            "pattern": "^light\\.relation\\.[a-z0-9-]+$"
+          },
+          "apparent_extent": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "position",
+          "quality",
+          "strength",
+          "color",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "[a-zA-Z0-9_-]+"
+          },
+          "spatial": {
+            "type": "string",
+            "minLength": 1
+          },
+          "semantic": {
+            "type": "string",
+            "minLength": 1
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "deep_shadow",
+              "shadow",
+              "midtone",
+              "highlight",
+              "specular",
+              "all"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "[a-zA-Z0-9_-]+"
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "origin": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "lighting",
+                "material",
+                "medium",
+                "grade"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "response": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "color": {
+            "type": "string",
+            "minLength": 1
+          },
+          "transition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "anchor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "inferred",
+              "designed",
+              "unknown"
+            ]
+          },
+          "material_id": {
+            "type": "string",
+            "pattern": "^material\\.(identity|variant)\\.[a-z0-9-]+$"
+          },
+          "surface_state_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^material\\.state\\.[a-z0-9-]+$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "spatial",
+          "semantic",
+          "band",
+          "sources",
+          "origin",
+          "response",
+          "value",
+          "color",
+          "transition",
+          "anchor",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "appearance": {
+      "type": "object",
+      "properties": {
+        "adaptation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "surround": {
+          "type": "string",
+          "minLength": 1
+        },
+        "density": {
+          "type": "string",
+          "minLength": 1
+        },
+        "look": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "adaptation",
+        "surround",
+        "density",
+        "look"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "input_space": {
+          "type": "string",
+          "minLength": 1
+        },
+        "work_space": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transform": {
+          "type": "string",
+          "enum": [
+            "unknown",
+            "none",
+            "managed",
+            "display-referred"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "input_space",
+        "work_space",
+        "target",
+        "transform"
+      ],
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "boolean"
+        },
+        "edit": {
+          "type": "boolean"
+        },
+        "reference": {
+          "type": "boolean"
+        },
+        "mask": {
+          "type": "boolean"
+        },
+        "grade": {
+          "type": "boolean"
+        },
+        "color_management": {
+          "type": "boolean"
+        },
+        "video": {
+          "type": "boolean"
+        },
+        "structure": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "text",
+        "edit",
+        "reference",
+        "mask",
+        "grade",
+        "color_management",
+        "video",
+        "structure"
+      ],
+      "additionalProperties": false
+    },
+    "temporal": {
+      "type": "object",
+      "properties": {
+        "world": {
+          "type": "string",
+          "minLength": 1
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "time": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "time",
+              "event"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "continuity": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "world",
+        "events",
+        "continuity"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "task_id",
+    "mode",
+    "path",
+    "medium",
+    "scene",
+    "intent",
+    "focus",
+    "style",
+    "protected",
+    "changes",
+    "references",
+    "lights",
+    "regions",
+    "appearance",
+    "output",
+    "capabilities"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,130 @@
+{
+  "path": "generate",
+  "medium": "photo",
+  "protected": [
+    "geometry",
+    "intrinsic_color",
+    "material"
+  ],
+  "changes": [],
+  "references": [],
+  "output": {
+    "input_space": "unknown",
+    "work_space": "unknown",
+    "target": "SDR display image",
+    "transform": "none"
+  },
+  "capabilities": {
+    "text": true,
+    "edit": false,
+    "reference": false,
+    "mask": false,
+    "grade": false,
+    "color_management": false,
+    "video": false,
+    "structure": false
+  },
+  "task_id": "env-library-demo",
+  "mode": "environment",
+  "scene": "Empty old reading room with dark green painted walls, walnut shelves, stone floor and clear glass partitions; fixed view from entrance.",
+  "intent": "Deep green tonal design with spatial depth and legible materials, no people.",
+  "focus": "Room geometry, shelves and different materials",
+  "style": "Restrained architectural photograph",
+  "lights": [
+    {
+      "id": "window",
+      "kind": "direct",
+      "position": "high window to camera left",
+      "quality": "broad soft skylight",
+      "strength": "main ambient source",
+      "color": "cool neutral",
+      "evidence": "designed"
+    },
+    {
+      "id": "lamp",
+      "kind": "direct",
+      "position": "reading lamp beside desk",
+      "quality": "small diffused local light",
+      "strength": "local only",
+      "color": "warm amber",
+      "evidence": "designed"
+    },
+    {
+      "id": "bounce",
+      "kind": "indirect",
+      "position": "wall and floor near window",
+      "quality": "soft reflected fill",
+      "strength": "subordinate",
+      "color": "muted neutral-green",
+      "evidence": "designed",
+      "parent": "window"
+    }
+  ],
+  "regions": [
+    {
+      "id": "wall",
+      "spatial": "left and rear room",
+      "semantic": "painted green wall",
+      "band": "midtone",
+      "sources": [
+        "window",
+        "bounce"
+      ],
+      "origin": [
+        "lighting",
+        "material"
+      ],
+      "response": "matte paint, gentle plane changes",
+      "value": "deep but legible",
+      "color": "rich muted green",
+      "transition": "continuous",
+      "anchor": "green paint, not black",
+      "evidence": "designed"
+    },
+    {
+      "id": "wood",
+      "spatial": "desk near reading lamp",
+      "semantic": "walnut",
+      "band": "highlight",
+      "sources": [
+        "lamp"
+      ],
+      "origin": [
+        "lighting",
+        "material"
+      ],
+      "response": "small warm glints on polished wood",
+      "value": "brighter than adjacent wall",
+      "color": "warm brown without orange wash",
+      "transition": "soft falloff",
+      "anchor": "wood grain",
+      "evidence": "designed"
+    },
+    {
+      "id": "glass",
+      "spatial": "right partition",
+      "semantic": "glass and metal",
+      "band": "all",
+      "sources": [
+        "window",
+        "lamp"
+      ],
+      "origin": [
+        "lighting",
+        "material"
+      ],
+      "response": "transmission plus view-dependent reflections",
+      "value": "distinct from opaque wall",
+      "color": "local reflected source colors",
+      "transition": "natural edges",
+      "anchor": "transparent glass",
+      "evidence": "designed"
+    }
+  ],
+  "appearance": {
+    "adaptation": "cool daylight and small warm lamp; estimate only",
+    "surround": "moderately dim room, no calibrated display",
+    "density": "Deep green remains distinct from black; keep readable texture in low-value zones.",
+    "look": "No global green tint; preserve material-specific colors and restrained highlights."
+  }
+}

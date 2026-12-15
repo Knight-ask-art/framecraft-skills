@@ -1,0 +1,342 @@
+{
+  "protocol": "light-color-handoff/2.0",
+  "task": {
+    "id": "monochrome-ink-v086",
+    "operation": "generate",
+    "logical_path": "generate",
+    "mode": "environment",
+    "medium": "illustration",
+    "design_revision": "sha256:854d68b0dc0689d265bd04c8a4b5f0b294ebdae7a2ec3fbbc6a1c4516f8f0c85",
+    "context": [
+      {
+        "id": "ctx:scene",
+        "owner": "user",
+        "text": "A distant fishing village in a narrow valley; a pale stream runs between mountains, bamboo and a small unoccupied hut. No people."
+      },
+      {
+        "id": "ctx:medium_focus",
+        "owner": "user",
+        "text": "illustration; traditional monochrome ink wash on paper; preserve ink language and generous blank paper. Focus: ink mass and white paper spacing"
+      }
+    ],
+    "primary": null,
+    "guide_status": "not_requested",
+    "scene_only": true
+  },
+  "scope": {
+    "owner": "lighting-design",
+    "protected": [
+      {
+        "target": "geometry",
+        "strength": "required"
+      },
+      {
+        "target": "medium",
+        "strength": "required"
+      },
+      {
+        "target": "color",
+        "strength": "required"
+      },
+      {
+        "target": "material",
+        "strength": "required"
+      }
+    ],
+    "allowed_changes": []
+  },
+  "relations": [
+    {
+      "id": "lc:appearance:intent",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Express quiet morning light through ink value and white paper, not photo illumination effects.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:ink_sky",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current graph relation; reference mappings and approved catalog provenance stay in the local audit."
+      },
+      "targets": [
+        "mountain",
+        "stream",
+        "bamboo"
+      ],
+      "sources": [
+        "sky"
+      ],
+      "dimensions": [
+        "light_field"
+      ],
+      "fallback_text": "Translate diffuse sky light into wash values and reserved paper, not literal volumetric rays.",
+      "review": "Inspect actual target region and adjacent area.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:ink_depth",
+      "kind": "value",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current graph relation; reference mappings and approved catalog provenance stay in the local audit."
+      },
+      "targets": [
+        "mountain",
+        "stream",
+        "bamboo"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "Pale receding ridges, white stream, darker foreground ink shapes. Keep unpainted paper.",
+      "review": "Inspect actual target region and adjacent area.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-05a44f9d98724fdf83193883ea0f",
+      "kind": "value",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.relation.white-reserve",
+          "design"
+        ]
+      },
+      "targets": [
+        "stream"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "For water and empty paper only: Keep white paper/negative space and adjacent marks. Keep the existing approved mark, shape and medium language. Preserve existing color relationships; do not add color.",
+      "review": "Inspect water and empty paper and its neighbors: Keep white paper/negative space and adjacent marks. Keep the existing approved mark, shape and medium language. Preserve existing color relationships; do not add color. Avoid: No global overexposure or added haze.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-2123cc8a38d42e68be98a8022e37",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "material.identity.rice-paper",
+          "design",
+          "pbrt-reflection",
+          "openpbr",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "stream"
+      ],
+      "sources": [
+        "sky"
+      ],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "For water and empty paper only from sky: For the existing rice paper, use blank paper and wash edges; preserve absorbent mark behavior; do not introduce opaque photographic rendering. Keep the existing approved mark, shape and medium language. Preserve existing color relationships; do not add color.",
+      "review": "Inspect water and empty paper and its neighbors: For the existing rice paper, use blank paper and wash edges; preserve absorbent mark behavior; do not introduce opaque photographic rendering. Keep the existing approved mark, shape and medium language. Preserve existing color relationships; do not add color. Avoid: Photographic depth of field or extra colored wash.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-47849f8e9ea6ab863a23ac8f1b3b",
+      "kind": "value",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.medium.ink-value",
+          "design"
+        ]
+      },
+      "targets": [
+        "bamboo",
+        "mountain",
+        "stream"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "For foreground bamboo, distant ridges, water and empty paper only: Retain deliberate paper reserve, layered dark-to-light marks and readable negative space. Keep the existing approved mark, shape and medium language. Preserve existing color relationships; do not add color.",
+      "review": "Inspect foreground bamboo, distant ridges, water and empty paper and its neighbors: Retain deliberate paper reserve, layered dark-to-light marks and readable negative space. Keep the existing approved mark, shape and medium language. Preserve existing color relationships; do not add color. Avoid: Never add color, photo exposure, grain or lens effects.",
+      "requires": []
+    },
+    {
+      "id": "lc:relation:kb-72f1a87e297aad19e4fbb64e874c",
+      "kind": "value",
+      "strength": "preferred",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Reviewed region-bound knowledge design; citations are provenance, not measured or executable assets.",
+        "source_ids": [
+          "appearance.medium.ink-value",
+          "appearance.relation.white-reserve",
+          "material.identity.rice-paper",
+          "design",
+          "pbrt-reflection",
+          "openpbr",
+          "pbrt-specular"
+        ]
+      },
+      "targets": [
+        "stream"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value"
+      ],
+      "fallback_text": "On water and empty paper, For the existing rice paper, use blank paper and wash edges; preserve absorbent mark behavior; do not introduce opaque photographic rendering. Preserve existing color relationships; do not add color.",
+      "review": "Check the same-region response and neighboring distinctions.",
+      "requires": []
+    },
+    {
+      "id": "lc:light:sky",
+      "kind": "illumination",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "mountain",
+        "stream",
+        "bamboo"
+      ],
+      "sources": [
+        "sky"
+      ],
+      "dimensions": [],
+      "fallback_text": "Light sky: open pale sky above valley; diffuse visual sky light; soft broad; neutral; reaches distant ridges, water and empty paper, foreground bamboo",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:mountain",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "mountain"
+      ],
+      "sources": [
+        "sky"
+      ],
+      "dimensions": [],
+      "fallback_text": "distant ridges (upper valley; receiving sky): broad pale planes; soft wet-on-wet edges; pale gray washes. Keep unchanged: preserve monochrome ink marks.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:stream",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "stream"
+      ],
+      "sources": [
+        "sky"
+      ],
+      "dimensions": [],
+      "fallback_text": "water and empty paper (mid-valley; receiving sky): leave white paper; reserved white edges; brightest blank paper. Keep unchanged: preserve monochrome ink marks.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:region:bamboo",
+      "kind": "surface",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [
+        "bamboo"
+      ],
+      "sources": [
+        "sky"
+      ],
+      "dimensions": [],
+      "fallback_text": "foreground bamboo (near edges; receiving sky): dry brush and dark ink; broken brush contour; deep ink masses. Keep unchanged: preserve monochrome ink marks.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    },
+    {
+      "id": "lc:appearance:look",
+      "kind": "appearance",
+      "strength": "required",
+      "intent": "design",
+      "origin": {
+        "kind": "design",
+        "note": "Current authorized target, not a measured physical light field."
+      },
+      "targets": [],
+      "sources": [],
+      "dimensions": [],
+      "fallback_text": "Ink wash diffusion and dry brush edges; preserve paper grain only where the artist intends.",
+      "review": "Review the actual visible relationship in the current target.",
+      "requires": []
+    }
+  ],
+  "references": [],
+  "appearance_context": {
+    "color": {
+      "encoding": "unknown",
+      "space": "unknown",
+      "precision": "descriptive"
+    }
+  },
+  "extensions": {
+    "lighting-design.causal-relations": {
+      "version": "1.0",
+      "edges": [
+        {
+          "dependent": "lc:relation:kb-72f1a87e297aad19e4fbb64e874c",
+          "prerequisites": [
+            "lc:relation:kb-05a44f9d98724fdf83193883ea0f",
+            "lc:relation:kb-2123cc8a38d42e68be98a8022e37",
+            "lc:relation:kb-47849f8e9ea6ab863a23ac8f1b3b"
+          ]
+        }
+      ]
+    }
+  },
+  "handoff_id": "sha256:f1dac7e74cdb56eee798c044e4c28056fac9ef96c8c4d03bab64883032e51d6e"
+}

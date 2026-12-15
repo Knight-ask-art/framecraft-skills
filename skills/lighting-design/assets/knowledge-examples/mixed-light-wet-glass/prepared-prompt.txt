@@ -1,0 +1,31 @@
+An empty glass tram shelter at blue hour, brushed steel frame and rain-wet asphalt. A single amber overhead lamp; no people.
+Local cold skylight and warm lamp remain spatially distinct; glass transmission and metallic reflection remain believable.
+photo; Restrained natural documentary photograph, no generic cinematic filter.. Focus: Glass panel transparency and coherent lit wet asphalt
+Preserve: scene geometry and objects, material and surface state, intrinsic material colors and pigmentation, medium and drawing style
+Light sky: open sky above and left; broad diffuse; ambient soft dominant outside; cool slate blue; reaches clear glass panel, brushed steel frame, rain-wet asphalt
+Light lamp: one overhead shelter lamp; localized compact emitter; dominant near shelter; warm amber; reaches clear glass panel, brushed steel frame, rain-wet asphalt
+clear glass panel (vertical shelter plane; receiving sky, lamp): transparent view and restrained localized reflections; continuous edges; background visible with narrow reflected highlights; clear with local light reflections. Keep unchanged: clear glass panel.
+brushed steel frame (shelter supports; receiving sky, lamp): directional metallic reflection; grain-aligned specular response; distinct dark and lit planes; neutral steel reflecting existing sources. Keep unchanged: brushed steel frame.
+rain-wet asphalt (ground; receiving sky, lamp): irregular water film; patchy reflection boundaries; dark base with local reflected light; cool ambient and local amber. Keep unchanged: rain-wet asphalt.
+Broad cool sky and one warm lamp; distinct coverage and plausible overlap.
+Preserve dark asphalt and localized light reflections.
+For brushed steel frame only from lamp, sky: Elongate the reflection along the finish direction with adjacent darker reflected bands.
+For clear glass panel only: Separate source reflection from transmitted scene and any known absorption tint.
+For clear glass panel, rain-wet asphalt, brushed steel frame only: Preserve the existing boundaries of receiving light pools and the local value hierarchy; do not redesign shadows.
+For clear glass panel, rain-wet asphalt, brushed steel frame only from lamp, sky: Keep each source's dominant receiving areas, overlaps, occlusions and unaffected regions distinct; transitions follow actual reach. On clear glass panel, lamp secondary, sky dominant. On rain-wet asphalt, lamp dominant, sky secondary. On brushed steel frame, lamp dominant, sky secondary.
+For clear glass panel only from lamp, sky: Keep visible transmitted background with geometry-dependent reflection/refraction; edge response varies with angle.
+For rain-wet asphalt only from lamp, sky: Aggregate is matte when dry; preserve road markings and local grazing response.
+For clear glass panel, rain-wet asphalt, brushed steel frame only: Preserve each selected source color in its coverage and mixed transition; preserve intended saturated emission.
+For rain-wet asphalt only: Retain dark neutral material, with local color only from existing lights/grade.
+For brushed steel frame only: Keep source-color reflection distinct from subtle metal tint.
+On rain-wet asphalt, express the assigned color relationship through its existing body values and actual surface reflection; preserve neighboring material distinctions.
+On brushed steel frame, express the assigned color relationship through its existing body values and actual surface reflection; preserve neighboring material distinctions.
+On clear glass panel, express the assigned value relationship through its existing transmitted/body values and surface reflection; preserve neighboring material distinctions.
+On brushed steel frame, express the assigned value relationship through its existing body values and actual surface reflection; preserve neighboring material distinctions.
+On clear glass panel, express the assigned color relationship through its existing transmitted/body values and surface reflection; preserve neighboring material distinctions.
+For rain-wet asphalt only from lamp, sky: Where existing water forms an actual surface film, show reflection consistent with its continuity and underlying substrate. Porous absorbent areas may instead darken or soften without a mirror layer; preserve dry areas. On rain-wet asphalt, keep the surface-state coverage partial.
+On rain-wet asphalt, express the assigned value relationship through its existing body values and actual surface reflection; preserve neighboring material distinctions.
+Color appearance context: mixed sky and lamp
+Viewing surround: cool open sky with isolated lamp
+retain local value and color separation
+natural blue hour; no global dual-color wash

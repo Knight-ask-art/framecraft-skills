@@ -1,0 +1,19 @@
+{
+  "protocol": "light-color-handoff-record/2.0",
+  "kind": "execution",
+  "handoff_id": "sha256:8e96798c3a72102e05d2ad7fb54225492d2a2f52ba8a4d59c80f035ccbe81296",
+  "compiler_id": "example-independent-model-skill",
+  "compile_id": "sha256:5734d44858fec5cf8614682a0150e001e316e851f7e91da6c6485625970b2db7",
+  "status": "not_submitted",
+  "model": "synthetic model",
+  "interface": "synthetic test interface",
+  "model_version": null,
+  "request_trace": "unverifiable",
+  "submitted_text_digest": null,
+  "submitted_references": [],
+  "output_asset_id": null,
+  "request_evidence": null,
+  "note": "Synthetic protocol example; no model call was made.",
+  "authorization": "not_recorded",
+  "record_id": "sha256:b99c37ad066d475c07c0cd13ed87c29b064084907a9e1037e8ff8e595e4668a4"
+}

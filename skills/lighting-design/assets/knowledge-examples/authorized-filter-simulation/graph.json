@@ -1,0 +1,354 @@
+{
+  "version": "0.6",
+  "state": {
+    "path": "generate",
+    "medium": "photo",
+    "protected": [
+      "geometry",
+      "material",
+      "intrinsic_color",
+      "medium"
+    ],
+    "changes": [],
+    "references": [],
+    "output": {
+      "input_space": "unknown",
+      "work_space": "unknown",
+      "target": "SDR display image",
+      "transform": "none"
+    },
+    "capabilities": {
+      "text": true,
+      "edit": false,
+      "reference": false,
+      "mask": false,
+      "grade": false,
+      "color_management": false,
+      "video": false,
+      "structure": false
+    },
+    "task_id": "authorized-filter-simulation-v086",
+    "mode": "environment",
+    "scene": "A single pale ceramic tea set and folded apricot linen on an ivory table in a bright north-facing studio. Wide horizontal still-life composition; no people.",
+    "intent": "Clean luminous high-key pastel material rendering.",
+    "focus": "porcelain shapes and gentle separation from linen",
+    "style": "airy editorial product photograph, restrained natural softness",
+    "lights": [
+      {
+        "id": "window",
+        "kind": "direct",
+        "position": "large north window camera left",
+        "quality": "broad diffuse daylight",
+        "strength": "main soft source",
+        "color": "neutral cool-white",
+        "evidence": "designed"
+      },
+      {
+        "id": "bounce",
+        "kind": "indirect",
+        "parent": "window",
+        "position": "ivory right wall",
+        "quality": "broad weak fill",
+        "strength": "gentle fill",
+        "color": "near-neutral",
+        "evidence": "designed"
+      }
+    ],
+    "regions": [
+      {
+        "id": "table",
+        "spatial": "foreground and midground",
+        "semantic": "ivory tabletop",
+        "band": "highlight",
+        "sources": [
+          "window",
+          "bounce"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "matte diffuse surface",
+        "value": "luminous with soft contact shadows",
+        "color": "ivory, near neutral",
+        "transition": "smooth gentle gradients",
+        "anchor": "table material",
+        "evidence": "designed"
+      },
+      {
+        "id": "porcelain",
+        "spatial": "center",
+        "semantic": "pale ceramic tea set",
+        "band": "highlight",
+        "sources": [
+          "window",
+          "bounce"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "broad restrained glaze reflection",
+        "value": "bright form with distinct rim and volume",
+        "color": "pale warm white",
+        "transition": "soft edge transition",
+        "anchor": "ceramic shapes",
+        "evidence": "designed",
+        "material_id": "material.identity.porcelain"
+      },
+      {
+        "id": "linen",
+        "spatial": "beside tea set",
+        "semantic": "folded linen",
+        "band": "midtone",
+        "sources": [
+          "window",
+          "bounce"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "subtle matte folds",
+        "value": "slightly lower than porcelain",
+        "color": "soft apricot",
+        "transition": "gentle fold shadows",
+        "anchor": "linen weave",
+        "evidence": "designed"
+      }
+    ],
+    "appearance": {
+      "adaptation": "bright diffuse surround",
+      "surround": "light ivory walls and floor",
+      "density": "high-value pastel colors remain distinct without deepening the palette",
+      "look": "soft luminous editorial image; no fog, heavy contrast or added grain"
+    }
+  },
+  "transfer": null,
+  "relations": [
+    {
+      "id": "daylight",
+      "axis": "light",
+      "scale": "meso",
+      "regions": [
+        "table",
+        "porcelain",
+        "linen"
+      ],
+      "sources": [
+        "window",
+        "bounce"
+      ],
+      "reference_relations": [],
+      "intent": "design",
+      "dimensions": [
+        "light_field"
+      ],
+      "instruction": "A broad soft daylight field and ivory bounce keep the three surfaces luminous; contacts still have gentle localized shadow.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "high_key",
+      "axis": "value",
+      "scale": "macro",
+      "regions": [
+        "table",
+        "porcelain",
+        "linen"
+      ],
+      "sources": [],
+      "reference_relations": [],
+      "intent": "design",
+      "dimensions": [
+        "value"
+      ],
+      "instruction": "Keep porcelain luminous and linen slightly darker, with no forced dark ground or hard black cutoff.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "pastels",
+      "axis": "color",
+      "scale": "macro",
+      "regions": [
+        "table",
+        "porcelain",
+        "linen"
+      ],
+      "sources": [],
+      "reference_relations": [],
+      "intent": "design",
+      "dimensions": [
+        "color"
+      ],
+      "instruction": "Separate ivory, warm-white glaze and pale apricot by material and small local color differences, not a uniform tint.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "glaze",
+      "axis": "surface",
+      "scale": "micro",
+      "regions": [
+        "porcelain",
+        "table"
+      ],
+      "sources": [
+        "window",
+        "bounce"
+      ],
+      "reference_relations": [],
+      "intent": "design",
+      "dimensions": [
+        "value"
+      ],
+      "instruction": "Glaze has soft broad reflection and legible curved volume; matte tabletop has quieter transitions.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    }
+  ],
+  "anchors": [],
+  "guide": {
+    "frame": "target_design",
+    "width": 480,
+    "height": 320,
+    "layout_basis": "Independent high-key still-life sketch, display-value design only.",
+    "layers": [
+      {
+        "region": "table",
+        "priority": 0,
+        "shape": {
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "level": {
+          "from": [
+            0,
+            0.1
+          ],
+          "to": [
+            1,
+            0.9
+          ],
+          "levels": [
+            0.91,
+            0.8
+          ]
+        }
+      },
+      {
+        "region": "linen",
+        "priority": 1,
+        "shape": {
+          "polygon": [
+            [
+              0.12,
+              0.67
+            ],
+            [
+              0.45,
+              0.5
+            ],
+            [
+              0.82,
+              0.69
+            ],
+            [
+              0.79,
+              0.88
+            ],
+            [
+              0.24,
+              0.92
+            ]
+          ]
+        },
+        "level": {
+          "from": [
+            0.25,
+            0.6
+          ],
+          "to": [
+            0.76,
+            0.83
+          ],
+          "levels": [
+            0.79,
+            0.66
+          ]
+        }
+      },
+      {
+        "region": "porcelain",
+        "priority": 2,
+        "shape": {
+          "polygon": [
+            [
+              0.35,
+              0.33
+            ],
+            [
+              0.57,
+              0.3
+            ],
+            [
+              0.68,
+              0.43
+            ],
+            [
+              0.69,
+              0.62
+            ],
+            [
+              0.59,
+              0.71
+            ],
+            [
+              0.4,
+              0.72
+            ],
+            [
+              0.31,
+              0.59
+            ],
+            [
+              0.31,
+              0.43
+            ]
+          ]
+        },
+        "level": {
+          "from": [
+            0.35,
+            0.36
+          ],
+          "to": [
+            0.65,
+            0.65
+          ],
+          "levels": [
+            0.96,
+            0.78
+          ]
+        }
+      }
+    ]
+  }
+}

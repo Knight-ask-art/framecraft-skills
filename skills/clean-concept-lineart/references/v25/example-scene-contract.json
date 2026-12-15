@@ -1,0 +1,18 @@
+{
+  "schema":1,"case":"courtyard-staging-example","mode":"scene","operation":"create",
+  "camera":"Eye-level wide three-quarter courtyard view, consistent perspective",
+  "environment":"Old stone courtyard, low stone railing at left and rising steps to right",
+  "framing":"Landscape wide shot with both people visible full-body, environment remains primary",
+  "aspect":[3,2],"source_sha256":null,
+  "actors":[
+    {"id":"traveler-a","action":"Standing and turning toward traveler B","placement":"Lower-left foreground beside low railing","depth":"Foreground lower courtyard level","facing":"Torso and gaze toward B","support":"Feet on courtyard paving, right hand on railing","silhouette":"Simple traveling clothes, readable arms and feet"},
+    {"id":"traveler-b","action":"Pausing mid-step, turning toward A","placement":"Midground screen right on staircase","depth":"Higher stair elevation behind A","facing":"Head and torso toward A","support":"One foot on higher tread, other on lower tread","silhouette":"Distinct simple traveler with readable stance"}
+  ],
+  "relationships":[
+    {"id":"a-railing","actors":["traveler-a"],"constraint":"Right hand physically rests on top of low railing"},
+    {"id":"b-stairs","actors":["traveler-b"],"constraint":"Both feet contact the specified treads, no penetration"},
+    {"id":"mutual-attention","actors":["traveler-a","traveler-b"],"constraint":"Two actors at different depths attend to one another"}
+  ],
+  "preserve":["Two actors only","Camera and environment layout","Actor action, contact and spatial depth"],
+  "exclude":["Unrequested people","Baked shadows and tone","Visible rig guides","Report boards"]
+}

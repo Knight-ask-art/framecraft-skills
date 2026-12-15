@@ -1,0 +1,167 @@
+{
+  "version": "0.1.0",
+  "confirmed_model_specific_rules": 0,
+  "report_available": false,
+  "levels": {
+    "H0": "hypothesis or engineering rule without model efficacy evidence",
+    "H1": "exploratory observation only; intervention may be untested",
+    "H2": "controlled repeated evidence for verified model and route",
+    "R": "rejected/superseded"
+  },
+  "rules": [
+    {
+      "id": "R01",
+      "risk": "INT",
+      "rule": "Explicit hard/soft/forbidden/delegated contract",
+      "level": "H0",
+      "cases": [
+        "T13"
+      ],
+      "evidence": "Engineering safeguard; no image efficacy test.",
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R02",
+      "risk": "BIND",
+      "rule": "Group position, count, shape and color per entity",
+      "level": "H1",
+      "cases": [
+        "T01",
+        "T05"
+      ],
+      "evidence": "Both native samples bind correctly; no advantage established.",
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R03",
+      "risk": "GEO",
+      "rule": "Translate strict projection into observable silhouettes and visible surfaces",
+      "level": "H1",
+      "cases": [
+        "T01",
+        "T04"
+      ],
+      "evidence": "Both initial native samples fail strict camera; one follow-up with intended projection consequences yields visually consistent silhouettes, but exact 3D identities remain partly unknown. No controlled matched comparison, no verified model identity or final prompt.",
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R04",
+      "risk": "PHYS",
+      "rule": "Specify contact, occlusion, mirror and optical relationships when relevant",
+      "level": "H0",
+      "cases": [
+        "T06",
+        "T07",
+        "T08"
+      ],
+      "evidence": "Plausible task constraints; no real trial.",
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R05",
+      "risk": "BODY",
+      "rule": "Bind pose, limb ownership and contact; avoid forcing visible hidden digits",
+      "level": "H0",
+      "cases": [
+        "T05",
+        "T06"
+      ],
+      "evidence": "No real trial.",
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R06",
+      "risk": "TEXT",
+      "rule": "Keep verbatim artwork text separate from directions",
+      "level": "H1",
+      "cases": [
+        "T02",
+        "T09"
+      ],
+      "evidence": "Both short-text samples passed; no prompt superiority or dense text evidence.",
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R07",
+      "risk": "REF",
+      "rule": "Explicit reference roles and precedence",
+      "level": "H0",
+      "cases": [
+        "T10"
+      ],
+      "evidence": "No real trial.",
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R08",
+      "risk": "EDIT",
+      "rule": "One base plus explicit target and protected boundaries",
+      "level": "H0",
+      "cases": [
+        "T03",
+        "T11"
+      ],
+      "evidence": "No real edit comparison.",
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R09",
+      "risk": "STYLE",
+      "rule": "Preserve specified medium, avoid unrequested polishing",
+      "level": "H0",
+      "cases": [
+        "T12"
+      ],
+      "evidence": "No real trial.",
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R10",
+      "risk": "FRAME",
+      "rule": "Observable full-subject margins and no unwanted crop",
+      "level": "H0",
+      "cases": [
+        "T14"
+      ],
+      "evidence": "No real trial.",
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R11",
+      "risk": "INT",
+      "rule": "Minimal necessary rules and conflict checking",
+      "level": "H0",
+      "cases": [
+        "T13"
+      ],
+      "evidence": "No real prompt-load comparison.",
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R12",
+      "risk": "QA",
+      "rule": "Hard gate and immutable accepted baseline",
+      "level": "H0",
+      "cases": [
+        "T01",
+        "T03",
+        "T11"
+      ],
+      "evidence": "Deterministic gate unit tests separate from visual model efficacy.",
+      "prevention_efficacy_proven": false
+    },
+    {
+      "id": "R13",
+      "risk": "LAB",
+      "rule": "Evidence levels and no regression promotion",
+      "level": "H0",
+      "cases": [
+        "T01",
+        "T02",
+        "T11"
+      ],
+      "evidence": "Engineering protocol, not a claim about model behavior.",
+      "prevention_efficacy_proven": false
+    }
+  ]
+}

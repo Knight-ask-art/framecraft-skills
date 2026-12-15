@@ -1,0 +1,133 @@
+{
+  "path": "generate",
+  "medium": "photo",
+  "protected": [
+    "identity",
+    "anatomy",
+    "expression",
+    "intrinsic_color",
+    "material"
+  ],
+  "changes": [],
+  "references": [],
+  "output": {
+    "input_space": "unknown",
+    "work_space": "unknown",
+    "target": "SDR display image",
+    "transform": "none"
+  },
+  "capabilities": {
+    "text": true,
+    "edit": false,
+    "reference": false,
+    "mask": false,
+    "grade": false,
+    "color_management": false,
+    "video": false,
+    "structure": false
+  },
+  "task_id": "human-stage-demo",
+  "mode": "human",
+  "scene": "Two adult musicians of different natural skin tones on a small stage, one facing left and one looking toward audience, black and burgundy fabric costumes.",
+  "intent": "Colorful stage lighting with readable body volume, preserve both natural pigment identities and different orientations.",
+  "focus": "Performers and their shared stage light",
+  "style": "Natural theatrical performance photograph",
+  "lights": [
+    {
+      "id": "blue",
+      "kind": "direct",
+      "position": "stage left and above",
+      "quality": "medium directed beam",
+      "strength": "dominant on left zone",
+      "color": "saturated blue",
+      "evidence": "designed"
+    },
+    {
+      "id": "red",
+      "kind": "direct",
+      "position": "stage right",
+      "quality": "medium directed beam",
+      "strength": "dominant on right zone",
+      "color": "deep red",
+      "evidence": "designed"
+    },
+    {
+      "id": "bounce",
+      "kind": "indirect",
+      "position": "stage floor",
+      "quality": "weak reflected light",
+      "strength": "subordinate",
+      "color": "cool muted blue",
+      "evidence": "designed",
+      "parent": "blue"
+    }
+  ],
+  "regions": [
+    {
+      "id": "left-face",
+      "spatial": "stage left",
+      "semantic": "first performer face and neck",
+      "band": "all",
+      "sources": [
+        "blue",
+        "bounce"
+      ],
+      "origin": [
+        "lighting",
+        "material"
+      ],
+      "response": "directional face and neck volume, natural pigment",
+      "value": "distinct light and shadow planes",
+      "color": "blue cast where actually illuminated",
+      "transition": "follows anatomy",
+      "anchor": "identity and natural pigment",
+      "evidence": "designed"
+    },
+    {
+      "id": "right-face",
+      "spatial": "stage right",
+      "semantic": "second performer face and hands",
+      "band": "all",
+      "sources": [
+        "red"
+      ],
+      "origin": [
+        "lighting",
+        "material"
+      ],
+      "response": "red lit planes and partially shaded volume",
+      "value": "readable body form",
+      "color": "red cast only in lit zone",
+      "transition": "local transition",
+      "anchor": "identity, no whitening",
+      "evidence": "designed"
+    },
+    {
+      "id": "costume",
+      "spatial": "both performers",
+      "semantic": "black and burgundy fabric",
+      "band": "midtone",
+      "sources": [
+        "blue",
+        "red",
+        "bounce"
+      ],
+      "origin": [
+        "lighting",
+        "material"
+      ],
+      "response": "different cloth response and folds",
+      "value": "preserve dark color distinctions",
+      "color": "selective red and blue source colors",
+      "transition": "fold-dependent",
+      "anchor": "cloth colors",
+      "evidence": "designed"
+    }
+  ],
+  "appearance": {
+    "adaptation": "mixed saturated stage lights, no neutral-white assumption",
+    "surround": "dark stage; no absolute viewing data",
+    "density": "Burgundy cloth and black cloth remain distinguishable; retain intentional saturated light.",
+    "look": "No global orange skin correction, no artificial rim lighting."
+  }
+}

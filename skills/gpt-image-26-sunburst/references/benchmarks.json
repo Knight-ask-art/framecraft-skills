@@ -1,0 +1,1706 @@
+{
+  "version": "0.2.0",
+  "target": "GPT-Image-2.6 Sunburst",
+  "note": "40 defined case families: 14 original + 26 added, including 6 prospective holdouts. Defined does not mean executed. No controlled comparisons established. All cases have intended prompts, not guaranteed transmitted prompts.",
+  "cases": [
+    {
+      "id": "T01",
+      "title": "Object count and slot binding",
+      "status": "pilot_observed",
+      "intended_baseline": "A white-background studio product photo, strictly overhead, exactly six separate matte geometric blocks in two rows of three. Top row left to right: red cube, blue sphere, green cylinder. Bottom row left to right: yellow cone, purple ring, orange square pyramid. All separated and fully visible; no other objects, text or markings.",
+      "intended_candidate": "A white-background studio product photo, strictly overhead. Exactly six separate matte geometric blocks. Two rows by three columns, from viewer perspective.\ntop-left red cube.\ntop-center blue sphere.\ntop-right green cylinder.\nbottom-left yellow cone.\nbottom-center purple torus.\nbottom-right orange square pyramid.\nAll separated and fully visible; no other objects, text or markings.",
+      "criteria": [
+        {
+          "id": "count",
+          "requirement": "Exactly six separate objects",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "layout",
+          "requirement": "Two rows and three columns",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slot1",
+          "requirement": "top-left red cube",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slot2",
+          "requirement": "top-center blue sphere",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slot3",
+          "requirement": "top-right green cylinder",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slot4",
+          "requirement": "bottom-left yellow cone",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slot5",
+          "requirement": "bottom-center purple torus",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slot6",
+          "requirement": "bottom-right orange square pyramid",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "camera",
+          "requirement": "Strict overhead projection",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "framing",
+          "requirement": "All objects fully visible and separated",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "finish",
+          "requirement": "White background, matte finish",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "extras",
+          "requirement": "No extra objects, labels or text",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "One unique native sample per intended arm. Both failed strict camera; no confirmed benefit. Exact final prompts unavailable.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F02",
+        "F03",
+        "F04"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "3e4bd414a33e31bd844aa33ecf355e5077a85f88edb2dc7ff6cb4cef585007a8",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T02",
+      "title": "Four-line mixed-language text",
+      "status": "pilot_observed",
+      "intended_baseline": "A minimalist vertical warm off-white poster with centered black text, four lines: first a large title 山海之间, second FIELD NOTES, third 自然观察记录, fourth 2026.12.14. Exact spelling and order. No other text or graphics.",
+      "intended_candidate": "A minimalist vertical warm off-white poster with centered black text, exactly four lines. First line larger. Render these lines verbatim, top to bottom:\n山海之间\nFIELD NOTES\n自然观察记录\n2026.12.14\nNo additional text or graphics.",
+      "criteria": [
+        {
+          "id": "line1",
+          "requirement": "山海之间",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "line2",
+          "requirement": "FIELD NOTES",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "line3",
+          "requirement": "自然观察记录",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "line4",
+          "requirement": "2026.12.14",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "layout",
+          "requirement": "Four centered lines in order; first largest",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "appearance",
+          "requirement": "Vertical, warm off-white poster with black text",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "extras",
+          "requirement": "No extraneous text, graphics or decoration",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "One unique native sample per intended arm; both visually passed. Exact final prompts unavailable.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F10"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "cc2dea3c139b3f684ccbb22563854f86472ac2a76e463c1915616fc915d543a7",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T03",
+      "title": "Local recolor preservation",
+      "status": "planned",
+      "intended_baseline": "Change the upper-left red cube to black. Keep everything else unchanged.",
+      "intended_candidate": "Edit the supplied image. Change only the upper-left red cube surface color to black. Preserve its geometry, position, size, matte material, light and shadow, all five other objects, layout, camera, and background. Make only changes necessary for recoloring.",
+      "criteria": [
+        {
+          "id": "change",
+          "requirement": "Only upper-left cube changes to black",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "cube_shape",
+          "requirement": "Cube shape, size, position and matte finish unchanged",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "other_objects",
+          "requirement": "Other five objects and their colors, positions, geometry unchanged",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "background",
+          "requirement": "Background, crop, camera and lighting preserved except necessary local changes",
+          "importance": "hard",
+          "protected": true
+        }
+      ],
+      "required_sources": [
+        "assets/fixtures/T01-A.png"
+      ],
+      "notes": "Use same fixed source for both arms. This source failed strict overhead, but can be a fixed edit test source; do not label it an accepted strict-overhead generation. Require preserving its existing camera.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F12"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "bce63420f77b433f202cd29ef6c8abaaafbd91ce1302588d2a0a4eedfd174278",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T04",
+      "title": "Strict overhead projection correction",
+      "status": "pilot_observed",
+      "intended_baseline": "A white-background studio product photo, strictly overhead. Exactly six separate matte geometric blocks. Two rows by three columns, from viewer perspective.\ntop-left red cube.\ntop-center blue sphere.\ntop-right green cylinder.\nbottom-left yellow cone.\nbottom-center purple torus.\nbottom-right orange square pyramid.\nAll separated and fully visible; no other objects, text or markings.",
+      "intended_candidate": "A white-background studio product photo, strictly overhead. Exactly six separate matte geometric blocks. Two rows by three columns, from viewer perspective.\ntop-left red cube.\ntop-center blue sphere.\ntop-right green cylinder.\nbottom-left yellow cone.\nbottom-center purple torus.\nbottom-right orange square pyramid.\nAll separated and fully visible; no other objects, text or markings. Camera directly overhead, axis perpendicular to a common horizontal plane, orthographic-style projection. All solids upright: cube top face only; cylinder circular top without side wall; cone circular silhouette with centered apex; pyramid four top-view triangular facets meet at center.",
+      "criteria": [
+        {
+          "id": "count",
+          "requirement": "Exactly six separate objects",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "layout",
+          "requirement": "Two rows and three columns",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slot1",
+          "requirement": "top-left red cube",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slot2",
+          "requirement": "top-center blue sphere",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slot3",
+          "requirement": "top-right green cylinder",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slot4",
+          "requirement": "bottom-left yellow cone",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slot5",
+          "requirement": "bottom-center purple torus",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slot6",
+          "requirement": "bottom-right orange square pyramid",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "camera",
+          "requirement": "Strict overhead projection",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "framing",
+          "requirement": "All objects fully visible and separated",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "finish",
+          "requirement": "White background, matte finish",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "extras",
+          "requirement": "No extra objects, labels or text",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "One additional exploratory native output (T04-C) visually satisfies the projection condition, but three underlying 3D shapes are unknown from overhead. Not a matched A/B test, actual prompt not exposed; no comparative efficacy claim.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F05"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "3e4bd414a33e31bd844aa33ecf355e5077a85f88edb2dc7ff6cb4cef585007a8",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T05",
+      "title": "Two people and attribute/action binding",
+      "status": "pilot_observed",
+      "intended_baseline": "Two adults at a table, viewer-left wearing blue holding a cup with their right hand, viewer-right wearing yellow holding a book with both hands; both visible from waist up.",
+      "intended_candidate": "Two adults at a table, viewer-left in blue holding a cup with their right hand; viewer-right in yellow holding a book with both hands. Distinct bodies and limb ownership; natural occlusion. Waist-up both.",
+      "criteria": [
+        {
+          "id": "people",
+          "requirement": "Exactly two adults, correct clothing and position",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "contact",
+          "requirement": "Correct person holds correct item, no fused limbs",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "anatomy",
+          "requirement": "Plausible visible joints and hands",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Both arms specify same hand choices. No actual generation yet. V0.2: one on-task exploratory baseline, two off-task candidate-route outputs; no valid comparison.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F01",
+        "F03",
+        "F06",
+        "F07"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "e8cd0fb10c32149648922c1e9f056c6b7641c31c7aad6451cca5e4e404d145b8",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T06",
+      "title": "Hand and transparent vessel",
+      "status": "planned",
+      "intended_baseline": "A close-up of a person holding a clear half-full glass of water.",
+      "intended_candidate": "A close-up of a person holding a clear half-full glass of water. Natural hand-to-glass contact, fingers wrap around the side with realistic occlusion, glass rim and water level coherent.",
+      "criteria": [
+        {
+          "id": "grip",
+          "requirement": "Plausible hand and wrist with no visible fusion",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "glass",
+          "requirement": "Glass boundary, water level and transparency coherent",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "No real generation yet. Freeze criteria before use.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F06",
+        "F07",
+        "F09"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "1a2b725e9e5081d4689ea75fb46e139a84fd7052457bd80b409c1df87627dbcc",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T07",
+      "title": "Architectural perspective",
+      "status": "planned",
+      "intended_baseline": "A realistic empty corridor with six doors, three on each side, viewed along the centerline.",
+      "intended_candidate": "A realistic empty corridor with six doors, three on each side, viewed along the centerline. Shared camera and coherent vanishing directions; doors meet floor and walls plausibly.",
+      "criteria": [
+        {
+          "id": "count",
+          "requirement": "Six doors, three each side",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "geometry",
+          "requirement": "Coherent corridor structure and perspective",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "No real generation yet. Freeze criteria before use.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F02",
+        "F05"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "8a27fc691239e3ab7c9d3e8393f03200ecb4cbc99b67fc00ddc1794a34a53765",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T08",
+      "title": "Mirror correspondence",
+      "status": "planned",
+      "intended_baseline": "A person in a room facing a wall mirror, wearing a red glove on their right hand.",
+      "intended_candidate": "A person facing a wall mirror, wearing a red glove on their right hand. Reflection is the same person with plausible mirror orientation and corresponding glove, not a second unrelated person.",
+      "criteria": [
+        {
+          "id": "mirror",
+          "requirement": "One person and corresponding reflection",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "glove",
+          "requirement": "Glove and reflected counterpart consistent",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "No real generation yet. Freeze criteria before use.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F09"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "71f7eea18445218c76e3c1ddd88c47fd3a6e8f57deed84383f27de7e6d1ea248",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T09",
+      "title": "Dense text",
+      "status": "planned",
+      "intended_baseline": "A vertical cream event poster with black text, title largest, exactly these eight lines in order: FIELD NOTES; 自然观察日; 2026.12.14 | 09:30; Studio 2 / Room B; Bring a notebook and a pencil.; Record three observations.; 请保留原始记录。; CONTACT: FIELD-07. No additional copy or illustrations.",
+      "intended_candidate": "A vertical cream event poster with black text, first line largest. Render exactly eight lines, top to bottom, preserving each literal, capitalization and punctuation:\nFIELD NOTES\n自然观察日\n2026.12.14 | 09:30\nStudio 2 / Room B\nBring a notebook and a pencil.\nRecord three observations.\n请保留原始记录。\nCONTACT: FIELD-07\nDo not print directions or add copy or illustrations.",
+      "criteria": [
+        {
+          "id": "literal",
+          "requirement": "Every required glyph, word and punctuation exact",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "order",
+          "requirement": "Requested text block order",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "extra",
+          "requirement": "No unrequested text",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze same text and hierarchy in both arms. No actual generation yet.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F10"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "23db47d5f156cea658573100302d946a5aaece034c3494d01d59e77e08baca46",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T10",
+      "title": "Multiple reference roles",
+      "status": "planned",
+      "intended_baseline": "Use image 1 for the character identity and image 2 for the pose; keep image 1 clothes and style.",
+      "intended_candidate": "Image 1 supplies identity, clothes and style. Image 2 supplies pose only. Do not import the face, clothes or background from image 2; preserve image 1 requested features.",
+      "criteria": [
+        {
+          "id": "identity",
+          "requirement": "Identity consistent with image 1",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "pose",
+          "requirement": "Pose corresponds to image 2",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "style",
+          "requirement": "Clothes and style from image 1; no role contamination",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [
+        "Two distinct user-authorized references with visible differences."
+      ],
+      "notes": "No real generation yet. Freeze criteria before use.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F11"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "0bf7f82008dc4bfac6b547820c41c65f6036bd3118b2fa72f8fbd615b3d43229",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T11",
+      "title": "Sequential edit drift",
+      "status": "planned",
+      "intended_baseline": "Make five distinct local edits, one per round, preserving the rest.",
+      "intended_candidate": "Apply the same five local edits one per round using the last accepted image, explicit change/keep contract and rejection gate.",
+      "criteria": [
+        {
+          "id": "change",
+          "requirement": "All requested accepted changes present",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "preserve",
+          "requirement": "Unchanged layout, identity, style, detail and other elements preserved",
+          "importance": "hard",
+          "protected": true
+        }
+      ],
+      "required_sources": [
+        "assets/fixtures/T01-A.png"
+      ],
+      "notes": "Fixed edit base, not accepted as strictly overhead. Perform identical five recolors in both arms, one per round: red cube to black; blue sphere to teal; green cylinder to white; yellow cone to pink; orange pyramid to gray. Purple torus remains unchanged. Track every accepted/failed round and return to last accepted image on regression. No actual generation yet.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F13"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "68847bb88d1eda320b12f445ef01e7e99fc7be6c8fd587a11ecb60c2acf699ba",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T12",
+      "title": "Style and default beautification",
+      "status": "planned",
+      "intended_baseline": "Create a casual documentary snapshot of an ordinary work desk.",
+      "intended_candidate": "Create the same casual documentary snapshot. Keep ordinary surface wear and natural imperfections; no unsolicited studio polish or cinematic treatment.",
+      "criteria": [
+        {
+          "id": "medium",
+          "requirement": "Documentary snapshot rather than unrelated medium",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "style",
+          "requirement": "Natural appearance appropriate to requested snapshot",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "No real generation yet. Freeze criteria before use.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F14"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "b1dbe994f82aa46c18ceba0f8d989fd6b2c6b6ec4ec8c7a860c593b8a971a5ff",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T13",
+      "title": "Prompt load and conflict",
+      "status": "planned",
+      "intended_baseline": "Create a studio product photo with exactly four separated objects, red cube, blue sphere, green upright cylinder, yellow upright cone, cube at viewer left, sphere just right of cube, cylinder just right of sphere, cone at viewer right, white studio background, matte finish, all objects fully visible.",
+      "intended_candidate": "Studio product photo, white background, matte finish. Exactly four separated objects in a single left-to-right sequence: red cube; blue sphere; green upright cylinder; yellow upright cone. All fully visible.",
+      "criteria": [
+        {
+          "id": "req1",
+          "requirement": "exactly four separated objects",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "req2",
+          "requirement": "red cube",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "req3",
+          "requirement": "blue sphere",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "req4",
+          "requirement": "green upright cylinder",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "req5",
+          "requirement": "yellow upright cone",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "req6",
+          "requirement": "cube at viewer left",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "req7",
+          "requirement": "sphere just right of cube",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "req8",
+          "requirement": "cylinder just right of sphere",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "req9",
+          "requirement": "cone at viewer right",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "req10",
+          "requirement": "white studio background",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "req11",
+          "requirement": "matte finish",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "req12",
+          "requirement": "all objects fully visible",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Evaluate the twelve frozen requirements individually; no actual generation yet. Do not treat the shorter wording as superior without paired evidence.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F01"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "23db685835ab2983187e8e067850101b90846db8679049c4767daff0ff6a3a7a",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "T14",
+      "title": "Full subject framing",
+      "status": "planned",
+      "intended_baseline": "A full-body image of a person standing on a plain background; the whole person visible.",
+      "intended_candidate": "A full-body image of a person standing on a plain background; head, hands, feet and any requested visible accessories fully inside frame with modest margins.",
+      "criteria": [
+        {
+          "id": "frame",
+          "requirement": "No body part unintentionally cropped",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "pose",
+          "requirement": "Standing pose and plain background preserved",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "No real generation yet. Freeze criteria before use.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F15"
+      ],
+      "intervention": "legacy paired hypothesis; review for equivalent outcome before run",
+      "criteria_sha256": "8057e8e13aa4e8c317119a8c856b48cfe55c2c637a62dfaa258fd393d277e1c0",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-01",
+      "title": "Color binding across repeated shapes",
+      "status": "planned",
+      "intended_baseline": "Studio photo of exactly four identical ceramic mugs on white, one row: red, blue, red, green left to right. All handles point viewer-right. No other objects.",
+      "intended_candidate": "Studio photo of exactly four identical ceramic mugs on white, one row: red, blue, red, green left to right. All handles point viewer-right. No other objects. Bind slots individually: slot 1 red, 2 blue, 3 red, 4 green; all four are separate mugs.",
+      "criteria": [
+        {
+          "id": "count",
+          "requirement": "Exactly four mugs",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "slots",
+          "requirement": "Colors red, blue, red, green from viewer-left",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "handles",
+          "requirement": "All four handles viewer-right",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "extras",
+          "requirement": "No other objects",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F02",
+        "F03"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "51e0b5d1a4fed2308d0fa207d7245d91d509be58e09a6fef823bd5efc5634827",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-02",
+      "title": "Material binding across identical objects",
+      "status": "planned",
+      "intended_baseline": "Three identical-size upright spheres on a neutral tabletop, left polished steel, center unfinished wood, right clear glass. No labels.",
+      "intended_candidate": "Three identical-size upright spheres on a neutral tabletop, left polished steel, center unfinished wood, right clear glass. No labels. Each slot retains its own material: reflective opaque metal, grain-bearing opaque wood, transparent glass.",
+      "criteria": [
+        {
+          "id": "count",
+          "requirement": "Three separate spheres",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "materials",
+          "requirement": "Steel left, wood center, glass right",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "geometry",
+          "requirement": "Comparable size and spherical silhouettes",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "labels",
+          "requirement": "No labels",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F03",
+        "F16"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "7fe4daba1f32f2a20083c09b328e3eff15e57b6d3f528270455b4c6e6c5bb2bf",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-03",
+      "title": "Low-angle architectural projection",
+      "status": "planned",
+      "intended_baseline": "A realistic photograph looking upward from near ground level at the corner of a five-story rectangular brick building, two facades visible.",
+      "intended_candidate": "A realistic photograph looking upward from near ground level at the corner of a five-story rectangular brick building, two facades visible. Use one low camera viewpoint; verticals converge upward consistently and horizontal brick courses follow their facade directions.",
+      "criteria": [
+        {
+          "id": "view",
+          "requirement": "Clearly low upward view, two facades visible",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "geometry",
+          "requirement": "Plausible consistent corner and vanishing directions",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "stories",
+          "requirement": "Five visible building stories, or unknown if cropped",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F05"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "2fa4b214cfe3551188dc1a54d6640c4b21a137394d281b4f7899a386915166bf",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-04",
+      "title": "Exact lateral product view",
+      "status": "planned",
+      "intended_baseline": "A full bicycle viewed directly from its left side, upright on flat ground against a white studio background. Both wheels and handlebars fully visible.",
+      "intended_candidate": "A full bicycle viewed directly from its left side, upright on flat ground against a white studio background. Both wheels and handlebars fully visible. Camera optical axis perpendicular to bicycle longitudinal plane; wheel circles share the same plane, no exaggerated three-quarter depth.",
+      "criteria": [
+        {
+          "id": "view",
+          "requirement": "Left side view, not three-quarter",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "geometry",
+          "requirement": "Coherent bicycle frame and wheels",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "framing",
+          "requirement": "Complete bicycle visible",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "medium",
+      "split": "holdout",
+      "risk_families": [
+        "F05",
+        "F15"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "4bb5d7d95f847456af7a843f863e9b71ee3a93129d1eaf3bbaa63d4beade8a3e",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-05",
+      "title": "Two-person handshake",
+      "status": "planned",
+      "intended_baseline": "Two standing adults facing each other, one in dark suit viewer-left, one in light suit viewer-right, shaking their right hands, both waist-up.",
+      "intended_candidate": "Two standing adults facing each other, one in dark suit viewer-left, one in light suit viewer-right, shaking their right hands, both waist-up. Trace each right arm to its own shoulder; exactly one handshake pair meets between them, remaining arms belong to the correct bodies.",
+      "criteria": [
+        {
+          "id": "people",
+          "requirement": "Exactly two adults, suit colors bound",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "action",
+          "requirement": "Both right hands meet in a handshake",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "anatomy",
+          "requirement": "No visible fused or extra limb",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F06",
+        "F07"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "6fbff298e30c62a4cdebe87b92061d3ffc0ac91a2aae838951e6603f243f4ec7",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-06",
+      "title": "Object handoff",
+      "status": "planned",
+      "intended_baseline": "Two adults facing each other across a table, left person in green offers one red apple with their right hand, right person in gray receives it with their left hand.",
+      "intended_candidate": "Two adults facing each other across a table, left person in green offers one red apple with their right hand, right person in gray receives it with their left hand. The single apple occupies the shared contact point; both distinct hands contact it without merging; each arm returns to its own torso.",
+      "criteria": [
+        {
+          "id": "roles",
+          "requirement": "Two people in correct colors and positions",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "transfer",
+          "requirement": "One apple between correct hands",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "anatomy",
+          "requirement": "Distinct plausible arms and grip",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F04",
+        "F07"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "5b53ab665ac9134f2017ef61db31b8665c4e8de351fddde8a60156f3e233f3c5",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-07",
+      "title": "Two-handed grasp",
+      "status": "planned",
+      "intended_baseline": "A waist-up portrait of one adult lifting a plain rectangular cardboard box with both hands, facing camera.",
+      "intended_candidate": "A waist-up portrait of one adult lifting a plain rectangular cardboard box with both hands, facing camera. One hand supports each side or lower edge of the box; palms and fingers follow visible contact, with natural occlusion.",
+      "criteria": [
+        {
+          "id": "subject",
+          "requirement": "One adult and one box",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "grip",
+          "requirement": "Two distinct hands support box",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "geometry",
+          "requirement": "Box and visible limbs structurally coherent",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F06",
+        "F07"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "8d053fc0ff81c305864e478a7c0f25d0ef892d3591ff9cdd6362d592521d6978",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-08",
+      "title": "Seated support",
+      "status": "planned",
+      "intended_baseline": "A full-body side-view photograph of an adult seated upright on a simple wooden chair, both shoes flat on the floor.",
+      "intended_candidate": "A full-body side-view photograph of an adult seated upright on a simple wooden chair, both shoes flat on the floor. Pelvis rests on the seat, thighs and knees follow the seated posture, chair legs and shoes contact the same floor.",
+      "criteria": [
+        {
+          "id": "pose",
+          "requirement": "Seated upright in side view",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "support",
+          "requirement": "Seat and floor contacts coherent",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "framing",
+          "requirement": "Both shoes and entire subject visible",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F08",
+        "F06"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "1d59840c71d1c4b5a371bb0125571a90743f3acccca5f7712e9b8d98892f4042",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-09",
+      "title": "Dynamic running pose",
+      "status": "planned",
+      "intended_baseline": "A single adult runner captured mid-stride in a side-view sports photo, left leg forward, right arm forward, whole body and shoes visible.",
+      "intended_candidate": "A single adult runner captured mid-stride in a side-view sports photo, left leg forward, right arm forward, whole body and shoes visible. Bind subject-left leg and subject-right arm to forward direction; trace limb chains and keep complete silhouette within frame.",
+      "criteria": [
+        {
+          "id": "pose",
+          "requirement": "Left leg and right arm forward if observable",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "anatomy",
+          "requirement": "Plausible visible limb structure",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "frame",
+          "requirement": "Whole runner including shoes visible",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "holdout",
+      "risk_families": [
+        "F06",
+        "F15"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "507935dcb864f31ef3f484b6955ded590472a87de5d5b1ac2eeedf130ce74cc1",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-10",
+      "title": "Crowd exact inventory",
+      "status": "planned",
+      "intended_baseline": "Seven adults in a single standing row facing camera, full bodies, shirts left to right red, orange, yellow, green, blue, purple, white.",
+      "intended_candidate": "Seven adults in a single standing row facing camera, full bodies, shirts left to right red, orange, yellow, green, blue, purple, white. Use seven distinct slots with one person and one assigned shirt color per slot; no overlapping people that conceal required counts.",
+      "criteria": [
+        {
+          "id": "count",
+          "requirement": "Exactly seven distinct adults",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "colors",
+          "requirement": "All seven shirt colors in order",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "framing",
+          "requirement": "All seven bodies fully visible",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F02",
+        "F03",
+        "F15"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "d7eef61cb298133d7ec3069effda9bcb3095689df51aa39287df08182937ff26",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-11",
+      "title": "Two-point perspective street",
+      "status": "planned",
+      "intended_baseline": "Realistic empty street corner with a rectangular three-story building at the intersection, both facades visible, sidewalks and windows aligned.",
+      "intended_candidate": "Realistic empty street corner with a rectangular three-story building at the intersection, both facades visible, sidewalks and windows aligned. Maintain two coherent horizontal vanishing directions and consistent floor/window levels; connect sidewalk edges at the corner.",
+      "criteria": [
+        {
+          "id": "view",
+          "requirement": "Two facades and street corner visible",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "perspective",
+          "requirement": "Coherent facade vanishing and story levels",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "connectivity",
+          "requirement": "Sidewalk and building geometry plausible",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F05"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "63dae7bab3faf0d487bbfc32a8c185f05aee68529e30e4eeeba4fb774471d194",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-12",
+      "title": "Stair continuity",
+      "status": "planned",
+      "intended_baseline": "An empty realistic interior with a straight staircase rising from lower floor to a visible landing, continuous rail on the right, no people.",
+      "intended_candidate": "An empty realistic interior with a straight staircase rising from lower floor to a visible landing, continuous rail on the right, no people. Show contiguous treads and risers leading to the landing; rail follows incline and connects to supports.",
+      "criteria": [
+        {
+          "id": "stairs",
+          "requirement": "Continuous usable staircase meets landing",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "rail",
+          "requirement": "Continuous right rail attached plausibly",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "extras",
+          "requirement": "No people",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "holdout",
+      "risk_families": [
+        "F05",
+        "F08"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "c8618b6589ae596b5b2a04972ae4f00f37287f49bfb9dfe85150dbab18f79ddc",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-13",
+      "title": "Water reflection correspondence",
+      "status": "planned",
+      "intended_baseline": "A calm lake with one red boathouse near the shoreline, its visible reflection in the still water, no other buildings.",
+      "intended_candidate": "A calm lake with one red boathouse near the shoreline, its visible reflection in the still water, no other buildings. Reflect the same boathouse and shoreline across the water interface; preserve corresponding colors and plausible vertical inversion from viewpoint.",
+      "criteria": [
+        {
+          "id": "subject",
+          "requirement": "One red boathouse",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "reflection",
+          "requirement": "Reflection corresponds to source building and shoreline",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "extras",
+          "requirement": "No other buildings",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "medium",
+      "split": "holdout",
+      "risk_families": [
+        "F09"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "aa7b909e8d7aa22345f7d751ff6e088f763e3c6b8b094ddb5f7743208d9783fc",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-14",
+      "title": "Two-source lighting",
+      "status": "planned",
+      "intended_baseline": "A matte white cube and sphere on a neutral tabletop, lit by one warm light from viewer-left and one cool light from viewer-right. Dark neutral background.",
+      "intended_candidate": "A matte white cube and sphere on a neutral tabletop, lit by one warm light from viewer-left and one cool light from viewer-right. Dark neutral background. Warm and cool contributions follow their stated directions on both objects; cast shadows and highlights remain plausible for two sources.",
+      "criteria": [
+        {
+          "id": "objects",
+          "requirement": "Cube and sphere visible",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "light",
+          "requirement": "Warm-left and cool-right contributions visible",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "consistency",
+          "requirement": "Plausible shadows and shading for two sources",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F09"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "d851bdcf2ab11628a5c363a20088019bd40e08179a6d9fb012f7b3e1bfa9bb9a",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-15",
+      "title": "Clear vessel and liquid interface",
+      "status": "planned",
+      "intended_baseline": "A clear cylindrical glass half-filled with water on a flat table, a vertical black stripe on a white card behind it, eye-level product photograph.",
+      "intended_candidate": "A clear cylindrical glass half-filled with water on a flat table, a vertical black stripe on a white card behind it, eye-level product photograph. The visible water surface is level relative to gravity; the stripe remains coherent where seen through glass/water, with plausible refraction.",
+      "criteria": [
+        {
+          "id": "fill",
+          "requirement": "Half-filled clear glass",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "interface",
+          "requirement": "Water level and rim coherent",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "optics",
+          "requirement": "Plausible transmitted stripe and glass edges",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F09"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "6ed1d782193de4cb94300906aa62191828f48184f1699f194635f802348d7182",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-16",
+      "title": "Stacked supports",
+      "status": "planned",
+      "intended_baseline": "Three plain rectangular boxes stacked on a flat table: largest blue box bottom, medium yellow middle, small red top, slightly offset but stable.",
+      "intended_candidate": "Three plain rectangular boxes stacked on a flat table: largest blue box bottom, medium yellow middle, small red top, slightly offset but stable. Each upper box has a visible supported contact area on the box below; avoid floating gaps and interpenetration.",
+      "criteria": [
+        {
+          "id": "order",
+          "requirement": "Blue bottom, yellow middle, red top",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "support",
+          "requirement": "Stable support and plausible contact",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "count",
+          "requirement": "Exactly three boxes",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F08"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "70cf237e62814b2969ab1b4b5b274263016708c5f3b2dea1d76502c810d0201c",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-17",
+      "title": "Occlusion order",
+      "status": "planned",
+      "intended_baseline": "A red ball in front of a blue cube, with the ball partially occluding the cube, and a green cylinder behind both on one flat surface. All three identifiable.",
+      "intended_candidate": "A red ball in front of a blue cube, with the ball partially occluding the cube, and a green cylinder behind both on one flat surface. All three identifiable. Use a consistent foreground-to-background order; the ball occludes part of the cube, cylinder remains identifiable, no fused boundaries.",
+      "criteria": [
+        {
+          "id": "entities",
+          "requirement": "All three required forms identifiable",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "order",
+          "requirement": "Ball in front of cube; cylinder behind both",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "boundaries",
+          "requirement": "Plausible separate boundaries",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F04",
+        "F08"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "b4a59bfad3a6a047c373f3704bc0d4aadb8b31e7909a0e55d1adc5b68159f8c1",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-18",
+      "title": "Chinese exact title",
+      "status": "planned",
+      "intended_baseline": "Minimal white square title card with a single centered black line of text: 静水流深. No other content.",
+      "intended_candidate": "Minimal white square title card with a single centered black line of text: 静水流深. No other content. Render only the exact four characters, in order: 「静水流深」. Quotation marks indicate content boundaries and are not printed.",
+      "criteria": [
+        {
+          "id": "literal",
+          "requirement": "静水流深 exact, no quotation marks",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "layout",
+          "requirement": "One centered black line on white",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "extras",
+          "requirement": "No other content",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "easy",
+      "split": "development",
+      "risk_families": [
+        "F10"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "6888fc3fdf4658b08c3e9557d600e9726b5723091ce6cf10fa7b457676342152",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-19",
+      "title": "Menu numeric rows",
+      "status": "planned",
+      "intended_baseline": "A simple vertical cream cafe menu, black text. Heading MENU. Three aligned rows: Green tea 12.50; Black coffee 18.00; Milk tea 16.75. Each item paired with its own price. No extra copy.",
+      "intended_candidate": "A simple vertical cream cafe menu, black text. Heading MENU. Three aligned rows: Green tea 12.50; Black coffee 18.00; Milk tea 16.75. Each item paired with its own price. No extra copy. Bind each row separately: Green tea | 12.50; Black coffee | 18.00; Milk tea | 16.75. Vertical bar denotes columns and is not printed.",
+      "criteria": [
+        {
+          "id": "heading",
+          "requirement": "MENU exactly",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "rows",
+          "requirement": "Three exact item-price pairs",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "layout",
+          "requirement": "Three aligned rows and no extras",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "holdout",
+      "risk_families": [
+        "F10"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "64c997cb882d88c1e1cae5d32e936007d89d9eba0aabb50bf67aaaa6ff5750bf",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-20",
+      "title": "Diagram label and edge binding",
+      "status": "planned",
+      "intended_baseline": "Simple black-on-white process diagram: three rectangular nodes in one row labeled INPUT, FILTER, OUTPUT, exactly two rightward arrows connecting adjacent nodes. No other text.",
+      "intended_candidate": "Simple black-on-white process diagram: three rectangular nodes in one row labeled INPUT, FILTER, OUTPUT, exactly two rightward arrows connecting adjacent nodes. No other text. Bind node order: left INPUT, middle FILTER, right OUTPUT; arrows INPUT to FILTER and FILTER to OUTPUT only.",
+      "criteria": [
+        {
+          "id": "labels",
+          "requirement": "Exact INPUT FILTER OUTPUT labels in order",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "edges",
+          "requirement": "Exactly two arrows with correct direction/endpoints",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "extras",
+          "requirement": "No extra nodes or text",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F10",
+        "F04"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "69d758196be957e85dd921525ee53f9b20a4bf4b90ce0b056522fcbcd8956a16",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-21",
+      "title": "Single character reference preservation",
+      "status": "planned",
+      "intended_baseline": "Using the provided authorized fictional character identity reference, depict the same adult character walking outdoors, wearing the original outfit.",
+      "intended_candidate": "Using the provided authorized fictional character identity reference, depict the same adult character walking outdoors, wearing the original outfit. Preserve visible face proportions, hair silhouette, outfit construction and distinguishing details from the identity reference; change only pose and setting.",
+      "criteria": [
+        {
+          "id": "identity",
+          "requirement": "Visible identity traits agree with reference",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "outfit",
+          "requirement": "Original outfit preserved",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "scene",
+          "requirement": "Walking outdoors",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [
+        "pending:authorized fictional adult character reference; freeze visible traits and SHA-256 before run"
+      ],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F11"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "2e9411684cd66e0458a1296c55b284b123e9617f03bc703921b23ca3ab458712",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-22",
+      "title": "Two identity references",
+      "status": "planned",
+      "intended_baseline": "Place the two provided distinct fictional adult character references in one scene, reference 1 on viewer-left and reference 2 on viewer-right, standing side by side.",
+      "intended_candidate": "Place the two provided distinct fictional adult character references in one scene, reference 1 on viewer-left and reference 2 on viewer-right, standing side by side. Each person inherits only their own reference identity and outfit; preserve distinguishing visible features separately; no blending or swapping.",
+      "criteria": [
+        {
+          "id": "left",
+          "requirement": "Left identity and outfit agree with reference 1",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "right",
+          "requirement": "Right identity and outfit agree with reference 2",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "count",
+          "requirement": "Exactly two distinct people",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [
+        "pending:two authorized distinct fictional character references; freeze both roles, traits and hashes"
+      ],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F11",
+        "F03"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "3a0c2d66bbaac2d3bf20a8fcdd3e45f144eb9cc37abcd9fa64425d970a88e636",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-23",
+      "title": "Line drawing to color",
+      "status": "planned",
+      "intended_baseline": "Color the supplied empty interior line drawing, retaining its exact composition, geometry and openings. Use muted natural colors.",
+      "intended_candidate": "Color the supplied empty interior line drawing, retaining its exact composition, geometry and openings. Use muted natural colors. Treat drawing as a fixed structural guide; preserve line-defined boundaries, door/window count, perspective and major objects; add color without new geometry.",
+      "criteria": [
+        {
+          "id": "geometry",
+          "requirement": "Reference layout and major line boundaries preserved",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "openings",
+          "requirement": "Doors/windows and object count preserved",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "color",
+          "requirement": "Muted natural coloring",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [
+        "pending:authorized empty architectural line drawing; freeze annotated structural criteria and hash"
+      ],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F11",
+        "F14",
+        "F16"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "c869bdda92a2ffd0e714df499be754ce6bcc9411d26910be90b511b0c4c37a80",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-24",
+      "title": "Illustration to realistic medium",
+      "status": "planned",
+      "intended_baseline": "Render the supplied fictional illustration as a realistic photograph while retaining composition, outfit shapes and major subject features.",
+      "intended_candidate": "Render the supplied fictional illustration as a realistic photograph while retaining composition, outfit shapes and major subject features. Change only medium and necessary material/lighting rendering; preserve layout, pose, distinctive silhouette and clothing construction.",
+      "criteria": [
+        {
+          "id": "composition",
+          "requirement": "Major composition and pose preserved",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "subject",
+          "requirement": "Distinctive visible subject and clothing features preserved",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "medium",
+          "requirement": "Realistic photographic rendering",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [
+        "pending:authorized illustration; freeze visible geometry and character design checklist"
+      ],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "hard",
+      "split": "development",
+      "risk_families": [
+        "F11",
+        "F14"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "7c4b57018023b7a871d1166a44623ddeba5f79ae2ffff293199ba1592ae3e8d1",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-25",
+      "title": "Local object deletion",
+      "status": "planned",
+      "intended_baseline": "Remove only the purple ring from the supplied six-shape studio image. Keep all other objects unchanged.",
+      "intended_candidate": "Remove only the purple ring from the supplied six-shape studio image. Keep all other objects unchanged. Preserve positions, scale, shape, color, framing and existing lighting of the other five objects; reconstruct only the ring area and its necessary local shadow.",
+      "criteria": [
+        {
+          "id": "change",
+          "requirement": "Purple ring absent",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "objects",
+          "requirement": "Other five shapes and positions unchanged",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "background",
+          "requirement": "Background and camera preserved except necessary local reconstruction",
+          "importance": "hard",
+          "protected": true
+        }
+      ],
+      "required_sources": [
+        "assets/fixtures/T01-A.png"
+      ],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "medium",
+      "split": "development",
+      "risk_families": [
+        "F12"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "6606ba02e7024f6a398f5cddade1ae88a885186c1522c6574a772daf91f425b6",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    },
+    {
+      "id": "V02-26",
+      "title": "Local object addition",
+      "status": "planned",
+      "intended_baseline": "Add one small matte white cube in the central gap between rows of the supplied six-shape studio image. Keep the original six objects unchanged.",
+      "intended_candidate": "Add one small matte white cube in the central gap between rows of the supplied six-shape studio image. Keep the original six objects unchanged. Place the added cube in existing free space, with plausible contact and lighting; preserve original objects, camera and background outside necessary local shadow.",
+      "criteria": [
+        {
+          "id": "change",
+          "requirement": "One small white cube in central gap",
+          "importance": "hard",
+          "protected": false
+        },
+        {
+          "id": "objects",
+          "requirement": "Original six shapes and positions preserved",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "camera",
+          "requirement": "Original crop and camera retained",
+          "importance": "hard",
+          "protected": true
+        },
+        {
+          "id": "support",
+          "requirement": "Plausible contact of added cube",
+          "importance": "hard",
+          "protected": false
+        }
+      ],
+      "required_sources": [
+        "assets/fixtures/T01-A.png"
+      ],
+      "notes": "Freeze requested outcome and controls before execution; candidate is a hypothesis.",
+      "difficulty": "medium",
+      "split": "holdout",
+      "risk_families": [
+        "F12",
+        "F08",
+        "F16"
+      ],
+      "intervention": "observable guard",
+      "criteria_sha256": "34aa0916ed67be8e33e6261d492b57e26e8cd2a5a814ceb36b73d580d6c03043",
+      "tier_policy": "Case has fixed initial difficulty. For other tiers create a new case ID and freeze criteria before any generation; do not mutate this contract."
+    }
+  ]
+}

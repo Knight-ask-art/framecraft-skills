@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env*
+*.log
+*.submitted
+output/
+tmp/
+.venv/
+skills/clean-concept-lineart/scripts/test*.py
+skills/lighting-design/scripts/test*.py
+skills/gpt-image-26-sunburst/scripts/test*.py

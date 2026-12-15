@@ -1,0 +1,1648 @@
+{
+  "schema": 1,
+  "source_sha256": "1ce9d3cc24f9064ca0aa280340f5e50db0a86bcc091bbb151de56d8fc47efdaa",
+  "size": [
+    1536,
+    1024
+  ],
+  "anchors_sha256": "a4a280aedf40db16e8779942c5633ba7653400d0ee0b56d329b632741837dab0",
+  "proposals_sha256": "c0e60e0399c951419d15b2691a07943aaf735ac07dd45ff89fdb01894fc5353f",
+  "anchor_roles": {
+    "tread-1": "L2",
+    "tread-2": "L2",
+    "tread-3": "L2",
+    "tread-4": "L2",
+    "tread-5": "L2",
+    "tread-6": "L2",
+    "tread-7": "L2",
+    "tread-8": "L2",
+    "tread-9": "L2",
+    "tread-10": "L2",
+    "tread-11": "L2",
+    "tread-12": "L2",
+    "tread-13": "L2",
+    "rear-bar-1": "L3",
+    "rear-bar-2": "L3",
+    "rear-bar-3": "L3",
+    "rear-bar-4": "L3",
+    "rear-bar-5": "L3",
+    "rear-bar-6": "L3",
+    "rear-bar-7": "L3",
+    "left-stair-outline": "L1",
+    "newel-left": "L1",
+    "window-left-jamb": "L1",
+    "slab-soffit": "L1",
+    "right-wall-floor": "L1",
+    "left-wall-floor": "L1"
+  },
+  "anchor_exclusions": {},
+  "strokes": [
+    {
+      "id": "tread-strip-upper-1",
+      "role": "L3",
+      "points": [
+        [
+          155,
+          848
+        ],
+        [
+          601,
+          849
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "tread-strip-upper-2",
+      "role": "L3",
+      "points": [
+        [
+          201,
+          772
+        ],
+        [
+          613,
+          773
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "tread-strip-upper-3",
+      "role": "L3",
+      "points": [
+        [
+          241,
+          704
+        ],
+        [
+          617,
+          705
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "tread-strip-upper-4",
+      "role": "L3",
+      "points": [
+        [
+          273,
+          642
+        ],
+        [
+          617,
+          643
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "tread-strip-upper-5",
+      "role": "L3",
+      "points": [
+        [
+          304,
+          587
+        ],
+        [
+          617,
+          588
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "tread-strip-upper-6",
+      "role": "L3",
+      "points": [
+        [
+          331,
+          538
+        ],
+        [
+          619,
+          539
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "tread-strip-upper-7",
+      "role": "L3",
+      "points": [
+        [
+          352,
+          498
+        ],
+        [
+          623,
+          499
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "tread-strip-upper-8",
+      "role": "L3",
+      "points": [
+        [
+          375,
+          460
+        ],
+        [
+          630,
+          461
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "tread-strip-upper-9",
+      "role": "L3",
+      "points": [
+        [
+          394,
+          427
+        ],
+        [
+          638,
+          428
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "tread-strip-upper-10",
+      "role": "L3",
+      "points": [
+        [
+          411,
+          396
+        ],
+        [
+          646,
+          397
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "tread-strip-upper-11",
+      "role": "L3",
+      "points": [
+        [
+          425,
+          369
+        ],
+        [
+          648,
+          370
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "tread-strip-upper-12",
+      "role": "L3",
+      "points": [
+        [
+          437,
+          344
+        ],
+        [
+          652,
+          345
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "tread-strip-upper-13",
+      "role": "L3",
+      "points": [
+        [
+          451,
+          323
+        ],
+        [
+          657,
+          324
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow edge of the anti-slip strip, paired with the existing tread line."
+    },
+    {
+      "id": "wall-rear-corner",
+      "role": "L2",
+      "points": [
+        [
+          539,
+          0
+        ],
+        [
+          540,
+          150
+        ],
+        [
+          541,
+          306
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Vertical corner where left wall meets rear upper wall."
+    },
+    {
+      "id": "rear-wall-beam-top",
+      "role": "L3",
+      "points": [
+        [
+          541,
+          149
+        ],
+        [
+          699,
+          149
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Horizontal upper concrete joint behind the railing."
+    },
+    {
+      "id": "rear-wall-beam-bottom",
+      "role": "L2",
+      "points": [
+        [
+          541,
+          205
+        ],
+        [
+          683,
+          205
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible lower boundary of transverse concrete beam."
+    },
+    {
+      "id": "wall-upper-opening",
+      "role": "L2",
+      "points": [
+        [
+          449,
+          0
+        ],
+        [
+          539,
+          150
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Oblique upper edge of the left stair enclosure."
+    },
+    {
+      "id": "left-upper-return",
+      "role": "L3",
+      "points": [
+        [
+          490,
+          0
+        ],
+        [
+          491,
+          64
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Short exposed upper wall return."
+    },
+    {
+      "id": "left-panel-seam",
+      "role": "L3",
+      "points": [
+        [
+          0,
+          40
+        ],
+        [
+          453,
+          284
+        ],
+        [
+          465,
+          306
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Selected formwork panel seam visible across left concrete face."
+    },
+    {
+      "id": "left-panel-vertical-a",
+      "role": "L4",
+      "points": [
+        [
+          42,
+          0
+        ],
+        [
+          42,
+          988
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Vertical construction joint; low weight to avoid texture."
+    },
+    {
+      "id": "left-panel-vertical-b",
+      "role": "L4",
+      "points": [
+        [
+          246,
+          0
+        ],
+        [
+          246,
+          671
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Second visible panel joint terminating at stairs."
+    },
+    {
+      "id": "left-panel-vertical-c",
+      "role": "L4",
+      "points": [
+        [
+          383,
+          0
+        ],
+        [
+          383,
+          433
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Panel joint partly occluded by stair flight."
+    },
+    {
+      "id": "left-panel-vertical-d",
+      "role": "L4",
+      "points": [
+        [
+          455,
+          93
+        ],
+        [
+          455,
+          305
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible vertical joint near upper enclosure."
+    },
+    {
+      "id": "stair-side-profile",
+      "role": "L2",
+      "points": [
+        [
+          720,
+          306
+        ],
+        [
+          704,
+          541
+        ],
+        [
+          681,
+          902
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Exposed side of rising concrete stair."
+    },
+    {
+      "id": "stair-side-slab-edge",
+      "role": "L2",
+      "points": [
+        [
+          710,
+          545
+        ],
+        [
+          690,
+          849
+        ],
+        [
+          677,
+          915
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible side boundary, not an inferred hidden edge."
+    },
+    {
+      "id": "newel-front-ridge",
+      "role": "L3",
+      "points": [
+        [
+          636,
+          547
+        ],
+        [
+          636,
+          842
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible corner of square newel post."
+    },
+    {
+      "id": "newel-base-plate",
+      "role": "L3",
+      "points": [
+        [
+          612,
+          842
+        ],
+        [
+          610,
+          848
+        ],
+        [
+          639,
+          853
+        ],
+        [
+          665,
+          851
+        ],
+        [
+          665,
+          845
+        ],
+        [
+          659,
+          844
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Thin mounting plate at bottom newel."
+    },
+    {
+      "id": "inner-guard-base",
+      "role": "L2",
+      "points": [
+        [
+          698,
+          896
+        ],
+        [
+          726,
+          896
+        ],
+        [
+          726,
+          904
+        ],
+        [
+          680,
+          904
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible floor-mounted support plate."
+    },
+    {
+      "id": "inner-guard-post-left",
+      "role": "L2",
+      "points": [
+        [
+          699,
+          655
+        ],
+        [
+          699,
+          895
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Vertical exposed guard support."
+    },
+    {
+      "id": "inner-guard-post-right",
+      "role": "L2",
+      "points": [
+        [
+          720,
+          658
+        ],
+        [
+          719,
+          895
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Opposite edge of floor-mounted support."
+    },
+    {
+      "id": "inclined-rail-inner",
+      "role": "L3",
+      "points": [
+        [
+          643,
+          531
+        ],
+        [
+          707,
+          130
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Inner edge of sloping rail seen in source."
+    },
+    {
+      "id": "inclined-rail-low",
+      "role": "L3",
+      "points": [
+        [
+          663,
+          585
+        ],
+        [
+          711,
+          174
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible parallel underside of inclined guard."
+    },
+    {
+      "id": "inclined-midpost-a",
+      "role": "L3",
+      "points": [
+        [
+          684,
+          359
+        ],
+        [
+          683,
+          590
+        ],
+        [
+          672,
+          590
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible intermediate metal support and connection."
+    },
+    {
+      "id": "inclined-midpost-b",
+      "role": "L3",
+      "points": [
+        [
+          696,
+          275
+        ],
+        [
+          695,
+          499
+        ],
+        [
+          687,
+          500
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible upper intermediate rail support."
+    },
+    {
+      "id": "inclined-midpost-c",
+      "role": "L3",
+      "points": [
+        [
+          666,
+          533
+        ],
+        [
+          666,
+          644
+        ],
+        [
+          676,
+          644
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Lower support and attachment at stair side."
+    },
+    {
+      "id": "inclined-midpost-d",
+      "role": "L3",
+      "points": [
+        [
+          661,
+          640
+        ],
+        [
+          661,
+          701
+        ],
+        [
+          671,
+          701
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Lower support seen outside handrail."
+    },
+    {
+      "id": "inclined-midpost-e",
+      "role": "L3",
+      "points": [
+        [
+          658,
+          702
+        ],
+        [
+          658,
+          774
+        ],
+        [
+          670,
+          774
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible lower rail attachment."
+    },
+    {
+      "id": "upper-right-rail-post",
+      "role": "L2",
+      "points": [
+        [
+          832,
+          127
+        ],
+        [
+          827,
+          302
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Metal right post of upper visible landing guard."
+    },
+    {
+      "id": "upper-left-rail-post",
+      "role": "L3",
+      "points": [
+        [
+          713,
+          133
+        ],
+        [
+          710,
+          305
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Inner edge of upper landing guard post."
+    },
+    {
+      "id": "upper-step-landing-edge",
+      "role": "L2",
+      "points": [
+        [
+          720,
+          306
+        ],
+        [
+          823,
+          307
+        ],
+        [
+          815,
+          390
+        ],
+        [
+          723,
+          389
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible landing and concrete slab face."
+    },
+    {
+      "id": "slab-visible-seam",
+      "role": "L3",
+      "points": [
+        [
+          920,
+          0
+        ],
+        [
+          844,
+          394
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible long slab edge; no shadow boundaries."
+    },
+    {
+      "id": "rear-wall-right-corner",
+      "role": "L2",
+      "points": [
+        [
+          1066,
+          437
+        ],
+        [
+          1066,
+          538
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Corner visible below the beam and above rear guard."
+    },
+    {
+      "id": "rear-wall-joint",
+      "role": "L3",
+      "points": [
+        [
+          725,
+          461
+        ],
+        [
+          1013,
+          461
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Subtle concrete panel joint above rear guard."
+    },
+    {
+      "id": "small-window-left",
+      "role": "L2",
+      "points": [
+        [
+          1013,
+          438
+        ],
+        [
+          1013,
+          537
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Left jamb of narrow rear window."
+    },
+    {
+      "id": "small-window-right",
+      "role": "L2",
+      "points": [
+        [
+          1044,
+          438
+        ],
+        [
+          1044,
+          537
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Right jamb of narrow rear window."
+    },
+    {
+      "id": "small-window-inner",
+      "role": "L3",
+      "points": [
+        [
+          1029,
+          439
+        ],
+        [
+          1029,
+          532
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible narrow window frame edge."
+    },
+    {
+      "id": "small-window-sill",
+      "role": "L3",
+      "points": [
+        [
+          1029,
+          532
+        ],
+        [
+          1044,
+          536
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible bottom edge of narrow rear window."
+    },
+    {
+      "id": "small-window-lower-sections",
+      "role": "L3",
+      "points": [
+        [
+          1032,
+          548
+        ],
+        [
+          1032,
+          566
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible frame between rear guard rails."
+    },
+    {
+      "id": "rear-landing-upper-edge",
+      "role": "L2",
+      "points": [
+        [
+          717,
+          655
+        ],
+        [
+          978,
+          655
+        ],
+        [
+          1012,
+          661
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible rear stair landing lip, behind railing."
+    },
+    {
+      "id": "rear-landing-lower-edge",
+      "role": "L3",
+      "points": [
+        [
+          718,
+          664
+        ],
+        [
+          1011,
+          665
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible front face of landing below lip."
+    },
+    {
+      "id": "rear-lower-stair-tread-a",
+      "role": "L3",
+      "points": [
+        [
+          721,
+          687
+        ],
+        [
+          1010,
+          688
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Exposed lower stair boundary behind guard."
+    },
+    {
+      "id": "rear-lower-stair-tread-b",
+      "role": "L3",
+      "points": [
+        [
+          721,
+          712
+        ],
+        [
+          1011,
+          713
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Exposed lower stair boundary behind guard."
+    },
+    {
+      "id": "rear-post-a-edge",
+      "role": "L3",
+      "points": [
+        [
+          782,
+          548
+        ],
+        [
+          782,
+          746
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Opposite edge of thin rear post."
+    },
+    {
+      "id": "rear-post-b-edge",
+      "role": "L3",
+      "points": [
+        [
+          1020,
+          548
+        ],
+        [
+          1020,
+          746
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Opposite edge of thin rear post."
+    },
+    {
+      "id": "rear-post-c-edge",
+      "role": "L2",
+      "points": [
+        [
+          1173,
+          548
+        ],
+        [
+          1173,
+          747
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Inside edge of terminal rear post."
+    },
+    {
+      "id": "rear-post-a-foot",
+      "role": "L4",
+      "points": [
+        [
+          771,
+          745
+        ],
+        [
+          787,
+          745
+        ],
+        [
+          787,
+          749
+        ],
+        [
+          770,
+          749
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible plate on rear landing."
+    },
+    {
+      "id": "rear-post-b-foot",
+      "role": "L4",
+      "points": [
+        [
+          1007,
+          745
+        ],
+        [
+          1022,
+          745
+        ],
+        [
+          1022,
+          749
+        ],
+        [
+          1007,
+          749
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible plate on rear landing."
+    },
+    {
+      "id": "window-head-outer",
+      "role": "L2",
+      "points": [
+        [
+          1199,
+          330
+        ],
+        [
+          1487,
+          0
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible window recess top boundary."
+    },
+    {
+      "id": "window-recess-bottom",
+      "role": "L2",
+      "points": [
+        [
+          1200,
+          565
+        ],
+        [
+          1245,
+          556
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Sill return linking wall and glazing."
+    },
+    {
+      "id": "window-sill-inner",
+      "role": "L3",
+      "points": [
+        [
+          1252,
+          555
+        ],
+        [
+          1535,
+          615
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Inner sill/frame joint."
+    },
+    {
+      "id": "window-mullion-bottom",
+      "role": "L2",
+      "points": [
+        [
+          1320,
+          278
+        ],
+        [
+          1535,
+          203
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Lower edge of oblique transom."
+    },
+    {
+      "id": "window-pane-left",
+      "role": "L3",
+      "points": [
+        [
+          1257,
+          343
+        ],
+        [
+          1317,
+          278
+        ],
+        [
+          1319,
+          563
+        ],
+        [
+          1257,
+          552
+        ],
+        [
+          1257,
+          343
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Inside perimeter of left glazing panel."
+    },
+    {
+      "id": "window-pane-mid",
+      "role": "L3",
+      "points": [
+        [
+          1339,
+          273
+        ],
+        [
+          1407,
+          247
+        ],
+        [
+          1407,
+          566
+        ],
+        [
+          1339,
+          553
+        ],
+        [
+          1339,
+          273
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Inside perimeter of middle glazing panel."
+    },
+    {
+      "id": "window-pane-right",
+      "role": "L3",
+      "points": [
+        [
+          1424,
+          241
+        ],
+        [
+          1491,
+          217
+        ],
+        [
+          1491,
+          584
+        ],
+        [
+          1424,
+          573
+        ],
+        [
+          1424,
+          241
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Inside perimeter of next glazing panel."
+    },
+    {
+      "id": "window-upper-right",
+      "role": "L3",
+      "points": [
+        [
+          1506,
+          43
+        ],
+        [
+          1506,
+          179
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible upper frame segment."
+    },
+    {
+      "id": "window-end-inside",
+      "role": "L3",
+      "points": [
+        [
+          1510,
+          209
+        ],
+        [
+          1510,
+          593
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Inner frame at far right."
+    },
+    {
+      "id": "right-wall-panel",
+      "role": "L4",
+      "points": [
+        [
+          1202,
+          658
+        ],
+        [
+          1535,
+          807
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Visible concrete panel seam; omit glare and shadow."
+    },
+    {
+      "id": "rear-bar-upper-1-1",
+      "role": "L3",
+      "points": [
+        [
+          717,
+          566
+        ],
+        [
+          776,
+          567
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-1-2",
+      "role": "L3",
+      "points": [
+        [
+          783,
+          566
+        ],
+        [
+          1011,
+          567
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-1-3",
+      "role": "L3",
+      "points": [
+        [
+          1021,
+          566
+        ],
+        [
+          1172,
+          567
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-2-1",
+      "role": "L3",
+      "points": [
+        [
+          717,
+          588
+        ],
+        [
+          776,
+          589
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-2-2",
+      "role": "L3",
+      "points": [
+        [
+          783,
+          588
+        ],
+        [
+          1011,
+          589
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-2-3",
+      "role": "L3",
+      "points": [
+        [
+          1021,
+          588
+        ],
+        [
+          1172,
+          589
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-3-1",
+      "role": "L3",
+      "points": [
+        [
+          717,
+          609
+        ],
+        [
+          776,
+          610
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-3-2",
+      "role": "L3",
+      "points": [
+        [
+          783,
+          609
+        ],
+        [
+          1011,
+          610
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-3-3",
+      "role": "L3",
+      "points": [
+        [
+          1021,
+          609
+        ],
+        [
+          1172,
+          610
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-4-1",
+      "role": "L3",
+      "points": [
+        [
+          717,
+          635
+        ],
+        [
+          776,
+          636
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-4-2",
+      "role": "L3",
+      "points": [
+        [
+          783,
+          635
+        ],
+        [
+          1011,
+          636
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-4-3",
+      "role": "L3",
+      "points": [
+        [
+          1021,
+          635
+        ],
+        [
+          1172,
+          636
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-5-1",
+      "role": "L3",
+      "points": [
+        [
+          717,
+          662
+        ],
+        [
+          776,
+          663
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-5-2",
+      "role": "L3",
+      "points": [
+        [
+          783,
+          662
+        ],
+        [
+          1011,
+          663
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-5-3",
+      "role": "L3",
+      "points": [
+        [
+          1021,
+          662
+        ],
+        [
+          1172,
+          663
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-6-1",
+      "role": "L3",
+      "points": [
+        [
+          717,
+          690
+        ],
+        [
+          776,
+          691
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-6-2",
+      "role": "L3",
+      "points": [
+        [
+          783,
+          690
+        ],
+        [
+          1011,
+          691
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-6-3",
+      "role": "L3",
+      "points": [
+        [
+          1021,
+          690
+        ],
+        [
+          1172,
+          691
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-7-1",
+      "role": "L3",
+      "points": [
+        [
+          717,
+          716
+        ],
+        [
+          776,
+          717
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-7-2",
+      "role": "L3",
+      "points": [
+        [
+          783,
+          716
+        ],
+        [
+          1011,
+          717
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    },
+    {
+      "id": "rear-bar-upper-7-3",
+      "role": "L3",
+      "points": [
+        [
+          1021,
+          716
+        ],
+        [
+          1172,
+          717
+        ]
+      ],
+      "decision": "keep",
+      "evidence": "Upper boundary of narrow guard bar, stopped at posts."
+    }
+  ],
+  "selected_proposals": [
+    {
+      "id": "upper-rail-001",
+      "role": "L3",
+      "decision": "keep",
+      "evidence": "Observed upper landing guard bar boundary; paired with adjacent true edge, no shadow/texture."
+    },
+    {
+      "id": "upper-rail-002",
+      "role": "L3",
+      "decision": "keep",
+      "evidence": "Observed upper landing guard bar boundary; paired with adjacent true edge, no shadow/texture."
+    },
+    {
+      "id": "upper-rail-003",
+      "role": "L3",
+      "decision": "keep",
+      "evidence": "Observed upper landing guard bar boundary; paired with adjacent true edge, no shadow/texture."
+    },
+    {
+      "id": "upper-rail-004",
+      "role": "L3",
+      "decision": "keep",
+      "evidence": "Observed upper landing guard bar boundary; paired with adjacent true edge, no shadow/texture."
+    },
+    {
+      "id": "upper-rail-005",
+      "role": "L3",
+      "decision": "keep",
+      "evidence": "Observed upper landing guard bar boundary; paired with adjacent true edge, no shadow/texture."
+    },
+    {
+      "id": "upper-rail-006",
+      "role": "L3",
+      "decision": "keep",
+      "evidence": "Observed upper landing guard bar boundary; paired with adjacent true edge, no shadow/texture."
+    },
+    {
+      "id": "upper-rail-007",
+      "role": "L3",
+      "decision": "keep",
+      "evidence": "Observed upper landing guard bar boundary; paired with adjacent true edge, no shadow/texture."
+    },
+    {
+      "id": "upper-rail-008",
+      "role": "L3",
+      "decision": "keep",
+      "evidence": "Observed upper landing guard bar boundary; paired with adjacent true edge, no shadow/texture."
+    },
+    {
+      "id": "upper-rail-009",
+      "role": "L3",
+      "decision": "keep",
+      "evidence": "Observed upper landing guard bar boundary; paired with adjacent true edge, no shadow/texture."
+    },
+    {
+      "id": "upper-rail-010",
+      "role": "L3",
+      "decision": "keep",
+      "evidence": "Observed upper landing guard bar boundary; paired with adjacent true edge, no shadow/texture."
+    },
+    {
+      "id": "upper-rail-011",
+      "role": "L3",
+      "decision": "keep",
+      "evidence": "Observed upper landing guard bar boundary; paired with adjacent true edge, no shadow/texture."
+    },
+    {
+      "id": "upper-rail-012",
+      "role": "L3",
+      "decision": "keep",
+      "evidence": "Observed upper landing guard bar boundary; paired with adjacent true edge, no shadow/texture."
+    }
+  ],
+  "proposal_review_note": "Only 12 upper landing rail edges are accepted. Remaining suggestions are redundant, incomplete or ambiguous; never union raw edge maps."
+}

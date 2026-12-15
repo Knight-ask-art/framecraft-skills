@@ -1,0 +1,22 @@
+{
+  "proposal_sha256": "22c621a57590e1e10a30ef505cbf9b7acd86296f7c0ad3e29c86c052db858405",
+  "approved_ids": [
+    "kb-025a55b68547320709b165774202",
+    "kb-0296943ad1031da372ff500c9f0f",
+    "kb-0d897a4c0e1989ad25154d6b15cf",
+    "kb-0dfe4f737f3b7a9ed1cbeaa74fa3",
+    "kb-40f64288b42c828edf4c178f6bdd",
+    "kb-43638a4a56ad566e67b3bd5a0265",
+    "kb-53c134014a76b11c2153bbd8694a",
+    "kb-5524b7328daceda945983c5f1011",
+    "kb-5dbd3d24b2a4dbf2808496acc648",
+    "kb-65d6b8d3d0ce6893e45cadffa918",
+    "kb-828b899cbaa06de3bfbece5c5ca7",
+    "kb-83e43f47d1a389bf65489cdc1149",
+    "kb-b22eb71fb4e4bf219aaf5a96ed31",
+    "kb-c87a9bf498a532093f2c22bfaa95",
+    "kb-e03eba2ea5c4c5089dff949e74ec",
+    "kb-edbf6491194153d2ad1037408d3c"
+  ],
+  "semantic_review": "reviewed_against_current_user_host_and_graph"
+}

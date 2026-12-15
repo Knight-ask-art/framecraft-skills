@@ -1,0 +1,144 @@
+{
+  "archive_sha256": "2285bf56a0caf868e57d1e0a439a3f73e30274546d74fae4528dffbf6f3392ab",
+  "protected_files": [
+    {
+      "path": "scripts/test_v02.py",
+      "sha256": "b7211d975713ae12a12bed5c72a8d200c19c13492c4fbb56c20b4fe97aa9ebaf"
+    },
+    {
+      "path": "scripts/test_check_record.py",
+      "sha256": "739ab83bdf96925b13d3c36c9f0920c03e77db3574a7c9ff21eaf3b361fe91e8"
+    },
+    {
+      "path": "scripts/route_risks.py",
+      "sha256": "7b189dde3dfbdc0db011cf28bb2ac3c951bc056f9ebc131fbfa216ad000cb494"
+    },
+    {
+      "path": "scripts/check_lab.py",
+      "sha256": "adb39f761c20b3ba5b9ca9fbe502791fec6c40cb95d60b0bb806696e6ba12ca4"
+    },
+    {
+      "path": "scripts/check_record.py",
+      "sha256": "9a8fa80432681db9f93e0ddc74f94163212b19a4427428d5c25cc9b3392a21db"
+    },
+    {
+      "path": "scripts/check_trial.py",
+      "sha256": "a22746fee95a4a08fd319587f668b93f2293c3c0dc19df589185fbbee6bc622b"
+    },
+    {
+      "path": "references/spatial-and-physical.md",
+      "sha256": "ebf940683bf5249c8e63fa3201b34982d57e49bee09ddf6f3a86b856b28c1c40"
+    },
+    {
+      "path": "references/lab-plan.json",
+      "sha256": "298c0f7adc2fa63bf4da2a92db3faf1732afec9dd5baf63c3d164a141861901f"
+    },
+    {
+      "path": "references/evidence-registry.json",
+      "sha256": "28bcd5685f6955ea8c656fe306e88d3f8bf7452a30f9785e5750c61eef9fb106"
+    },
+    {
+      "path": "references/study-format.md",
+      "sha256": "b18b607022a2cb3ce77528fdc61023b3d48c18a4bcc009108f5b94504e5492cf"
+    },
+    {
+      "path": "references/failure-taxonomy.json",
+      "sha256": "4b79ce951417be3c01e31c5afc839b7c9f1a9e3f6a6a1cb771b8f2004bf30b90"
+    },
+    {
+      "path": "references/v02-pilot-records.json",
+      "sha256": "f6678ac8ae0db50188f9a88bcad19ff870e59ac954bd0401c55c1a835758317a"
+    },
+    {
+      "path": "references/pilot-records.json",
+      "sha256": "f1d22fd77950596129793b7ec4f6388f0529f8cb57f79dde5ee67ab31e50004b"
+    },
+    {
+      "path": "references/v02-research-report.md",
+      "sha256": "0ac4d16f6aa1b48be1659e3dbcd357dd8b987348a5a6d6f9978d89ccf03fe897"
+    },
+    {
+      "path": "references/anatomy-and-interaction.md",
+      "sha256": "417474348d47a3a0145bdf13e0840560a6eecd5aefd6feaf25bcb19833d43816"
+    },
+    {
+      "path": "references/benchmarks.json",
+      "sha256": "d371e1f743eae04bef4d624c53fbba976eb42756c39fdc452ef6d030c60a99e3"
+    },
+    {
+      "path": "references/reference-fidelity.md",
+      "sha256": "57aa97f58d50ba707851e70e857131f0641309cfeabcacf597182ccf6d6b4822"
+    },
+    {
+      "path": "references/evidence-registry-v01.json",
+      "sha256": "730df5022dbbf5bd532aa99d5b229204fdafc3183f048b090f626ba8cf50f556"
+    },
+    {
+      "path": "references/sources.json",
+      "sha256": "8b187e99fa77cf1e80f4d6a9400434539488bd75d89a583c932007a675c3f396"
+    },
+    {
+      "path": "references/editing-and-recovery.md",
+      "sha256": "89c6cb8434b88efe2dc14f36dc0e44953502f4f9e2b73ae9908d77d9612fbe5f"
+    },
+    {
+      "path": "references/record-format.md",
+      "sha256": "8bfbf40efb5097bd37ca2c7d0ab91bab00996bd36a9ebba548e97408a80865f9"
+    },
+    {
+      "path": "references/pilot-report.md",
+      "sha256": "a965c32a6097b8f321f86e50f86c34bc238b8d207ebb911d7c83253d45daae3b"
+    },
+    {
+      "path": "references/visual-acceptance.md",
+      "sha256": "61a5065c24999575a4cab556b2afd2657038c0a5413ed8095b404399148864d7"
+    },
+    {
+      "path": "references/text-fidelity.md",
+      "sha256": "f9ce3abe057791b8091899d0ff75794c853947a2390a3998699bab5060d0190a"
+    },
+    {
+      "path": "assets/quarantine/T05-B-offtask-02.png",
+      "sha256": "65f55990df52d147e621cad18e3889696b905110c6ff9afea85f43388e9bbbc9"
+    },
+    {
+      "path": "assets/quarantine/T05-B-offtask-01.png",
+      "sha256": "8efe5877554b6779fd5b6b706341129121b91c7a57b9fe79de971d5fa5db1847"
+    },
+    {
+      "path": "assets/fixtures/T02-B.png",
+      "sha256": "5e5e354565c99215f29b6fe501dca0df8e6e99da4930a53db2e1a5e901c56835"
+    },
+    {
+      "path": "assets/fixtures/T04-C.png",
+      "sha256": "2df46ec8d600967d48761a6c5b2828a1c85a0727592f6bd2ba6e8f7c542b9192"
+    },
+    {
+      "path": "assets/fixtures/T05-A-01.png",
+      "sha256": "82b75544bd3e8310bcdc3d03dcd877e12f5fa07f7fb3a0548177bd3a9d7ea43a"
+    },
+    {
+      "path": "assets/fixtures/T01-A.png",
+      "sha256": "13a291f77e50619df709b00a14fd8652abbadc6b2cfab0e17f035c87d8346eb4"
+    },
+    {
+      "path": "assets/fixtures/T02-A.png",
+      "sha256": "1c8fde6632929eaebcc2cb906e24a65ecc69f048095e50c1811e4d091e43a9ac"
+    },
+    {
+      "path": "assets/fixtures/T01-B.png",
+      "sha256": "55a7c2475b6ed02942567d46bc68eb05c88b1210f5d434d705ba6b48166ff6dd"
+    }
+  ],
+  "mutable_docs": [
+    "SKILL.md",
+    "agents/openai.yaml",
+    "references/CHANGELOG.md",
+    "references/benchmark-protocol.md",
+    "references/execution-integrity.md",
+    "references/model-contract.md",
+    "references/prompt-compiler.md",
+    "references/risk-routing.md"
+  ],
+  "note": "Hash of prior archive plus exact retained file bytes. Manifest is not a signature."
+}

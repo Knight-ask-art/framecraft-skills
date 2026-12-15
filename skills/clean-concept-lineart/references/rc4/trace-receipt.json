@@ -1,0 +1,19 @@
+{
+  "source_sha256": "1ce9d3cc24f9064ca0aa280340f5e50db0a86bcc091bbb151de56d8fc47efdaa",
+  "spec_sha256": "fe5fb211a2801ba6b49275c86b9b77e8d4a199b45cbac5c234085937eea46964",
+  "output_sha256": "3eb10cfb586383db47753dbe2439f21c7a6dcac5be989e1656a6c54da5dbdb10",
+  "size": [
+    1536,
+    1024
+  ],
+  "strokes": 145,
+  "role_counts": {
+    "L1": 10,
+    "L2": 46,
+    "L3": 82,
+    "L4": 7
+  },
+  "selected_detector_segments": 12,
+  "route": "reviewed-source-registered-trace",
+  "note": "Source-registered control/layout candidate; not autonomous conversion, a production acceptance, or a relighting test."
+}

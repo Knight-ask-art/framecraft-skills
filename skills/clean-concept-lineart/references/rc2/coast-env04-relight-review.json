@@ -1,0 +1,39 @@
+{
+  "case": "coast-env04",
+  "mode": "relight",
+  "contract_sha256": "adcc471d26dfe190f67da22be0096af8f5c1c34016b5c32a363ab449ee95416c",
+  "output_sha256": "0494a5e2d56916e334218bcbb0fd08ce760b289ef8e333fd418f41c0753b0e44",
+  "source_sha256": "83b73ad4ddaaa446078df4f1bd13cd2fe42eb4994a368e26450404b343b8170b",
+  "reference_status": "unverified",
+  "reference_evidence": "Tool returned unrelated Chinese architecture infographic; no evidence of actual coastal conditioning.",
+  "gates": {
+    "deliverable": {
+      "status": "fail",
+      "evidence": "Wrong infographic deliverable; not a rendered coastal scene."
+    },
+    "scene": {
+      "status": "fail",
+      "evidence": "Wrong infographic deliverable; not a rendered coastal scene."
+    },
+    "occupancy": {
+      "status": "uncertain",
+      "evidence": "Wrong infographic deliverable; not a rendered coastal scene."
+    },
+    "composition": {
+      "status": "fail",
+      "evidence": "Wrong infographic deliverable; not a rendered coastal scene."
+    },
+    "geometry": {
+      "status": "fail",
+      "evidence": "Wrong infographic deliverable; not a rendered coastal scene."
+    },
+    "finish": {
+      "status": "fail",
+      "evidence": "Wrong infographic deliverable; not a rendered coastal scene."
+    },
+    "utility": {
+      "status": "fail",
+      "evidence": "Wrong infographic deliverable; not a rendered coastal scene."
+    }
+  }
+}

@@ -1,0 +1,625 @@
+{
+  "version": "0.6",
+  "state": {
+    "task_id": "vermilion-athlete",
+    "mode": "human",
+    "path": "transfer",
+    "medium": "photo",
+    "scene": "An adult athlete wearing a vermilion warm-up jacket stands under a modern stadium entrance awning with concrete walls, looking toward the field; candid waist-up view.",
+    "intent": "Recreate the reference light and color relationships on this independent scene, using its own geometry and material response.",
+    "focus": "Athlete, clothing and natural facial volume",
+    "style": "Naturalistic restrained image",
+    "protected": [
+      "geometry",
+      "intrinsic_color",
+      "material",
+      "identity",
+      "anatomy",
+      "expression"
+    ],
+    "changes": [],
+    "references": [
+      {
+        "id": "ref-light",
+        "role": "lighting",
+        "locator": "../reference-examples/vermilion-reference.jpg",
+        "use": "Reference light relationship only"
+      },
+      {
+        "id": "ref-tone",
+        "role": "tone",
+        "locator": "../reference-examples/vermilion-reference.jpg",
+        "use": "Reference color relationship only"
+      }
+    ],
+    "lights": [
+      {
+        "id": "key",
+        "kind": "direct",
+        "position": "low afternoon light entering from the open right side",
+        "quality": "directional warm light with relatively defined shadow edges",
+        "strength": "dominant on focal surfaces",
+        "color": "warm near-neutral",
+        "evidence": "designed"
+      },
+      {
+        "id": "fill",
+        "kind": "direct",
+        "position": "open side and room surfaces",
+        "quality": "broad soft ambient",
+        "strength": "subordinate, keeps shaded surfaces legible",
+        "color": "cool-neutral",
+        "evidence": "designed"
+      }
+    ],
+    "regions": [
+      {
+        "id": "red",
+        "spatial": "principal lit and shaded surfaces",
+        "semantic": "vermilion woven jacket",
+        "band": "all",
+        "sources": [
+          "key",
+          "fill"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "woven textile, modest soft highlights and folds",
+        "value": "selected bright accents, lower-value red sides",
+        "color": "vermilion material, warmer where lit",
+        "transition": "directional to shaded",
+        "anchor": "retain red material hue",
+        "evidence": "designed"
+      },
+      {
+        "id": "neutral",
+        "spatial": "surround and floor",
+        "semantic": "gray stadium concrete",
+        "band": "midtone",
+        "sources": [
+          "key",
+          "fill"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "rough diffuse plane, credible cast shadows",
+        "value": "subordinate but readable",
+        "color": "gray-neutral, cooler outside direct light",
+        "transition": "defined shadow direction with ambient softness",
+        "anchor": "retain neutral material",
+        "evidence": "designed"
+      },
+      {
+        "id": "accent",
+        "spatial": "small local detail",
+        "semantic": "small zipper hardware",
+        "band": "highlight",
+        "sources": [
+          "key",
+          "fill"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "small material-specific reflection",
+        "value": "limited bright accent",
+        "color": "warm reflection without global cast",
+        "transition": "controlled rolloff",
+        "anchor": "zipper material",
+        "evidence": "designed"
+      },
+      {
+        "id": "skin",
+        "spatial": "face and hands",
+        "semantic": "natural skin",
+        "band": "midtone",
+        "sources": [
+          "key",
+          "fill"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "skin-specific diffuse and restrained specular response",
+        "value": "readable subject volume",
+        "color": "natural pigmentation and localized source color",
+        "transition": "smooth natural form shadows",
+        "anchor": "identity and intrinsic skin tone",
+        "evidence": "designed"
+      }
+    ],
+    "appearance": {
+      "adaptation": "Designed relative color relationship; not measured original lighting",
+      "surround": "Target-relative viewing context",
+      "density": "Dense red and cooler gray are distinguishable across lit and shaded areas.",
+      "look": "No broad red wash; local warm light, neutral-cool fill and readable dark material."
+    },
+    "output": {
+      "input_space": "unknown",
+      "work_space": "unknown",
+      "target": "SDR display image",
+      "transform": "none"
+    },
+    "capabilities": {
+      "text": true,
+      "edit": false,
+      "reference": false,
+      "mask": false,
+      "grade": false,
+      "color_management": false,
+      "video": false,
+      "structure": false
+    }
+  },
+  "transfer": {
+    "signature": {
+      "version": "0.4",
+      "signature_id": "vermilion-relations",
+      "source_mode": "environment",
+      "source": {
+        "path": "../reference-examples/vermilion-reference.jpg",
+        "sha256": "f4e5f4db526fae2126e578c962490a9b0598e13711af490ccb68f0a73ff7d1e1"
+      },
+      "profile": "assumed_srgb",
+      "evidence": [
+        {
+          "id": "e1",
+          "region": "red vertical supports, paving",
+          "observation": "Bright narrow warm patches and slanting shadows, with dark covered recesses.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "id": "e2",
+          "region": "gray stone and roof",
+          "observation": "Open surfaces retain cool/neutral gray-blue away from warm direct illumination.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "id": "e3",
+          "region": "red paint and curtains",
+          "observation": "Red remains distinguishable from orange light and from near-black recesses.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "id": "e4",
+          "region": "metal fittings, stone, wood",
+          "observation": "Bronze has small glints; stone broad rough shading; painted wood has directionally varying highlights.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "id": "e5",
+          "region": "upper corridor",
+          "observation": "A few warm practical fixtures visible; surrounding ceiling remains dark.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "id": "e6",
+          "region": "whole image",
+          "observation": "Warm directional sunlight and cooler open-sky fill are a plausible explanation.",
+          "status": "inferred",
+          "confidence": "medium",
+          "alternative": "Color grade and material contrasts may also contribute; exact source geometry and color temperature are unknown."
+        },
+        {
+          "id": "e7",
+          "region": "depth",
+          "observation": "Farther covered space is darker than the near sunlit accent; the courtyard itself has readable detail.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "relations": [
+        {
+          "id": "r1",
+          "aspect": "light",
+          "relationship": "Directional warm patches oppose a broad, less intense cool-neutral ambient fill.",
+          "evidence_ids": [
+            "e1",
+            "e2",
+            "e6"
+          ],
+          "confidence": "medium",
+          "origin": "lighting",
+          "recompute": "Rebuild source direction, opening and occluders."
+        },
+        {
+          "id": "r2",
+          "aspect": "value",
+          "relationship": "Selective lit accents are brightest while sheltered areas are substantially darker but readable.",
+          "evidence_ids": [
+            "e1",
+            "e7"
+          ],
+          "confidence": "high",
+          "origin": "mixed",
+          "recompute": "Rebuild shadow shapes and the target focal hierarchy."
+        },
+        {
+          "id": "r3",
+          "aspect": "color",
+          "relationship": "Warm saturated red is a material accent; surrounding gray surfaces remain less chromatic and cooler outside the direct light.",
+          "evidence_ids": [
+            "e2",
+            "e3"
+          ],
+          "confidence": "high",
+          "origin": "mixed",
+          "recompute": "Choose authorized red material anchor; preserve target base colors."
+        },
+        {
+          "id": "r4",
+          "aspect": "material",
+          "relationship": "Rough diffuse surfaces, painted surfaces and reflective hardware respond differently.",
+          "evidence_ids": [
+            "e4"
+          ],
+          "confidence": "high",
+          "origin": "material",
+          "recompute": "Determine reflection shape from new materials and geometry."
+        },
+        {
+          "id": "r5",
+          "aspect": "transition",
+          "relationship": "Directional light makes distinct cast-shadow boundaries with local softer transition from diffuse fill.",
+          "evidence_ids": [
+            "e1"
+          ],
+          "confidence": "high",
+          "origin": "lighting",
+          "recompute": "Reconstruct projected shadows from new blockers."
+        },
+        {
+          "id": "r6",
+          "aspect": "perception",
+          "relationship": "Red remains visibly red in intermediate shadows; restrained contrast to near-neutral gray maintains density.",
+          "evidence_ids": [
+            "e2",
+            "e3"
+          ],
+          "confidence": "high",
+          "origin": "mixed",
+          "recompute": "Protect distinct material hues; set black level according to target."
+        },
+        {
+          "id": "r7",
+          "aspect": "output",
+          "relationship": "Localized highlights stay luminous without bathing every region in warm color.",
+          "evidence_ids": [
+            "e1",
+            "e2",
+            "e5"
+          ],
+          "confidence": "high",
+          "origin": "mixed",
+          "recompute": "Preserve highlight hue separation and believable rolloff."
+        }
+      ],
+      "uncertainties": [
+        "Image is generated, not a measured physical capture.",
+        "Actual lamp placement, exposure and output grade are not known.",
+        "JPEG derivative may change fine colors."
+      ],
+      "excluded_content": [
+        "戏台",
+        "红柱",
+        "灯笼",
+        "courtyard theatre",
+        "opera pavilion",
+        "red columns",
+        "ornate lanterns",
+        "lattice doors",
+        "tiled roof"
+      ]
+    },
+    "contract": {
+      "version": "0.4",
+      "signature_id": "vermilion-relations",
+      "reference_ids": [
+        "ref-light",
+        "ref-tone"
+      ],
+      "delivery": "signature_only",
+      "scope": "joint",
+      "mappings": [
+        {
+          "relation_id": "r1",
+          "action": "adapt",
+          "regions": [
+            "red",
+            "neutral"
+          ],
+          "lights": [
+            "key",
+            "fill"
+          ],
+          "dimensions": [
+            "light_field",
+            "shadow_geometry",
+            "value",
+            "color"
+          ],
+          "instruction": "Let low afternoon light entering from the open right side create directional warm accents; awning and body orientation governs the actual cast shadows. Broad cool-neutral fill supports unlit surfaces.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        },
+        {
+          "relation_id": "r2",
+          "action": "adapt",
+          "regions": [
+            "red",
+            "neutral"
+          ],
+          "lights": [],
+          "dimensions": [
+            "value"
+          ],
+          "instruction": "Reserve the highest broad values for selected lit surfaces; keep the sheltered region lower but distinguishable.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        },
+        {
+          "relation_id": "r3",
+          "action": "adapt",
+          "regions": [
+            "red",
+            "neutral",
+            "skin"
+          ],
+          "lights": [],
+          "dimensions": [
+            "color"
+          ],
+          "instruction": "Use vermilion woven jacket as the red color carrier. Preserve the cooler neutral materials and intrinsic skin pigmentation.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        },
+        {
+          "relation_id": "r4",
+          "action": "adapt",
+          "regions": [
+            "red",
+            "neutral",
+            "accent"
+          ],
+          "lights": [],
+          "dimensions": [
+            "value",
+            "color"
+          ],
+          "instruction": "Respect target material response: woven textile, modest soft highlights and folds; keep neutral rough surfaces and small zipper hardware optically distinct.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        },
+        {
+          "relation_id": "r5",
+          "action": "adapt",
+          "regions": [
+            "red",
+            "neutral"
+          ],
+          "lights": [
+            "key",
+            "fill"
+          ],
+          "dimensions": [
+            "light_field",
+            "shadow_geometry",
+            "value"
+          ],
+          "instruction": "Rebuild shadow boundaries for the new target and soften transitions only through plausible diffuse fill.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        },
+        {
+          "relation_id": "r6",
+          "action": "adapt",
+          "regions": [
+            "red",
+            "neutral"
+          ],
+          "lights": [],
+          "dimensions": [
+            "value",
+            "color"
+          ],
+          "instruction": "Keep red recognizable on shaded material; maintain neutral-gray contrast without blackening all surfaces.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        },
+        {
+          "relation_id": "r7",
+          "action": "adapt",
+          "regions": [
+            "accent",
+            "red"
+          ],
+          "lights": [],
+          "dimensions": [
+            "value",
+            "color"
+          ],
+          "instruction": "Restrict bright warm accents to real local reflections and lit areas, with smooth highlight transitions.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        }
+      ],
+      "allowed_source_content": [],
+      "reuse_reason": ""
+    },
+    "critical_relations": [
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r5",
+      "r6",
+      "r7"
+    ]
+  },
+  "relations": [
+    {
+      "id": "map_r1",
+      "axis": "light",
+      "scale": "meso",
+      "regions": [
+        "red",
+        "neutral",
+        "accent",
+        "skin"
+      ],
+      "sources": [
+        "key",
+        "fill"
+      ],
+      "reference_relations": [
+        "r1"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "light_field",
+        "shadow_geometry",
+        "value",
+        "color"
+      ],
+      "instruction": "Let low afternoon light entering from the open right side create directional warm accents; awning and body orientation governs the actual cast shadows. Broad cool-neutral fill supports unlit surfaces.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "map_r2",
+      "axis": "value",
+      "scale": "meso",
+      "regions": [
+        "red",
+        "neutral"
+      ],
+      "sources": [],
+      "reference_relations": [
+        "r2"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "value"
+      ],
+      "instruction": "Reserve the highest broad values for selected lit surfaces; keep the sheltered region lower but distinguishable.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "map_r3",
+      "axis": "color",
+      "scale": "meso",
+      "regions": [
+        "red",
+        "neutral",
+        "skin"
+      ],
+      "sources": [],
+      "reference_relations": [
+        "r3"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "color"
+      ],
+      "instruction": "Use vermilion woven jacket as the red color carrier. Preserve the cooler neutral materials and intrinsic skin pigmentation.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "map_r4",
+      "axis": "attention",
+      "scale": "meso",
+      "regions": [
+        "red",
+        "neutral",
+        "accent"
+      ],
+      "sources": [],
+      "reference_relations": [
+        "r4"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "instruction": "Respect target material response: woven textile, modest soft highlights and folds; keep neutral rough surfaces and small zipper hardware optically distinct.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "map_r5",
+      "axis": "light",
+      "scale": "meso",
+      "regions": [
+        "red",
+        "neutral"
+      ],
+      "sources": [
+        "key",
+        "fill"
+      ],
+      "reference_relations": [
+        "r5"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "light_field",
+        "shadow_geometry",
+        "value"
+      ],
+      "instruction": "Rebuild shadow boundaries for the new target and soften transitions only through plausible diffuse fill.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "map_r6",
+      "axis": "attention",
+      "scale": "meso",
+      "regions": [
+        "red",
+        "neutral"
+      ],
+      "sources": [],
+      "reference_relations": [
+        "r6"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "instruction": "Keep red recognizable on shaded material; maintain neutral-gray contrast without blackening all surfaces.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "map_r7",
+      "axis": "attention",
+      "scale": "meso",
+      "regions": [
+        "accent",
+        "red"
+      ],
+      "sources": [],
+      "reference_relations": [
+        "r7"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "instruction": "Restrict bright warm accents to real local reflections and lit areas, with smooth highlight transitions.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    }
+  ],
+  "anchors": [],
+  "guide": null
+}

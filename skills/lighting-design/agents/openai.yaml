@@ -1,0 +1,4 @@
+interface:
+  display_name: 光影与色调 v0.8.7
+  short_description: 七域专业因果光色引擎，光场、色调、材质、滤镜、介质、感知与参考迁移；开放协作和 Handoff 2.0
+  default_prompt: $lighting-design 按当前任务、媒介和权限检索并组合光色知识，保护主体和结构，交接一次完整视觉方案。

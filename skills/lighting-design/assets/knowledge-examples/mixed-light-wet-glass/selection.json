@@ -1,0 +1,183 @@
+{
+  "version": "0.8.7",
+  "task_id": "mixed-light-wet-glass-v086",
+  "color_policy": "authorized_color",
+  "bindings": [
+    {
+      "entry": "light.relation.mixed-source-separation",
+      "regions": [
+        "glass",
+        "steel",
+        "road"
+      ],
+      "sources": [
+        "sky",
+        "lamp"
+      ],
+      "dimensions": [
+        "light_field"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "required",
+      "reason": "Explicit current target and reviewed conditions."
+    },
+    {
+      "entry": "material.variant.clear-glass",
+      "regions": [
+        "glass"
+      ],
+      "sources": [
+        "sky",
+        "lamp"
+      ],
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "preferred",
+      "reason": "Explicit current target and reviewed conditions."
+    },
+    {
+      "entry": "material.variant.brushed-steel",
+      "regions": [
+        "steel"
+      ],
+      "sources": [
+        "sky",
+        "lamp"
+      ],
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "preferred",
+      "reason": "Explicit current target and reviewed conditions."
+    },
+    {
+      "entry": "material.identity.asphalt",
+      "regions": [
+        "road"
+      ],
+      "sources": [
+        "sky",
+        "lamp"
+      ],
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "preferred",
+      "reason": "Explicit current target and reviewed conditions."
+    },
+    {
+      "entry": "material.state.wet",
+      "regions": [
+        "road"
+      ],
+      "sources": [
+        "sky",
+        "lamp"
+      ],
+      "dimensions": [
+        "value"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "preferred",
+      "reason": "Explicit current target and reviewed conditions."
+    },
+    {
+      "entry": "appearance.relation.mixed-source-color",
+      "regions": [
+        "glass",
+        "steel",
+        "road"
+      ],
+      "sources": [],
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "preferred",
+      "reason": "Explicit current target and reviewed conditions."
+    }
+  ],
+  "facts": [
+    {
+      "entries": [
+        "light.relation.mixed-source-separation"
+      ],
+      "predicate": "source-coverage",
+      "regions": [
+        "glass",
+        "steel",
+        "road"
+      ],
+      "sources": [
+        "sky",
+        "lamp"
+      ],
+      "evidence": "designed",
+      "note": "Designed cold ambient field with warm overhead pool; visible assigned contributions only.",
+      "contributions": [
+        {
+          "region": "glass",
+          "source": "sky",
+          "role": "dominant"
+        },
+        {
+          "region": "glass",
+          "source": "lamp",
+          "role": "secondary"
+        },
+        {
+          "region": "steel",
+          "source": "sky",
+          "role": "secondary"
+        },
+        {
+          "region": "steel",
+          "source": "lamp",
+          "role": "dominant"
+        },
+        {
+          "region": "road",
+          "source": "sky",
+          "role": "secondary"
+        },
+        {
+          "region": "road",
+          "source": "lamp",
+          "role": "dominant"
+        }
+      ]
+    },
+    {
+      "entries": [
+        "material.state.wet"
+      ],
+      "predicate": "state-coverage",
+      "regions": [
+        "road"
+      ],
+      "sources": [
+        "sky",
+        "lamp"
+      ],
+      "evidence": "designed",
+      "note": "Existing rain-wet road; connected local water film, not mirror across all surfaces.",
+      "distribution": "partial"
+    }
+  ],
+  "reference_evidence": [],
+  "effect_authorizations": []
+}

@@ -1,0 +1,16 @@
+interface:
+  display_name: Clean Concept Lineart V2.6 Compact Layout & Pose Engine
+  short_description: Environment concept linework, character pose and scene blocking
+    with compact knowledge and separate visual gates
+  default_prompt: Use $clean-concept-lineart to choose Environment, Character or Scene
+    mode, lock camera, layout and pose/placement, generate the finished line drawing
+    with an image model, and review the actual result without regression.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

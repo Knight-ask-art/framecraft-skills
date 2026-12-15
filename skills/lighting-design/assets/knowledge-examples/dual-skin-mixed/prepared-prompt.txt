@@ -1,0 +1,24 @@
+Two adult musicians, a dark-skinned Black woman on the left playing violin and a light-skinned East Asian man on the right playing cello. No stage fog.
+Separate cool left and warm right illumination while preserving individual pigmentation and natural local values.
+photo; Natural stage photograph, no global two-color wash. Focus: Separate cool left and warm right illumination while preserving individual pigmentation and natural local values.
+Preserve: scene geometry and objects, identity/subject design, material and surface state, intrinsic material colors and pigmentation, medium and drawing style
+Light blue: stage left; broad directional; dominant on left performer; cool blue; reaches left performer facial skin, right performer facial skin
+Light amber: stage right; broad directional; dominant on right performer; warm amber; reaches left performer facial skin, right performer facial skin
+left performer facial skin (left; receiving blue, amber): individual deep skin with selective glints; preserve existing geometric boundaries; retain dark skin depth and midtone detail; individual intrinsic pigmentation. Keep unchanged: left performer facial skin.
+right performer facial skin (right; receiving blue, amber): individual lighter skin with restrained glints; preserve existing geometric boundaries; retain existing light skin hierarchy; individual intrinsic pigmentation. Keep unchanged: right performer facial skin.
+Maintain two local receiving fields and their crossover; preserve the performers, instruments, pose and intrinsic pigmentation.
+For left performer facial skin only from amber, blue: Use broad form shading with restrained local surface glints and softer shallow scattering at appropriate thin edges.
+For left performer facial skin, right performer facial skin only: Preserve each selected source color in its coverage and mixed transition; preserve intended saturated emission.
+For left performer facial skin only: Preserve the individual intrinsic pigmentation; visible surface reflection can take on the actual incident color.
+For left performer facial skin, right performer facial skin only from amber, blue: Keep each source's dominant receiving areas, overlaps, occlusions and unaffected regions distinct; transitions follow actual reach. On left performer facial skin, amber secondary, blue dominant. On right performer facial skin, amber dominant, blue secondary.
+For right performer facial skin only: Preserve the individual intrinsic pigmentation; visible surface reflection can take on the actual incident color.
+For left performer facial skin, right performer facial skin only: Preserve the existing boundaries of receiving light pools and the local value hierarchy; do not redesign shadows.
+For right performer facial skin only from amber, blue: Use broad form shading with restrained local surface glints and softer shallow scattering at appropriate thin edges.
+On left performer facial skin, express the assigned color relationship through its existing body values and actual surface reflection; preserve neighboring material distinctions.
+On right performer facial skin, express the assigned color relationship through its existing body values and actual surface reflection; preserve neighboring material distinctions.
+On left performer facial skin, express the assigned value relationship through its existing body values and actual surface reflection; preserve neighboring material distinctions.
+On right performer facial skin, express the assigned value relationship through its existing body values and actual surface reflection; preserve neighboring material distinctions.
+Color appearance context: as designed for this synthetic scene
+Viewing surround: actual specified background
+preserve local value and color separation
+Natural stage photograph, no global two-color wash

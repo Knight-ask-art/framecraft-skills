@@ -1,0 +1,60 @@
+{
+  "version": "0.8.7",
+  "task_id": "thick-glass-path-v086",
+  "color_policy": "authorized_color",
+  "bindings": [
+    {
+      "entry": "material.variant.thick-glass",
+      "regions": [
+        "glass"
+      ],
+      "sources": [
+        "spot"
+      ],
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "preferred",
+      "reason": "Explicit current target and reviewed conditions."
+    },
+    {
+      "entry": "light.relation.caustic-pattern",
+      "regions": [
+        "receiver"
+      ],
+      "sources": [
+        "spot"
+      ],
+      "dimensions": [
+        "light_field"
+      ],
+      "evidence": "designed",
+      "use": "design",
+      "priority": "required",
+      "reason": "Explicit current target and reviewed conditions."
+    }
+  ],
+  "facts": [
+    {
+      "entries": [
+        "light.relation.caustic-pattern"
+      ],
+      "predicate": "optical-convergence-path",
+      "regions": [
+        "receiver"
+      ],
+      "sources": [
+        "spot"
+      ],
+      "evidence": "designed",
+      "note": "The designed curved transparent carrier and directed source converge locally on the matte plane. No claim of calculated shape.",
+      "carrier_region": "glass",
+      "path_kind": "refractive"
+    }
+  ],
+  "reference_evidence": [],
+  "effect_authorizations": []
+}

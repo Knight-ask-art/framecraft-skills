@@ -1,0 +1,399 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "version",
+    "task_id",
+    "color_policy",
+    "bindings",
+    "facts",
+    "reference_evidence",
+    "effect_authorizations"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "enum": [
+        "0.8.7"
+      ]
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "color_policy": {
+      "type": "string",
+      "enum": [
+        "authorized_color",
+        "achromatic",
+        "inherit"
+      ]
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entry",
+          "regions",
+          "sources",
+          "evidence",
+          "use",
+          "priority",
+          "reason",
+          "dimensions"
+        ],
+        "properties": {
+          "entry": {
+            "type": "string",
+            "minLength": 1
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "designed",
+              "inferred",
+              "unknown"
+            ]
+          },
+          "use": {
+            "type": "string",
+            "enum": [
+              "design",
+              "review",
+              "simulation"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "required",
+              "preferred"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "light_field",
+                "shadow_geometry",
+                "value",
+                "color",
+                "output"
+              ]
+            },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "predicate": {
+            "type": "string",
+            "enum": [
+              "apparent-source-extent",
+              "appearance-zones",
+              "bright-feature",
+              "depth-order",
+              "finish-direction",
+              "image-space-boundary",
+              "medium-extent",
+              "neutral-anchor",
+              "occlusion-boundary",
+              "optical-convergence-path",
+              "polarized-interface",
+              "projection-path",
+              "receiver-relief",
+              "scattering-path",
+              "source-coverage",
+              "state-coverage",
+              "temporal-events",
+              "transmission-path"
+            ]
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "designed",
+              "inferred",
+              "unknown"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "carrier_region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path_kind": {
+            "type": "string",
+            "enum": [
+              "reflective",
+              "refractive",
+              "transmissive"
+            ]
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "extent": {
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          },
+          "view_relation": {
+            "enum": [
+              "supportive",
+              "unsupported",
+              "unknown"
+            ]
+          },
+          "distribution": {
+            "enum": [
+              "localized",
+              "layered",
+              "continuous",
+              "sparse",
+              "partial"
+            ]
+          },
+          "contributions": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "required": [
+                "region",
+                "source",
+                "role"
+              ],
+              "properties": {
+                "region": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "role": {
+                  "enum": [
+                    "dominant",
+                    "co-dominant",
+                    "secondary",
+                    "trace"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "predicate",
+          "regions",
+          "sources",
+          "evidence",
+          "note",
+          "entries"
+        ],
+        "additionalProperties": false
+      },
+      "uniqueItems": true
+    },
+    "reference_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reference_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region_description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hypotheses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "explanation": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence_for": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uncertainty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "explanation",
+                "evidence_for",
+                "uncertainty"
+              ],
+              "additionalProperties": false
+            },
+            "uniqueItems": true
+          },
+          "unknowns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "authorized_attributes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "light_field",
+                "value",
+                "color",
+                "material_response",
+                "medium_structure",
+                "imaging_effect"
+              ]
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "reference_id",
+          "region_description",
+          "observation",
+          "hypotheses",
+          "unknowns",
+          "authorized_attributes"
+        ],
+        "additionalProperties": false
+      },
+      "uniqueItems": true
+    },
+    "effect_authorizations": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 96,
+      "items": {
+        "type": "object",
+        "required": [
+          "entry",
+          "regions",
+          "dimensions",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "type": "string",
+            "pattern": "^filter\\.[a-z0-9-]+\\.[a-z0-9-]+$"
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "light_field",
+                "shadow_geometry",
+                "value",
+                "color",
+                "output"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

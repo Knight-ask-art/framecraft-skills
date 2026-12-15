@@ -1,0 +1,121 @@
+{
+  "version": "0.6",
+  "state": {
+    "path": "generate",
+    "medium": "illustration",
+    "protected": [
+      "geometry",
+      "identity",
+      "medium",
+      "color",
+      "material"
+    ],
+    "changes": [],
+    "references": [],
+    "output": {
+      "input_space": "unknown",
+      "work_space": "unknown",
+      "target": "SDR display image",
+      "transform": "none"
+    },
+    "capabilities": {
+      "text": true,
+      "edit": false,
+      "reference": false,
+      "mask": false,
+      "grade": false,
+      "color_management": false,
+      "video": false,
+      "structure": false
+    },
+    "task_id": "cel-value-character-v086",
+    "mode": "human",
+    "scene": "One adult stylized animated character in a navy coat on a simple pale background. Keep the character design and linework unchanged.",
+    "intent": "Clear discrete lit/shadow value planes; keep the established coat palette.",
+    "focus": "Clear discrete lit/shadow value planes; keep the established coat palette.",
+    "style": "Two-dimensional cel illustration, flat fills and authored contours",
+    "lights": [
+      {
+        "id": "key",
+        "kind": "direct",
+        "position": "upper left",
+        "quality": "directional stylized",
+        "strength": "dominant",
+        "color": "neutral",
+        "evidence": "designed"
+      }
+    ],
+    "regions": [
+      {
+        "id": "face",
+        "semantic": "character face planes",
+        "spatial": "upper center",
+        "band": "all",
+        "sources": [
+          "key"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "flat authored shapes",
+        "value": "discrete lit and shadow values",
+        "color": "approved skin palette",
+        "transition": "preserve existing geometric boundaries",
+        "anchor": "character face planes",
+        "evidence": "designed",
+        "material_id": "material.identity.skin"
+      },
+      {
+        "id": "coat",
+        "semantic": "navy coat planes",
+        "spatial": "lower center",
+        "band": "all",
+        "sources": [
+          "key"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "flat authored folds",
+        "value": "ordered cel values",
+        "color": "navy palette",
+        "transition": "preserve existing geometric boundaries",
+        "anchor": "navy coat planes",
+        "evidence": "designed"
+      }
+    ],
+    "appearance": {
+      "adaptation": "as designed for this synthetic scene",
+      "surround": "actual specified background",
+      "density": "preserve local value and color separation",
+      "look": "Two-dimensional cel illustration, flat fills and authored contours"
+    }
+  },
+  "transfer": null,
+  "relations": [
+    {
+      "id": "base_field",
+      "axis": "light",
+      "scale": "meso",
+      "regions": [
+        "face",
+        "coat"
+      ],
+      "sources": [
+        "key"
+      ],
+      "reference_relations": [],
+      "intent": "design",
+      "dimensions": [
+        "light_field"
+      ],
+      "instruction": "Use the existing illustrated lit and shadow planes from upper left, not photographic diffusion.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    }
+  ],
+  "anchors": [],
+  "guide": null
+}

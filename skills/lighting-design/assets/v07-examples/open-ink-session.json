@@ -1,0 +1,63 @@
+{
+  "version": "0.7",
+  "task_id": "open-ink-v07",
+  "primary": "custom-ink-craft",
+  "deliverable": "prompt",
+  "participants": [
+    "lighting-design",
+    "user",
+    "custom-ink-craft"
+  ],
+  "field_owners": {
+    "brushwork": {
+      "owner": "custom-ink-craft",
+      "channel": "prompt"
+    },
+    "paper": {
+      "owner": "custom-ink-craft",
+      "channel": "prompt"
+    }
+  },
+  "claims": [
+    {
+      "field": "brushwork",
+      "contributor": "custom-ink-craft",
+      "value": {
+        "medium": "ink",
+        "marks": "dry brush and diluted wash"
+      },
+      "clause": "Use expressive dry-brush contours and diluted monochrome wash, not camera effects."
+    },
+    {
+      "field": "paper",
+      "contributor": "custom-ink-craft",
+      "value": "warm off-white paper",
+      "clause": "Retain large areas of the original off-white paper."
+    }
+  ],
+  "assertions": {
+    "medium": "illustration",
+    "mode": "environment",
+    "light_ledger": [
+      {
+        "id": "sky",
+        "kind": "direct",
+        "position": "open pale sky above valley",
+        "quality": "diffuse visual sky light",
+        "strength": "soft broad",
+        "color": "neutral",
+        "evidence": "designed"
+      }
+    ]
+  },
+  "locked_fields": {
+    "medium": "illustration",
+    "scene": "A distant fishing village in a narrow valley; a pale stream runs between mountains, bamboo and a small unoccupied hut. No people."
+  },
+  "required_fields": [
+    "medium",
+    "light_ledger",
+    "brushwork",
+    "paper"
+  ]
+}

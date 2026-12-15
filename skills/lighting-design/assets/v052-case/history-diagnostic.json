@@ -1,0 +1,44 @@
+{
+  "status": "diagnostic_only",
+  "checks": [
+    {
+      "id": "sleeve_coverage",
+      "baseline_distance": 0.04597537245363337,
+      "candidate_distance": 0.18639542124367026,
+      "distance_increase": 0.1404200487900369,
+      "allowed_drift": 0.0,
+      "status": "regression"
+    },
+    {
+      "id": "face_coverage",
+      "baseline_distance": 0.22240719035561732,
+      "candidate_distance": 0.3320281323111051,
+      "distance_increase": 0.1096209419554878,
+      "allowed_drift": 0.0,
+      "status": "regression"
+    },
+    {
+      "id": "focal_peak",
+      "baseline_distance": 0.3336373544514273,
+      "candidate_distance": 0.3586074429028523,
+      "distance_increase": 0.02497008845142501,
+      "allowed_drift": 0.0,
+      "status": "regression"
+    },
+    {
+      "id": "shadow_density",
+      "baseline_distance": 0.013583388773758587,
+      "candidate_distance": 0.013852598290979672,
+      "distance_increase": 0.0002692095172210848,
+      "allowed_drift": 0.0,
+      "status": "regression"
+    }
+  ],
+  "alerts": [
+    "sleeve_coverage",
+    "face_coverage",
+    "focal_peak",
+    "shadow_density"
+  ],
+  "note": "Numerical role evidence only; inspect actual protected content and overall reference fidelity before promotion."
+}

@@ -1,0 +1,13 @@
+interface:
+  display_name: 人物真人化 v3.0
+  short_description: 保留角色身份与原有画风，让肤质、受光及动作在不同场景中成立
+  default_prompt: $realistic-human-skin 请保留当前人物身份与媒介，按原方法处理结构、肤质、受光及表演，使用当前任务需要的内容。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

@@ -1,0 +1,165 @@
+{
+  "version": "0.4",
+  "signature_id": "navy-relations",
+  "source_mode": "human",
+  "source": {
+    "path": "navy-reference.jpg",
+    "sha256": "6b7d514ec797e52a139c1598b2175d31566017400cbe1bd26220f9c278b7bf1d"
+  },
+  "profile": "assumed_srgb",
+  "evidence": [
+    {
+      "id": "e1",
+      "region": "face and right window",
+      "observation": "Face side toward the visible window is brighter; far cheek and hair recede; directional soft transitions.",
+      "status": "observed",
+      "confidence": "high"
+    },
+    {
+      "id": "e2",
+      "region": "background and clothing",
+      "observation": "Large low-value blue-black regions retain distinct fabric/seat shapes in some areas.",
+      "status": "observed",
+      "confidence": "high"
+    },
+    {
+      "id": "e3",
+      "region": "face and hand",
+      "observation": "Face and hand are warmer and less blue than surrounding blue materials, with visible shape.",
+      "status": "observed",
+      "confidence": "high"
+    },
+    {
+      "id": "e4",
+      "region": "rear background",
+      "observation": "Small warm luminous rectangles punctuate the mostly cool-dark space.",
+      "status": "observed",
+      "confidence": "high"
+    },
+    {
+      "id": "e5",
+      "region": "face, hair, wool",
+      "observation": "Skin soft diffuse transitions, hair and coat highlights have different widths and texture.",
+      "status": "observed",
+      "confidence": "high"
+    },
+    {
+      "id": "e6",
+      "region": "source and fill",
+      "observation": "A window-side light with weak fill and distant warm practicals is plausible.",
+      "status": "inferred",
+      "confidence": "medium",
+      "alternative": "A look or local grade could also influence the cold surround and skin warmth; exact illumination is unknown."
+    },
+    {
+      "id": "e7",
+      "region": "whole image",
+      "observation": "Important mid-high subject values remain localized; deep blues are close to black in places, so avoid making the dark separation worse.",
+      "status": "observed",
+      "confidence": "high"
+    }
+  ],
+  "relations": [
+    {
+      "id": "r1",
+      "aspect": "light",
+      "relationship": "A broad directional side light makes the focal subject side brighter; subdued fill leaves opposite sides darker.",
+      "evidence_ids": [
+        "e1",
+        "e6"
+      ],
+      "confidence": "medium",
+      "origin": "lighting",
+      "recompute": "Choose target side source, orientation, shadow shapes; do not copy pose."
+    },
+    {
+      "id": "r2",
+      "aspect": "value",
+      "relationship": "Large low-value background surrounds a small readable focal midtone/highlight region.",
+      "evidence_ids": [
+        "e2",
+        "e7"
+      ],
+      "confidence": "high",
+      "origin": "mixed",
+      "recompute": "Reallocate relative values by new subject, keep intended dark texture."
+    },
+    {
+      "id": "r3",
+      "aspect": "color",
+      "relationship": "Dark navy dominates selected surfaces, with a localized warmer less-blue focal anchor and small warm background accents.",
+      "evidence_ids": [
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "confidence": "high",
+      "origin": "mixed",
+      "recompute": "Choose target color carriers; preserve intrinsic skin/material."
+    },
+    {
+      "id": "r4",
+      "aspect": "material",
+      "relationship": "Diffuse, rough and reflective surfaces have different highlight responses.",
+      "evidence_ids": [
+        "e5"
+      ],
+      "confidence": "high",
+      "origin": "material",
+      "recompute": "Use the target material and surface orientation, not copied texture."
+    },
+    {
+      "id": "r5",
+      "aspect": "transition",
+      "relationship": "Broad directional transitions, with narrow bright practical accents separated in depth.",
+      "evidence_ids": [
+        "e1",
+        "e4"
+      ],
+      "confidence": "high",
+      "origin": "mixed",
+      "recompute": "Adapt light softness and practical scale to target geometry."
+    },
+    {
+      "id": "r6",
+      "aspect": "perception",
+      "relationship": "Deep blue retains its hue identity against localized neutral/warm areas; avoid loss into undifferentiated black.",
+      "evidence_ids": [
+        "e2",
+        "e3",
+        "e7"
+      ],
+      "confidence": "high",
+      "origin": "mixed",
+      "recompute": "Re-evaluate adjacent color contrast and dark region legibility."
+    },
+    {
+      "id": "r7",
+      "aspect": "output",
+      "relationship": "Restrained highlights and controlled local warm accents without global blue cast.",
+      "evidence_ids": [
+        "e3",
+        "e4",
+        "e7"
+      ],
+      "confidence": "high",
+      "origin": "mixed",
+      "recompute": "Set target highlight response without pretending to know original output transform."
+    }
+  ],
+  "uncertainties": [
+    "AI output with no known scene-linear data; no verified Kelvin, exposure, or LUT.",
+    "Reference blacks are dense and should not be copied if the target loses material separation.",
+    "JPEG derivative may change fine colors."
+  ],
+  "excluded_content": [
+    "train carriage",
+    "railway carriage",
+    "train seat",
+    "train window",
+    "female passenger",
+    "列车",
+    "车厢",
+    "列车座椅"
+  ]
+}

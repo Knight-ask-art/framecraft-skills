@@ -1,0 +1,592 @@
+{
+  "version": "0.6",
+  "state": {
+    "task_id": "navy-exhibit",
+    "mode": "environment",
+    "path": "transfer",
+    "medium": "photo",
+    "scene": "Empty museum display: matte navy alcove and a cream ceramic sculpture on a dark blue pedestal, small warm wall lamp in rear, fixed low-angle view.",
+    "intent": "Recreate the reference light and color relationships on this independent scene, using its own geometry and material response.",
+    "focus": "Sculpture volume and display layers",
+    "style": "Restrained naturalistic photography",
+    "protected": [
+      "geometry",
+      "intrinsic_color",
+      "material"
+    ],
+    "changes": [],
+    "references": [
+      {
+        "id": "ref-light",
+        "role": "lighting",
+        "locator": "../reference-examples/navy-reference.jpg",
+        "use": "Reference light relationship only"
+      },
+      {
+        "id": "ref-tone",
+        "role": "tone",
+        "locator": "../reference-examples/navy-reference.jpg",
+        "use": "Reference color relationship only"
+      }
+    ],
+    "lights": [
+      {
+        "id": "key",
+        "kind": "direct",
+        "position": "broad soft opening from the upper right",
+        "quality": "broad directional soft light",
+        "strength": "main focal illumination",
+        "color": "neutral with slight cool tendency",
+        "evidence": "designed"
+      },
+      {
+        "id": "local",
+        "kind": "direct",
+        "position": "small background fixture",
+        "quality": "small localized practical",
+        "strength": "low relative contribution at subject",
+        "color": "warm amber",
+        "evidence": "designed"
+      }
+    ],
+    "regions": [
+      {
+        "id": "blue",
+        "spatial": "lower-value surrounding surfaces",
+        "semantic": "navy alcove and pedestal",
+        "band": "shadow",
+        "sources": [
+          "key"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "material-appropriate muted response",
+        "value": "deep but separated dark values",
+        "color": "navy in the actual material",
+        "transition": "soft form transition",
+        "anchor": "retain distinct blue material",
+        "evidence": "designed"
+      },
+      {
+        "id": "focus",
+        "spatial": "focal subject",
+        "semantic": "cream ceramic sculpture",
+        "band": "midtone",
+        "sources": [
+          "key"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "ceramic form shading and restrained reflection; matte wall remains different",
+        "value": "readable lit side, darker opposite side",
+        "color": "intrinsic color, warmer/less blue than surround",
+        "transition": "soft directional form",
+        "anchor": "retain intrinsic surface color",
+        "evidence": "designed"
+      },
+      {
+        "id": "practical",
+        "spatial": "distant local area",
+        "semantic": "small warm wall fixture",
+        "band": "highlight",
+        "sources": [
+          "local"
+        ],
+        "origin": [
+          "lighting",
+          "material"
+        ],
+        "response": "small emitted and reflected warm accents",
+        "value": "localized bright patch",
+        "color": "restrained amber",
+        "transition": "limited local transition",
+        "anchor": "no unexplained broad spill",
+        "evidence": "designed"
+      }
+    ],
+    "appearance": {
+      "adaptation": "Designed relative color relationship; not measured original lighting",
+      "surround": "Target-relative viewing context",
+      "density": "Deep navy retains material separation; relative warm/neutral focal anchor stays readable.",
+      "look": "Localized highlights, no full-frame blue cast, no artificial uniform skin tone."
+    },
+    "output": {
+      "input_space": "unknown",
+      "work_space": "unknown",
+      "target": "SDR display image",
+      "transform": "none"
+    },
+    "capabilities": {
+      "text": true,
+      "edit": false,
+      "reference": false,
+      "mask": false,
+      "grade": false,
+      "color_management": false,
+      "video": false,
+      "structure": false
+    }
+  },
+  "transfer": {
+    "signature": {
+      "version": "0.4",
+      "signature_id": "navy-relations",
+      "source_mode": "human",
+      "source": {
+        "path": "../reference-examples/navy-reference.jpg",
+        "sha256": "6b7d514ec797e52a139c1598b2175d31566017400cbe1bd26220f9c278b7bf1d"
+      },
+      "profile": "assumed_srgb",
+      "evidence": [
+        {
+          "id": "e1",
+          "region": "face and right window",
+          "observation": "Face side toward the visible window is brighter; far cheek and hair recede; directional soft transitions.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "id": "e2",
+          "region": "background and clothing",
+          "observation": "Large low-value blue-black regions retain distinct fabric/seat shapes in some areas.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "id": "e3",
+          "region": "face and hand",
+          "observation": "Face and hand are warmer and less blue than surrounding blue materials, with visible shape.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "id": "e4",
+          "region": "rear background",
+          "observation": "Small warm luminous rectangles punctuate the mostly cool-dark space.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "id": "e5",
+          "region": "face, hair, wool",
+          "observation": "Skin soft diffuse transitions, hair and coat highlights have different widths and texture.",
+          "status": "observed",
+          "confidence": "high"
+        },
+        {
+          "id": "e6",
+          "region": "source and fill",
+          "observation": "A window-side light with weak fill and distant warm practicals is plausible.",
+          "status": "inferred",
+          "confidence": "medium",
+          "alternative": "A look or local grade could also influence the cold surround and skin warmth; exact illumination is unknown."
+        },
+        {
+          "id": "e7",
+          "region": "whole image",
+          "observation": "Important mid-high subject values remain localized; deep blues are close to black in places, so avoid making the dark separation worse.",
+          "status": "observed",
+          "confidence": "high"
+        }
+      ],
+      "relations": [
+        {
+          "id": "r1",
+          "aspect": "light",
+          "relationship": "A broad directional side light makes the focal subject side brighter; subdued fill leaves opposite sides darker.",
+          "evidence_ids": [
+            "e1",
+            "e6"
+          ],
+          "confidence": "medium",
+          "origin": "lighting",
+          "recompute": "Choose target side source, orientation, shadow shapes; do not copy pose."
+        },
+        {
+          "id": "r2",
+          "aspect": "value",
+          "relationship": "Large low-value background surrounds a small readable focal midtone/highlight region.",
+          "evidence_ids": [
+            "e2",
+            "e7"
+          ],
+          "confidence": "high",
+          "origin": "mixed",
+          "recompute": "Reallocate relative values by new subject, keep intended dark texture."
+        },
+        {
+          "id": "r3",
+          "aspect": "color",
+          "relationship": "Dark navy dominates selected surfaces, with a localized warmer less-blue focal anchor and small warm background accents.",
+          "evidence_ids": [
+            "e2",
+            "e3",
+            "e4"
+          ],
+          "confidence": "high",
+          "origin": "mixed",
+          "recompute": "Choose target color carriers; preserve intrinsic skin/material."
+        },
+        {
+          "id": "r4",
+          "aspect": "material",
+          "relationship": "Diffuse, rough and reflective surfaces have different highlight responses.",
+          "evidence_ids": [
+            "e5"
+          ],
+          "confidence": "high",
+          "origin": "material",
+          "recompute": "Use the target material and surface orientation, not copied texture."
+        },
+        {
+          "id": "r5",
+          "aspect": "transition",
+          "relationship": "Broad directional transitions, with narrow bright practical accents separated in depth.",
+          "evidence_ids": [
+            "e1",
+            "e4"
+          ],
+          "confidence": "high",
+          "origin": "mixed",
+          "recompute": "Adapt light softness and practical scale to target geometry."
+        },
+        {
+          "id": "r6",
+          "aspect": "perception",
+          "relationship": "Deep blue retains its hue identity against localized neutral/warm areas; avoid loss into undifferentiated black.",
+          "evidence_ids": [
+            "e2",
+            "e3",
+            "e7"
+          ],
+          "confidence": "high",
+          "origin": "mixed",
+          "recompute": "Re-evaluate adjacent color contrast and dark region legibility."
+        },
+        {
+          "id": "r7",
+          "aspect": "output",
+          "relationship": "Restrained highlights and controlled local warm accents without global blue cast.",
+          "evidence_ids": [
+            "e3",
+            "e4",
+            "e7"
+          ],
+          "confidence": "high",
+          "origin": "mixed",
+          "recompute": "Set target highlight response without pretending to know original output transform."
+        }
+      ],
+      "uncertainties": [
+        "AI output with no known scene-linear data; no verified Kelvin, exposure, or LUT.",
+        "Reference blacks are dense and should not be copied if the target loses material separation.",
+        "JPEG derivative may change fine colors."
+      ],
+      "excluded_content": [
+        "train carriage",
+        "railway carriage",
+        "train seat",
+        "train window",
+        "female passenger",
+        "列车",
+        "车厢",
+        "列车座椅"
+      ]
+    },
+    "contract": {
+      "version": "0.4",
+      "signature_id": "navy-relations",
+      "reference_ids": [
+        "ref-light",
+        "ref-tone"
+      ],
+      "delivery": "signature_only",
+      "scope": "joint",
+      "mappings": [
+        {
+          "relation_id": "r1",
+          "action": "adapt",
+          "regions": [
+            "focus",
+            "blue"
+          ],
+          "lights": [
+            "key"
+          ],
+          "dimensions": [
+            "light_field",
+            "shadow_geometry",
+            "value"
+          ],
+          "instruction": "Use broad soft opening from the upper right for directional focal illumination, subdued opposite-side fill and new geometry-dependent shadows.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        },
+        {
+          "relation_id": "r2",
+          "action": "adapt",
+          "regions": [
+            "blue",
+            "focus"
+          ],
+          "lights": [],
+          "dimensions": [
+            "value"
+          ],
+          "instruction": "Organize a broad dark surround with readable localized focal values; keep intended dark separations.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        },
+        {
+          "relation_id": "r3",
+          "action": "adapt",
+          "regions": [
+            "blue",
+            "focus",
+            "practical"
+          ],
+          "lights": [],
+          "dimensions": [
+            "color"
+          ],
+          "instruction": "Keep navy alcove and pedestal as the navy carrier, cream ceramic sculpture relatively warmer or more neutral, and amber only on the local fixture.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        },
+        {
+          "relation_id": "r4",
+          "action": "adapt",
+          "regions": [
+            "focus",
+            "blue"
+          ],
+          "lights": [],
+          "dimensions": [
+            "value",
+            "color"
+          ],
+          "instruction": "Keep surface-specific response: ceramic form shading and restrained reflection; matte wall remains different; surrounding navy surfaces respond according to their own material.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        },
+        {
+          "relation_id": "r5",
+          "action": "adapt",
+          "regions": [
+            "focus",
+            "practical"
+          ],
+          "lights": [
+            "key",
+            "local"
+          ],
+          "dimensions": [
+            "light_field",
+            "value"
+          ],
+          "instruction": "Broad side-light transitions contrast with small background practical highlights; neither lights the entire scene.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        },
+        {
+          "relation_id": "r6",
+          "action": "adapt",
+          "regions": [
+            "blue",
+            "focus"
+          ],
+          "lights": [],
+          "dimensions": [
+            "value",
+            "color"
+          ],
+          "instruction": "Preserve distinguishable deep blue values and adjacent focal color contrast; avoid crushed blue-black regions.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        },
+        {
+          "relation_id": "r7",
+          "action": "adapt",
+          "regions": [
+            "focus",
+            "practical"
+          ],
+          "lights": [],
+          "dimensions": [
+            "value",
+            "color"
+          ],
+          "instruction": "Keep focal and practical highlights restrained with material-specific transitions, not global blue color cast.",
+          "reason": "Re-solve the relation for the selected target geometry, material and focus."
+        }
+      ],
+      "allowed_source_content": [],
+      "reuse_reason": ""
+    },
+    "critical_relations": [
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r5",
+      "r6",
+      "r7"
+    ]
+  },
+  "relations": [
+    {
+      "id": "map_r1",
+      "axis": "light",
+      "scale": "meso",
+      "regions": [
+        "focus",
+        "blue",
+        "practical"
+      ],
+      "sources": [
+        "key",
+        "local"
+      ],
+      "reference_relations": [
+        "r1"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "light_field",
+        "shadow_geometry",
+        "value"
+      ],
+      "instruction": "Use broad soft opening from the upper right for directional focal illumination, subdued opposite-side fill and new geometry-dependent shadows.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "map_r2",
+      "axis": "value",
+      "scale": "meso",
+      "regions": [
+        "blue",
+        "focus"
+      ],
+      "sources": [],
+      "reference_relations": [
+        "r2"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "value"
+      ],
+      "instruction": "Organize a broad dark surround with readable localized focal values; keep intended dark separations.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "map_r3",
+      "axis": "color",
+      "scale": "meso",
+      "regions": [
+        "blue",
+        "focus",
+        "practical"
+      ],
+      "sources": [],
+      "reference_relations": [
+        "r3"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "color"
+      ],
+      "instruction": "Keep navy alcove and pedestal as the navy carrier, cream ceramic sculpture relatively warmer or more neutral, and amber only on the local fixture.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "map_r4",
+      "axis": "attention",
+      "scale": "meso",
+      "regions": [
+        "focus",
+        "blue"
+      ],
+      "sources": [],
+      "reference_relations": [
+        "r4"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "instruction": "Keep surface-specific response: ceramic form shading and restrained reflection; matte wall remains different; surrounding navy surfaces respond according to their own material.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "map_r5",
+      "axis": "light",
+      "scale": "meso",
+      "regions": [
+        "focus",
+        "practical"
+      ],
+      "sources": [
+        "key",
+        "local"
+      ],
+      "reference_relations": [
+        "r5"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "light_field",
+        "value"
+      ],
+      "instruction": "Broad side-light transitions contrast with small background practical highlights; neither lights the entire scene.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "map_r6",
+      "axis": "attention",
+      "scale": "meso",
+      "regions": [
+        "blue",
+        "focus"
+      ],
+      "sources": [],
+      "reference_relations": [
+        "r6"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "instruction": "Preserve distinguishable deep blue values and adjacent focal color contrast; avoid crushed blue-black regions.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    },
+    {
+      "id": "map_r7",
+      "axis": "attention",
+      "scale": "meso",
+      "regions": [
+        "focus",
+        "practical"
+      ],
+      "sources": [],
+      "reference_relations": [
+        "r7"
+      ],
+      "intent": "design",
+      "dimensions": [
+        "value",
+        "color"
+      ],
+      "instruction": "Keep focal and practical highlights restrained with material-specific transitions, not global blue color cast.",
+      "review": "Inspect actual target region and adjacent area.",
+      "critical": true
+    }
+  ],
+  "anchors": [],
+  "guide": null
+}

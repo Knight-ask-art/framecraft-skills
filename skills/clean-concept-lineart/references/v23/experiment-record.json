@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "case": "v23-canyon-001",
+  "status": "blocked_invalid_execution_not_architecture_verdict",
+  "target": {
+    "path": "assets/v23/inputs/canyon-target.png",
+    "sha256": "ca3e246f75424ccebcb5be7e8b64ffa11de86f805c81b6d2c2e88db941cfd959",
+    "size": [
+      1536,
+      1024
+    ],
+    "role": "synthetic_source",
+    "restriction": "current target only; immutable"
+  },
+  "demonstration": {
+    "before": {
+      "path": "assets/v21/limestone-structure-source-v21.png",
+      "sha256": "018dbc898ffccf802b241916a752d393b55e31efbbdf5e58de3308f385d89752",
+      "size": [
+        1536,
+        1024
+      ],
+      "role": "synthetic_demo_source",
+      "restriction": "example content only, never target geometry"
+    },
+    "after": {
+      "path": "assets/v21/limestone-finish-reference-v21.png",
+      "sha256": "520af5a02be63ea2e7d9f8ba072ffb388941ee0f39f4cb474ef28280958cf9d8",
+      "size": [
+        1536,
+        1024
+      ],
+      "role": "concept_usable_provisional_demo",
+      "restriction": "style and line selection research only; source fidelity provisional; never repair base"
+    },
+    "type": "AI synthetic paired example, not professional ground truth"
+  },
+  "attempts": [
+    {
+      "id": "A1",
+      "intended_arm": "A",
+      "candidate": "assets/v23/rejected/A1.png",
+      "sha256": "0885b959b7c5db2dd9a34de226b7cd25b252cf691c80bb24b03c00c35c2251b2",
+      "actual_output": "European stone alley, wrong scene",
+      "actual_binding": "unverified",
+      "seed": null,
+      "status": "invalid_execution",
+      "accepted": false,
+      "promotion_authorized": false,
+      "reuse_as_reference": false
+    },
+    {
+      "id": "A2",
+      "intended_arm": "A",
+      "candidate": "assets/v23/rejected/A2.png",
+      "sha256": "664e2646f67cf63a3d6142731f4fc4963c71519f4ab86896a3282a00a3b12805",
+      "actual_output": "European stone alley, wrong scene",
+      "actual_binding": "unverified",
+      "seed": null,
+      "status": "invalid_execution",
+      "accepted": false,
+      "promotion_authorized": false,
+      "reuse_as_reference": false
+    },
+    {
+      "id": "C1",
+      "intended_arm": "C",
+      "candidate": "assets/v23/rejected/C1.png",
+      "sha256": "a585e7647a42c7630f391cd81955295cb27b95657ef48ed4970bbf85d57c8cae",
+      "actual_output": "European stone alley, wrong scene",
+      "actual_binding": "unverified",
+      "seed": null,
+      "status": "invalid_execution",
+      "accepted": false,
+      "promotion_authorized": false,
+      "reuse_as_reference": false
+    },
+    {
+      "id": "C2",
+      "intended_arm": "C",
+      "candidate": "assets/v23/rejected/C2.png",
+      "sha256": "0cd0a59cd6b74db3a67cc2ef76aca828b6a2cdb1ecf16cb676bf77cdfbdda5ca",
+      "actual_output": "European stone alley, wrong scene",
+      "actual_binding": "unverified",
+      "seed": null,
+      "status": "invalid_execution",
+      "accepted": false,
+      "promotion_authorized": false,
+      "reuse_as_reference": false
+    }
+  ],
+  "arms": {
+    "A": {
+      "attempted": 2,
+      "scene_correct": 0,
+      "quality_comparable": 0
+    },
+    "B": {
+      "attempted": 0,
+      "status": "not_run"
+    },
+    "C": {
+      "attempted": 2,
+      "scene_correct": 0,
+      "quality_comparable": 0
+    },
+    "D": {
+      "attempted": 0,
+      "status": "not_run"
+    }
+  },
+  "new_accepted": 0,
+  "historical_best_promotions": 0,
+  "lora_runs": 0,
+  "external_paid_calls": 0,
+  "cause": "Wrong-scene outputs confirmed visually; exact cause of historical reference selection not verified.",
+  "next": "Fresh source-only run. Only proceed to C/D after a valid baseline and actual reference-selection support."
+}
