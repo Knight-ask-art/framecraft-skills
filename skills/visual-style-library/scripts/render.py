@@ -1,4 +1,9 @@
 """Render weighted flat cards and continuous gradients. Pillow required."""
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import argparse,json
 from pathlib import Path
 from PIL import Image,ImageColor

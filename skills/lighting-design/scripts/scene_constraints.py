@@ -1,6 +1,11 @@
 """Conservative scene consistency checks. Authored scene labels, not pixel recognition.
 No inference of material or light identity from a selected knowledge entry alone.
 """
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import re, unicodedata
 
 DAY={'clear-sun','overcast-sky','low-sun','twilight-sky','open-shade','moonlit-field','cloud-break'}

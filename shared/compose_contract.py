@@ -1,4 +1,9 @@
 """Validate declared cross-skill contributions; never infer image or tool success."""
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import json
 import sys
 import unittest

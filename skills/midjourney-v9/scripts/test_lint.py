@@ -5,6 +5,11 @@ All image-like URLs below are synthetic parser fixtures, including IDNA/IPv6.
 They are never fetched, asserted reachable, or presented as usable image assets.
 Tests do not call Midjourney, use accounts, or claim anything about image quality.
 """
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import json
 import re
 import subprocess

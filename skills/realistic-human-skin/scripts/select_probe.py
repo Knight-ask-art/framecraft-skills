@@ -1,4 +1,9 @@
 """Extract exactly one authored prompt. Never generate media or infer tool isolation."""
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import argparse
 import json
 import sys

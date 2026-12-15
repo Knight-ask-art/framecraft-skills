@@ -1,4 +1,9 @@
 """Validate still-image review records for H01-H08/H10; never score pixels for realism."""
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import hashlib,json,re,sys,tempfile,unittest
 from pathlib import Path
 from media_check import inspect_image

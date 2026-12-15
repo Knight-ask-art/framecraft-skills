@@ -17,7 +17,7 @@ class Runtime(unittest.TestCase):
         for name in ('lighting-design','gpt-image-26-sunburst'):
             file=ROOT/'skills'/name/'scripts/handoff_contract.py'
             m=load(file,name)
-            h=json.loads((file.parent.parent/'assets/handoff-v2/examples/handoff.json').read_text())
+            h=json.loads((file.parent.parent/'assets/handoff-v2/examples/handoff.json').read_text(encoding='utf-8'))
             h.pop('extensions',None)
             h=m.seal(h,'handoff_id')
             m.validate_handoff(h)
@@ -53,9 +53,9 @@ class Runtime(unittest.TestCase):
         import yaml
         for mod in (ROOT/'skills').iterdir():
             if not mod.is_dir():continue
-            metadata=yaml.safe_load((mod/'agents/openai.yaml').read_text())
+            metadata=yaml.safe_load((mod/'agents/openai.yaml').read_text(encoding='utf-8'))
             self.assertIn('$'+mod.name,metadata['interface']['default_prompt'])
     def test_no_debug_blocker(self):
         for p in (ROOT/'skills').glob('*/SKILL.md'):
-            self.assertNotIn('Do not retry here',p.read_text())
+            self.assertNotIn('Do not retry here',p.read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

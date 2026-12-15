@@ -3,6 +3,11 @@ Run: python release_suite.py manifest.json PHOTO_ROOT HUMAN_ROOT
 Each manifest slot maps to a JSON review record in its own evidence directory.
 Never generates images, infers realism, or upgrades the immutable baseline.
 """
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import hashlib, importlib.util, json, sys, unittest
 from pathlib import Path
 

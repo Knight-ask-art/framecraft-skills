@@ -2,6 +2,11 @@
 """V2.6 compact index, review proxies and explicitly restored immutable evidence.
 Never draws, calls models, downloads data or treats a preview as an original.
 """
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import argparse, hashlib, json, struct, sys, zipfile
 from pathlib import Path
 from PIL import Image

@@ -8,7 +8,7 @@
 
 ## 快速开始
 
-1. [下载 v0.1.1 预览包](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.1) 并解压，或克隆本仓库。
+1. [下载 v0.1.2 预览包](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.2) 并解压，或克隆本仓库。
 2. 用能读取项目指令的助手打开仓库，先读 [AGENTS.md](AGENTS.md)。也可以把 [skills](skills) 下选中的完整子目录复制到宿主的技能目录，保留 SKILL.md、references、scripts 和 assets 的相对位置。已有同名模块时先备份。
 3. 第一次可直接说“先只给提示词，别出图”。单独安装时，真人摄影建议同时装人物和摄影模块。指定平台时再装对应的模型模块。
 

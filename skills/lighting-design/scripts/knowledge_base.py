@@ -2,6 +2,11 @@
 """Native unified visual knowledge engine, v0.8.7. Select, bind, review, and compile approved relations.
 No material identification, physical parameter recovery, filter execution, provider calls, or image validation.
 """
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import argparse, collections, copy, hashlib, json, re, sys, unicodedata
 from pathlib import Path
 from light_color import ROOT, schema_errors, LOCK_LABELS

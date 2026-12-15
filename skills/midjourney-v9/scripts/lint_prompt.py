@@ -8,6 +8,11 @@ prompt text and makes no network requests. Python standard library only.
 """
 from __future__ import annotations
 
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import argparse
 import json
 import math

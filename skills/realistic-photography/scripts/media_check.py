@@ -1,4 +1,9 @@
 """Check declared evidence files, not realism, provenance, or identity."""
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 import hashlib
 from pathlib import Path
 
