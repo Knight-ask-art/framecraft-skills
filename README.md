@@ -2,6 +2,16 @@
 
 用中文描述画面，把想法、参考图或已有长提示整理成一份能直接使用的影视创作指令。首个公开预览版收录 **10 个 Agent Skills**，重点打磨真人摄影、角色选角和多图参考。
 
+## 真实生图：原始简报 vs 按帧造整理
+
+| 场景 | 原始简报 | 按帧造整理 |
+| --- | --- | --- |
+| 午后旧店门口 | <img src="https://raw.githubusercontent.com/Knight-ask-art/framecraft-skills/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/shop-before.webp" alt="旧店门口两位白衬衫成人，原始简报" width="400"> | <img src="https://raw.githubusercontent.com/Knight-ask-art/framecraft-skills/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/shop-after.webp" alt="两人前后站位，脸部反光更克制" width="400"> |
+| 两个选角参考换到阴天渡轮 | <img src="https://raw.githubusercontent.com/Knight-ask-art/framecraft-skills/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/ferry-before.webp" alt="两位参照演员已摆脱硬直射光，原始简报" width="400"> | <img src="https://raw.githubusercontent.com/Knight-ask-art/framecraft-skills/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/ferry-after.webp" alt="两位演员和外套仍可区分，阴天灰调更克制" width="400"> |
+| 保住蓝盒，只把环境变暖 | <img src="https://raw.githubusercontent.com/Knight-ask-art/framecraft-skills/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/blue-before.webp" alt="保留蓝盒与原字，但出现室内陈设" width="400"> | <img src="https://raw.githubusercontent.com/Knight-ask-art/framecraft-skills/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/blue-after.webp" alt="保留蓝盒和原字，暖背景没有多添道具" width="400"> |
+
+这不是三场全胜：原始版的门口人物视线分离更明确，渡轮两版都去掉了原照硬阳光，蓝盒两版都读得到原字。[查看逐组观察、原始参考、六条提示词和文件校验](https://github.com/Knight-ask-art/framecraft-skills/blob/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/README.md)。同一内置渠道各取第一张，参考和画幅一致；未暴露后端版本或 seed，不等于严谨胜率，也不代表 Midjourney。
+
 > 夏日下午，两个穿白衬衫的年轻人坐在旧店门口等人。她靠在他肩上，两个人刚注意到镜头。想要自然的青春胶片感，别把脸磨得像塑料。
 
 可以从这一句开始。想换演员、只改眼睛，或者只想让人脸和现场光线融在一起，接着用日常语言说就行。
