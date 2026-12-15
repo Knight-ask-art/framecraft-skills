@@ -43,7 +43,7 @@
 
 ## 依赖与边界
 
-- 阅读技能和编写提示词无需运行脚本。辅助脚本按模块选择使用，开发验证采用 Python 3.13。部分图像分析工具需要 Pillow、NumPy 或 OpenCV。视频抽帧另需 FFmpeg 和 ffprobe。执行外部命令前请检查配置和输入。
+- 阅读技能和编写提示词无需运行脚本。辅助脚本按模块选择使用，开发验证采用 Python 3.13。只运行随包工具时，在根目录执行 `python -m pip install -r requirements.txt`。读图、制卡用 Pillow，交接包的 JSON Schema 校验用 jsonschema。视频抽帧另需系统提供 FFmpeg 和 ffprobe。执行外部命令前请检查配置和输入。
 - 真人双人照做过小规模 Sunburst 探索。多张合照可能互相影响，换景后可能残留原姿势或光线。修脸时请从认可的原图开始，逐人检查。没有验证跨题材稳定胜出或精确锁脸。
 - 平台功能以实际可用界面为准。历史参数表与实验文档仅供查阅。本版不附历史回归原图、第三方风格码汇编和许可待核实的模块。历史研究工具与实验素材已移出本运行包。
 
@@ -53,4 +53,4 @@
 
 ## 运行验证
 
-Python 3.13 下安装 requirements.txt，然后执行 python -m unittest discover -s tests -v。知识库、帮助命令、协议缺省字段、源码换行哈希与色卡像素均有回归用例。源码同步使用 python tools/sync_shared.py，CI 以 --check 模式校验两端一致。两个结构化合约没有自动桥接，普通联合创作以自然语言交接。旧版图像实验只保存在 Git 历史与本地开发区。
+以下命令仅在源码仓库根目录执行。用 Python 3.13 运行 `python -m pip install -r requirements-dev.txt`（含运行依赖和测试元数据用的 PyYAML），然后执行 `python -m unittest discover -s tests -v`。知识库、帮助命令、协议缺省字段、源码换行哈希与色卡像素均有回归用例。源码同步使用 python tools/sync_shared.py，CI 以 --check 模式校验两端一致。两个结构化合约没有自动桥接，普通联合创作以自然语言交接。旧版图像实验只保存在 Git 历史与本地开发区。

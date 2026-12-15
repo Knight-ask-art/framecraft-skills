@@ -1,9 +1,13 @@
+"""Review a photography regression record against the original and baseline.
+Checks candidate evidence and reviewer decisions; does not generate images
+or replace visual review. Use --self-test alone to run the built-in tests.
+"""
 import sys
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
-import json,sys,unittest,re,hashlib,tempfile
+import json,unittest,re,hashlib,tempfile
 from pathlib import Path
 from media_check import inspect_image
 
@@ -352,7 +356,7 @@ if __name__=='__main__':
     import argparse
     if sys.argv[1:] != ['--self-test']:
         parser=argparse.ArgumentParser(description=__doc__)
-        parser.add_argument('record')
+        parser.add_argument('record', help='review JSON; media paths are relative to this file')
         parser.parse_args()
 
     if sys.argv[1:]==['--self-test']: unittest.main(argv=[sys.argv[0]])

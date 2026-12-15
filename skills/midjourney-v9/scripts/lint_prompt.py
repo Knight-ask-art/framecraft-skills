@@ -96,7 +96,8 @@ class Report:
             self.issues.append(issue)
 
     def result(self):
-        errors = [i["message"] for i in self.issues if i["level"] == "error"]
+        # Keep one readable summary per message, but keep every issue/span for edits.
+        errors = list(dict.fromkeys(i["message"] for i in self.issues if i["level"] == "error"))
         reviews = [i["message"] for i in self.issues if i["level"] == "review"]
         warnings = [i["message"] for i in self.issues if i["level"] == "warning"]
         status = "blocked" if errors else "review" if reviews else "pass"

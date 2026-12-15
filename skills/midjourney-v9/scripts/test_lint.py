@@ -439,6 +439,21 @@ class TestPrompt(unittest.TestCase):
         self.check("Dog --v 9 --sref 123::2", "review")
         self.check("Dog::2 cat::1 --v 9", "blocked")
 
+    def test_error_summary_deduplicates_text_weights_but_preserves_each_span(self):
+        prompt = 'harbor::2 reflection::1 horizon::1 --v 9 --ar 7:0'
+        result = self.check(prompt, "blocked")
+        weights = [issue for issue in result["issues"] if issue["code"] == "text_weight_syntax"]
+        spans = [prompt[start:end] for start, end in (issue["span"] for issue in weights)]
+        self.assertEqual(spans, ["harbor::2", "reflection::1", "horizon::1"])
+        self.assertEqual(result["errors"].count(weights[0]["message"]), 1)
+        self.assertEqual(result["errors"], list(dict.fromkeys(
+            issue["message"] for issue in result["issues"] if issue["level"] == "error"
+        )))
+        self.assertGreaterEqual(len(result["errors"]), 2)
+        control = self.check('A sign reading "SHELF::2" --v 9')
+        self.assertEqual(control["errors"], [])
+        self.assertTrue(all(issue["code"] != "text_weight_syntax" for issue in control["issues"]))
+
     def test_weight_boundaries_are_review_not_invented_service_limits(self):
         for weight in ("0", "-1"):
             with self.subTest(weight=weight):

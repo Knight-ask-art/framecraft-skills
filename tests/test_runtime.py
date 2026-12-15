@@ -45,10 +45,6 @@ class Runtime(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             p=Path(temp)/'x.md';p.write_bytes(b'a\nb\n');a=m.tree_hash(Path(temp));p.write_bytes(b'a\r\nb\r\n')
             self.assertEqual(a,m.tree_hash(Path(temp)));p.write_bytes(b'changed\n');self.assertNotEqual(a,m.tree_hash(Path(temp)))
-    def test_tone_end_not_flat(self):
-        from PIL import Image
-        for p in (ROOT/'skills/visual-style-library/assets').glob('*-tone.png'):
-            with Image.open(p) as im:self.assertGreater(len({im.getpixel((x,0)) for x in range(700,1000)}),10)
     def test_metadata(self):
         import yaml
         for mod in (ROOT/'skills').iterdir():

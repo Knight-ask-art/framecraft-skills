@@ -341,6 +341,46 @@ class CompilePromptTests(unittest.TestCase):
             self.assertEqual((out / "keyframes" / "S01_first.jpg").read_bytes(), a.read_bytes())
             self.assertEqual((out / "notes.txt").read_text(encoding="utf-8"), "keep")
 
+    def test_gallery_resolves_named_evidence_as_local_images(self) -> None:
+        from urllib.parse import unquote, urlsplit
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            spec = make_valid_spec(make_dummy_jpg(root / "a.jpg"), make_dummy_jpg(root / "b.jpg"))
+            spec["visual_evidence"][0]["id"] = "湖面 01"
+            spec["visual_evidence"][1]["id"] = "收尾#2"
+            path, out = root / "spec.json", root / "out"
+            path.write_text(json.dumps(spec), encoding="utf-8")
+            result = run_script("compile_prompt.py", str(path), "--output-dir", str(out))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            gallery = (out / "evidence_gallery.md").read_text(encoding="utf-8")
+            links = [line.split("](", 1)[1][:-1] for line in gallery.splitlines() if line.startswith("![")]
+            evidence = json.loads((out / "visual_evidence.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(links), 2)
+            self.assertEqual(len(evidence), 2)
+            for link, item in zip(links, evidence):
+                with self.subTest(link=link):
+                    self.assertNotIn(" ", link)
+                    self.assertFalse(urlsplit(link).fragment)
+                    self.assertEqual((out / unquote(urlsplit(link).path)).resolve(), Path(item["path"]))
+
+    def test_reproduction_summary_preserves_plan_duration_and_framing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            spec = make_valid_spec(make_dummy_jpg(root / "frame.jpg"))
+            spec["source"].update(duration_seconds=4.25, width=1080, height=1920)
+            spec["shots"][0]["end"] = 4.25
+            path, out = root / "spec.json", root / "out"
+            path.write_text(json.dumps(spec), encoding="utf-8")
+            result = run_script("compile_prompt.py", str(path), "--output-dir", str(out))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            manifest = json.loads((out / "reproducibility.json").read_text(encoding="utf-8"))
+            plan = json.loads((out / "generation_plan.json").read_text(encoding="utf-8"))
+            for key, value in (("duration_seconds", 4.25), ("aspect_ratio", "9:16")):
+                with self.subTest(key=key):
+                    self.assertEqual(plan[key], value)
+                    self.assertEqual(manifest.get(key), value)
+
     def test_compile_checks_shot_bindings_before_writing(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

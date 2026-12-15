@@ -18,7 +18,7 @@ import sys
 from dataclasses import dataclass
 from math import gcd
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from validate_spec import GENERATION_MODES, validate
 
@@ -519,7 +519,7 @@ def compile_visual_evidence(
         records.append(record)
         title = f"{item['id']} | {item['shot_id']} | {float(item['timestamp']):.3f}s | {item['role']}"
         alt = f"{item['caption_zh']} / {item['caption_en']}"
-        gallery.extend([f"## {title}", "", f"![{alt}](evidence_frames/{filename})", ""])
+        gallery.extend([f"## {title}", "", f"![{alt}](evidence_frames/{quote(filename, safe='')})", ""])
     (output_dir / "evidence_gallery.md").write_text("\n".join(gallery).rstrip() + "\n", encoding="utf-8")
     (output_dir / "visual_evidence.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return records
@@ -683,6 +683,8 @@ def main() -> int:
 
     manifest = {
         "manifest_version": "1.1",
+        "duration_seconds": plan["duration_seconds"],
+        "aspect_ratio": plan["aspect_ratio"],
         "source_sha256": data["source"]["sha256"],
         "spec_sha256": hashlib.sha256(spec_path.read_bytes()).hexdigest(),
         "generation_mode": mode,

@@ -73,6 +73,38 @@ class StyleCards(unittest.TestCase):
         self.build([changed, second], force=True)
         self.assertNotEqual(self.outputs()["sample-v1.png"], original["sample-v1.png"])
 
+    def test_tone_keeps_weighted_plateaus_with_local_monotonic_transitions(self):
+        self.build()
+        catalog = json.loads((SKILL / "assets/cards.json").read_text(encoding="utf-8"))
+        for card in catalog:
+            with self.subTest(card=card["id"]), Image.open(self.dest / (card["id"] + "-tone.png")) as im:
+                row = [im.getpixel((x, 0)) for x in range(1000)]
+                colors = [ImageColor.getrgb(color) for color in card["colors"]]
+                weights = card["weights"]
+                self.assertEqual((row[0], row[-1]), (colors[0], colors[-1]))
+                edge = 0
+                for i, (color, weight) in enumerate(zip(colors, weights)):
+                    left = min(3, 0.2 * min(weights[i - 1], weight)) if i > 0 else 0
+                    right = min(3, 0.2 * min(weight, weights[i + 1])) if i + 1 < len(weights) else 0
+                    plateau = [p for x, p in enumerate(row)
+                               if edge + left <= x * 100 / 999 <= edge + weight - right]
+                    self.assertGreaterEqual(len(plateau), int(weight * 6) - 1)
+                    self.assertEqual(set(plateau), {color})
+                    edge += weight
+                    if right:
+                        transition = [p for x, p in enumerate(row) if abs(x * 100 / 999 - edge) < right]
+                        self.assertGreater(len(set(transition)), 2)
+                        for channel, start, end in zip(zip(*transition), color, colors[i + 1]):
+                            self.assertTrue(all(min(start, end) <= v <= max(start, end) for v in channel))
+                            self.assertEqual(list(channel), sorted(channel, reverse=end < start))
+
+    def test_tone_blends_black_to_white_in_linear_srgb(self):
+        self.build([dict(SAMPLE, colors=["#000000", "#FFFFFF"], weights=[50, 50])])
+        with Image.open(self.dest / "sample-v1-tone.png") as im:
+            # A halfway linear-light blend encodes as sRGB 188, not encoded RGB 128.
+            self.assertEqual(im.getpixel((499, 0)), (185,) * 3)
+            self.assertEqual(im.getpixel((500, 0)), (190,) * 3)
+
     def test_bundled_cards_match_gallery_catalog_and_regeneration(self):
         self.build()
         catalog = json.loads((SKILL / "assets/cards.json").read_text(encoding="utf-8"))
