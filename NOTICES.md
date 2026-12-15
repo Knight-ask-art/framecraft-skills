@@ -1,6 +1,7 @@
-# 来源与分发范围
+# 许可与来源
 
-- [图片反推](skills/image-prompt-reverse/SKILL.md) 基于 [LunarXuan/image-prompt-reverse](https://github.com/LunarXuan/image-prompt-reverse)，按 [GNU GPL v3](skills/image-prompt-reverse/LICENSE) 提供本模块的可编辑源码。2026-12-16 公开版调整了跨模块协作与风格码说明。
-- [视频反推](skills/video-prompt-reverse/SKILL.md) 基于 [LunarXuan/video-prompt-reverse](https://github.com/LunarXuan/video-prompt-reverse)，保留原作者版权与 [MIT 许可](skills/video-prompt-reverse/LICENSE)。
-- 人物方法参考 Foyege 教程，由项目独立整理与扩展。[人物来源](skills/realistic-human-skin/references/sources.md) · [摄影来源](skills/realistic-photography/references/sources.md) · [光影来源](skills/lighting-design/references/sources.md) · [线稿来源](skills/clean-concept-lineart/references/v25/sources.md)。
-- 保留各目录中的署名、来源和已有条款。其他未单独授权的内容保留原权利。外部链接仅供查阅，相关作品、商标和服务归对应权利人所有。
+本项目自研代码、提示流程与文档按 GNU GPL version 3 发布，见 [LICENSE](LICENSE)。保留第三方文件中的版权与来源；不授予第三方商标、远程作品或服务的权利。
+
+图片反推基于 LunarXuan/image-prompt-reverse，保留其 GPLv3 许可。视频反推基于 LunarXuan/video-prompt-reverse，保留原 MIT 版权与许可。修改后的源码随包提供。此次工程整改日期为 2026-12-16，早期创作适配日期与此次日期分别记录。
+
+人物方法参考 Foyege 教程，由本项目独立整理。各模块所列教育资料属于方法来源，并未随包再分发课程、照片或原视频。

@@ -1,0 +1,21 @@
+Clean luminous high-key pastel material rendering.
+A broad soft daylight field and ivory bounce keep the three surfaces luminous; contacts still have gentle localized shadow.
+Keep porcelain luminous and linen slightly darker, with no forced dark ground or hard black cutoff.
+Separate ivory, warm-white glaze and pale apricot by material and small local color differences, not a uniform tint.
+Glaze has soft broad reflection and legible curved volume; matte tabletop has quieter transitions.
+Light window: large north window camera left; broad diffuse daylight; main soft source; neutral cool-white; reaches ivory tabletop, pale ceramic tea set, folded linen
+Light bounce: ivory right wall; broad weak fill; gentle fill; near-neutral; reflected from window; reaches ivory tabletop, pale ceramic tea set, folded linen
+ivory tabletop (foreground and midground; receiving window, bounce): matte diffuse surface; smooth gentle gradients; luminous with soft contact shadows; ivory, near neutral. Keep unchanged: table material.
+pale ceramic tea set (center; receiving window, bounce): broad restrained glaze reflection; soft edge transition; bright form with distinct rim and volume; pale warm white. Keep unchanged: ceramic shapes.
+folded linen (beside tea set; receiving window, bounce): subtle matte folds; gentle fold shadows; slightly lower than porcelain; soft apricot. Keep unchanged: linen weave.
+Color appearance context: bright diffuse surround
+Viewing surround: light ivory walls and floor
+high-value pastel colors remain distinct without deepening the palette
+soft luminous editorial image; no fog, heavy contrast or added grain
+A single pale ceramic tea set and folded apricot linen on an ivory table in a bright north-facing studio. Wide horizontal still-life composition; no people.
+photo; airy editorial product photograph, restrained natural softness. Focus: porcelain shapes and gentle separation from linen
+Photograph from slightly above table height with a moderate normal angle of view; keep ceramic rims and adjacent linen in focus, ordinary depth falloff behind them, and preserve bright glaze detail without a second color grade.
+Preserve geometry
+Preserve material
+Preserve intrinsic_color
+Preserve medium

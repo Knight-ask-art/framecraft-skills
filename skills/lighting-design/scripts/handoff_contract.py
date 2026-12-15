@@ -79,7 +79,7 @@ def causal_edges(h,rel=None):
     """Validate the declared opt-in neutral knowledge dependency extension.
     Other namespaces remain opaque. No provider syntax or capability inference.
     """
-    ext=h['extensions'].get('lighting-design.causal-relations')
+    ext=h.get('extensions',{}).get('lighting-design.causal-relations')
     if ext is None:return {}
     need(isinstance(ext,dict) and set(ext)=={'version','edges'} and ext['version']=='1.0' and isinstance(ext['edges'],list),'E_CAUSAL_EXTENSION')
     if rel is None:rel=keyed(h['relations'],'relations')
@@ -101,7 +101,7 @@ def causal_edges(h,rel=None):
     return edges
 
 def comparison_contract(h):
-    ext=h['extensions'].get('lighting-design.comparison')
+    ext=h.get('extensions',{}).get('lighting-design.comparison')
     if ext is None:return None
     need(isinstance(ext,dict) and set(ext)=={'version','required','asset_id'} and ext['version']=='1.0' and ext['required'] is True,'E_COMPARISON_CONTRACT')
     a=ext['asset_id'];need(a is None or isinstance(a,str) and len(a)==71 and a.startswith('sha256:') and all(c in '0123456789abcdef' for c in a[7:]),'E_BASELINE_ASSET_ID')

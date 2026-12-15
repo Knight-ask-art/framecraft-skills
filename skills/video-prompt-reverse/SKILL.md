@@ -11,7 +11,7 @@ description: "Reverse-engineer a supplied video into a shot-by-shot generation s
 
 长稿对照源片逐镜核验，分别记录看见的事实、听见的声音和用户想改的部分。不能访问音轨时不得猜台词。未提供必要源片时索取素材，不编造时间戳。抽帧、生成接触表前检查本地 Python、FFmpeg 和 ffprobe。只有静帧时仅分析静态内容。回片修词按动作事件对齐时间，不把整体延迟误判成每镜动作错误。
 
-给 Seedance 分镜模块传镜头关系与节奏，给 H3 传所选片段的表演和声音。图像反推模块可选，未安装时直接给首帧要求，不假称已调用。外部生成、自动循环和上传素材须有用户授权，示例配置不直接执行。
+如另行安装 Seedance 分镜模块，可传镜头关系与节奏，给 H3 传所选片段的表演和声音。图像反推模块可选，未安装时直接给首帧要求，不假称已调用。外部生成、自动循环和上传素材须有用户授权，示例配置不直接执行。
 
 本地适配基于 [LunarXuan 原版](https://github.com/LunarXuan/video-prompt-reverse/tree/bec3e4474f95f3995ed2ec720ad9cb9d3073a812)，保留 [MIT 许可](LICENSE)。
 
@@ -82,3 +82,5 @@ Do not claim that a prompt is the source video's original prompt. Call it a reve
 
 - **Web-UI / Interactive Repair**: Compare frames from the reference and generated `.mp4` at aligned timestamps, diagnose 1–2 concrete gaps (e.g., reversed pan direction, cut-off subject, slow pacing), keep working clauses intact, and return the patched prompt.
 - **Automated Bounded Loop**: Read [references/optimization-loop.md](references/optimization-loop.md) before running `scripts/closed_loop.py`. Lock one target model/version and explicit generator/evaluator command adapters. Preserve every candidate and score. Stop on target score, max iterations, plateau, or adapter failure; escalate to keyframes or control workflows when text-only optimization plateaus.
+
+指定 H3 时，反推只交镜头事实、动作、表演和声音，最终由 tudou-single-h3 按用户语言输出六段。CLI --target minimax 是通用 Hailuo 草稿，不是 H3 成品。

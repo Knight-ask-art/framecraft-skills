@@ -48,7 +48,10 @@ def validate_index(root,cat):
         original=checked_original(root,a)
         r['original_availability']='verified-local' if original else 'archive-only'
         if rid in previews:
-            p=previews[rid];f=safe(root,p['path']);dims,pixel,_=image_hashes(f)
+            p=previews[rid];f=safe(root,p['path'])
+            if not f.is_file():
+                r['preview_availability']='preview-absent';rows[rid]=r;continue
+            dims,pixel,_=image_hashes(f)
             if p['original_sha256']!=a['sha256'] or digest(f)!=p['sha256'] or dims!=p['size'] or pixel!=p['pixel_sha256']:raise ValueError('review preview identity changed: '+rid)
             r['review_preview']=dict(p)
         rows[rid]=r
@@ -113,7 +116,7 @@ def main():
     try:
         m=store(a.root)
         if a.cmd=='restore':out=restore(a.archive,a.root,ids=a.asset,case=a.case,workspace=a.workspace,all_assets=a.all)
-        else:out={'status':'compact-index','archived_files':len(m['archive_assets']),'local_review_previews':len(m['previews']),'preview_bytes':sum(x['bytes'] for x in m['previews'].values()),'original_files_present':sum(safe(a.root,p).is_file() for p in m['archive_assets']),'archive_sha256':m['archive_sha256'],'archived_cases':list(m['archived_cases']),'visual_acceptance':False}
+        else:out={'status':'compact-index','archived_files':len(m['archive_assets']),'local_review_previews':sum(safe(a.root,x['path']).is_file() for x in m['previews'].values()),'preview_bytes':sum(safe(a.root,x['path']).stat().st_size for x in m['previews'].values() if safe(a.root,x['path']).is_file()),'original_files_present':sum(safe(a.root,p).is_file() for p in m['archive_assets']),'archive_sha256':m['archive_sha256'],'archived_cases':list(m['archived_cases']),'visual_acceptance':False}
         print(json.dumps(out,ensure_ascii=False,indent=2));return 0
     except (ValueError,KeyError,OSError,zipfile.BadZipFile) as e:print(json.dumps({'status':'blocked','reason':str(e)}));return 2
 if __name__=='__main__':sys.exit(main())

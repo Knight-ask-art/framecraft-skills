@@ -344,6 +344,12 @@ class Tests(unittest.TestCase):
             self.assertFalse(decide(r,d)['technical_candidate_pass'])
 
 if __name__=='__main__':
+    import argparse
+    if sys.argv[1:] != ['--self-test']:
+        parser=argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('record')
+        parser.parse_args()
+
     if sys.argv[1:]==['--self-test']: unittest.main(argv=[sys.argv[0]])
     else:
         with open(sys.argv[1],encoding='utf-8') as f: print(json.dumps(decide(json.load(f),Path(sys.argv[1]).resolve().parent),ensure_ascii=False,indent=2))

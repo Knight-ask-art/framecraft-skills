@@ -1,4 +1,6 @@
 interface:
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
   display_name: "Sunburst Image Guard"
   short_description: "Sunburst native image safeguards, QA and execution lab"
-  default_prompt: "Use Sunburst Image Guard to preserve my image intent and prevent relevant generation or editing errors. Use native creation only and verify actual output."
+  default_prompt: "使用 $gpt-image-26-sunburst 整理我的图像需求与参考职责，并保护指定内容。"

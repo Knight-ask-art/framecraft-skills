@@ -1,0 +1,720 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Light-Color Handoff 2.0 record",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "const": "light-color-handoff-record/2.0"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "handoff_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "compiler_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$"
+        },
+        "kind": {
+          "const": "capability"
+        },
+        "interface": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capabilities": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "enum": [
+                true,
+                false,
+                "unknown"
+              ]
+            },
+            "image_reference": {
+              "enum": [
+                true,
+                false,
+                "unknown"
+              ]
+            },
+            "edit_source": {
+              "enum": [
+                true,
+                false,
+                "unknown"
+              ]
+            },
+            "multiple_references": {
+              "enum": [
+                true,
+                false,
+                "unknown"
+              ]
+            },
+            "mask": {
+              "enum": [
+                true,
+                false,
+                "unknown"
+              ]
+            },
+            "regional_guidance": {
+              "enum": [
+                true,
+                false,
+                "unknown"
+              ]
+            },
+            "reference_roles_native": {
+              "enum": [
+                true,
+                false,
+                "unknown"
+              ]
+            },
+            "exact_color_values": {
+              "enum": [
+                true,
+                false,
+                "unknown"
+              ]
+            },
+            "exact_locality": {
+              "enum": [
+                true,
+                false,
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "text",
+            "image_reference",
+            "edit_source",
+            "multiple_references",
+            "mask",
+            "regional_guidance",
+            "reference_roles_native",
+            "exact_color_values",
+            "exact_locality"
+          ],
+          "additionalProperties": false
+        },
+        "trace": {
+          "enum": [
+            "full",
+            "partial",
+            "unverifiable"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "protocol",
+        "record_id",
+        "handoff_id",
+        "compiler_id",
+        "kind",
+        "interface",
+        "capabilities",
+        "trace",
+        "basis",
+        "model",
+        "model_version"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "const": "light-color-handoff-record/2.0"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "handoff_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "compiler_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$"
+        },
+        "kind": {
+          "const": "compile"
+        },
+        "capability_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "status": {
+          "enum": [
+            "compiled",
+            "blocked"
+          ]
+        },
+        "declared_changes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "identity",
+              "anatomy",
+              "expression",
+              "geometry",
+              "framing",
+              "camera",
+              "intrinsic_color",
+              "material",
+              "medium",
+              "light_field",
+              "shadow_geometry",
+              "value",
+              "color",
+              "output"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "mappings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$"
+              },
+              "support": {
+                "enum": [
+                  "native",
+                  "translated",
+                  "unsupported",
+                  "unknown"
+                ]
+              },
+              "disposition": {
+                "enum": [
+                  "mapped",
+                  "degraded",
+                  "omitted"
+                ]
+              },
+              "method": {
+                "enum": [
+                  "text",
+                  "reference",
+                  "edit_source",
+                  "mask",
+                  "regional_guidance",
+                  "constraint",
+                  "none"
+                ]
+              },
+              "excerpt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reference_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "support",
+              "disposition",
+              "method",
+              "excerpt",
+              "note",
+              "reference_ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$"
+              },
+              "asset_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "role": {
+                "enum": [
+                  "source",
+                  "identity",
+                  "structure",
+                  "lighting",
+                  "tone",
+                  "material",
+                  "style",
+                  "guidance"
+                ]
+              },
+              "support": {
+                "enum": [
+                  "native",
+                  "translated",
+                  "unsupported",
+                  "unknown"
+                ]
+              },
+              "disposition": {
+                "enum": [
+                  "mapped",
+                  "degraded",
+                  "omitted"
+                ]
+              },
+              "method": {
+                "enum": [
+                  "reference",
+                  "edit_source",
+                  "mask",
+                  "regional_guidance",
+                  "text",
+                  "none"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "asset_id",
+              "role",
+              "support",
+              "disposition",
+              "method",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "compiled_text_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "semantic_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "accepted",
+                "rejected"
+              ]
+            },
+            "reviewer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "status",
+            "reviewer",
+            "note"
+          ]
+        }
+      },
+      "required": [
+        "protocol",
+        "record_id",
+        "handoff_id",
+        "compiler_id",
+        "kind",
+        "capability_id",
+        "status",
+        "declared_changes",
+        "mappings",
+        "references",
+        "compiled_text_digest",
+        "note",
+        "semantic_review"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "const": "light-color-handoff-record/2.0"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "handoff_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "compiler_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$"
+        },
+        "kind": {
+          "const": "execution"
+        },
+        "compile_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "status": {
+          "enum": [
+            "returned",
+            "failed",
+            "not_submitted"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interface": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request_trace": {
+          "enum": [
+            "full",
+            "partial",
+            "unverifiable"
+          ]
+        },
+        "submitted_text_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "submitted_references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$"
+              },
+              "role": {
+                "enum": [
+                  "source",
+                  "identity",
+                  "structure",
+                  "lighting",
+                  "tone",
+                  "material",
+                  "style",
+                  "guidance"
+                ]
+              },
+              "asset_id": {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "id",
+              "role",
+              "asset_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "output_asset_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request_evidence": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authorization": {
+          "enum": [
+            "user_authorized",
+            "not_recorded"
+          ]
+        }
+      },
+      "required": [
+        "protocol",
+        "record_id",
+        "handoff_id",
+        "compiler_id",
+        "kind",
+        "compile_id",
+        "status",
+        "model",
+        "interface",
+        "model_version",
+        "request_trace",
+        "submitted_text_digest",
+        "submitted_references",
+        "output_asset_id",
+        "request_evidence",
+        "note",
+        "authorization"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "const": "light-color-handoff-record/2.0"
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "handoff_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "compiler_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$"
+        },
+        "kind": {
+          "const": "visual"
+        },
+        "execution_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "output_asset_id": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "reviewer": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$"
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$"
+              },
+              "status": {
+                "enum": [
+                  "pass",
+                  "partial",
+                  "fail",
+                  "not_assessable"
+                ]
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "protections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$"
+              },
+              "status": {
+                "enum": [
+                  "pass",
+                  "partial",
+                  "fail",
+                  "not_assessable"
+                ]
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "baseline": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "asset_id": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "comparison": {
+                  "enum": [
+                    "better",
+                    "equal",
+                    "worse",
+                    "not_assessable"
+                  ]
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "asset_id",
+                "comparison",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "user_acceptance": {
+          "enum": [
+            "accepted",
+            "rejected",
+            "not_recorded"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "protocol",
+        "record_id",
+        "handoff_id",
+        "compiler_id",
+        "kind",
+        "execution_id",
+        "output_asset_id",
+        "reviewer",
+        "relations",
+        "protections",
+        "baseline",
+        "user_acceptance",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

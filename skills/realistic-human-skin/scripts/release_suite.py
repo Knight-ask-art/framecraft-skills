@@ -20,13 +20,19 @@ SAME_ROLE={'H01','H02','H03','H04','H05','H06','H08','H10'}
 RAIN_CHECKS={'R37','R38','R41','R43'}
 
 def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+def source_digest(p):
+    data=p.read_bytes()
+    if p.suffix.lower() in {'.py','.md','.json','.jsonl','.yaml','.yml','.txt','.svg','.html','.ps1'}:
+        data=data.replace(b'\r\n',b'\n')
+    return hashlib.sha256(data).hexdigest()
+
 def tree_hash(root):
     """Bind records to one exact set of skill source files (not ZIP timestamps)."""
     h=hashlib.sha256()
     for p in sorted(root.rglob('*')):
         if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc':
             if p.is_symlink(): raise ValueError('unexpected symlink')
-            h.update(p.relative_to(root).as_posix().encode()+b'\0'+bytes.fromhex(digest(p)))
+            h.update(p.relative_to(root).as_posix().encode()+b'\0'+bytes.fromhex(source_digest(p)))
     return h.hexdigest()
 
 def local(root,name):
@@ -99,5 +105,11 @@ def audit(manifest,root,photo_root,human_root):
     return {'ready':not errors and len(passed)==required,'passed':passed,'required':required,'errors':errors,'video_verified':False,'formal_user_acceptance':False,'note':'Record/file audit only; relies on genuine reviewer observations; no automatic baseline promotion.'}
 
 if __name__=='__main__':
+    import argparse
+    if sys.argv[1:] != ['--self-test']:
+        parser=argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('manifest');parser.add_argument('photo_root');parser.add_argument('human_root')
+        parser.parse_args()
+
     path=Path(sys.argv[1]).resolve()
     print(json.dumps(audit(json.loads(path.read_text(encoding='utf-8')),path.parent,Path(sys.argv[2]),Path(sys.argv[3])),ensure_ascii=False,indent=2))

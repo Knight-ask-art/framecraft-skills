@@ -155,6 +155,12 @@ class Tests(unittest.TestCase):
         self.edit_fixture();self.add_image('candidate','green');self.check('hold')
 
 if __name__=='__main__':
+    import argparse
+    if sys.argv[1:] != ['--self-test']:
+        parser=argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('record')
+        parser.parse_args()
+
     if sys.argv[1:]==['--self-test']: unittest.main(argv=[sys.argv[0]])
     else:
         path=Path(sys.argv[1]).resolve();print(json.dumps(review(json.loads(path.read_text(encoding='utf-8')),path.parent),ensure_ascii=False,indent=2))

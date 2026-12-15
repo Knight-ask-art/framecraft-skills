@@ -1,0 +1,21 @@
+{
+  "task_id": "highkey-ceramic-v06",
+  "operation": "generate",
+  "medium": "photo",
+  "original_request": "SYNTHETIC FIXTURE ONLY: a single pale ceramic tea set and folded apricot linen on an ivory table, bright north-facing studio, wide horizontal still-life photograph, no people. Preserve geometry, material, intrinsic color and medium. Not an actual user generation instruction.",
+  "criteria": [
+    {
+      "id": "host:scene",
+      "requirement": "One pale ceramic tea set and folded apricot linen on an ivory table, no people.",
+      "importance": "hard",
+      "protected": false
+    },
+    {
+      "id": "host:medium",
+      "requirement": "Wide horizontal still-life photograph; specified visual medium and framing.",
+      "importance": "hard",
+      "protected": true
+    }
+  ],
+  "declared_changes": []
+}
