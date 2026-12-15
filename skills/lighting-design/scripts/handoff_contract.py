@@ -127,6 +127,7 @@ def validate_handoff(h):
     allowed=set(h['scope']['allowed_changes'])
     need(not protected&allowed,'E_SCOPE_CONFLICT: protected and allowed')
     need(not set(rel)&set(ctx) and not (set(rel)|set(ctx))&set(obs),'E_DUPLICATE_ID: relation/context/observation')
+    obligations(h)  # Reserve generated lock IDs before accepting this design.
     sources=[r for r in refs.values() if r['role']=='source']
     need((h['task']['operation']!='edit' or (len(sources)==1 and sources[0]['required'])) and (h['task']['operation']!='generate' or not sources),'E_EDIT_SOURCE: one required source for edit, none for generate')
     for r in rel.values():
@@ -296,10 +297,17 @@ def check_execution(h,offer,comp,execution,text=None,asset_paths=None):
     if execution['status']=='returned': need(execution['output_asset_id'] is not None,'E_OUTPUT_MISSING')
     else: need(execution['output_asset_id'] is None,'E_FALSE_OUTPUT')
     if execution['status']=='not_submitted': need(not actual and execution['submitted_text_digest'] is None and execution['request_trace']=='unverifiable','E_NOT_SUBMITTED_CLAIM')
-    if execution['request_trace']=='full':
-        need(execution['request_evidence'] and execution['submitted_text_digest']==comp['compiled_text_digest'] and actual==expected,'E_EXECUTION_INPUT_MISMATCH')
-    elif execution['request_trace']=='partial': need(execution['request_evidence'],'E_TRACE_EVIDENCE_MISSING')
-    else: need(execution['submitted_text_digest'] is None and not actual,'E_UNVERIFIABLE_INPUT_CLAIM')
+    trace = execution['request_trace']
+    submitted = execution['submitted_text_digest']
+    if trace in ('partial', 'full'):
+        need((execution['request_evidence'] or '').strip(), 'E_TRACE_EVIDENCE_MISSING')
+        # A partial trace can omit data, but what is known must match the plan.
+        if trace == 'full' or submitted is not None:
+            need(submitted == comp['compiled_text_digest'], 'E_EXECUTION_INPUT_MISMATCH')
+        if trace == 'full':
+            need(actual == expected, 'E_EXECUTION_INPUT_MISMATCH')
+    else:
+        need(submitted is None and not actual, 'E_UNVERIFIABLE_INPUT_CLAIM')
     return {'status':'execution_declaration_checked','trace':execution['request_trace'],'controlled_candidate':execution['status']=='returned' and execution['request_trace']=='full','provider_receipt_verified':False,'visual_validation':'not_performed'}
 
 

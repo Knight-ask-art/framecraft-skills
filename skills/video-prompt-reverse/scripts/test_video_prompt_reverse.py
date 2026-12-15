@@ -256,6 +256,53 @@ class CompilePromptTests(unittest.TestCase):
             self.assertEqual(plan["generation_mode"], "flf2v")
             self.assertEqual(len(plan["keyframes"]), 1)
 
+    def test_compile_checks_shot_bindings_before_writing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a, b = make_dummy_jpg(root / "a.jpg"), make_dummy_jpg(root / "b.jpg")
+
+            def check(name, spec, mode, error=None):
+                path, out = root / "spec.json", root / name
+                path.write_text(json.dumps(spec), encoding="utf-8")
+                result = run_script("compile_prompt.py", str(path), "--mode", mode, "--output-dir", str(out))
+                if error:
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn(error, result.stderr)
+                    self.assertFalse(out.exists())
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    return json.loads((out / "generation_plan.json").read_text(encoding="utf-8"))["keyframes"]
+
+            spec = make_valid_spec(a)
+            check("single", spec, "flf2v", "first_timestamp")
+            self.assertEqual(len(check("first-only", spec, "i2v")), 1)
+            first = spec["shots"][0]
+            spec["shots"].append(dict(first, id="S02", start=2.0, evidence_timestamps=[3.5]))
+            first.update(end=2.0, evidence_timestamps=[0.0])
+            check("missing", spec, "i2v", "S02")
+            self.assertEqual(check("sparse", spec, "t2v"), [])
+
+            second = make_valid_spec(a, b)["visual_evidence"][1]
+            second.update(timestamp=2.0, role="opening")
+            spec["visual_evidence"].append(second)
+            check("wrong-cut", spec, "i2v", "outside shot S01")
+            second["shot_id"] = "S02"
+            first["opening_frame"] = "E02"
+            check("cross", spec, "i2v", "S01.opening_frame")
+            second["id"] = first["opening_frame"] = "nextShot"
+            check("cross-custom", spec, "i2v", "S01.opening_frame")
+            first["opening_frame"] = "different.jpg"
+            check("unmapped", spec, "i2v", "S01.opening_frame")
+            first["opening_frame"] = "E01"
+            frames = check("split", spec, "i2v")
+            self.assertEqual([x["first_timestamp"] for x in frames], [0.0, 2.0])
+
+            spec = make_valid_spec(a, b)
+            spec["shots"][0].update(opening_frame="E02", ending_frame="E01")
+            check("reversed", spec, "flf2v", "first_timestamp")
+            spec["shots"][0].update(opening_frame="a.jpg", ending_frame="E02")
+            self.assertEqual(check("ordered", spec, "flf2v")[0]["last_timestamp"], 3.5)
+
     def test_authored_chinese_prompt_override_and_positive_only_output(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

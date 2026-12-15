@@ -56,6 +56,10 @@ def schema_errors(value, schema, at='$'):
     return errors
 
 
+def is_unknown(value):
+    return value.strip().casefold() in {'unknown', '未知'}
+
+
 def validate(state):
     errors = schema_errors(state, read_json(SCHEMA))
     if errors:
@@ -112,7 +116,7 @@ def validate(state):
     if state['medium'] == 'video' and 'temporal' not in state:
         errors.append('video requires temporal state')
     out = state['output']
-    if out['transform'] == 'managed' and any(out[k] == 'unknown' for k in ('input_space','work_space','target')):
+    if out['transform'] == 'managed' and any(is_unknown(out[k]) for k in ('input_space','work_space','target')):
         errors.append('managed transform needs known input, working and target spaces')
     return errors
 
@@ -151,8 +155,8 @@ def readiness(state):
         needs.append('text')
         if has_source:
             needs.append('edit')
-        if needs_ref:
-            needs.append('reference')
+    if needs_ref:
+        needs.append('reference')
     if state['medium'] == 'video':
         needs.append('video')
     if state['output']['transform'] == 'managed':
@@ -161,7 +165,7 @@ def readiness(state):
     notes = []
     if any(r['role'] == 'structure' for r in active) and not c['structure']:
         notes.append('Structure reference is guidance only, not verified structural conditioning.')
-    if state['path'] == 'grade' and state['output']['input_space'] == 'unknown':
+    if state['path'] == 'grade' and is_unknown(state['output']['input_space']):
         notes.append('Identify or explicitly agree on input encoding before applying a grade.')
         missing.append('known_input_encoding')
     return {'required': list(dict.fromkeys(needs)), 'missing': missing, 'notes': notes,
@@ -200,8 +204,10 @@ def compile_prompt(state):
             continue
         parts.append(f"{region['spatial']} / {region['semantic']} / {region['band']} (sources: {', '.join(region['sources']) or 'none specified'}; color origins: {', '.join(region['origin'])}): {region['response']}; {region['value']}; {region['color']}; transition {region['transition']}; preserve {region['anchor']}")
     a = state['appearance']
-    if a['adaptation'].strip().lower() != 'unknown':
+    if not is_unknown(a['adaptation']):
         parts.append('Color appearance context: ' + a['adaptation'])
+    if not is_unknown(a['surround']):
+        parts.append('Viewing surround: ' + a['surround'])
     parts.extend([a['density'], a['look']])
     if state['medium'] == 'video':
         t = state['temporal']
@@ -285,7 +291,8 @@ def gate(review, base_dir=Path('.')):
     has_source = bool(state and any(r['role']=='source' for r in state['references']))
     verify_file(review['candidate'],'candidate',base_dir,errors,True)
     verify_file(review['original'],'original',base_dir,errors,has_source or review['path'] in ('edit','grade'))
-    verify_file(review['baseline'],'baseline',base_dir,errors)
+    has_baseline = bool(state and any(r['role'] == 'baseline' for r in state['references']))
+    verify_file(review['baseline'],'baseline',base_dir,errors,has_baseline)
     expected = {f'L{i}' for i in (0,1,2,3,4,6)} | {f'C{i}' for i in range(1,6)}
     expected |= {f'E{i}' for i in range(1,5)} if review['mode']=='environment' else {f'H{i}' for i in range(1,6)}
     if review['medium']=='video':

@@ -29,6 +29,21 @@ REFERENCE_ROLES = {'subject', 'composition', 'lighting', 'material', 'style', 'e
 def present(v):
     return v is not None and v != '' and v != [] and v != {}
 
+def valid_field(value):
+    return bool(value.strip()) if isinstance(value, str) else present(value)
+
+
+def same_value(left, right):
+    """JSON booleans are not numbers, even inside a list of light sources."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return left is right
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(same_value(left[k], right[k]) for k in left)
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(same_value(a, b) for a, b in zip(left, right))
+    return left == right
+
+
 def compose(record):
     errors, merged, owners = [], {}, {}
     def result():
@@ -36,21 +51,24 @@ def compose(record):
                 'errors': errors, 'fields': {k: merged[k] for k in ORDER if k in merged},
                 'field_sources': owners, 'visual_pass': False,
                 'note': 'Declared contract only; tool evidence and visual output require separate verification.'}
+    if not isinstance(record, dict):
+        errors.append('record must be an object')
+        return result()
     claims=record.get('claims'); locks=record.get('locked_fields',{})
     if not isinstance(claims,list) or not isinstance(locks,dict):
         errors.append('claims must be a list and locked_fields an object');return result()
     for i,c in enumerate(claims):
         if not isinstance(c,dict): errors.append(f'claim {i}: invalid');continue
         k,role,v=c.get('field'),c.get('role'),c.get('value')
-        if not isinstance(k,str) or k not in OWNERS or not isinstance(role,str) or (role not in OWNERS[k] and role!='user') or not present(v):
+        if not isinstance(k,str) or k not in OWNERS or not isinstance(role,str) or (role not in OWNERS[k] and role!='user') or not valid_field(v):
             errors.append(f'claim {i}: unauthorized or empty field');continue
-        if k in merged and merged[k]!=v:
+        if k in merged and not same_value(merged[k], v):
             errors.append(f'{k}: incompatible claims; reconcile explicitly');continue
         if k not in merged: merged[k]=v;owners[k]=[]
         if role not in owners[k]:owners[k].append(role)
     for k,v in locks.items():
-        if k not in OWNERS or not present(v): errors.append(f'{k}: invalid lock');continue
-        if k not in merged or merged[k]!=v:errors.append(f'{k}: missing or changed locked field')
+        if k not in OWNERS or not valid_field(v): errors.append(f'{k}: invalid lock');continue
+        if k not in merged or not same_value(merged[k], v):errors.append(f'{k}: missing or changed locked field')
     required=record.get('required_fields',[])
     if not isinstance(required,list):errors.append('required_fields must be a list');required=[]
     for k in required:
@@ -93,6 +111,8 @@ def compose(record):
             reference_scope='reference_source' if 'reference_source' in merged else 'identity_only'
             scopes={'text_generate':{'none'},'reference_generate':{reference_scope},'strict_edit':{'edit_source'},'prompt_only':{'none','identity_only','edit_source','reference_source'}}
             if not isinstance(scope,str) or scope not in scopes[track]: errors.append('scene transition reference scope conflicts with execution track')
+            if scope == 'reference_source' and 'reference_source' not in merged:
+                errors.append('reference_source: missing scene transition reference')
             origins=transition.get('field_origins')
             if not isinstance(origins,dict): errors.append('scene transition requires field_origins'); origins={}
             refresh={'environment','light_ledger'}

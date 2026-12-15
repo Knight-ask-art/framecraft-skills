@@ -98,7 +98,8 @@ def retrieve(root,cat,cards,scene,tags,case,family,target=None,research=False):
             if eligible(a) and eligible(b) and rank(b,ts)>0: pairlist.append(p)
         pairlist.sort(key=lambda p:(-rank(assets[p['after']],ts),p['id']))
     failures=sorted([a for a in assets.values() if 'diagnosis' in a['roles'] and a['scene']==scene and rank(a,ts)>0],key=lambda a:(-rank(a,ts),a['id']))[:3]
-    best=[a for a in assets.values() if a.get('case')==case and a['kind']=='incumbent']
+    best=[a for a in assets.values() if a['kind']=='incumbent' and a.get('case')==case
+          and a['scene']==scene and a['family']==family]
     return {'status':'retrieval-only','method':'scene + explicit normalized semantic tags; not embedding or image similarity','scene':scene,'case':case,'family':family,'tags':sorted(ts),'excluded_families':sorted(excluded),'rules':rules,'structure_review_only':structure[:2],'finish_research_only':finish[:1],'pair_research_only':pairlist[:1],'diagnosis_review_only':[{'id':a['id'],'note':a['note']} for a in failures],'same_case_comparison':best,'production_gold_count':0,'reference_binding_verified':False,'visual_quality_validated':False}
 
 def plan(root,cat,retrieval,mode,target,capacity,explicit_binding,isolated):

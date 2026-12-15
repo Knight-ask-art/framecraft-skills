@@ -68,6 +68,7 @@ def validate(data: object) -> list[str]:
         errors.append("shots must be a non-empty array")
         shots = []
     seen_ids: set[str] = set()
+    shot_ranges: dict[str, tuple[float, float]] = {}
     previous_end = 0.0
     for index, shot in enumerate(shots):
         prefix = f"shots[{index}]"
@@ -90,6 +91,8 @@ def validate(data: object) -> list[str]:
             continue
         if start < 0 or end <= start:
             errors.append(f"{prefix} must satisfy 0 <= start < end")
+        elif isinstance(shot_id, str):
+            shot_ranges[shot_id] = (start, end)
         if start + 0.001 < previous_end:
             errors.append(f"{prefix} overlaps the previous shot")
         if duration is not None and end > duration + 0.05:
@@ -136,6 +139,11 @@ def validate(data: object) -> list[str]:
         else:
             if timestamp < 0 or (duration is not None and timestamp > duration + 0.05):
                 errors.append(f"{prefix}.timestamp must be within source duration")
+            elif isinstance(shot_id, str) and shot_id in shot_ranges:
+                start, end = shot_ranges[shot_id]
+                # Interior cuts belong to the next shot; tolerate a final duration marker.
+                if not (start <= timestamp < end or timestamp == end == duration):
+                    errors.append(f"{prefix}.timestamp falls outside shot {shot_id}")
             if timestamp + 0.001 < previous_timestamp:
                 errors.append(f"{prefix}.timestamp is out of chronological order")
             previous_timestamp = max(previous_timestamp, float(timestamp))

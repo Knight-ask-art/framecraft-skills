@@ -145,11 +145,16 @@ def search(query,domain=None,limit=8,db=DB,summary=False,*,medium=None,facet=Non
     # Negative matches are separate evidence for exclusion, never positive candidates.
     excluded=set()
     for term in negative:
+        # A complete alias wins over ambiguous nested names (胶片光晕 vs 光晕).
+        if term in cat['aliases']:
+            excluded.update(cat['aliases'][term])
+            continue
         for name,ids in cat['aliases'].items():
-            if name==term or (len(name)>=2 and (name in term if not name.isascii() else re.search(r'(?<![\w-])'+re.escape(name)+r'(?![\w-])',term))):excluded.update(ids)
-    hints={k:130-i for phrase,ids in HINTS.items() if phrase in q for i,k in enumerate(ids)}
+            if (len(name)>=2 and (name in term if not name.isascii() else re.search(r'(?<![\w-])'+re.escape(name)+r'(?![\w-])',term))):excluded.update(ids)
     require(slot is None or nonblank(slot),'E_SLOT')
     possible_exact=sorted(k for k,e in cat['entries'].items() if e['status']=='active' and (q in {norm(x) for x in [k,*e['aliases']]} or qw in {normalized_words(x) for x in [k,*e['aliases']]}))
+    # Do not let a shorter contextual hint displace an exact catalog alias.
+    hints={k:130-i for phrase,ids in HINTS.items() if phrase in q and (not possible_exact or phrase==q) for i,k in enumerate(ids)}
     for k,e in cat['entries'].items():
         if not q or k in excluded or e['status']!='active' or domain and e['domain']!=domain or medium and medium not in e['media'] or facet and e['facet']!=facet or use and e['use']!=use or stage and e['stage']!=stage:continue
         if slot and slot not in e['semantic_slots']:continue
@@ -167,7 +172,7 @@ def search(query,domain=None,limit=8,db=DB,summary=False,*,medium=None,facet=Non
         if score:hits.append((score,k,e))
     if possible_exact: hits=[x for x in hits if x[1] in exact or (exact and x[1] in hints)]
     hits.sort(key=lambda x:(-x[0],x[1]));keys=('id','domain','kind','facet','name_zh','name_en','aliases','media','stage','use','semantic_slots','knowledge_role')
-    return {'status':'ambiguous_candidates_only' if len(exact)>1 else 'context_excluded_exact' if possible_exact and not exact else 'candidates_only','query':query,'positive_query':positive,'excluded_phrases':negative,'excluded_candidates':sorted(excluded),'intent_review_required':bool(negative or hints),'catalog_sha256':cat['sha256'],'exact_matches':sorted(exact),'unfiltered_exact_candidates':[{'id':k,'slots':cat['entries'][k]['semantic_slots'],'stage':cat['entries'][k]['stage']} for k in possible_exact],'matches':[{'score':n,'entry':{key:e[key] for key in keys} if summary else e} for n,k,e in hits[:limit]],'note':'Context filters precede ranking. A result is not an observation, a chosen material, or approval. Ambiguous aliases need role/context; no default fallback.'}
+    return {'status':'ambiguous_candidates_only' if len(exact)>1 else 'context_excluded_exact' if possible_exact and not exact else 'candidates_only','query':query,'positive_query':positive,'excluded_phrases':negative,'excluded_candidates':sorted(excluded),'intent_review_required':bool(negative or hints or len(exact)>1),'catalog_sha256':cat['sha256'],'exact_matches':sorted(exact),'unfiltered_exact_candidates':[{'id':k,'slots':cat['entries'][k]['semantic_slots'],'stage':cat['entries'][k]['stage']} for k in possible_exact],'matches':[{'score':n,'entry':{key:e[key] for key in keys} if summary else e} for n,k,e in hits[:limit]],'note':'Context filters precede ranking. A result is not an observation, a chosen material, or approval. Ambiguous aliases need role/context; no default fallback.'}
 
 
 def permissions(g,policy):

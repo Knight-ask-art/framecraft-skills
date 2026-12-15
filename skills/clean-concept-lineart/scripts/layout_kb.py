@@ -58,7 +58,11 @@ def retrieve(mode,setting,tags,case,family,*,analog=None,root=ROOT,target=None,r
         if legacy.sha(target) in cat['denied_sha256'] or pix in cat['denied_pixel_sha256']:raise ValueError('rejected image cannot be source/base/reference')
     data=legacy.load(root/'references/v25/layout-cards.json'); cards=data['cards']
     groups=[mode] if mode!='scene' else ['scene','character','environment']
-    rules={m:select(cards,m,ts,8 if m==mode else 6) for m in groups}
+    # Both catalogs must use the resolved physical setting. Generic staging tags
+    # alone do not imply machinery, architecture or terrain. Keep explicit props
+    # (e.g. a machine inside a courtyard) and leave the user's reported tags intact.
+    env_tags=(ts-{'composition','layout','scale','fantasy'})|{scene} if scene else set()
+    rules={m:select(cards,m,env_tags if m=='environment' else ts,8 if m==mode else 6) for m in groups}
     env=None
     if scene:
         env=legacy.retrieve(root,cat,legacy.load(root/'references/v24/structure-cards.json'),scene,ts,case,family,target,research if mode=='environment' else False)

@@ -475,36 +475,53 @@ def compile_visual_evidence(data: dict, output_dir: Path) -> list[dict]:
     return records
 
 
-def export_keyframes(
-    data: dict, visual_evidence: list[dict], output_dir: Path, mode: str,
-    captions: dict[str, list[EvidenceCaption]],
-) -> list[dict]:
-    """Export per-shot first/last keyframe assets for I2V / FLF2V conditioning workflows."""
+def select_keyframes(
+    data: dict, mode: str, captions: dict[str, list[EvidenceCaption]],
+) -> dict[str, tuple[str, str | None]]:
+    """Bind every requested slot before writing files; never replace an explicit choice."""
     if mode not in {"i2v", "flf2v"}:
-        return []
-    keyframes_dir = output_dir / "keyframes"
-    keyframes_dir.mkdir(exist_ok=True)
+        return {}
     by_shot: dict[str, list[dict]] = {}
-    by_id = {item["id"]: item for item in visual_evidence}
-    for item in visual_evidence:
+    by_id = {item["id"]: item for item in data["visual_evidence"]}
+    for item in data["visual_evidence"]:
         by_shot.setdefault(item["shot_id"], []).append(item)
-
-    exported: list[dict] = []
+    all_entries = [item for group in captions.values() for item in group]
+    choices = {}
     for shot in data["shots"]:
         shot_id = shot["id"]
         frames = sorted(by_shot.get(shot_id, []), key=lambda x: x["timestamp"])
         if not frames:
-            continue
-        entries = captions.get(shot_id, [])
+            raise ValueError(f"{shot_id}: {mode} needs keyframe evidence for each shot")
+        entries = captions[shot_id]
 
-        def explicit_frame(field: str) -> dict | None:
-            _, refs = _frame_text_and_references(shot.get(field), entries)
+        def select(field: str, fallback: dict) -> dict:
+            _, refs = _frame_text_and_references(shot[field], all_entries)
+            if not refs:
+                return fallback
             if len(refs) == 1 and (match := _matching_evidence(refs[0], entries)):
                 return by_id[match.identifier]
-            return None
+            raise ValueError(f"{shot_id}.{field} must resolve to one evidence item in this shot")
 
-        first = explicit_frame("opening_frame") or frames[0]
-        last = explicit_frame("ending_frame") or frames[-1]
+        first = select("opening_frame", frames[0])
+        last = select("ending_frame", frames[-1]) if mode == "flf2v" else None
+        if last is not None and last["timestamp"] <= first["timestamp"]:
+            raise ValueError(f"{shot_id}: flf2v needs two frames with first_timestamp < last_timestamp")
+        choices[shot_id] = (first["id"], last["id"] if last else None)
+    return choices
+
+
+def export_keyframes(
+    visual_evidence: list[dict], output_dir: Path, choices: dict[str, tuple[str, str | None]],
+) -> list[dict]:
+    """Copy the preflighted evidence to per-shot conditioning assets."""
+    if not choices:
+        return []
+    keyframes_dir = output_dir / "keyframes"
+    keyframes_dir.mkdir(exist_ok=True)
+    by_id = {item["id"]: item for item in visual_evidence}
+    exported: list[dict] = []
+    for shot_id, (first_id, last_id) in choices.items():
+        first = by_id[first_id]
         first_src = Path(first["path"])
         first_dst = (keyframes_dir / f"{shot_id}_first{first_src.suffix}").resolve()
         shutil.copy2(first_src, first_dst)
@@ -514,7 +531,8 @@ def export_keyframes(
             "first_timestamp": first["timestamp"],
             "first_sha256": sha256_file(first_dst),
         }
-        if mode == "flf2v":
+        if last_id is not None:
+            last = by_id[last_id]
             last_src = Path(last["path"])
             last_dst = (keyframes_dir / f"{shot_id}_last{last_src.suffix}").resolve()
             shutil.copy2(last_src, last_dst)
@@ -548,10 +566,11 @@ def main() -> int:
     output_dir = args.output_dir.resolve()
     if output_dir.exists() and any(output_dir.iterdir()) and not args.overwrite:
         parser.error(f"output directory is not empty: {output_dir}; use --overwrite deliberately")
-    output_dir.mkdir(parents=True, exist_ok=True)
     captions = build_evidence_caption_map(data)
+    choices = select_keyframes(data, mode, captions)
+    output_dir.mkdir(parents=True, exist_ok=True)
     visual_evidence = compile_visual_evidence(data, output_dir)
-    keyframes = export_keyframes(data, visual_evidence, output_dir, mode, captions)
+    keyframes = export_keyframes(visual_evidence, output_dir, choices)
 
     profile_path = Path(__file__).resolve().parent.parent / "references" / "model_profiles.json"
     profiles = json.loads(profile_path.read_text(encoding="utf-8"))

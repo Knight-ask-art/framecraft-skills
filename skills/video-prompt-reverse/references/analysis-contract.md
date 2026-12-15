@@ -129,6 +129,8 @@ Select 4–12 items by default. Cover opening and ending states plus the action,
 
 In `shots[].opening_frame` and `shots[].ending_frame`, write a visual description or reference a `visual_evidence` ID for the same shot, such as `E01`. For an evidence ID, the compiler uses the caption in its generated Chinese prompt and the corresponding asset for the slot in I2V or FLF2V. Existing specs can also reference evidence by path. Keep full image paths in `visual_evidence[].path`.
 
+Assign each evidence timestamp to its own shot: a cut instant belongs to the next shot, and a final duration marker is accepted. Before writing, the compiler checks the requested conditioning slots. I2V requires a frame for every shot. FLF2V requires two chronologically distinct frames per shot. Explicit slot IDs or paths must resolve uniquely in that shot; descriptive prose uses the earliest/latest available frames. Check these are the intended clean endpoints, not contact sheets. For T2V, a sparse gallery can still be compiled.
+
 Compilation copies selected images into `evidence_frames/`, writes `evidence_gallery.md` and `visual_evidence.json`, and records each image hash in `reproducibility.json`. In `i2v` or `flf2v` mode, `compile_prompt.py` also exports per-shot clean keyframes into `keyframes/` (`S01_first.jpg`, and `S01_last.jpg` for `flf2v`). When the user wants to restyle or swap the subject of an opening frame before running I2V, hand `keyframes/S01_first.jpg` to `$image-prompt-reverse` and pair the regenerated opening image with the `--mode i2v` motion prompt.
 
 ## Bilingual final-prompt package
