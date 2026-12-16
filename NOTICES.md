@@ -85,3 +85,8 @@
   - 参考 `docs/ffmpeg-skill.md` 里变换与标记分离、LUT 插值和成片复测。色卡采样算法、LUT 校验、粗剪命令和测试自研，未引入上游 LUT、示范成片、FFmpeg 二进制或额外 Python 依赖。分别在[视觉风格库](skills/visual-style-library/LICENSE)和[粗剪质检](skills/video-roughcut-qc/LICENSE)保留适用许可；旧粗剪的同作者 MIT 声明文本同时适用于此处引用部分。
 
 本次额外核对了 O-Side Media、Sogni-AI、Terry Jia 和 Yuanzhen Pictures 的指定仓库；没有将这些项目的文件、撤回内容或媒体并入此版本。上游 SPDX 标签或根许可不等于单独引用、原录音、图片或第三方素材的可用许可。
+
+### Seedance 表演与对白专项
+
+参考 Foyege 弗曳哥的[原视频](https://www.bilibili.com/video/BV1jLug6LEgp/)，方法用自己的文字转述，示例为本项目另写。
+[Seedance 导演来源说明](skills/seedance-director/SOURCES.md)分列原片节点与作者后续课程；不随包再分发视频、字幕、录音或画面，也不把来源声明为开源代码或平台规格。

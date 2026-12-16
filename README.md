@@ -61,7 +61,7 @@
 | [视频反推](skills/video-prompt-reverse/SKILL.md) | 抽帧、分镜取证、转写镜头与回片修订 |
 | [H3 单片段](skills/tudou-single-h3/SKILL.md) | MiniMax H3 文戏、微表情、对白与声音时间线 |
 | [动作编排](skills/action-choreography/SKILL.md) | 非接触武戏、追逐、站位与运动轨迹、借位和切镜 |
-| [Seedance 导演](skills/seedance-director/SKILL.md) | 即梦 Seedance 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、十二类返片排障 |
+| [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、十二类返片排障 |
 | [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 短镜、多人声画与只写运动变化的图生视频 |
 | [电影声音](skills/cinematic-sound/SKILL.md) | 给对白、配乐、环境底和拟音分工，设计声音先入或延后的切点 |
 | [粗剪质检](skills/video-roughcut-qc/SKILL.md) | 本地核对规格、首尾黑场与静音、综合响度，按顺序预演或导出新片 |

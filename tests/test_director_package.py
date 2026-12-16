@@ -135,6 +135,25 @@ class DirectorPackage(unittest.TestCase):
         asset = (self.skills / "asset-bible/SKILL.md").read_text(encoding="utf-8")
         self.assertLessEqual(len(asset.splitlines()), 140)
 
+    def test_seedance_acting_reference_is_reachable_in_runtime(self):
+        module = self.skills / "seedance-director"
+        entry = (module / "SKILL.md").read_text(encoding="utf-8")
+        links = re.findall(r"\]\((references/acting-and-dialogue\.md)\)", entry)
+        self.assertEqual(links, ["references/acting-and-dialogue.md"])
+        guide = module / links[0]
+        self.assertTrue(guide.is_file())
+        self.assertEqual(guide.read_bytes(), (ROOT / guide.relative_to(self.root)).read_bytes())
+        for doc in (guide, module / "SOURCES.md"):
+            for url in re.findall(r"\]\(([^)\n]+)\)", doc.read_text(encoding="utf-8")):
+                rel = url.split("#", 1)[0]
+                if rel and not rel.startswith(("https:", "http:", "mailto:")):
+                    target = (doc.parent / rel).resolve()
+                    self.assertTrue(target.is_relative_to(module.resolve()), (doc, rel))
+                    self.assertTrue(target.is_file(), (doc, rel))
+        self.assertIn("https://www.bilibili.com/video/BV1jLug6LEgp/",
+                      (module / "SOURCES.md").read_text(encoding="utf-8"))
+        self.assertFalse((self.skills / "seedance-acting-direction").exists())
+
     def test_video_entry_points_in_runtime(self):
         entry = (self.skills / DIRECTOR / "SKILL.md").read_text(encoding="utf-8")
         reverse = (self.skills / "video-prompt-reverse/SKILL.md").read_text(encoding="utf-8")
