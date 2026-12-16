@@ -33,6 +33,18 @@ python scripts/catalog.py pick --task commercial --medium photo --intent product
 
 旧 `list` 仍只做任务/媒介浏览，`show` 仍可按已选 ID 取资产。图册每卡可展开核对所需事实和近邻，不替你下结论。
 
+### 访谈人名条：深底是字槽要求，不是把整幅压暗
+
+> 采访对象走过亮窗。左下已有不透明深色人名条，姓名、职务、位置都别改，只理清主次。
+
+选「深底信息层」。只在原条内让姓名与深底的明暗差最大，职务用次一级浅色并保留分行。窗、人脸和现场光不动。「墨字浅底」和「竖版留字」都靠浅底托深字，与这个字槽要求冲突（`conflicting_fact: dark-info-plate`）。不要为了保深底把全片禁用浅色。成片仍须在亮窗经过时核对最小字和字边。
+
+```sh
+python scripts/catalog.py pick --task graphic --medium film --intent graphics-readability --fact dark-info-plate --fact stable-type-zone --fact opaque-background --lock text --lock geometry
+```
+
+深色要求、稳定字区和不透明底分别核实。仅知道要深底，不等于已有不透明条；底不明时只问“人名条是否已有可用的不透明底？”（`needs_evidence`）。明确是透底浮字（`--without opaque-background`）就保留原版，不擅自加条。若同时禁止深底（`--reject dark-background`），先指出冲突。竖版广告还要守安全区（`--lock vertical`）或锁品牌时，没有同时满足要求的卡就不套（`no_safe_match`），不换浅底。
+
 ### 镜面铁茶罐：只借暗侧幕，不重画反光
 
 > 铁茶罐的品牌色和印字已定，正面那道窗形高光要原样保留。只把旁边已有的侧幕压成暗灰，罐身、光位、构图不动。

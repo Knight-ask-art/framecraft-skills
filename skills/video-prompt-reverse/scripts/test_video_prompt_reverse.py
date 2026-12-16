@@ -369,6 +369,88 @@ class H3HandoffTests(unittest.TestCase):
         self.brief["subjects"][0]["description"] = sign
         self.blocked("subjects[0].description", *mode)
 
+    def stage_layers(self) -> None:
+        self.brief.update(subjects=[{"role": "object", "description": "蓝色方块"},
+                                    {"role": "scene", "description": "白墙"},
+                                    {"role": "object", "description": "黑色立柱"}],
+                          soundscape="全程静音")
+        self.spec["global"] = {"visual_style": "平涂色块", "pacing_logic": "前慢后稳"}
+        self.spec["negative_constraints"] = {key: [] for key in self.spec["negative_constraints"]}
+        self.spec["english_prompt"] = {"positive": "A blue square slides past a black pillar.", "negative": ""}
+        self.spec["visual_evidence"][0]["caption_zh"] = "蓝色方块在左，黑色立柱居中"
+        self.spec["visual_evidence"][1]["caption_zh"] = "蓝色方块在右，黑色立柱居中"
+        self.spec["shots"][0].update(shot_size="全景", composition="黑色立柱居中，上下贯通",
+                                     subject_action="向右滑动", motion_trajectory="沿中线水平移动",
+                                     camera_motion="固定镜头", camera_speed="", continuity_anchors=[])
+
+    def test_text_only_recreation_keeps_named_planes_not_an_invented_occlusion_time(self) -> None:
+        self.stage_layers()
+        scene = self.spec["global"]
+        baseline = self.prompt("--mode", "t2v")
+        for planes in ("前景黑色立柱，中景蓝色方块，背景白墙", "前景是蓝色方块，后景是黑色立柱。",
+                       "背景：白墙；中景：蓝色方块；前景：黑色立柱"):
+            with self.subTest(planes=planes):
+                scene["foreground_midground_background"] = planes
+                text = self.prompt("--mode", "t2v", "--overwrite")
+                self.assertIn(planes, text.split("detailed_description:\n")[1].split("[Shot 1]")[0])
+                self.assertEqual(text.replace("；空间层次：" + planes, "", 1), baseline)
+                self.assertEqual(json.loads((self.out / "reproducibility.json").read_text(
+                    encoding="utf-8"))["prompt_native_sha256"], compile_prompt.sha256_text(text))
+        for target, mode, task in (("h3", "i2v", "recreate"), ("h3", "flf2v", "recreate"),
+                                   ("h3", "t2v", "repair"), ("h3", "t2v", "optimize"),
+                                   ("minimax", "t2v", "recreate")):
+            with self.subTest(target=target, mode=mode, task=task):
+                self.out = self.root / f"{target}-{mode}-{task}"
+                self.spec["intent"]["task_mode"] = task
+                text = self.prompt("--mode", mode, target=target)
+                del scene["foreground_midground_background"]
+                self.assertEqual(text, self.prompt("--mode", mode, "--overwrite", target=target))
+                scene["foreground_midground_background"] = planes
+
+    def test_planes_do_not_reassign_subjects_or_override_composition(self) -> None:
+        self.stage_layers()
+        scene, shot = self.spec["global"], self.spec["shots"][0]
+        planes = "前景黑色立柱，中景蓝色方块，背景白墙"
+        baseline = self.prompt()
+        for value in ("前景蓝色方块，后景红墙", "前景蓝色方块，后景蓝色方块",
+                      "背景蓝色方块，后景白墙", "前景黑色立柱，中景待核", "前景黑色立柱，后景E02",
+                      planes + "，随后交换", planes + "\n切换场景", "无法从视频可靠判断", None, [planes]):
+            with self.subTest(value=value):
+                scene["foreground_midground_background"] = value
+                self.assertEqual(self.prompt("--overwrite"), baseline)
+        first, last = self.spec["visual_evidence"]
+        middle = dict(first, id="E03", timestamp=2, role="composition", caption_zh="无法从视频可靠判断遮挡关系")
+        for obj, field, value in (
+                (shot, "shot_size", "全景，蓝色方块在前景"), (shot, "continuity_anchors", ["不可消失或断开"]),
+                (self.spec, "visual_evidence", [first, middle, last]), (scene, "pacing_logic", "三秒后转场"),
+                (self.spec, "visual_evidence", [first, dict(middle, caption_zh="蓝色方块遮住黑色立柱"), last]),
+                (scene, "continuity_invariants", [planes]), (shot, "composition", "黑色立柱在蓝色方块后方"),
+                (scene, "narrative_logic", "蓝色方块随后来到近处"), (shot, "composition", "蓝色方块在立柱前"),
+                (scene, "narrative_logic", "白墙切成绿地"), (shot, "composition", "黑色立柱被蓝色方块盖住"),
+                (shot, "camera_speed", "横向移机"), (shot, "expression_change", "牌面必须全程可读"),
+                (shot, "continuity_anchors", ["蓝色方块不可隐藏"]), (self.spec, "uncertainties", ["层序不明"]),
+                (shot, "continuity_anchors", ["蓝色方块始终不被遮挡"]), (shot, "camera_motion", "绕到背面"),
+                (shot, "motion_trajectory", "从黑色立柱前方经过"), (shot, "depth_of_field", "前景蓝色方块清晰"),
+                (self.spec, "uncertainties", ["中景物件位置待核"]), (self.spec, "uncertainties", [{"field": "layout"}]),
+                (self.spec, "uncertainties", ["蓝色方块位置未确认"]),
+                (self.brief, "subjects", self.brief["subjects"] + [{"role": "object", "description": "蓝色方块"}])):
+            with self.subTest(value=value):
+                self.out = self.root / field
+                original = obj.get(field)
+                obj[field] = value
+                scene["foreground_midground_background"] = planes
+                text = self.prompt("--overwrite")
+                del scene["foreground_midground_background"]
+                self.assertEqual(text, self.prompt("--overwrite"))
+                if original is None:
+                    del obj[field]
+                else:
+                    obj[field] = original
+        self.spec["negative_constraints"]["environment"] = ["立柱遮住蓝色方块"]
+        self.spec["english_prompt"]["negative"] = "No occlusion"
+        scene["foreground_midground_background"] = planes
+        self.assertEqual(self.prompt("--overwrite"), baseline)
+
     def test_static_focus_planes_follow_the_reviewed_shot_not_subject_order(self) -> None:
         self.brief["subjects"].append({"role": "character", "description": "画左戴帽的摊主"})
         shot = self.spec["shots"][0]

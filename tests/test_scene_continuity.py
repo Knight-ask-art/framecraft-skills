@@ -317,6 +317,41 @@ class Scenes(unittest.TestCase):
         p["carriers"][" Ｐroduct "] = "瓶身"
         self.hold(p, "锁定区域重合")
 
+    def test_dark_plate_preference_is_not_a_cross_shot_clearance(self):
+        plan = examples()["poster"]
+        plan["brief"] = "横竖两版海报，深色仅给原有不透明字条，保留演员和票面。"
+        plan["look"] = {"task": "graphic", "intent": "graphics-readability",
+                        "facts": ["stable-type-zone", "opaque-background", "dark-info-plate"]}
+        for shot in plan["shots"]:
+            shot["direction"] = "仅原条深底反白"
+        last = plan["shots"][1]
+        del last["variant"]
+        # These dedicated or independently narrowed routes were already unambiguous.
+        for route in ("dark-label-plate", "reject-light", "label", "animation"):
+            with self.subTest(route=route):
+                scene = json.loads(json.dumps(plan))
+                if route == "dark-label-plate":
+                    scene["look"]["intent"] = route
+                elif route == "reject-light":
+                    scene["look"]["reject"] = ["light-background"]
+                elif route == "label":
+                    scene["locks"]["label"] = "原有标签分组不变"
+                else:
+                    scene["medium"] = route
+                self.assertEqual([s["choice"]["id"] for s in self.record(SCRIPT, scene)["shots"]],
+                                 ["dark-info", "dark-info"])
+
+        plan["carriers"]["foreground"] = "前景"
+        last.update(framing="信息条已出画，前景是车票", paint="foreground", direction="前景压暗")
+        self.hold(plan, "逐镜确认字槽")
+        plan["look"]["intent"] = "dark-label-plate"
+        last["variant"] = {"intent": "graphics-readability"}
+        self.hold(plan, "逐镜确认字槽")
+        # With a neutral lock, only the vertical light plate was a viable alternative.
+        plan["locks"]["neutral"] = "票面中性"
+        last["variant"]["facts"] = ["vertical-frame"]
+        self.hold(plan, "逐镜确认字槽")
+
     def test_material_locked_side_drape_is_not_a_sequence_clearance(self):
         p = {
             "brief": "镜面铝壳香水礼盒两镜，不改亮带与标签。",

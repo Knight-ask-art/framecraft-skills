@@ -521,6 +521,81 @@ def h3_forbids_dialogue(soundscape: str) -> bool:
     return forbidden
 
 
+def h3_static_layers(data: dict, descriptions: list[str], context: list[str]) -> str:
+    """Copy a verified depth order, never infer who crosses whom or when."""
+    scene, shot = data["global"], data["shots"][0]
+    value = scene.get("foreground_midground_background")
+    if not isinstance(value, str) or value.splitlines() != [value]:
+        return ""
+    # Keep authored locks and exclusions authoritative. Don't try to decide
+    # which of them a new order could safely coexist with.
+    if (shot.get("continuity_anchors") or scene.get("continuity_invariants")
+            or scene.get("identity_anchors") or scene.get("wardrobe_material_anchors")
+            or any(data.get("negative_constraints", {}).values()) or data["english_prompt"]["negative"].strip()
+            or data.get("chinese_prompt") or shot.get("effects")):
+        return ""
+    if any(shot[key].strip().lower() not in {"", "cut", "无", "无转场"} for key in ("transition_in", "transition_out")):
+        return ""
+    pacing = scene.get("pacing_logic", "")
+    if not isinstance(pacing, str) or re.search(r"转场|换|切", pacing):
+        return ""
+    fixed = r"(?:全程)?(?:固定(?:机位|镜头)?|(?:机位|镜头|相机|摄影机)(?:固定|静止|不动)|无运镜)。?"
+    if not re.fullmatch(fixed, shot["camera_motion"].strip()):
+        return ""
+    if not re.fullmatch(r"(?:无|零|0|静止|不动|固定)?", shot["camera_speed"].strip()):
+        return ""
+    # Only a lens-only unknown is demonstrably unrelated to the spatial assignment.
+    lens = r"(?:无法(?:从视频)?可靠判断)?(?:原始|原片)?(?:镜头|实际)?(?:焦距|焦段)(?:不详|未知|未定)?。?"
+    if any(not isinstance(item, str) or not re.fullmatch(lens, item.strip()) for item in data["uncertainties"]):
+        return ""
+    clauses = re.split(r"[,，;；、]", value.strip().removesuffix("。"))
+    if not 2 <= len(clauses) <= 3:
+        return ""
+    # Use whole, distinct subject descriptions, not a partial name, gallery
+    # order or a guess about the meaning of left and right.
+    names = [item.strip() for item in descriptions]
+    planes, assigned = set(), set()
+    for clause in clauses:
+        match = re.fullmatch(r"(前景|中景|后景|背景)\s*(.+)", clause.strip())
+        if not match:
+            return ""
+        plane, tail = match.groups()
+        alternatives = {tail, re.sub(r"^[：:是为]\s*", "", tail)}
+        matches = [name for name in names if name in alternatives and re.fullmatch(r"[\u3400-\u9fff]+", name)]
+        if len(matches) != 1:
+            return ""
+        name = matches[0]
+        plane = "后景" if plane == "背景" else plane
+        if plane in planes or name in assigned or re.search(r"左|右|待|未知|未定|未核|未确认|不详", name):
+            return ""
+        planes.add(plane)
+        assigned.add(name)
+    if names[0] not in assigned or not any(names[0] in part for part in context):
+        return ""
+    # Gallery observations are never positive input. Defer if they identify a
+    # competing depth order or an unresolved relationship, even mid-shot.
+    for frame in data["visual_evidence"]:
+        if any(re.search(r"前|后|中景|背景|盖|遮|挡|层序|待核|未确认|不确定|无法|全程|始终|"
+                         r"foreground|background|behind|in front|uncertain|unknown", frame[key], re.I)
+               for key in ("caption_zh", "caption_en")):
+            return ""
+    # Existing staging, even if it might agree, takes priority over adding
+    # a second layout. Don't mistake shot size (e.g. 中景) for blocking.
+    # Even a visibility or lettering requirement can conflict with passing
+    # behind something. Preserve the existing shot instead of resolving it.
+    review = (r"前|后|近|远|中景|背景|背面|空间|层|纵深|遮|挡|盖|压|掩|隐|藏|露|见|字|读|辨|清晰|清楚|"
+              r"交叠|重叠|重合|相交|交错|错开|穿过|绕|镜头|相机|摄影机|移机|换|变成|转场|切|"
+              r"位置|站位|相对|构图|待核|未确认|不确定|foreground|mid[ _-]*ground|background|layer|"
+              r"spatial|layout|occlu|depth|behind|in front|position|visible|hidden|legible|readable")
+    size = shot["shot_size"].strip()
+    visual = ["" if size == "中景" else size, shot["camera_angle"], shot["composition"],
+              shot.get("depth_of_field", ""), scene.get("narrative_logic", ""), scene.get("subject_archetype", ""),
+              scene.get("time_and_weather", ""), *names, *context]
+    if any(not isinstance(part, str) or re.search(review, part, re.I) for part in visual):
+        return ""
+    return value.strip()
+
+
 def h3_static_focus(value: object, visual: list[str], uncertainties: list) -> str:
     """Carry a two-zone observation, never infer focus from the actor order or the lens."""
     if not isinstance(value, str) or value.splitlines() != [value]:
@@ -736,6 +811,9 @@ def h3_prompt(data: dict, mode: str) -> str:
                                 [*descriptions, lock, opening, framing, action, camera, changes, ending],
                                 data["uncertainties"])
         framing = compact([framing, labeled("景深", focus)])
+        if mode == "t2v":
+            layers = h3_static_layers(data, descriptions, [lock, opening, action, changes, ending])
+            lock = compact([lock, labeled("空间层次", layers)])
     detail = compact([framing, labeled("<Subject 1>", action), labeled("运镜", camera), changes])
     sound = prose(brief["soundscape"], "soundscape")
     music = prose(brief["music"], "music")

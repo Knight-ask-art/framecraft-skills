@@ -109,6 +109,10 @@ def assess(card, request):
         check("unsupported_medium", [q["medium"]])
     if q["intent"] not in [d["intent"], *d.get("also", [])]:
         check("wrong_visual_job", [d["intent"]])
+    elif (s["task"] == "graphic" and "stable-type-zone" in d["requires"]
+          and "light-background" in d["effects"] and "dark-info-plate" in q.get("facts", [])):
+        # The text bed itself must be dark, not necessarily the surrounding image.
+        check("conflicting_fact", ["dark-info-plate"])
     check("unprotected_lock", set(q.get("locks", [])) - set(d["supports"]))
     absent = set(d["requires"]) & set(q.get("without", []))
     # Approval implies a usable backdrop. Its explicit absence overrides that

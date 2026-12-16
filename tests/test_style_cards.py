@@ -203,6 +203,42 @@ class StyleCards(unittest.TestCase):
         self.assertIn({"code": "unprotected_lock", "values": ["vertical"]},
                       result["matches"][0]["constraint_comparison"]["reasons"])
 
+    def test_dark_caption_excludes_light_text_beds_without_a_redundant_veto(self):
+        facts = ["stable-type-zone", "dark-info-plate", "opaque-background"]
+        locks = ["text", "geometry"]
+        result = self.select("graphic", "film", "graphics-readability", facts=facts, locks=locks)
+        self.assertEqual(result["recommendation"], "dark-info")
+        match, = result["matches"]
+        self.assertEqual(match["decisive_evidence"]["protected_locks"], locks)
+        self.assertCountEqual(match["decisive_evidence"]["confirmed_facts"], facts)
+        self.assertEqual(match["constraint_comparison"], {
+            "id": "type", "reasons": [{"code": "conflicting_fact", "values": ["dark-info-plate"]}]})
+        self.assertEqual(match["nearest_alternative"]["reasons"], match["constraint_comparison"]["reasons"])
+        light = self.select("graphic", "film", "graphics-readability", facts=["stable-type-zone"],
+                            without=["dark-info-plate"], locks=locks)
+        self.assertEqual(light["recommendation"], "type")
+
+    def test_dark_slot_is_not_permission_to_add_a_plate_or_abandon_other_locks(self):
+        facts = ["stable-type-zone", "dark-info-plate"]
+        base = dict(facts=[*facts, "opaque-background"], locks=["text", "geometry"])
+        for change, status, code, value in (
+                (dict(facts=facts), "needs_evidence", "unconfirmed_fact", "opaque-background"),
+                (dict(facts=facts, without=["opaque-background"]), "no_safe_match",
+                 "explicitly_absent_fact", "opaque-background"),
+                (dict(reject=["dark-background"]), "no_safe_match", "excluded_effect", "dark-background"),
+                (dict(locks=[*base["locks"], "brand"]), "no_safe_match", "unprotected_lock", "brand"),
+                (dict(facts=[*base["facts"], "vertical-frame"], locks=[*base["locks"], "vertical"]),
+                 "no_safe_match", "unprotected_lock", "vertical")):
+            with self.subTest(change=change):
+                result = self.select("graphic", "design", "graphics-readability", **{**base, **change})
+                self.assertEqual(result["status"], status)
+                self.assertIsNone(result["recommendation"])
+                self.assertEqual(result["matches"], [])
+                bad = {item["id"]: item["reasons"] for item in result["excluded"]}
+                self.assertEqual(bad["dark-info"], [{"code": code, "values": [value]}])
+                for other in ("type", "vertical-copy"):
+                    self.assertIn({"code": "conflicting_fact", "values": ["dark-info-plate"]}, bad[other])
+
     def test_distinct_brand_and_hue_rules_obey_missing_and_known_absence(self):
         missing = self.select("interior", "photo", "tungsten-window", facts=["cool-window"], locks=["lighting"])
         absent = self.select("interior", "photo", "tungsten-window", facts=["cool-window"],

@@ -4,6 +4,7 @@ Run from a Framecraft *source checkout*. The examples stand in for a host's
 interpretation, not machine observations. Review cards are never light commands.
 """
 import argparse
+from decimal import Decimal
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -130,7 +131,59 @@ def layout_pointer(framing, source_id):
     return bool(re.fullmatch(pointer, value) or re.fullmatch(english, value))
 
 
-def choose(look, medium, locks, variant):
+def check_copy_clearance(index, framing, geometry):
+    """Compare declared poster ranges only, never infer a box from a brief or a still.
+
+    Admit whole, affirmative layout notes. Unknown context (old alternatives,
+    quoted artwork, partial strips, etc.) leaves the original handoff to review.
+    """
+    if "净区" not in framing or "避开" not in geometry:
+        return
+    punctuation = str.maketrans("，；％", ",;%")
+    noun = r"(?:人物|人脸|脸|人手|手|票边|商标|商品|包装|轮廓|原字)"
+    lock = re.fullmatch(
+        rf"(?:{noun}(?:[和及与、]{noun})*完整[,;]\s*)?(?:文字区|字区|文案区)避开(人手|人脸|脸|商标|商品)。?",
+        geometry.translate(punctuation).strip())
+    if not lock:
+        return
+    subject = {"人手": r"(?:人手|手|左手|右手|持物手|持票手)",
+               "人脸": r"(?:人脸|脸)", "脸": r"(?:人脸|脸)"}.get(lock[1], lock[1])
+    zone = r"(?:标题|副标|副标题|文字|文案)净区"
+    full = r"(?:横跨全宽|横贯全宽|纵贯全高|纵跨全高)"
+    number = r"[0-9]{1,3}(?:\.[0-9]{1,3})?"
+    placement = re.compile(
+        rf"(?:((?:前景)?{subject})|({zone})({full}),?\s*)"
+        rf"位于(画高|画宽)的?\s*({number})%\s*[到至~～–-]\s*({number})%")
+    note = (r"(?:(?:标题|副标|人物|主体|脸|人脸)(?:居中|[偏移靠][上下左右])"
+            r"|[顶底上下]部留给(?:界面|标题|副标))")
+    ranges = {}
+    for clause in re.split("[;。]", framing.translate(punctuation).strip().rstrip(";。")):
+        clause = clause.strip()
+        if re.fullmatch(rf"{note}(?:,{note})*", clause):
+            continue
+        match = placement.fullmatch(clause)
+        if not match:
+            return
+        name, band, span, axis, start, end = match.groups()
+        if span and (span.endswith("全宽") != (axis == "画高")):
+            return
+        key = (axis, name or band)
+        lo, hi = Decimal(start), Decimal(end)
+        if key in ranges or not 0 <= lo < hi <= 100:
+            return
+        ranges[key] = (lo, hi)
+
+    for (axis, name), (lo, hi) in ranges.items():
+        if name.endswith("净区"):
+            continue
+        for (other, band), (a, b) in ranges.items():
+            if axis == other and band.endswith("净区") and max(lo, a) < min(hi, b):
+                raise Hold(f"第 {index} 镜：{name}与{band}的标注在{axis} {max(lo, a)}% 到 {min(hi, b)}% "
+                           f"重叠，需核对文字区避开{lock[1]}的要求。保留主体和原字，哪一处获准让位？"
+                           "未改构图、未裁切、未验图。")
+
+
+def choose(look, medium, locks, variant, *, cross_shot=False):
     arc = look.get("intent") == "narrative-stage-progression"
     optional = ("facts", "without", "reject")
     shape(look, ("task", "intent"), (*optional, "arc_approval") if arc else optional)
@@ -164,6 +217,12 @@ def choose(look, medium, locks, variant):
             and evidence["intent"] == intent and set(evidence["protected_locks"]) == set(locks)
             and set(evidence["confirmed_facts"]) <= set(facts),
             "选卡未覆盖指定条件。")
+    if cross_shot and intent == "graphics-readability" and card["id"] == "dark-info":
+        # Only the plate requirement broke this tie. It proves neither visibility
+        # nor permission in another shot. Keep independently narrowed routes intact.
+        plate_only = [{"code": "conflicting_fact", "values": ["dark-info-plate"]}]
+        require(not any(other["reasons"] == plate_only for other in result["excluded"]),
+                "深底要求不能替代跨镜许可。请逐镜确认字槽仍在画内且获准调整，暂保原色。")
     return {k: card[k] for k in ("id", "name", "selection", "decisive_evidence",
                                  "nearest_alternative", "constraint_comparison")}
 
@@ -262,7 +321,7 @@ def sequence(project, attachment=None):
             overrides = shot.get("overrides", {})
             require(isinstance(overrides, dict) and overrides.keys() <= locks.keys()
                     and all(text(v) for v in overrides.values()), "未识别的锁定项变更。")
-            card = choose(project["look"], project["medium"], locks, shot.get("variant", {}))
+            card = choose(project["look"], project["medium"], locks, shot.get("variant", {}), cross_shot=True)
             # A carrier name cannot prove that the authorized drape is still in frame.
             require(not (card["id"] == "pack-gloss" and "material" in locks),
                     "锁材质时，单场侧幕许可不能跨镜沿用。请先逐镜确认侧幕在画内且获准调整，暂保原色。")
@@ -303,6 +362,8 @@ def sequence(project, attachment=None):
             fields = result["fields"]
             require(all(fields.get(k) == v for k, (_, v) in values.items())
                     and all(fields.get(k) == v for k, v in anchors.items()), "交接字段发生漂移。")
+            if project["medium"] == "design" and "geometry" in locks:
+                check_copy_clearance(index, shot["framing"], locks["geometry"])
             audit = {k: v for k, v in card.items() if k != "selection"}
             checked.append({"id": shot["id"], "beat": shot["beat"], "fields": fields, "choice": audit})
     return {"status": "plan_only", "visual_pass": False, "submitted": False,
