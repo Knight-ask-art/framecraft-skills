@@ -479,7 +479,8 @@ def verify(path, filters, *, cadence=None, expect_stereo=False, mono_windows=Non
     if measure_stereo:
         required |= {"aformat", "astats"}
     require(required <= filters, "missing FFmpeg filter(s)", missing=sorted(required - filters))
-    cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-xerror", "-noautorotate", *source(path),
+    cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-xerror", "-threads", "1",
+           "-filter_threads", "1", "-noautorotate", *source(path),
            "-map", "0:v:0", "-vf", "setpts=PTS-STARTPTS,blackdetect=d=0.12:pix_th=0.10:pic_th=0.98"]
     enabled = "ebur128" in filters
     if present:
@@ -500,7 +501,7 @@ def verify(path, filters, *, cadence=None, expect_stereo=False, mono_windows=Non
         diag = exc.report.get("diagnostic", "")
         if info["video_codec"] != "h264" or "error code: -17" not in diag:
             raise
-        retry_cmd = [*cmd[:6], "-bsf:v", "h264_metadata=display_orientation=remove", *cmd[6:]]
+        retry_cmd = [*cmd[:10], "-bsf:v", "h264_metadata=display_orientation=remove", *cmd[10:]]
         p = run([*retry_cmd, "-progress", "pipe:1", "-f", "null", "-"])
     frames = re.findall(r"(?m)^frame=\s*(\d+)", p.stdout)
     require(frames and int(frames[-1]) > 0 and "progress=end" in p.stdout,
