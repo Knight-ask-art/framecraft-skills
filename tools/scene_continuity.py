@@ -8,6 +8,7 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -99,6 +100,34 @@ def reference(spec, path):
     except (Image.DecompressionBombError, SyntaxError) as exc:
         raise Hold("无法安全核对本地参考图。") from exc
     return {**spec, "sha256": digest}
+
+
+def layout_pointer(framing, source_id):
+    """Only a whole-field pointer, not a mention within an authored instruction.
+
+    A format alone cannot replace placement. Never strip words from the actual
+    shot: a source name can itself be artwork. Mixed clauses need human review.
+    """
+    value = unicodedata.normalize("NFKC", framing).strip().casefold().rstrip(".。!！")
+    # Ignore an optional delivery format for this check only.
+    value = re.sub(r"^(?:\d+\s*:\s*\d+\s*)?(?:[横竖][版屏幅])?[\s,;:]*", "", value)
+    name = token(source_id)
+    label = re.escape(name)
+    source = rf"(?:参考图(?:片)?|附件|原图|示意图|图)\s*[:#]?\s*(?:{label}|[a-z]|\d+|[一二三四五六七八九十])?"
+    en_source = rf"(?:reference|ref|image|attachment)(?:(?:\s*[:#]\s*|\s+)(?:{label}|[a-z]|\d+))?"
+    # A bare slot must be the assigned identifier. Don't reserve words such as
+    # 居中 or 正面, or strip quotation marks around protected lettering.
+    if re.fullmatch(r"[a-z]|\d+|[a-z]+[-_]?\d+", name):
+        source = rf"(?:{source}|{label})"
+        en_source = rf"(?:{en_source}|{label})"
+    aspect = r"(?:构图|布局|版式|取景|裁切|站位)"
+    pointer = (rf"(?:{aspect}\s*:?\s*)?(?:只借|沿用|照搬|参照|参考|按照|按|同|如|见|照|与|跟|用)?\s*"
+               rf"{source}\s*(?:的?\s*{aspect})?\s*(?:所示|一样|相同|一致)?")
+    english = (rf"(?:(?:framing|layout|composition)\s*:\s*)?"
+               rf"(?:(?:same (?:framing |layout |composition )?as|as in|see|use)\s+)?"
+               rf"(?:the )?{en_source}"
+               rf"(?: (?:framing|layout|composition))?")
+    return bool(re.fullmatch(pointer, value) or re.fullmatch(english, value))
 
 
 def choose(look, medium, locks, variant):
@@ -226,11 +255,17 @@ def sequence(project, attachment=None):
             require(all(text(shot[k]) for k in keys) and token(shot["id"]) not in seen,
                     f"第 {index} 镜字段缺失或镜号重复。")
             seen.add(token(shot["id"]))
+            if ref and ref["role"] == "composition" and layout_pointer(shot["framing"], ref["id"]):
+                raise Hold(f"第 {index} 镜取景只指向参考图。纯借构图不上传原图；"
+                           "请按目标画幅写明主体落点、占幅及必须留全的边界，别照裁原图。")
             require(shot["paint"] in carriers, f"第 {index} 镜没有获准的配色承载区。")
             overrides = shot.get("overrides", {})
             require(isinstance(overrides, dict) and overrides.keys() <= locks.keys()
                     and all(text(v) for v in overrides.values()), "未识别的锁定项变更。")
             card = choose(project["look"], project["medium"], locks, shot.get("variant", {}))
+            # A carrier name cannot prove that the authorized drape is still in frame.
+            require(not (card["id"] == "pack-gloss" and "material" in locks),
+                    "锁材质时，单场侧幕许可不能跨镜沿用。请先逐镜确认侧幕在画内且获准调整，暂保原色。")
             if card["id"] == "narrative-arc":
                 allowed = arc_background(project["look"], shots, index, shot, carriers, locks)
                 scope = {**scope, "permitted": allowed}
@@ -328,8 +363,10 @@ def render(report):
     if "arc_comparison" in report:
         lines.append("三幕交接字段与指定回执一致；未核实原话、授权或画面。")
     ref = shots[0]["fields"].get("reference_source")
-    if ref:
-        role = {"subject": "主体", "style": "风格", "composition": "构图"}[ref["role"]]
+    if ref and ref["role"] == "composition":
+        lines.append(f"附件 {ref['id']} 只借构图。交付时不附图、不上传；逐镜核对取景能否脱离原图读懂。")
+    elif ref:
+        role = {"subject": "主体", "style": "风格"}[ref["role"]]
         lines.append(f"附件 {ref['id']} 只借{role}，不继承其他属性。")
     if review["avoid"]:
         lines.append("明确排除：" + "、".join(review["avoid"]) + "。")

@@ -289,6 +289,45 @@ class StyleCards(unittest.TestCase):
         self.assertIn({"code": "explicitly_absent_fact", "values": ["specular-pack"]}, reasons)
         self.assertIn({"code": "excluded_effect", "values": ["dark-background"]}, reasons)
 
+    def test_opaque_mirror_tin_preserves_material_by_coloring_only_the_side_drape(self):
+        locks = ["product", "brand", "text", "lighting", "geometry", "material"]
+        facts = ["brand-approved", "specular-pack"]
+        for intent in ("gloss-label", "product-color-control"):
+            with self.subTest(intent=intent):
+                result = self.select("commercial", "photo", intent, facts=facts, locks=locks,
+                                     without=["translucent-pack"])
+                self.assertEqual(result["recommendation"], "pack-gloss")
+                match, = result["matches"]
+                self.assertEqual(match["decisive_evidence"]["protected_locks"], locks)
+                self.assertEqual(match["decisive_evidence"]["confirmed_absences"], ["translucent-pack"])
+                self.assertIn("material", match["selection"]["decision"]["supports"])
+                self.assertIn("background-only", match["selection"]["decision"]["effects"])
+                self.assertNotIn("可落入物体已有反射", match["selection"]["balance"])
+                self.assertTrue((SKILL / match["files"]["flat"]).is_file())
+
+    def test_gloss_material_exception_requires_verified_opacity_and_writable_dark_drape(self):
+        locks = ["product", "brand", "text", "lighting", "geometry", "material"]
+        facts = ["brand-approved", "specular-pack"]
+        opaque = dict(facts=facts, locks=locks, without=["translucent-pack"])
+        for change in (dict(without=[]), dict(without=["colored-glass"]),
+                       dict(without=[], facts=facts + ["translucent-pack"]),
+                       dict(facts=facts + ["colored-glass"]), dict(facts=facts + ["white-background"]),
+                       dict(without=["translucent-pack", "colored-background"]),
+                       dict(locks=locks + ["white-bg"]), dict(locks=locks + ["label"]),
+                       dict(reject=["dark-background"]), dict(reject=["background-only"]),
+                       dict(facts=["specular-pack"]), dict(facts=["brand-approved"])):
+            with self.subTest(change=change):
+                result = self.select("commercial", "photo", "product-color-control", **{**opaque, **change})
+                self.assertIsNone(result["recommendation"])
+                self.assertEqual(result["matches"], [])
+        glass = self.select("commercial", "photo", "product-color-control", locks=locks,
+                            facts=facts + ["colored-glass", "translucent-pack"])
+        self.assertEqual(glass["recommendation"], "glass-transmit")
+        multi = self.select("commercial", "photo", "product-color-control", facts=facts,
+                            locks=locks[:-1], without=["translucent-pack"])
+        self.assertEqual(multi["status"], "needs_choice")
+        self.assertIsNone(multi["recommendation"])
+
     def test_animated_planes_and_confirmed_day_night_do_not_become_generic_styles(self):
         scene = self.select("landscape", "animation", "animation-planes",
                             facts=["planes-declared"], locks=["geometry", "time", "fashion"])

@@ -324,6 +324,82 @@ class H3HandoffTests(unittest.TestCase):
         del shot["continuity_anchors"]
         self.assertNotIn(local, self.prompt("--mode", "flf2v", "--overwrite"))
 
+    def test_static_focus_planes_follow_the_reviewed_shot_not_subject_order(self) -> None:
+        self.brief["subjects"].append({"role": "character", "description": "画左戴帽的摊主"})
+        shot = self.spec["shots"][0]
+        shot.update(composition="画左摊主，画右行人", focal_length="推测为八十五毫米")
+        baseline = self.prompt()
+        for conflict in ("画左摊主清晰，画右行人微虚", "画右摊主清晰，画左行人微虚",
+                         "前景行人清晰，后景行人略虚",
+                         "画左摊主清晰，画右陌生人轻微虚化", "前景清晰，画左略虚"):
+            shot["depth_of_field"] = conflict
+            self.assertEqual(self.prompt("--overwrite"), baseline)
+        for mode in ("t2v", "i2v", "flf2v"):
+            self.out = self.root / mode
+            for observation in ("画左清晰，画右微虚但可辨", "画右在焦内；画左轻微虚化。",
+                                "前景略虚但轮廓仍可辨，后景清晰"):
+                with self.subTest(mode=mode, observation=observation):
+                    shot["depth_of_field"] = observation
+                    text = self.prompt("--mode", mode, "--overwrite")
+                    detail = text.split("detailed_description:\n")[1].split("overall_soundscape:\n")[0]
+                    self.assertIn("景深：" + observation, detail)
+                    self.assertEqual(text.count(observation), 1)
+                    self.assertNotIn(shot["focal_length"], text)
+                    self.assertIn("<Subject 1>：缓慢抬头", text)
+                    self.assertIn("仅保留雨声；无对白", text)
+                    self.assertEqual(json.loads((self.out / "reproducibility.json").read_text(
+                        encoding="utf-8"))["prompt_native_sha256"], compile_prompt.sha256_text(text))
+
+    def test_focus_is_not_inferred_from_missing_mixed_or_unreviewed_notes(self) -> None:
+        shot = self.spec["shots"][0]
+        del shot["depth_of_field"]
+        baseline = self.prompt()
+        for note in ("", None, ["前景清晰，后景略虚"], "未知", "无法从视频可靠判断", "浅景深",
+                     "重虚焦", "前景清晰，后景完全虚化", "前景清晰，前景略虚", "前景清晰，后景清晰",
+                     "前景待确认清晰，后景略虚", "先前景清晰，再后景略虚", "前景清晰，后景略虚；随后移焦",
+                     "前景清晰，后景略虚\n切入对白", "前景清晰，后景略虚；./source.jpg",
+                     "前景清晰，后景配乐略虚", "前景清晰，后景<Subject 3>略虚"):
+            with self.subTest(note=note):
+                shot["depth_of_field"] = note
+                self.assertEqual(self.prompt("--overwrite"), baseline)
+        shot["depth_of_field"] = "前景清晰，后景略虚"
+        for task in ("repair", "optimize"):
+            self.spec["intent"]["task_mode"] = task
+            self.assertEqual(self.prompt("--overwrite"), baseline)
+        self.spec["intent"]["task_mode"] = "recreate"
+        self.assertIn(shot["depth_of_field"], self.prompt("--overwrite"))
+        self.assertEqual(self.prompt("--overwrite", target="minimax"),
+                         self.spec["english_prompt"]["positive"] + "\n")
+        for record, key in ((shot, "continuity_anchors"), (self.spec["global"], "continuity_invariants")):
+            for lock in ("后景原字必须可读", "后景始终清晰", shot["depth_of_field"]):
+                with self.subTest(key=key, lock=lock):
+                    record[key].append(lock)
+                    text = self.prompt("--overwrite")
+                    record[key].pop()
+                    self.assertEqual(text.count(lock), 1)
+                    self.assertNotIn("景深：", text)
+                    self.assertEqual(text.count(shot["depth_of_field"]), int(lock == shot["depth_of_field"]))
+
+    def test_focus_cannot_override_review_holds_or_invent_a_named_plane(self) -> None:
+        shot = self.spec["shots"][0]
+        shot["depth_of_field"] = "画左清晰，画右略虚"
+        for hold in ("景深待核", "后景清晰度未知", "机位已确认，焦点未定", "depth of field uncertain",
+                     "depth_of_field: review", {"field": "depth_of_field", "status": "pending"}):
+            with self.subTest(hold=hold):
+                self.spec["uncertainties"] = [hold]
+                self.assertNotIn("景深：", self.prompt("--overwrite"))
+        self.spec["uncertainties"] = ["原片实际焦距不详"]
+        self.assertIn("景深：", self.prompt("--overwrite"))
+        for lock in ("画右不要虚", "画右的编号要看得清", "两边轮廓都不能糊", "保留牌匾原样"):
+            shot["continuity_anchors"] = [lock]
+            self.assertNotIn("景深：", self.prompt("--overwrite"))
+        shot["continuity_anchors"] = []
+        self.brief["subjects"] = [{"role": "object", "description": item} for item in ("蓝杯", "白碟")]
+        shot["continuity_anchors"] = ["左侧蓝杯，右侧白碟"]
+        for note in ("右侧蓝杯清晰，左侧白碟略虚", "左侧蓝杯清晰，右侧白碟略虚"):
+            shot["depth_of_field"] = note
+            self.assertNotIn("景深：", self.prompt("--overwrite"))
+
     def test_pending_mix_is_not_silence_or_a_license_to_use_source_audio(self) -> None:
         shot = self.spec["shots"][0]
         shot.update(sound_and_music="原片手风琴", speech_function="画外解说")

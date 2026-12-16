@@ -77,8 +77,26 @@ def diagnose(card):
     }
 
 
-def assess(card, request):
+def material_scope(card, request):
+    # The normal gloss card can put a band into a reflection. When the product
+    # is confirmed opaque we can instead leave it intact and use only the drape.
+    without = request.get("without", [])
+    if (card["id"] != "pack-gloss" or "material" not in request.get("locks", [])
+            or "translucent-pack" not in without or "colored-background" in without
+            or {"colored-glass", "white-background"}.intersection(request.get("facts", []))):
+        return card, {}
     s = card["selection"]
+    d = s["decision"]
+    scoped = {**s, "use": "不透明镜面包装与侧幕分开，保留印字和品牌色。",
+              "balance": "暗灰只给已有且获准调整的侧幕。保留包装原色、表面纹理与原有镜面亮带，不向反射里加色。",
+              "decision": {**d, "supports": [*d["supports"], "material"],
+                           "effects": [*d["effects"], "background-only"]}}
+    return {**card, "selection": scoped}, {"confirmed_absences": ["translucent-pack"]}
+
+
+def assess(card, request):
+    scoped, _ = material_scope(card, request)
+    s = scoped["selection"]
     d = s["decision"]
     q = request
     reasons = []
@@ -97,6 +115,11 @@ def assess(card, request):
     # claim; mere presence cannot establish permission in the opposite direction.
     if "arc-background-approved" in d["requires"] and "colored-background" in q.get("without", []):
         absent.add("colored-background")
+    # Colored glass implies transmission. Neither it nor the gloss alternative
+    # may override an explicit contradictory statement of opacity.
+    if ("material" in q.get("locks", []) and "colored-glass" in d["requires"]
+            and "translucent-pack" in q.get("without", [])):
+        absent.add("translucent-pack")
     check("explicitly_absent_fact", absent)
     check("unconfirmed_fact", set(d["requires"]) - set(q.get("facts", [])) - set(q.get("without", [])))
     check("excluded_effect", set(d["effects"]) & set(q.get("reject", [])))
@@ -132,10 +155,12 @@ def pick(cards, by_id, request, bundle):
                 competing.append((-len(confirmed), sum(len(r["values"]) for r in blocked),
                                   other["id"] != near["id"], other["id"], blocked))
         strongest = min(competing) if competing else None
+        selected, scope_evidence = material_scope(card, request)
         matches.append({
-            **bundle(card), "ratio_diagnostic": diagnose(card),
+            **bundle(selected), "ratio_diagnostic": diagnose(card),
             "decisive_evidence": {"intent": request["intent"], "medium": request["medium"],
                                   "confirmed_facts": card["selection"]["decision"]["requires"],
+                                  **scope_evidence,
                                   "protected_locks": request.get("locks", [])},
             "nearest_alternative": {**near, "reasons": neighbor_reasons},
             "constraint_comparison": {"id": strongest[3], "reasons": strongest[4]} if strongest else None,

@@ -509,6 +509,41 @@ def h3_forbids_dialogue(soundscape: str) -> bool:
     return forbidden
 
 
+def h3_static_focus(value: object, visual: list[str], uncertainties: list) -> str:
+    """Carry a two-zone observation, never infer focus from the actor order or the lens."""
+    if not isinstance(value, str) or value.splitlines() != [value]:
+        return ""
+    # Don't resolve a focus hold or a competing lettering/detail lock here.
+    # Uncertainty about the lens's focal length alone is not about visible blur.
+    review = (r"景深|焦(?!距|段)|虚|糊|清晰|清楚|锐利|看得?清|辨|字|原文|读|编号|牌匾|招牌|标签|标识|商标|"
+              r"logo|text|legible|readable|focus|sharp|blur|depth[ _-]*of[ _-]*field|\bdof\b")
+    if any(not isinstance(part, str) or re.search(review, part, re.I)
+           for part in [*visual, *uncertainties]):
+        return ""
+    clauses = re.split(r"[,，;；、]", value.strip().removesuffix("。"))
+    if len(clauses) != 2:
+        return ""
+    # Both clauses must refer to unnamed zones on one axis. Don't try to
+    # bind abbreviated names to subjects or extract half a focus change.
+    zones = {"前景": "near", "中景": "mid", "后景": "far", "背景": "far",
+             "画左": "left", "左侧": "left", "画面左侧": "left",
+             "画右": "right", "右侧": "right", "画面右侧": "right"}
+    pattern = (rf"({'|'.join(zones)})\s*(?:始终)?(?:保持)?"
+               r"(?:(清晰|清楚|在焦内|合焦|锐利)|"
+               r"(?:(?:轻微|稍微|略微|轻|略|微|稍)?(?:虚化|虚焦|虚)|在焦外)(?:但(?:轮廓)?仍?可辨认?)?)")
+    planes, sharp = set(), 0
+    for clause in clauses:
+        match = re.fullmatch(pattern, clause.strip())
+        if not match:
+            return ""
+        zone, clear = match.groups()
+        planes.add(zones[zone])
+        sharp += bool(clear)
+    if sharp != 1 or len(planes) != 2 or not (planes <= {"near", "mid", "far"} or planes == {"left", "right"}):
+        return ""
+    return value.strip()
+
+
 def h3_prompt(data: dict, mode: str) -> str:
     """Render one reviewed continuous take. No generic prose, model calls or guessed speakers."""
     if len(data["shots"]) != 1:
@@ -660,6 +695,11 @@ def h3_prompt(data: dict, mode: str) -> str:
     camera = observed("camera_motion")
     changes = compact([prose(shot[key], key) for key in
                        ("camera_speed", "expression_change", "lighting_change") if shot.get(key)])
+    if data["intent"].get("task_mode", "recreate") == "recreate":
+        focus = h3_static_focus(shot.get("depth_of_field"),
+                                [*descriptions, lock, opening, framing, action, camera, changes, ending],
+                                data["uncertainties"])
+        framing = compact([framing, labeled("景深", focus)])
     detail = compact([framing, labeled("<Subject 1>", action), labeled("运镜", camera), changes])
     sound = prose(brief["soundscape"], "soundscape")
     music = prose(brief["music"], "music")

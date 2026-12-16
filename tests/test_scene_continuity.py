@@ -317,6 +317,31 @@ class Scenes(unittest.TestCase):
         p["carriers"][" Ｐroduct "] = "瓶身"
         self.hold(p, "锁定区域重合")
 
+    def test_material_locked_side_drape_is_not_a_sequence_clearance(self):
+        p = {
+            "brief": "镜面铝壳香水礼盒两镜，不改亮带与标签。",
+            "medium": "film", "query": "商品本色", "review": "perception.concept.product-color-fidelity",
+            "look": {"task": "commercial", "intent": "gloss-label",
+                     "facts": ["brand-approved", "specular-pack", "colored-background"],
+                     "without": ["translucent-pack"], "reject": ["light-background"]},
+            "locks": {"product": "铝壳本色", "material": "亮带的位置、宽度与颜色不变",
+                      "brand": "金标原色", "text": "刻字「DAY  12」", "lighting": "固定顶光",
+                      "geometry": "盒盖完整", "neutral": "灰台中性"},
+            "carriers": {"drape": "侧幕", "foreground": "前景"},
+            "shots": [
+                {"id": "A", "scene": "柜台", "beat": "认商标", "framing": "正面，盒盖留白",
+                 "paint": "drape", "direction": "只压暗侧幕", "light": "冷柔顶光"},
+                {"id": "B", "scene": "斜侧", "beat": "读刻字", "framing": "特写，侧幕出画",
+                 "paint": "foreground", "direction": "压暗前景", "light": "原冷柔顶光"},
+            ],
+        }
+        self.hold(p, "逐镜")
+        # A matching region name still doesn't establish shot-by-shot consent.
+        p["shots"][1].update(framing="侧幕在左", paint="drape", direction="只压暗侧幕")
+        self.hold(p, "逐镜")
+        del p["locks"]["material"]
+        self.assertEqual([s["choice"]["id"] for s in self.record(SCRIPT, p)["shots"]], ["pack-gloss"] * 2)
+
     def test_later_shot_must_not_drop_a_shared_veto(self):
         p = examples()["poster"]
         p["shots"][1]["variant"]["reject"] = []

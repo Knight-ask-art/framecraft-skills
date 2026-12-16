@@ -33,6 +33,18 @@ python scripts/catalog.py pick --task commercial --medium photo --intent product
 
 旧 `list` 仍只做任务/媒介浏览，`show` 仍可按已选 ID 取资产。图册每卡可展开核对所需事实和近邻，不替你下结论。
 
+### 镜面铁茶罐：只借暗侧幕，不重画反光
+
+> 铁茶罐的品牌色和印字已定，正面那道窗形高光要原样保留。只把旁边已有的侧幕压成暗灰，罐身、光位、构图不动。
+
+先确认产品和包装没有透明或半透明部分，再用「光泽包装侧幕」的材质锁定方案。只调获准的侧幕，原有反射不加亮带。没有可调的侧幕就不套卡。这里的 `--without translucent-pack` 是已核实不透明，不是“没提透明”或“不想要透明”。只确认没有彩色玻璃也不够，透明薄膜同样可能影响反射。
+
+```sh
+python scripts/catalog.py pick --task commercial --medium photo --intent gloss-label --fact brand-approved --fact specular-pack --without translucent-pack --lock product --lock brand --lock text --lock lighting --lock geometry --lock material
+```
+
+回执的 `confirmed_absences` 记录了这次判断所依赖的缺席事实。若改成有色玻璃罐，取消不透明声明，重新核实透射和可调背衬，不能沿用这张锁材质的镜面卡。白底、禁暗幕或未确认是否透明时也不用它。只给配色方案，不证明实拍反射或字色已经合格。
+
 ### 信使改道：情节转折不等于情绪转折
 
 信使出站、遇到封路改道、到北门交件。这是三个剧情节点（`story-beats`）。如果信使一路平静，只是路段要分色，保留原有分区，不为最后一镜加上“松口气”的暖色。
