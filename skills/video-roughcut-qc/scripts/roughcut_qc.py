@@ -490,7 +490,18 @@ def verify(path, filters, *, cadence=None, expect_stereo=False, mono_windows=Non
         if enabled:
             chain += ",ebur128=framelog=verbose:peak=true"
         cmd.extend(["-map", "0:a:0", "-af", chain])
-    p = run([*cmd, "-progress", "pipe:1", "-f", "null", "-"])
+    try:
+        p = run([*cmd, "-progress", "pipe:1", "-f", "null", "-"])
+    except Hold as exc:
+        # FFmpeg 8.0.x aborts vf#0:0 with EEXIST (-17) when container displaymatrix
+        # collides with H.264 SEI display_orientation. Retry the read-only null decode
+        # without H.264 display_orientation SEI; checked_display() still inspects the
+        # untouched source file via ffprobe.
+        diag = exc.report.get("diagnostic", "")
+        if info["video_codec"] != "h264" or "error code: -17" not in diag:
+            raise
+        retry_cmd = [*cmd[:6], "-bsf:v", "h264_metadata=display_orientation=remove", *cmd[6:]]
+        p = run([*retry_cmd, "-progress", "pipe:1", "-f", "null", "-"])
     frames = re.findall(r"(?m)^frame=\s*(\d+)", p.stdout)
     require(frames and int(frames[-1]) > 0 and "progress=end" in p.stdout,
             "no complete video decode")
