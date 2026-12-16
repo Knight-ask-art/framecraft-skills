@@ -92,7 +92,12 @@ def assess(card, request):
     if q["intent"] not in [d["intent"], *d.get("also", [])]:
         check("wrong_visual_job", [d["intent"]])
     check("unprotected_lock", set(q.get("locks", [])) - set(d["supports"]))
-    check("explicitly_absent_fact", set(d["requires"]) & set(q.get("without", [])))
+    absent = set(d["requires"]) & set(q.get("without", []))
+    # Approval implies a usable backdrop. Its explicit absence overrides that
+    # claim; mere presence cannot establish permission in the opposite direction.
+    if "arc-background-approved" in d["requires"] and "colored-background" in q.get("without", []):
+        absent.add("colored-background")
+    check("explicitly_absent_fact", absent)
     check("unconfirmed_fact", set(d["requires"]) - set(q.get("facts", [])) - set(q.get("without", [])))
     check("excluded_effect", set(d["effects"]) & set(q.get("reject", [])))
     return reasons

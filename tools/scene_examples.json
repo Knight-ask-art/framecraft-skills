@@ -99,11 +99,15 @@
     ]
   },
   "arc": {
-    "brief": "一镜一拍：独奏家上台前紧张，听见同伴轻敲节拍，终于推门。三个节点从收紧到放松，全程同一下午、同一件深灰外套，别靠日落煽情。",
+    "brief": "一镜一拍：独奏家上台前紧张，听见同伴轻敲节拍，终于推门。三个节点从收紧到放松。只调背景：走廊背墙冷灰、候场门板中性、门内地板一角暖土色。全程同一下午、同一件深灰外套，保留肤色、窗光和机位，别靠日落煽情。",
     "medium": "film",
-    "look": {"task": "sequence", "intent": "narrative-stage-progression", "facts": ["story-beats", "changing-mood", "fixed-series-identity"]},
+    "look": {
+      "task": "sequence", "intent": "narrative-stage-progression",
+      "facts": ["story-beats", "changing-mood", "fixed-series-identity", "tension-to-release", "cool-neutral-local-warm", "arc-background-approved"],
+      "arc_approval": [{"id": "I", "paint": "corridor"}, {"id": "II", "paint": "panel"}, {"id": "III", "paint": "floor"}]
+    },
     "query": "镜头颜色跳", "review": "perception.concept.shot-color-continuity",
-    "locks": {"anchor": "同把灰色琴盒，提手一直在右手", "fashion": "同一深灰外套", "time": "同一下午，不改变窗外时相"},
+    "locks": {"anchor": "同把灰色琴盒，提手一直在右手", "fashion": "同一深灰外套", "skin": "保留演员肤色与脸部受光", "lighting": "不改窗光方向", "geometry": "保留各镜机位和构图", "time": "同一下午，不改变窗外时相"},
     "carriers": {"corridor": "走廊背墙", "panel": "候场门板", "floor": "门内木地板"},
     "shots": [
       {"id": "I", "scene": "空走廊尽头", "beat": "他把琴盒抓得更紧", "framing": "从门缝看中近景，前景挤住两侧", "light": "高窗侧光留在袖口外沿", "paint": "corridor", "direction": "冷灰收暗背景，保住灰琴盒边缘"},

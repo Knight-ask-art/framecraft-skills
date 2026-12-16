@@ -354,6 +354,52 @@ class H3HandoffTests(unittest.TestCase):
             self.assertNotIn("原片手风琴", text)
             self.assertNotIn("画外解说", text)
 
+    def test_explicit_silent_mix_cannot_export_timed_dialogue_or_replace_good_copy(self) -> None:
+        line = {"speaker": 1, "start": 1.125, "end": 2.25, "text": "[Chinese] <softer> 下一班，  六点。"}
+        self.brief.update(soundscape="全程静音", music="无配乐", dialogue=[line])
+        for mode in ("t2v", "i2v", "flf2v"):
+            with self.subTest(mode=mode):
+                self.out = self.root / mode
+                self.blocked("dialogue", "--mode", mode)
+
+        self.out = self.root / "approved"
+        self.brief.update(dialogue=[])
+        mode = ("--mode", "flf2v")
+        self.assertIn("全程静音；无对白", self.prompt(*mode))
+
+        def snapshot():
+            return {p.relative_to(self.out): p.read_bytes() for p in self.out.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        self.brief.update(dialogue=[line])
+        for lock in ("全程静音", " 目标声景 ： 全片静音，无配乐。", "整段无声！", "无对白", "全程无人声",
+                     "音轨：全片静音", "全片没有对白", "无对白，只留环境声", "无对白；只保留环境声"):
+            with self.subTest(lock=lock):
+                self.brief["soundscape"] = lock
+                result = self.run_cli(*mode, "--overwrite")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("soundscape", result.stderr)
+                self.assertIn("dialogue", result.stderr)
+                self.assertEqual(snapshot(), before)
+                source = json.loads((self.root / "spec.json").read_text(encoding="utf-8"))
+                self.assertEqual(source["target_prompts"]["h3"], self.brief)
+
+    def test_silence_elsewhere_does_not_ban_a_confirmed_voice(self) -> None:
+        self.spec["shots"][0].update(sound_and_music="全程静音", speech_function="无对白")
+        words = "[Chinese] <softer> 全程静音。"
+        self.brief.update(dialogue=[{"speaker": 1, "start": 1, "end": 3, "text": words}])
+        for mix in ("前半秒静音，随后只有人声", "环境声全程静音", "安静的房间", "无配乐",
+                    "全片静音，除了对白", "不要求全片静音", "读出“全程静音”", "原片：全程静音",
+                    "原片音轨：全片静音", "音轨：前半秒静音，之后有人声", "人声压过配乐《无对白》",
+                    "开头没有对白", "Silent throughout", "只留环境声一秒，随后说话"):
+            with self.subTest(mix=mix):
+                self.brief["soundscape"] = mix
+                text = self.prompt("--overwrite")
+                self.assertIn(f"{mix}；对白限上述时间窗", text)
+                self.assertEqual(text.count(f"S1：<d>{words}</d>"), 1)
+        self.brief["soundscape"] = "全程静音"
+        self.assertEqual(self.prompt("--overwrite", target="minimax"), self.spec["english_prompt"]["positive"] + "\n")
+
     def test_labeled_pending_mix_cannot_replace_a_reviewed_package(self) -> None:
         shot = self.spec["shots"][0]
         shot.update(sound_and_music="原声待核实", speech_function="录音暂未确认")

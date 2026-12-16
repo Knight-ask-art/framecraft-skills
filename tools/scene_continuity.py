@@ -102,7 +102,9 @@ def reference(spec, path):
 
 
 def choose(look, medium, locks, variant):
-    shape(look, ("task", "intent"), ("facts", "without", "reject"))
+    arc = look.get("intent") == "narrative-stage-progression"
+    optional = ("facts", "without", "reject")
+    shape(look, ("task", "intent"), (*optional, "arc_approval") if arc else optional)
     require(text(look["task"]) and text(look["intent"]), "先确认任务和用色目的。")
     # A local change of format can add evidence; it cannot remove a shared veto.
     shape(variant, (), ("intent", "facts"))
@@ -112,6 +114,9 @@ def choose(look, medium, locks, variant):
             "请核对本镜意图与依据。")
     require("red-receiver" not in look.get("facts", []),
             "红色焦点可能随切镜出画。请从 look.facts 移除 red-receiver，逐镜确认后写入本镜的 variant.facts。")
+    # A sequence-wide direction cannot be supplied, switched or waived by one shot.
+    require(arc == (intent == "narrative-stage-progression") and not (arc and extra),
+            "三幕走向和授权必须在全片 look 核对，不能逐镜补事实或切换意图。")
     facts = look.get("facts", []) + extra
     args = ["pick", "--task", look["task"], "--medium", medium, "--intent", intent]
     for name, items in (("lock", list(locks)), ("fact", facts),
@@ -132,6 +137,29 @@ def choose(look, medium, locks, variant):
             "选卡未覆盖指定条件。")
     return {k: card[k] for k in ("id", "name", "selection", "decisive_evidence",
                                  "nearest_alternative", "constraint_comparison")}
+
+
+def arc_background(look, shots, index, shot, carriers, locks):
+    """Bind only this shot's approved backdrop, never the project's full edit scope."""
+    approved = look.get("arc_approval")
+    require(isinstance(approved, list) and len(approved) == len(shots) >= 3,
+            "不套色：needs_evidence，请核对三幕每镜的背景授权 arc_approval。")
+    key = shot["paint"]
+    require(approved[index - 1] == {"id": shot["id"], "paint": key},
+            f"第 {index} 镜与获准的镜序或背景区域不符。")
+    # Reserved identifiers and explicit role labels only. The host must verify
+    # the meaning of arbitrary names and the actual visible area before approval.
+    terms = read(SKILLS / "visual-style-library/assets/selection-terms.json")
+    reserved = set(terms["locks"]) | {token(v) for v in locks.values()} | {
+        "global", "all", "full-frame", "whole-frame", "foreground", "subject", "person", "actor",
+        "face", "wardrobe", "light", "全局", "全图", "全画面", "前景", "主体", "人物", "演员",
+        "脸", "人脸", "肤色", "皮肤", "服装", "光源", "灯光", "时相", "商品", "产品", "文字",
+    }
+    for label in (key, carriers[key]):
+        role = token(label).split("(", 1)[0].split(":", 1)[0].strip()
+        require(role not in reserved and role.replace("_", "-").replace(" ", "-") not in reserved,
+                f"第 {index} 镜不能把全画面、前景、主体或保护项当作获准背景。")
+    return {key: carriers[key]}
 
 
 def diagnose(project):
@@ -203,6 +231,10 @@ def sequence(project, attachment=None):
             require(isinstance(overrides, dict) and overrides.keys() <= locks.keys()
                     and all(text(v) for v in overrides.values()), "未识别的锁定项变更。")
             card = choose(project["look"], project["medium"], locks, shot.get("variant", {}))
+            if card["id"] == "narrative-arc":
+                allowed = arc_background(project["look"], shots, index, shot, carriers, locks)
+                scope = {**scope, "permitted": allowed}
+                anchors["edit_scope"] = scope
             cards[card["id"]] = card["selection"]
             values = {
                 "environment": ("environment", shot["scene"]),

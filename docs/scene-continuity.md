@@ -29,7 +29,7 @@
 | animation | 纸偶信使远近两景，披风两档色 | 动画拂晓；不是实拍光晕 |
 | reference | 合成色样 B 只管风格，栈桥切到舷窗 | 清快图形色；不是复刻色样条纹 |
 | ceramic | 白瓷全器与碗沿，留轮廓与接触点 | 高调棚拍；不是无差别提亮 |
-| arc | 紧张、转折、放松，仍是同一下午 | 三幕色阶；不是靠日落模拟心境 |
+| arc | 先紧后松；只调背景，冷灰转中性再局部暖土色 | 三幕色阶；不改窗光、肤色或时相 |
 | match | 同一铜表从修表台切到办公室 | 同物匹配；不是把台灯色带过去 |
 
 ## 开发验收（可选，仅完整源码仓库）
@@ -46,6 +46,7 @@ python -m unittest discover -s tests -p test_scene_continuity.py -v
 
 - [检查器](../tools/scene_continuity.py)读取预先解释的记录。宿主可将任一案例的**单个对象**另存为 UTF-8 JSON，以 `--plan 文件名` 代替 `--example 例名`。它不从自由文本抽取意图，不校验自然语言是否说反了，也不核实用户是否真的有批样。原文、色域、构图和每个区域的语义需要宿主复核。
 - 用 `python skills/visual-style-library/scripts/catalog.py terms` 查词表。`locks` 用该词表中的保护键，值为要逐字保留的描述；`carriers` 是宿主确认的可调区，不能与锁定键重名。`look` 明确任务、意图、事实、已知不存在的条件和禁用效果；每镜 `variant` 只能另定意图或补事实，不能撤销共用限制。`overrides` 和 `role` 用来对照待审稿是否偏离原定锁或参考用途。未改时可省略。
+- [三幕色阶](../skills/visual-style-library/references/selection.md)是整段决定。`look.facts` 分别核对情绪方向、配色方向和逐镜背景许可，不能从单镜的 `variant` 补证或中途换意图。`look.arc_approval` 按获准剪辑顺序列出每镜的 `id` 和 `paint`（如 `{"id":"I","paint":"corridor"}`），至少三镜。核对的是事先确认的清单，不是从待审稿自动复制。换序或换到另一镜获准的区域也暂停。每镜仅交接该镜获准的一个背景，不带其他可调区；不能用全局、前景、主体或保护项名称冒充背景。脚本只拦词表保留键与明确角色名，不鉴定任意别名或自由文本真假；即使镜号和区域键没改，宿主仍须对改稿重新确认方向、锁定项和区域含义。
 - 使用 [pick](../skills/visual-style-library/scripts/catalog.py) 的单一可行结果，与[知识检索](../skills/lighting-design/scripts/knowledge_base.py)确认的精确 review 词条和排除回执合并。只有明确排除项才允许对应否定查询。可选 `inspect` 只查缺证清单，不授权现场操作。每镜交给[组合契约](../skills/realistic-photography/scripts/compose_contract.py)校验并比对回传字段。实拍影视按视频检索、按摄影帧交接；本例二维动画用动画选卡、插画诊断、虚拟构图，不能外推到所有动画制作。
 - 附件例只支持一张显式指定的本机静帧，核对事先约定的文件摘要和用途；不自动取会话旧图，不做图像语义识别。缺图、换图、用途漂移、无卡、多解、无证据选色、改原字或覆盖保护区时返回 `hold`（退出码 2），不交付半套镜头。成功只表示 `plan_only`，不提交任务、不付费、不声称画面已通过。诊断缺的实物或成片证据仍在 `review.pending`。
 

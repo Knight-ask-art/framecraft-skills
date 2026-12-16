@@ -164,9 +164,21 @@ def readiness(state):
     notes = []
     if any(r['role'] == 'structure' for r in active) and not c['structure']:
         notes.append('Structure reference is guidance only, not verified structural conditioning.')
-    if state['path'] == 'grade' and is_unknown(state['output']['input_space']):
+    out = state['output']
+    if path == 'grade' and is_unknown(out['input_space']):
         notes.append('Identify or explicitly agree on input encoding before applying a grade.')
         missing.append('known_input_encoding')
+    if path == 'grade' and 'output' in state['changes']:
+        # A different label may just be an alias. Confirm, never infer a conversion
+        # from the target name, display intent or the presence of a capable tool.
+        spaces = [out[k] for k in ('input_space', 'work_space', 'target')]
+        labels = {' '.join(s.casefold().split()) for s in spaces if not is_unknown(s)}
+        if out['transform'] == 'unknown' or any(is_unknown(s) for s in spaces[1:]):
+            notes.append('Confirm the working space, delivery target and output transform before export.')
+            missing.append('confirmed_output_path')
+        elif len(labels) > 1 and out['transform'] != 'managed':
+            notes.append('Check differing space labels. Confirm equivalent names or a managed path; do not just retag.')
+            missing.append('confirmed_output_path')
     return {'required': list(dict.fromkeys(needs)), 'missing': missing, 'notes': notes,
             'declared_ready': not missing, 'status': 'plan_only'}
 
@@ -218,15 +230,32 @@ def compile_prompt(state):
 
 def plan(state):
     require_valid(state)
+    check = readiness(state)
+    grade_order = None
+    if state['path'] == 'grade':
+        if 'output' in state['changes']:
+            grade_order = ['preserve approved appearance and lighting outside authorized changes',
+                           'check input, working and target spaces, baked transforms and tags']
+            if not check['declared_ready']:
+                grade_order.append('hold delivery until missing requirements are confirmed')
+            else:
+                creative = [LOCK_LABELS[k] for k in state['changes'] if k in ('color', 'value')]
+                if creative:
+                    grade_order.append('limit creative adjustments to authorized ' + ' and '.join(creative))
+                grade_order.append('re-import a delivery copy and compare under the same view')
+        else:
+            grade_order = ['identify input and work/output space', 'balance if authorized',
+                           'region/luminance color and value control', 'protect local colors and transitions',
+                           'authorized look', 'one valid output path', 'compare']
     return {'task_id': state['task_id'], 'mode':state['mode'], 'path':state['path'],
-            'status':'plan_only', 'capability_check': readiness(state),
+            'status':'plan_only', 'capability_check': check,
             'input_references':[r for r in state['references'] if r['role'] != 'baseline'],
             'comparison_references':[r for r in state['references'] if r['role'] == 'baseline'],
             'protected':state['protected'], 'allowed_changes':state['changes'],
             'lights':state['lights'], 'regions':state['regions'], 'appearance':state['appearance'], 'output':state['output'],
             'dependencies':{l['id']:affected(state,l['id']) for l in state['lights']},
             'temporal':state.get('temporal'), 'prompt':None if state['path']=='grade' else compile_prompt(state),
-            'grade_order': ['identify input and work/output space','balance if authorized','region/luminance color and value control','protect local colors and transitions','authorized look','one valid output path','compare'] if state['path']=='grade' else None}
+            'grade_order': grade_order}
 
 
 def record_path(record, base_dir):

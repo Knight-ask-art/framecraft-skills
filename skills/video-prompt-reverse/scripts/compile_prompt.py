@@ -487,6 +487,23 @@ def h3_text_ratio(source: dict) -> str:
     return "21:9" if ratio == "7:3" else ratio
 
 
+def h3_forbids_dialogue(soundscape: str) -> bool:
+    """Only complete target-mix declarations, never a keyword inside prose or a title."""
+    label = r"^(?:目标|成片|最终)?(?:声景|声音设计|声音|混音|音轨)\s*[:：]\s*"
+    value = re.sub(label, "", soundscape.strip()).rstrip("。.!！；; ").strip()
+    scope = r"(?:(?:全程|全片|全段|整段|整片|从头到尾)\s*)?"
+    lock = scope + r"(?:静音|无声|无任何声音|(?:无|没有|禁止|不要|不加|不含)(?:对白|人声|台词|对话))"
+    # These standalone mix clauses can accompany a voice ban; they don't establish one.
+    other = scope + r"(?:(?:无|不加|不要)(?:配乐|音乐|背景音乐|环境声|音效)|只(?:保)?留环境声)"
+    forbidden = False
+    for clause in re.split(r"[，,。；;、]", value):
+        if re.fullmatch(lock, clause.strip()):
+            forbidden = True
+        elif not re.fullmatch(other, clause.strip()):
+            return False  # A qualifier, exception, or free-form mix needs human review.
+    return forbidden
+
+
 def h3_prompt(data: dict, mode: str) -> str:
     """Render one reviewed continuous take. No generic prose, model calls or guessed speakers."""
     if len(data["shots"]) != 1:
@@ -641,6 +658,8 @@ def h3_prompt(data: dict, mode: str) -> str:
     detail = compact([framing, labeled("<Subject 1>", action), labeled("运镜", camera), changes])
     sound = prose(brief["soundscape"], "soundscape")
     music = prose(brief["music"], "music")
+    if lines and h3_forbids_dialogue(sound):
+        raise ValueError("h3: soundscape forbids dialogue; confirm silence or the timed lines before export")
     return "\n".join([
         "subject_definitions:", *definitions,
         "summary:", f"{int(seconds)} 秒，{format_note}，连续单镜。<Subject 1>：{shot['subject_action']}。",

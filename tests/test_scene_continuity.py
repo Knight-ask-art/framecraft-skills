@@ -143,6 +143,64 @@ class Scenes(unittest.TestCase):
         p["look"]["reject"].append("light-background")
         self.hold(p, "no_safe_match")
 
+    def test_three_stage_look_needs_both_directions_not_just_changing_mood(self):
+        for conflict, beats, colors in (
+                ("cool-neutral-local-warm", ["担心迟到", "听到同伴回应", "轻松进场"], ["暖琥珀", "中性", "冷灰"]),
+                ("tension-to-release", ["轻松候场", "听见异响", "紧张僵住"], ["冷灰", "中性", "局部暖土色"])):
+            with self.subTest(conflict=conflict):
+                plan = examples()["arc"]
+                plan["brief"] = "；".join(beats) + "。仅背景：" + "、".join(colors)
+                for shot, beat, color in zip(plan["shots"], beats, colors):
+                    shot.update(beat=beat, direction=color)
+                plan["look"]["facts"].remove(conflict)
+                self.hold(plan, "needs_evidence")
+                plan["look"]["without"] = [conflict]
+                self.hold(plan, "no_safe_match")
+
+    def test_arc_approval_belongs_to_the_entire_cut_not_to_local_variants(self):
+        p = examples()["arc"]
+        p["look"]["reject"] = ["stage-progression"]
+        self.hold(p, "no_safe_match")
+        p = examples()["arc"]
+        p["look"]["facts"].remove("cool-neutral-local-warm")
+        for shot in p["shots"]:
+            shot["variant"] = {"facts": ["cool-neutral-local-warm"]}
+        self.hold(p, "全片")
+        p = examples()["arc"]
+        p["look"]["facts"].append("match-anchor")
+        p["shots"][-1]["variant"] = {"intent": "same-anchor"}
+        self.hold(p, "全片")
+        p = examples()["arc"]
+        del p["look"]["arc_approval"]
+        self.hold(p, "needs_evidence")
+        p = examples()["arc"]
+        p["shots"].reverse()
+        self.hold(p, "镜序")
+        p = examples()["arc"]
+        p["shots"][-1]["paint"] = "corridor"  # Valid elsewhere, not in the last frame.
+        self.hold(p, "第 3 镜")
+        p = examples()["arc"]
+        p["shots"][-1]["overrides"] = {"skin": "脸颊加暖"}
+        self.hold(p, "第 3 镜：edit_scope")
+
+    def test_three_stage_permission_is_background_only_and_shot_local(self):
+        p = examples()["arc"]
+        p["carriers"].update({"global": "全画面", "other": "未获准的道具"})
+        for shot, expected in zip(self.record(SCRIPT, p)["shots"], p["shots"]):
+            key = expected["paint"]
+            self.assertEqual(shot["fields"]["edit_scope"]["permitted"], {key: p["carriers"][key]})
+        for key, label in ((" Ｇｌｏｂａｌ ", "全幅"), ("foreground", "琴盒前景"), ("subject", "演员"),
+                           ("product", "瓶身"), ("alias", "全画面（包括人物和窗光）"),
+                           ("skin", "面颊"), ("lighting", "窗光")):
+            with self.subTest(key=key):
+                p = examples()["arc"]
+                p["carriers"][key] = label
+                p["shots"][-1]["paint"] = p["look"]["arc_approval"][-1]["paint"] = key
+                self.hold(p, "锁定" if key in p["locks"] else "获准背景")
+        p = examples()["arc"]
+        p["look"]["without"] = ["colored-background"]
+        self.hold(p, "no_safe_match")
+
     def test_red_receiver_is_shot_local_and_cannot_override_a_shared_veto(self):
         p = {
             "brief": "夜场放映，只有放映机刻度可留红，切镜不补红点。",

@@ -41,7 +41,25 @@ python scripts/catalog.py pick --task commercial --medium photo --intent product
 python scripts/catalog.py pick --task sequence --medium animation --intent narrative-stage-progression --fact story-beats --fact fixed-series-identity --without changing-mood --lock anchor --lock fashion --lock time --lock lighting --lock geometry
 ```
 
-明确没有情绪节点时，结果为 `no_safe_match`；仅未说明时去掉 `--without changing-mood`，结果为 `needs_evidence`。两种情况都不套「三幕色阶」。若剧本写明“担心误点、发现近路、准时送达后放松”，改用 `--fact changing-mood`。脚本只核对已声明的事实，仍要核对情绪方向是否符合这张卡的先紧后松；若明确禁止逐段变色，`--reject stage-progression` 仍优先。只需维持邮包与制服的共同色阶时，确认跨镜锚点后另查 `same-anchor`，不自动换卡。
+明确没有情绪节点时，结果为 `no_safe_match`；仅未说明时去掉 `--without changing-mood`，结果为 `needs_evidence`。两种情况都不套「三幕色阶」。只需维持邮包与制服的共同色阶时，确认跨镜锚点后另查 `same-anchor`，不自动换卡。
+
+### 同一段戏，心情与用色可以反着走
+
+> 他担心误点，发现近路，准时送达才松口气。三镜只调背景：站台墙面冷灰，巷墙中性，北门一小块旧木板暖土色。按已定的信使和邮包拍，人物、衣服、光线、机位和时间都不变。
+
+「三幕色阶」只适合这类**两个方向都符合、承色区域也获准**的设计。先松后紧的戏也可以用暖色收尾；先紧后松也可以从琥珀转冷。两种拍法都成立，但都不套这张固定走向的卡，更不改戏来配卡。
+
+助手从已确认的简报和分镜分别核对下列事实，不能用剧情、表情、情绪或色词替另一项作证。不要求创作者填表。
+
+- `changing-mood` 只表示有情绪变化。`tension-to-release` 另指已确定先收紧、经转折再释放。
+- `cool-neutral-local-warm` 要求已确定冷灰 → 中性 → **局部**暖土色，不能从人物放松推断。
+- `arc-background-approved` 要求每镜已有可见、获准按此方向调色的背景。`colored-background`、上一镜获准或只同意试色都不够。若明确没有可着色背景（`--without colored-background`），与授权记录冲突时也不选。
+
+```sh
+python scripts/catalog.py pick --task sequence --medium animation --intent narrative-stage-progression --fact story-beats --fact changing-mood --fact fixed-series-identity --fact tension-to-release --fact cool-neutral-local-warm --fact arc-background-approved --lock anchor --lock skin --lock fashion --lock lighting --lock time --lock geometry
+```
+
+若明确要求从暖转冷，把 `--fact cool-neutral-local-warm` **换成** `--without cool-neutral-local-warm`；若要求越来越紧张，同理改用 `--without tension-to-release`。未说明就留空，保留原方案。禁止逐段变色时 `--reject stage-progression` 优先。`cool-cast`、`amber-cast` 的禁令是连可调区也不许进对应颜色；只保人物中性、光源或白平衡，不等于禁止局部背景冷暖。脚本只核对已声明的事实，换稿、重剪或改承色区后须重新核对。
 
 ### 放映室切到观众席：同一个红点不一定还在画内
 

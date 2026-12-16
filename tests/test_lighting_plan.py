@@ -69,6 +69,67 @@ class LightingPlan(unittest.TestCase):
         state["output"]["target"] = "sRGB"
         self.assertTrue(self.invoke("validate", state)["valid"])
 
+    def test_product_output_requires_a_declared_path_not_a_different_label(self):
+        state = dict(scene(), path="grade", references=[reference("source")], changes=["output"],
+                     scene="青瓷杯主图", intent="只交 sRGB 网店副本，保留批准稿釉色与明暗")
+        state["protected"].extend(["intrinsic_color", "color", "value"])
+        state["regions"][0].update(color="青瓷绿", anchor="杯沿与釉色")
+        state["capabilities"]["color_management"] = False
+        state["output"].update(input_space="Display P3", work_space="Display P3")
+        self.assertTrue(self.invoke("validate", state)["valid"])
+        held = self.invoke("plan", state)
+        self.assertFalse(held["capability_check"]["declared_ready"])
+        self.assertEqual(held["capability_check"]["missing"], ["confirmed_output_path"])
+        self.assertIn("hold", held["grade_order"][-1])
+        # Having a tool is not a declaration that it will perform the transform.
+        state["capabilities"]["color_management"] = True
+        self.assertFalse(self.invoke("plan", state)["capability_check"]["declared_ready"])
+        state["output"]["transform"] = "managed"
+        managed = self.invoke("plan", state)
+        self.assertTrue(managed["capability_check"]["declared_ready"])
+        self.assertIn("re-import", managed["grade_order"][-1])
+        for plan in (held, managed):
+            self.assertEqual(plan["status"], "plan_only")
+            self.assertIsNone(plan["prompt"])
+            self.assertEqual(plan["protected"], state["protected"])
+            self.assertEqual(plan["allowed_changes"], ["output"])
+            self.assertEqual(plan["regions"], state["regions"])
+            self.assertNotIn("region/luminance color and value control", plan["grade_order"])
+            self.assertNotIn("authorized look", plan["grade_order"])
+        state["capabilities"]["color_management"] = False
+        missing = self.invoke("plan", state)["capability_check"]["missing"]
+        self.assertEqual(missing, ["color_management"])
+
+    def test_only_explicit_grade_delivery_checks_the_output_path(self):
+        state = dict(scene(), path="grade", references=[reference("source")], changes=["output"])
+        state["capabilities"]["color_management"] = False
+        state["output"].update(input_space="  sRGB  ", work_space="srgb")
+        self.assertTrue(self.invoke("plan", state)["capability_check"]["declared_ready"])
+        for fields in ({"transform": "unknown"}, {"work_space": " 未知 "}, {"target": " UNKNOWN "},
+                       {"work_space": "Display P3"}, {"target": "Display P3", "transform": "display-referred"}):
+            with self.subTest(fields=fields):
+                request = dict(state, output={**state["output"], **fields})
+                plan = self.invoke("plan", request)
+                self.assertEqual(plan["capability_check"]["missing"], ["confirmed_output_path"])
+                self.assertEqual(plan["output"], request["output"])
+        # An extra, narrow creative permission must not mask a delivery hold
+        # or give permission to also adjust the protected tone.
+        state["changes"] = ["color", "output"]
+        state["protected"].append("value")
+        order = " ".join(self.invoke("plan", state)["grade_order"])
+        self.assertIn("color relationships", order)
+        self.assertNotIn("value", order)
+        state["output"]["transform"] = "unknown"
+        self.assertIn("hold", self.invoke("plan", state)["grade_order"][-1])
+        state["changes"] = ["color"]
+        self.assertTrue(self.invoke("plan", state)["capability_check"]["declared_ready"])
+        state.update(path="generate", changes=["output"], references=[reference("style")])
+        state["capabilities"]["reference"] = True
+        draft = self.invoke("plan", state)
+        self.assertTrue(draft["capability_check"]["declared_ready"])
+        self.assertIn("style only", draft["prompt"])
+        self.assertIsNone(draft["grade_order"])
+
     def test_compile_preserves_viewing_surround(self):
         state = scene()
         prompt = self.invoke("compile", state)
