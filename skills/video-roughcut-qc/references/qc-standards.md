@@ -7,6 +7,7 @@
 ```text
 python scripts/roughcut_qc.py probe A.mp4
 python scripts/roughcut_qc.py verify A.mp4 --expect-duration 4 --expect-size 1920x1080 --expect-fps 25 --expect-audio present
+python scripts/roughcut_qc.py verify mix.mp4 --expect-stereo-signal
 python scripts/roughcut_qc.py verify A.mp4 --expect-fps 25 --expect-cadence 25
 python scripts/roughcut_qc.py verify phone.mp4 --expect-size 1920x1080 --expect-display-size 1080x1920
 ```
@@ -21,6 +22,9 @@ python scripts/roughcut_qc.py verify phone.mp4 --expect-size 1920x1080 --expect-
 
 - `verify` 完整解码，按各轨起点的相对秒报告候选区间。近黑检测使用 FFmpeg blackdetect：像素阈值 0.10、画面比例 98%、持续至少 0.12 秒。尾部容许一帧加 2 ms，因为末帧时间戳不含帧宽；单帧闪黑不在此检测范围。
 - 静音阈值 −50 dB，连续 0.20 秒，尾部容差 25 ms。音轨时长未知时尾部位置标为未知。AAC 填充可能令检测终点稍超标称时长。缺轨不是一段静音。
+- **排查单边无声**：`--expect-audio present` 只核对音轨存在。明确要求立体声两边都有信号时，另加 `--expect-stereo-signal`。它要求已确认的 stereo 布局，整轨解码中左右各至少一次采样峰值**大于 −50 dBFS**（按 astats 报告精度）。两边不必同时响，也无最短持续时间；正常停顿和双单声道可以通过。单个脉冲、噪声或串音也可能过线，不能据此证明音量平衡、内容不同、相位正确、整段均有声或听感合格。
+- 看 `stereo_signal.sides` 里的 `sample_peak_dbfs`，不是整轨真峰值。零峰值以 `zero_peak: true` 和空数值表示；低于或等于门槛的侧别列在 `at_or_below_threshold`。任一侧未过线、缺音轨或不是两声道都只对这项显式要求报 `mismatch`。
+- 启用此项时，额外逐音频帧核对声道布局和解码样本总数。与 `--expect-audio absent` 冲突、两声道布局不明、缺 aformat / astats、统计缺失或重复、采样计数不符、采样数不足以覆盖已知音轨时长（容差一个样本）均 `hold`。编码填充计入解码样本；时长未知时仍标记 `audio_end_unknown`，不推断应有尾长。未启用此项时，不改变原有静音、响度或拼接检查。
 - `loudness` 是 ebur128 对整条音轨的综合响度和真峰值。仅 `measured` 视为已测到综合值。`no_audio`、`filter_unavailable`、`no_summary`、`below_gate_or_too_short` 不填假数字。没有测到综合值不能据此断言音轨静音。
 - 返回 UTF-8 JSON。退出 0 表示完成当前操作，`review` 值得复看，`dry_run` 没有导出；1 表示用户明确要求的规格不符；2 表示缺工具、参数错误或处理暂停。命令行语法错误由 argparse 打印用法。工具不会判断镜头表演、内容或平台验收。
 

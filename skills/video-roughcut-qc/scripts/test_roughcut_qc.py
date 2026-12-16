@@ -22,6 +22,31 @@ def call(*args, env=None, cwd=None):
 
 
 class Logic(unittest.TestCase):
+    def test_stereo_peak_boundaries_and_incomplete_evidence(self):
+        spec = importlib.util.spec_from_file_location("roughcut_qc", CLI)
+        qc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(qc)
+        info = dict(audio_present=True, channels=2, audio_duration_s=1, sample_rate_hz=48000)
+        doc = dict(streams=[dict(codec_type="audio", channel_layout="stereo")])
+        log = "".join("[Parsed_astats_3 @ 0xabc] " + s + "\n" for s in (
+            "Channel: 1", "Peak level dB: -50.000000", "Channel: 2", "Peak level dB: -49.999999",
+            "Overall", "Number of samples: 48000", "Number of NaNs: 0.000000", "Number of Infs: 0.000000"))
+        report = qc.stereo_signal(log, info, doc)
+        self.assertEqual(report["at_or_below_threshold"], ["left"])
+        for bad in ("", log + log, log.replace("48000", "0"), log.replace("48000", "24000"),
+                    log.replace("Channel: 2", "Channel: 1"), log.replace("-50.000000", "nan"),
+                    log.replace("NaNs: 0", "NaNs: 1"), log.replace("Infs: 0", "Infs: 1")):
+            with self.assertRaises(qc.Hold):
+                qc.stereo_signal(bad, info, doc)
+        with self.assertRaises(qc.Hold):
+            qc.stereo_signal(log, info, dict(streams=[dict(codec_type="audio")]))
+        row = "nb_samples=1024|channels=2|channel_layout=stereo\n"
+        self.assertEqual(qc.stereo_frames([row, row], 2048), 2)
+        for last in ("", row + row, row.replace("stereo", "unknown"), row.replace("channels=2", "channels=1"),
+                     row.replace("1024", "1000")):
+            with self.assertRaises(qc.Hold):
+                qc.stereo_frames([row, last], 2048)
+
     def test_self_test_and_missing_binary(self):
         empty = dict(os.environ, PATH="")
         result = call("--self-test", env=empty)
@@ -198,6 +223,46 @@ class Media(unittest.TestCase):
         self.assertCountEqual(data["review"], ["black_start", "black_end", "silence_start", "silence_end"])
         self.assertEqual(len(data["intervals"]), 4)
         self.assertAlmostEqual(data["intervals"][0]["end_s"], 0.32, delta=0.04)
+
+    def test_stereo_signal_is_opt_in_not_track_presence_or_mix_loudness(self):
+        # AAC on one side only; valid dual mono with a pause; low, nonzero right.
+        for name, pan in (("only-left", "c0=c0|c1=0*c0"), ("only-right", "c0=0*c0|c1=c0"),
+                          ("dual", "c0=c0|c1=c0,volume=0:enable='between(t,0.3,0.65)'"),
+                          ("low-right", "c0=c0|c1=0.001*c0")):
+            self.ff("-i", "tone.mp4", "-af", "pan=stereo|" + pan, "-c:v", "copy", "-c:a", "aac",
+                    name + ".mp4")
+
+        def snapshot():
+            return {p: hashlib.sha256(p.read_bytes()).digest() for p in self.root.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        flag = "--expect-stereo-signal"
+        for name, side in (("only-left.mp4", "right"), ("only-right.mp4", "left")):
+            old = self.cli("verify", name, "--expect-audio", "present")
+            self.assertEqual((old["status"], old["channels"], old["review"]), ("measured", 2, []))
+            self.assertNotIn("stereo_signal", old)
+            checked = self.cli("verify", name, "--expect-audio", "present", flag, code=1)
+            self.assertEqual(checked["status"], "mismatch")
+            self.assertEqual(checked["loudness"], old["loudness"])
+            self.assertEqual(set(checked["unmet_expectations"]), {"stereo_signal"})
+            result = checked["stereo_signal"]
+            self.assertGreater(result["frames_checked"], 0)
+            self.assertEqual(result["at_or_below_threshold"], [side])
+            self.assertIsNone(result["sides"][side]["sample_peak_dbfs"])
+            self.assertTrue(result["sides"][side]["zero_peak"])
+        low = self.cli("verify", "low-right.mp4", flag, code=1)["stereo_signal"]
+        self.assertEqual(low["at_or_below_threshold"], ["right"])
+        self.assertLess(low["sides"]["right"]["sample_peak_dbfs"], -50)
+        both = self.cli("verify", "dual.mp4", flag)
+        self.assertEqual(both["stereo_signal"]["state"], "compatible")
+        self.assertTrue(any(e["kind"] == "silence" for e in both["intervals"]))
+        silent = self.cli("verify", "silent.mp4", flag, code=1)["stereo_signal"]
+        self.assertEqual(silent["at_or_below_threshold"], ["left", "right"])
+        for name, reason in ((self.first, "no_audio"), ("tone.mp4", "not_two_channels")):
+            self.assertEqual(self.cli("verify", name, flag, code=1)["stereo_signal"]["reason"], reason)
+        self.assertEqual(self.cli("verify", self.first, "--expect-audio", "absent", flag, code=2)["status"],
+                         "hold")
+        self.assertEqual(snapshot(), before)
 
     def test_manifest_order_and_copy(self):
         cmd = ["concat", "--manifest", self.edits, "-o", "joined.mp4"]

@@ -274,10 +274,59 @@ def sequence(project, attachment=None):
             "shots": checked, "cards": cards, "review": review}
 
 
+def ordered_terms(record, *keys):
+    # These vocabularies are unordered. Never reorder shots or normalize literal artwork.
+    require(isinstance(record, dict), "旧回执缺少交接记录。")
+    result = record.copy()
+    for key in keys:
+        values = record.get(key)
+        require(isinstance(values, list) and all(text(v) for v in values), "旧回执缺少完整词表依据。")
+        result[key] = sorted(values)
+    return result
+
+
+def arc_choice(choice):
+    require(isinstance(choice, dict), "旧回执缺少选卡依据。")
+    evidence = ordered_terms(choice.get("decisive_evidence"), "protected_locks", "confirmed_facts")
+    return {**choice, "decisive_evidence": evidence}
+
+
+def compare_arc(report, prior):
+    """Compare two actual handoffs. A report is not proof of human approval."""
+    require(set(report["cards"]) == {"narrative-arc"}, "--reviewed-arc 仅用于三幕色阶。")
+    require(isinstance(prior, dict) and report.keys() <= prior.keys() <= report.keys() | {"arc_comparison"}
+            and prior["status"] == "plan_only" and prior["visual_pass"] is False
+            and prior["submitted"] is False and prior.get("arc_comparison", "unchanged") == "unchanged"
+            and isinstance(prior["shots"], list), "请提供已独立复核的完整三幕 JSON 回执，不是待审稿。")
+    require(prior["cards"] == report["cards"]
+            and ordered_terms(prior["review"], "excluded") == ordered_terms(report["review"], "excluded"),
+            "旧回执的色卡或复核条件不符，不能沿用。")
+    require(len(prior["shots"]) == len(report["shots"]), "三幕镜数变化，请按新剪辑复核。")
+    labels = {"environment": "场景", "capture_profile": "机位或构图", "light_ledger": "灯光",
+              "edit_scope": "保护项或获准区域", "style_intent": "承色区或色向", "reference_source": "参考"}
+    for index, (old, new) in enumerate(zip(prior["shots"], report["shots"]), 1):
+        require(isinstance(old, dict) and old.keys() == new.keys() and isinstance(old["fields"], dict),
+                f"第 {index} 镜旧回执不完整。")
+        require(old["id"] == new["id"], f"第 {index} 镜与旧回执镜序不符。")
+        require(old["beat"] == new["beat"], f"第 {index} 镜节拍记录有变，请重核情绪走向。")
+        before, after = old["fields"], new["fields"]
+        require(before.keys() == after.keys(), f"第 {index} 镜参考或交接字段不符。")
+        for key, value in after.items():
+            previous = before[key]
+            if key == "edit_scope":
+                previous = ordered_terms(previous, "excluded", "reject")
+                value = ordered_terms(value, "excluded", "reject")
+            require(previous == value, f"第 {index} 镜{labels[key]}记录有变，请重核本镜背景许可和全段走向。")
+        require(arc_choice(old["choice"]) == arc_choice(new["choice"]),
+                f"第 {index} 镜选卡依据与旧回执不符。")
+
+
 def render(report):
     review, shots = report["review"], report["shots"]
     lines = ["跨镜设计草案｜未生成、未验图。", "全片保留：" + "；".join(
         shots[0]["fields"]["edit_scope"]["preserve"].values())]
+    if "arc_comparison" in report:
+        lines.append("三幕交接字段与指定回执一致；未核实原话、授权或画面。")
     ref = shots[0]["fields"].get("reference_source")
     if ref:
         role = {"subject": "主体", "style": "风格", "composition": "构图"}[ref["role"]]
@@ -313,6 +362,7 @@ def main():
     modes.add_argument("--example", help="one named example, not arbitrary free text")
     modes.add_argument("--plan", type=Path, help="optional developer/host scene record")
     parser.add_argument("--reference", type=Path, help="only the explicitly assigned local still")
+    parser.add_argument("--reviewed-arc", type=Path, help="compare against a separately reviewed three-stage --json report")
     parser.add_argument("--json", action="store_true", help="print the complete offline audit")
     args = parser.parse_args()
     try:
@@ -321,12 +371,16 @@ def main():
         else:
             examples = read(EXAMPLES)
             if args.list:
+                require(args.reviewed_arc is None, "请用 --plan 或 --example 比对三幕旧回执。")
                 for name, spec in examples.items():
                     print(name + ": " + spec["brief"])
                 return 0
             require(args.example in examples, "没有该示例；先用 --list 查看。")
             data = examples[args.example]
         report = sequence(data, args.reference)
+        if args.reviewed_arc is not None:
+            compare_arc(report, read(args.reviewed_arc))
+            report["arc_comparison"] = "unchanged"
         result = json.dumps(report, ensure_ascii=False, indent=2) if args.json else render(report)
     except (ValueError, KeyError, OSError, ImportError, subprocess.SubprocessError) as exc:
         report = {"status": "hold", "reason": str(exc), "visual_pass": False, "submitted": False}

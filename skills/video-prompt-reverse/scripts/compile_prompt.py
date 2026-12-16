@@ -489,17 +489,22 @@ def h3_text_ratio(source: dict) -> str:
 
 def h3_forbids_dialogue(soundscape: str) -> bool:
     """Only complete target-mix declarations, never a keyword inside prose or a title."""
-    label = r"^(?:目标|成片|最终)?(?:声景|声音设计|声音|混音|音轨)\s*[:：]\s*"
-    value = re.sub(label, "", soundscape.strip()).rstrip("。.!！；; ").strip()
+    label = r"^(?:目标|成片|最终)?(?:声景|声音设计|声音|混音|音轨|音频)\s*[:：]\s*"
+    value = soundscape.strip().rstrip("。.!！；; ")
     scope = r"(?:(?:全程|全片|全段|整段|整片|从头到尾)\s*)?"
-    lock = scope + r"(?:静音|无声|无任何声音|(?:无|没有|禁止|不要|不加|不含)(?:对白|人声|台词|对话))"
+    ban = r"(?:无|没有|不加|不含|(?:禁止|严禁|不要|不允许|不得)(?:有|加入|出现)?)\s*(?:(?:任何|所有|一切)\s*)?"
+    lock = scope + rf"(?:静音|无声|{ban}(?:声音|对白|人声|台词|对话))"
     # These standalone mix clauses can accompany a voice ban; they don't establish one.
-    other = scope + r"(?:(?:无|不加|不要)(?:配乐|音乐|背景音乐|环境声|音效)|只(?:保)?留环境声)"
+    other = scope + rf"(?:{ban}(?:配乐|音乐|背景音乐|环境声|音效)|只(?:保)?留环境声)"
     forbidden = False
-    for clause in re.split(r"[，,。；;、]", value):
-        if re.fullmatch(lock, clause.strip()):
+    # Repeated adjacent exclamation marks strengthen a statement, not add an empty clause.
+    # Do not split questions, ellipses or colon-prefixed qualifiers as declarations.
+    for clause in re.split(r"[，,。.；;、]|[！!]+", value):
+        # A later clause may restate the target label, or qualify the entire instruction.
+        clause = re.sub(label, "", clause.strip())
+        if re.fullmatch(lock, clause):
             forbidden = True
-        elif not re.fullmatch(other, clause.strip()):
+        elif not re.fullmatch(other, clause):
             return False  # A qualifier, exception, or free-form mix needs human review.
     return forbidden
 

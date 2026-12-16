@@ -373,7 +373,10 @@ class H3HandoffTests(unittest.TestCase):
         before = snapshot()
         self.brief.update(dialogue=[line])
         for lock in ("全程静音", " 目标声景 ： 全片静音，无配乐。", "整段无声！", "无对白", "全程无人声",
-                     "音轨：全片静音", "全片没有对白", "无对白，只留环境声", "无对白；只保留环境声"):
+                     "音轨：全片静音", "全片没有对白", "无对白，只留环境声", "无对白；只保留环境声",
+                     "禁止任何声音", "全程静音，禁止任何声音", "全片没有任何人声；无配乐",
+                     "全程静音！！ 禁止任何声音！", "全程静音！! 禁止任何对白!!",
+                     "目标音轨：全片静音！最终混音：禁止所有声音。", "无任何配乐，禁止一切对白；不加环境声"):
             with self.subTest(lock=lock):
                 self.brief["soundscape"] = lock
                 result = self.run_cli(*mode, "--overwrite")
@@ -384,6 +387,23 @@ class H3HandoffTests(unittest.TestCase):
                 source = json.loads((self.root / "spec.json").read_text(encoding="utf-8"))
                 self.assertEqual(source["target_prompts"]["h3"], self.brief)
 
+    def test_compound_silence_conflict_is_stop_not_an_edit(self) -> None:
+        lock = "全程静音！！ 禁止任何声音！"
+        words = "[Chinese] <softer> “全程静音，禁止任何声音”。"
+        line = {"speaker": 1, "start": 0.937, "end": 3.071, "text": words}
+        for mode in ("t2v", "i2v", "flf2v"):
+            with self.subTest(mode=mode):
+                self.out = self.root / mode
+                self.brief.update(soundscape=lock, dialogue=[line])
+                self.blocked("soundscape forbids dialogue", "--mode", mode)
+                self.brief.update(dialogue=[])
+                quiet = self.prompt("--mode", mode)
+                self.assertIn(f"{lock}；无对白", quiet)
+                self.assertNotIn("<d>", quiet)
+                self.brief.update(soundscape="禁止任何配乐，不要环境声", dialogue=[line])
+                spoken = self.prompt("--mode", mode, "--overwrite")
+                self.assertIn(f"00:00.937–00:03.071 S1：<d>{words}</d>", spoken)
+
     def test_silence_elsewhere_does_not_ban_a_confirmed_voice(self) -> None:
         self.spec["shots"][0].update(sound_and_music="全程静音", speech_function="无对白")
         words = "[Chinese] <softer> 全程静音。"
@@ -391,7 +411,13 @@ class H3HandoffTests(unittest.TestCase):
         for mix in ("前半秒静音，随后只有人声", "环境声全程静音", "安静的房间", "无配乐",
                     "全片静音，除了对白", "不要求全片静音", "读出“全程静音”", "原片：全程静音",
                     "原片音轨：全片静音", "音轨：前半秒静音，之后有人声", "人声压过配乐《无对白》",
-                    "开头没有对白", "Silent throughout", "只留环境声一秒，随后说话"):
+                    "开头没有对白", "Silent throughout", "只留环境声一秒，随后说话",
+                    "全程静音，禁止任何声音，除了对白", "禁止任何声音；仅在1至3秒允许对白",
+                    "原片音轨：全程静音，禁止任何声音", "“全程静音，禁止任何声音”",
+                    "禁止任何环境声，没有任何配乐", "只留环境声", "全程不要求禁止任何人声",
+                    "全程静音！！ 禁止任何声音？", "“全程静音！！ 禁止任何声音！”",
+                    "全程静音！！ 禁止任何声音！但保留已安排的对白", "全程静音！！ 是否禁止任何声音仍待确认",
+                    "前半秒静音！！ 禁止任何声音；随后说话"):
             with self.subTest(mix=mix):
                 self.brief["soundscape"] = mix
                 text = self.prompt("--overwrite")

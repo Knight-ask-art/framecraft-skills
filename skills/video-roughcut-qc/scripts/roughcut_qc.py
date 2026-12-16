@@ -318,17 +318,17 @@ def cadence_grid(rows, video, frames, target):
                 last_duration_ticks=last_duration, last_interval_ticks=ticks, first_mismatch=first)
 
 
-def scan_cadence(path, video, frames, target):
-    # Only requested by verify. Keep this separate from orientation and copy checks.
-    cmd = ["ffprobe", "-v", "error", "-select_streams", "v:0", "-of", "compact=p=0:nk=0",
-           "-show_entries", "frame=pts,duration", *source(path)]
+def scan_frames(path, stream, fields, label, check, *args):
+    # Only for explicit verify checks. Stream bounded rows instead of buffering the clip.
+    cmd = ["ffprobe", "-v", "error", "-select_streams", stream, "-of", "compact=p=0:nk=0",
+           "-show_entries", fields, *source(path)]
     with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           encoding="utf-8", errors="replace", env=media_environment()) as p:
         timer = Timer(600, p.kill)
         timer.start()
         try:
-            report = cadence_grid(iter(lambda: p.stdout.readline(256), ""), video, frames, target)
-            require(p.wait() == 0, "cadence unverified: frame probe failed")
+            report = check(iter(lambda: p.stdout.readline(256), ""), *args)
+            require(p.wait() == 0, f"{label} unverified: frame probe failed")
             return report
         finally:
             timer.cancel()
@@ -336,16 +336,78 @@ def scan_cadence(path, video, frames, target):
                 p.kill()
 
 
-def verify(path, filters, *, cadence=None):
+def scan_cadence(path, video, frames, target):
+    return scan_frames(path, "v:0", "frame=pts,duration", "cadence", cadence_grid, video, frames, target)
+
+
+STEREO_THRESHOLD_DBFS = -50
+
+
+def stereo_frames(rows, expected_samples):
+    total = frames = 0
+    for frames, row in enumerate(rows, 1):
+        match = re.fullmatch(r"nb_samples=([1-9][0-9]{0,9})\|channels=2\|channel_layout=stereo\|*",
+                             row.rstrip("\r\n"))
+        require(len(row) < 256 and match, "stereo signal unverified: check audio frame layout", frame=frames)
+        total += int(match[1])
+    require(total == expected_samples, "stereo signal unverified: frame and meter sample counts differ",
+            frame_samples=total, meter_samples=expected_samples)
+    return frames
+
+
+def stereo_signal(log, info, doc):
+    """A sample peak on each side, not the mix's true peak or a duration test."""
+    if not info["audio_present"]:
+        return dict(state="mismatch", reason="no_audio")
+    count = info["channels"]
+    require(type(count) is int and count > 0, "stereo signal unverified: unknown channel count")
+    if count != 2:
+        return dict(state="mismatch", reason="not_two_channels")
+    audio = next(s for s in doc["streams"] if s["codec_type"] == "audio")
+    require(audio.get("channel_layout") == "stereo", "stereo signal unverified: need confirmed L/R layout")
+
+    # One complete summary from one filter instance. Reinitialization mid-clip
+    # must not turn an excerpt's peaks into a claim about the full decode.
+    rows = re.findall(r"(?m)^\[((?:Parsed_)?astats(?:_\d+)? @ [^\]\r\n]+)\] ([^\r\n]*)$", log)
+    summary = "\n".join(line for _, line in rows)
+    match = re.fullmatch(r"Channel: 1\nPeak level dB: (\S+)\nChannel: 2\nPeak level dB: (\S+)\n"
+                         r"Overall\nNumber of samples: ([1-9][0-9]{0,18})\n"
+                         r"Number of NaNs: 0(?:\.0+)?\nNumber of Infs: 0(?:\.0+)?", summary)
+    require(match and len({instance for instance, _ in rows}) == 1,
+            "stereo signal unverified: need one complete, finite astats summary")
+    samples = int(match[3])
+    duration, hz = info["audio_duration_s"], info["sample_rate_hz"]
+    # Allow track clock rounding and trailing encoder padding, not missing audio.
+    require(hz and hz > 0 and (duration is None or (duration > 0 and samples + 1 >= duration * hz)),
+            "stereo signal unverified: decoded samples do not cover the declared audio duration",
+            samples_per_channel=samples, audio_duration_s=duration, sample_rate_hz=hz)
+    sides = {}
+    for side, raw in zip(("left", "right"), match.group(1, 2)):
+        peak = number(raw)
+        require(peak is not None or raw == "-inf", "stereo signal unverified: invalid peak")
+        sides[side] = dict(sample_peak_dbfs=peak, zero_peak=raw == "-inf",
+                           above_threshold=peak is not None and peak > STEREO_THRESHOLD_DBFS)
+    weak = [side for side, result in sides.items() if not result["above_threshold"]]
+    return dict(state="mismatch" if weak else "compatible", method="astats", samples_per_channel=samples,
+                threshold_dbfs=STEREO_THRESHOLD_DBFS, sides=sides, at_or_below_threshold=weak)
+
+
+def verify(path, filters, *, cadence=None, expect_stereo=False):
     info, doc = probe(path)
     present = info["audio_present"]
     required = {"blackdetect"} | ({"silencedetect"} if present else set())
+    measure_stereo = expect_stereo and present and info["channels"] == 2
+    if measure_stereo:
+        required |= {"aformat", "astats"}
     require(required <= filters, "missing FFmpeg filter(s)", missing=sorted(required - filters))
     cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-xerror", *source(path),
            "-map", "0:v:0", "-vf", "setpts=PTS-STARTPTS,blackdetect=d=0.12:pix_th=0.10:pic_th=0.98"]
     enabled = "ebur128" in filters
     if present:
         chain = "asetpts=PTS-STARTPTS,silencedetect=noise=-50dB:d=0.20"
+        if measure_stereo:
+            chain += (",aformat=sample_fmts=dbl,astats=measure_perchannel=Peak_level:"
+                      "measure_overall=Number_of_samples+Number_of_NaNs+Number_of_Infs")
         if enabled:
             chain += ",ebur128=framelog=verbose:peak=true"
         cmd.extend(["-map", "0:a:0", "-af", chain])
@@ -353,6 +415,11 @@ def verify(path, filters, *, cadence=None):
     frames = re.findall(r"(?m)^frame=\s*(\d+)", p.stdout)
     require(frames and int(frames[-1]) > 0 and "progress=end" in p.stdout,
             "no complete video decode")
+    if expect_stereo:
+        signal = info["stereo_signal"] = stereo_signal(p.stderr, info, doc)
+        if measure_stereo:
+            signal["frames_checked"] = scan_frames(path, "a:0", "frame=nb_samples,channels,channel_layout",
+                                                   "stereo signal", stereo_frames, signal["samples_per_channel"])
     events = edges(p.stderr, info)
     warnings = [f"{e['kind']}_{side}" for e in events
                 for side in ("start", "end") if e["at_" + side]]
@@ -664,6 +731,8 @@ def cli(argv=None):
     parser.add_argument("--expect-cadence", type=rate, metavar="RATE",
                         help="check decoded presentation times against a regular fps grid, e.g. 30000/1001")
     parser.add_argument("--expect-audio", choices=["present", "absent"])
+    parser.add_argument("--expect-stereo-signal", action="store_true",
+                        help=f"require stereo with a sample peak above {STEREO_THRESHOLD_DBFS} dBFS on each side")
     join = sub.add_parser("concat", help="preview ordered cuts; never overwrite", allow_abbrev=False)
     join.add_argument("inputs", nargs="*", help="ordered clips instead of --manifest")
     join.add_argument("--manifest", help="UTF-8 .json path array, relative to its containing folder")
@@ -688,7 +757,10 @@ def cli(argv=None):
         report, _ = probe(local(args.input))
         report["status"] = "probed"
     elif args.command == "verify":
-        report = verify(local(args.input), capabilities("-filters"), cadence=args.expect_cadence)
+        require(not (args.expect_stereo_signal and args.expect_audio == "absent"),
+                "--expect-stereo-signal conflicts with --expect-audio absent")
+        report = verify(local(args.input), capabilities("-filters"), cadence=args.expect_cadence,
+                        expect_stereo=args.expect_stereo_signal)
         require(not args.expect_display_size or report["display"]["dimensions"],
                 "display size unverified; review matrix, frame geometry and square pixels",
                 display=report["display"])
@@ -697,6 +769,8 @@ def cli(argv=None):
                          display_size=args.expect_display_size)
         if args.expect_cadence and report["cadence"]["state"] == "mismatch":
             failed["cadence"] = str(args.expect_cadence)
+        if args.expect_stereo_signal and report["stereo_signal"]["state"] == "mismatch":
+            failed["stereo_signal"] = f"stereo, each side above {STEREO_THRESHOLD_DBFS} dBFS"
         report.update(status="mismatch" if failed else ("review" if report["review"] else "measured"),
                       unmet_expectations=failed)
     else:

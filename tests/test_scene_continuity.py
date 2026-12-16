@@ -201,6 +201,74 @@ class Scenes(unittest.TestCase):
         p["look"]["without"] = ["colored-background"]
         self.hold(p, "no_safe_match")
 
+    def test_reviewed_arc_compares_the_actual_handoff_not_the_brief(self):
+        with tempfile.TemporaryDirectory() as td:
+            prior = Path(td) / "上一版回执.json"
+            raw = self.invoke(SCRIPT, "--example", "arc", "--json")
+            prior.write_text(raw, encoding="utf-8")
+            flags = ("--reviewed-arc", prior)
+            plan = examples()["arc"]
+            plan["brief"] = plan["brief"].replace("独奏家", "小提琴手林黎")
+            plan["locks"] = dict(reversed(plan["locks"].items()))
+            plan["carriers"]["global"] = "全画面"  # Not passed on to any shot.
+            checked = self.record(SCRIPT, plan, *flags)
+            self.assertEqual(checked["arc_comparison"], "unchanged")
+            self.assertEqual(checked["status"], "plan_only")
+            self.assertEqual(checked["shots"][-1]["fields"]["edit_scope"]["permitted"], {"floor": "门内木地板"})
+            for key, value, label in (("framing", "只留手指与门把的特写，地板出画", "机位"),
+                                      ("beat", "他僵住，紧张达到顶点", "节拍"),
+                                      ("direction", "保留冷蓝色", "承色区或色向")):
+                with self.subTest(field=key):
+                    p = examples()["arc"]
+                    p["shots"][-1][key] = value
+                    self.hold(p, "第 3 镜" + label, *flags)
+            p = examples()["arc"]
+            p["carriers"]["floor"] = "琴盒的木质饰面"  # Same ID, different receiver.
+            self.hold(p, "获准区域", *flags)
+            self.assertEqual(prior.read_text(encoding="utf-8"), raw)
+
+    def test_reviewed_arc_never_grants_permission_or_restores_old_evidence(self):
+        with tempfile.TemporaryDirectory() as td:
+            prior = Path(td) / "prior.json"
+            flags = ("--reviewed-arc", prior)
+            valid = self.record(SCRIPT, examples()["arc"])
+            prior.write_text(json.dumps(valid), encoding="utf-8")
+            for fact in ("cool-neutral-local-warm", "tension-to-release", "arc-background-approved"):
+                p = examples()["arc"]
+                p["look"]["facts"].remove(fact)
+                self.hold(p, "needs_evidence", *flags)
+            self.hold(examples()["match"], "仅用于三幕", *flags)
+            p = examples()["arc"]
+            p["reference"] = examples()["reference"]["reference"]
+            self.hold(p, "参考或交接字段", *flags, "--reference", SAMPLE)
+            prior.write_text(json.dumps(self.record(SCRIPT, p, "--reference", SAMPLE)), encoding="utf-8")
+            self.hold(examples()["arc"], "参考或交接字段", *flags)
+            self.hold(p, "缺指定参考", *flags)
+            for broken in (None, p, {**valid, "submitted": 0}, {**valid, "shots": [None] * 3}):
+                prior.write_text(json.dumps(broken), encoding="utf-8")
+                self.hold(examples()["arc"], "回执", *flags)
+            valid["shots"][-1]["choice"]["decisive_evidence"]["confirmed_facts"].remove("tension-to-release")
+            prior.write_text(json.dumps(valid), encoding="utf-8")
+            self.hold(examples()["arc"], "选卡依据", *flags)
+
+    def test_reviewed_arc_accepts_term_reordering_but_not_removed_vetoes(self):
+        plan = examples()["arc"]
+        plan["look"].update(reject=["signal-red", "temporal-shift"], without=["snow-existing", "night-sodium"])
+        with tempfile.TemporaryDirectory() as td:
+            prior = Path(td) / "prior.json"
+            flags = ("--reviewed-arc", prior)
+            prior.write_text(json.dumps(self.record(SCRIPT, plan)), encoding="utf-8")
+            for key in ("facts", "reject", "without"):
+                plan["look"][key].reverse()
+            matched = self.record(SCRIPT, plan, *flags)
+            self.assertEqual(matched["arc_comparison"], "unchanged")
+            prior.write_text(json.dumps(matched), encoding="utf-8")
+            path = Path(td) / "current.json"
+            path.write_text(json.dumps(plan), encoding="utf-8")
+            self.assertIn("三幕交接字段", self.invoke(SCRIPT, "--plan", path, *flags))
+            plan["look"]["reject"].pop()
+            self.hold(plan, "保护项", *flags)
+
     def test_red_receiver_is_shot_local_and_cannot_override_a_shared_veto(self):
         p = {
             "brief": "夜场放映，只有放映机刻度可留红，切镜不补红点。",
