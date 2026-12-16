@@ -1,0 +1,9 @@
+interface:
+  display_name: "风格化美术导演"
+  short_description: "锁定四行风格基因，按动画、水彩、水墨、风格化三维、定格与版画媒介写词并拦截串味"
+  default_prompt: "用 $stylized-art-direction 把这句想法写成一张风格化插画提示词，先锁死四行风格基因，并标明要避开的媒介串味。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true

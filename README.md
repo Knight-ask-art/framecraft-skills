@@ -2,7 +2,7 @@
 
 说一句想拍什么，或者交来一段反复改过的长稿、几张参考图。帧造先分清哪些不能动，再给一份能直接用的提示词或分镜，不需要你挑模块、填表或手动拼词。
 
-**这版候选源码有 17 个技能**：帧造总导演和 16 个专业模块，包括前期资产圣经和电影声音。已发布的 **v0.1.2 预览包仍为 10 个**，不包含这批改动。
+**这版候选源码有 20 个技能**：帧造总导演和 19 个专业模块，覆盖写实影视、多画风风格化美术、平面海报版式字体、角色设定与商业视觉、前期资产圣经、电影声音与视频粗剪。已发布的 **v0.1.2 预览包仍为 10 个**，不包含这批改动。
 
 ## 真实生图：原始简报 vs 按帧造整理
 
@@ -54,6 +54,9 @@
 | [人物真人化](skills/realistic-human-skin/SKILL.md) | 选角、去塑料感、参考图分工、局部修脸与身份保护 |
 | [写实摄影](skills/realistic-photography/SKILL.md) | 机位、曝光、焦点、生活照与胶片质感 |
 | [光影设计](skills/lighting-design/SKILL.md) | 布光、色调、材质响应和重照明边界 |
+| [风格化美术](skills/stylized-art-direction/SKILL.md) | 2D 动画赛璐璐、水彩水粉、厚涂油画、国风水墨、风格化 3D、定格黏土、概念美术与版画漫画的四行风格基因与拒收红线 |
+| [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) | 电影/品牌海报、杂志版式、精确中英文排字、结构化信息图与多格拼版 |
+| [角色设定与商业模板](skills/character-and-commercial-sheets/SKILL.md) | 角色三视图、表情表、换装网格、潮玩设定卡，以及电商器物、美食饮品、时尚大片垂直模板 |
 | [中性概念线稿](skills/clean-concept-lineart/SKILL.md) | 空间布局、人物站位、动作设计与场景线稿 |
 | [视觉风格库](skills/visual-style-library/SKILL.md) | [下载后本地打开色卡页](skills/visual-style-library/index.html)，选配色与渐变，按需导出本地 BT.709 创意 LUT |
 | [图片反推](skills/image-prompt-reverse/SKILL.md) | 反推提示、借画风、对照片返工 |

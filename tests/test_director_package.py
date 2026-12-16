@@ -26,7 +26,9 @@ VIDEO = {"video-prompt-reverse", "tudou-single-h3", "action-choreography",
 EXPECTED = VIDEO | {DIRECTOR, "realistic-human-skin", "realistic-photography",
                     "clean-concept-lineart", "image-prompt-reverse", "lighting-design",
                     "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9",
-                    "asset-bible", "cinematic-sound"}
+                    "asset-bible", "cinematic-sound",
+                    "stylized-art-direction", "graphic-poster-and-typography",
+                    "character-and-commercial-sheets"}
 
 
 class DirectorPackage(unittest.TestCase):
@@ -78,7 +80,7 @@ class DirectorPackage(unittest.TestCase):
     def test_readme_and_matrix_reach_every_bundled_skill(self):
         self.assertEqual({p.name for p in self.root.iterdir()}, self.expected)
         modules = {p.parent.name for p in self.skills.glob("*/SKILL.md")}
-        self.assertEqual(len(modules), 17)
+        self.assertEqual(len(modules), 20)
         self.assertEqual(modules, EXPECTED)
         self.assertCountEqual(self.entries, [f"framecraft-skills/skills/{m}/SKILL.md" for m in modules])
         for filename in ("README.md", "AGENTS.md"):
@@ -117,7 +119,9 @@ class DirectorPackage(unittest.TestCase):
             self.assertEqual((self.root / notice).read_bytes(), (ROOT / notice).read_bytes())
 
     def test_new_production_skills_keep_reference_links_local(self):
-        for module in ("asset-bible", "cinematic-sound"):
+        for module in ("asset-bible", "cinematic-sound",
+                       "stylized-art-direction", "graphic-poster-and-typography",
+                       "character-and-commercial-sheets"):
             folder = self.skills / module
             home = folder.resolve()
             for doc in folder.rglob("*.md"):
@@ -131,7 +135,10 @@ class DirectorPackage(unittest.TestCase):
                     target = (doc.parent / rel).resolve()
                     self.assertTrue(target.is_relative_to(home), (doc, rel))
                     self.assertTrue(target.exists(), (doc, rel))
-            self.assertTrue((folder / "LICENSE").is_file(), module)
+            if module in ("asset-bible", "cinematic-sound"):
+                self.assertTrue((folder / "LICENSE").is_file(), module)
+            else:
+                self.assertTrue((folder / "SOURCES.md").is_file(), module)
             self.assertTrue((folder / "assets/icon.svg").is_file(), module)
         asset = (self.skills / "asset-bible/SKILL.md").read_text(encoding="utf-8")
         self.assertLessEqual(len(asset.splitlines()), 140)

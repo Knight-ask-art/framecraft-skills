@@ -58,6 +58,7 @@
 - [DirectorSKILL](https://github.com/wuwangzhang1216/DirectorSKILL/tree/c65ae0d14457053efb1e354c7e7f7e120d97fad1)（wangzhang-wu，[MIT](https://github.com/wuwangzhang1216/DirectorSKILL/blob/c65ae0d14457053efb1e354c7e7f7e120d97fad1/LICENSE)）：先看人物走位、受力与遮挡，再决定镜头取景和交付范围。
 - [superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195)（Jesse Vincent，[MIT](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/LICENSE)）：用具体反例和修订前后的复核检验工作规则，而不是只检查说明文件是否存在。
 - [ARIS-Movie-Director](https://github.com/wanshuiyin/ARIS-Movie-Director/tree/fe285ef410141f616d42f57f016746c70d21c1c9)（Ruofeng Yang，[MIT](https://github.com/wanshuiyin/ARIS-Movie-Director/blob/fe285ef410141f616d42f57f016746c70d21c1c9/LICENSE)）：先固定角色与场景依据，将生成和独立复核分开。不表示随包提供多模型渲染服务。
+- [smixs/visual-skills](https://github.com/smixs/visual-skills/tree/df65a20f68f46ec36314a0b77fbf446da86b1f23)（Serge Shima，[CC BY 4.0](https://github.com/smixs/visual-skills/blob/df65a20f68f46ec36314a0b77fbf446da86b1f23/LICENSE)）：[风格化美术](skills/stylized-art-direction/SKILL.md)、[平面海报与字体](skills/graphic-poster-and-typography/SKILL.md)与[角色设定与商业模板](skills/character-and-commercial-sheets/SKILL.md)参考其“四行风格基因＋拒收清单”、先定文案再构图以及设定图/海报/商业模板结构思路，以中文重新编写并按帧造规则调整，未原样复制上游源文件、英文提示词模板、脚本或媒体。
 
 人物方法参考 Foyege 教程，由本项目独立整理。各模块所列教育资料属于方法来源，并未随包再分发课程、照片或原视频。
 

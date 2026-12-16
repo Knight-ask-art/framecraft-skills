@@ -72,6 +72,9 @@
 | 要求摄影成像，机位、景深或运动观感不成立 | `skills/realistic-photography/SKILL.md` | 能拍到这一刻的取景、焦点和成像关系 |
 | 换光、改材质响应、定位偏色或选滤镜 | `skills/lighting-design/SKILL.md` | 光从哪里来、哪里可改。问滤镜先判断是否需要；需要时只写作用区、轻重和保护区，不默认套色 |
 | 选卡、借色、同系列继承 | `skills/visual-style-library/SKILL.md` | 可用配色和落色区域；没有合适的就保留原色 |
+| 非写实多画风（2D 动画、水彩油画、水墨、风格化 3D、定格黏土、概念美术、版画漫画） | `skills/stylized-art-direction/SKILL.md` | 四行风格基因、纯正媒介材料语言与拒收红线，防止摄影语汇与贴图滤镜串入 |
+| 电影/活动/品牌海报、杂志版式、精确中英文排字、结构化信息图与多格拼版 | `skills/graphic-poster-and-typography/SKILL.md` | 逐字原文、一主视觉一净区、字体气质与遮挡上限，不虚构任何未给文字 |
+| 角色三视图、表情表、换装网格、设定卡，或电商器物、美食饮品、时尚大片 | `skills/character-and-commercial-sheets/SKILL.md` | 设定图身份比例与中性平光规范，或商业图单一主光链、材质高光与获准实物清单 |
 | 明确要结构线稿、图转线稿 | `skills/clean-concept-lineart/SKILL.md` | 所需模式的结构与遮挡，不接管一般构图 |
 | 借视频运镜、按片反推或复查片段 | `skills/video-prompt-reverse/SKILL.md` | 有证据的镜头、动作和声音；不造时间码，不把新设计当观察 |
 | 明确指定 MiniMax H3 的单片段、文戏或微表情 | `skills/tudou-single-h3/SKILL.md` | 说话人、逐字对白、动作和停顿；仅说 MiniMax 不推定为 H3 |
