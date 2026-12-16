@@ -58,7 +58,7 @@
 | 照片或插画借风格、借构图、参考图反推 | `skills/image-prompt-reverse/SKILL.md` | 与授权用途相符的可见关系；纯构图不等于线稿 |
 | 锁人物、去胶感、换场保身份 | `skills/realistic-human-skin/SKILL.md` | 角色锚点、表演与表面状态，换景按 `references/scene-transfer.md` |
 | 要求摄影成像，机位、景深或运动观感不成立 | `skills/realistic-photography/SKILL.md` | 能拍到这一刻的取景、焦点和成像关系 |
-| 换光、改材质响应或定位偏色 | `skills/lighting-design/SKILL.md` | 局部光因、承光面与保护区，不负责平台语法 |
+| 换光、改材质响应、定位偏色或选滤镜 | `skills/lighting-design/SKILL.md` | 光从哪里来、哪里可改。问滤镜先判断是否需要；需要时只写作用区、轻重和保护区，不默认套色 |
 | 选卡、借色、同系列继承 | `skills/visual-style-library/SKILL.md` | 可用配色和落色区域；没有合适的就保留原色 |
 | 明确要结构线稿、图转线稿 | `skills/clean-concept-lineart/SKILL.md` | 所需模式的结构与遮挡，不接管一般构图 |
 | 借视频运镜、按片反推或复查片段 | `skills/video-prompt-reverse/SKILL.md` | 有证据的镜头、动作和声音；不造时间码，不把新设计当观察 |

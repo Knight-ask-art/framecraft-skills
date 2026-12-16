@@ -544,6 +544,31 @@ def h3_static_focus(value: object, visual: list[str], uncertainties: list) -> st
     return value.strip()
 
 
+def h3_prose_has_path(value: str, field: str) -> bool:
+    """Only disambiguate numeric separators inside reviewed continuity locks."""
+    if looks_like_file_path(value):
+        return True
+    if (field not in {"continuity_anchors", "continuity_invariants"}
+            or _LABELED_SLOT.search(value)
+            or re.search(rf"参考|附件|文件|路径|素材|证据|[首尾]帧|{_IMAGE_SUFFIX}", value, re.I)):
+        return any(_path_matches(value))
+    for start, end, _ in _path_matches(value):
+        # Check each exact span, never skip a whole quote or rewrite the lock.
+        before, token, after = value[:start], value[start:end], value[end:]
+        sign = re.search(r"(?:牌面|招牌|门牌|站牌|铭牌|标牌|号牌|牌匾|原字|字样|标签)(?:编号)?\s*[:：]?\s*"
+                         r"""(["'“‘])\s*[A-Za-z]*[0-9]+\s+$""", before)
+        if (sign and re.fullmatch(r"/[0-9]+", token)
+                and after.lstrip().startswith(_QUOTE_PAIRS[sign[1]])):
+            continue
+        margin = re.search(r"(?:留出?|空出)\s*([1-9][0-9]?)\s+$", before)
+        fraction = re.fullmatch(r"/([1-9][0-9]?)(空白|留白|负空间)?", token)
+        if (margin and fraction and int(margin[1]) < int(fraction[1])
+                and (fraction[2] or re.match(r"\s+(?:空白|留白|负空间)", after))):
+            continue
+        return True
+    return False
+
+
 def h3_prompt(data: dict, mode: str) -> str:
     """Render one reviewed continuous take. No generic prose, model calls or guessed speakers."""
     if len(data["shots"]) != 1:
@@ -578,8 +603,7 @@ def h3_prompt(data: dict, mode: str) -> str:
                 label = r"(?:(?:原片|目标)?(?:原声|录音|音轨|音频|声景|现场声|环境声|配乐|背景音乐|音乐|BGM)\s*[:：]?\s*)?"
                 pending = pending or re.fullmatch(
                     label + r"(?:暂\s*)?" + status, value.strip().strip(_REF_PUNCT + "…").strip(), re.I)
-            if ("无法从视频可靠判断" in value or pending or
-                    looks_like_file_path(value) or any(_path_matches(value))):
+            if "无法从视频可靠判断" in value or pending or h3_prose_has_path(value, field):
                 raise ValueError(f"h3: {field} needs a reviewed description, not a path or placeholder")
         return value
 

@@ -11,6 +11,7 @@ if hasattr(sys.stderr, 'reconfigure'):
 import argparse, collections, copy, hashlib, json, re, unicodedata
 from pathlib import Path
 from light_color import ROOT, schema_errors, LOCK_LABELS
+from filter_brief import filter_brief, negation_needs_review
 from production_diagnostics import SCOPES, diagnose, validate as validate_production
 from scene_constraints import EXPLICIT_EXCLUSIONS, has, light_issues, material_match, monochrome_target, query_parts, HINTS, ROLE_ATTRIBUTES, medium_clause, IDENTITIES, source_matches, state_matches, explicitly_excluded
 VERSION='0.8.7'
@@ -178,6 +179,13 @@ def search(query,domain=None,limit=8,db=DB,summary=False,*,medium=None,facet=Non
     excluded=excluded_candidates(cat,negative)
     require(slot is None or nonblank(slot),'E_SLOT')
     possible_exact=sorted(k for k,e in cat['entries'].items() if e['status']=='active' and (q in {norm(x) for x in [k,*e['aliases']]} or qw in {normalized_words(x) for x in [k,*e['aliases']]}))
+    # Review notes are strictly opt-in and never add a ranked catalog candidate.
+    advice = ""
+    if domain == 'filter' and not possible_exact and medium in (None, 'photo', 'video'):
+        if negation_needs_review(norm(query), cat['entries']):
+            advice = '先不加滤镜，区分被禁的机制与禁改的内容；不要把检索候选当成采用。'
+        else:
+            advice = filter_brief(norm(query), q, cat['entries'])
     # Do not let a shorter contextual hint displace an exact catalog alias.
     hints={k:130-i for phrase,ids in HINTS.items() if phrase in q and (not possible_exact or phrase==q) for i,k in enumerate(ids)}
     for k,e in cat['entries'].items():
@@ -198,7 +206,8 @@ def search(query,domain=None,limit=8,db=DB,summary=False,*,medium=None,facet=Non
         if score:hits.append((score,k,e))
     if possible_exact: hits=[x for x in hits if x[1] in exact or (exact and x[1] in hints)]
     hits.sort(key=lambda x:(-x[0],x[1]));keys=('id','domain','kind','facet','name_zh','name_en','aliases','media','stage','use','semantic_slots','knowledge_role')
-    return {'status':'ambiguous_candidates_only' if len(exact)>1 else 'context_excluded_exact' if possible_exact and not exact else 'candidates_only','query':query,'positive_query':positive,'excluded_phrases':negative,'excluded_candidates':sorted(excluded),'intent_review_required':bool(negative or hints or len(exact)>1),'catalog_sha256':cat['sha256'],'exact_matches':sorted(exact),'unfiltered_exact_candidates':[{'id':k,'slots':cat['entries'][k]['semantic_slots'],'stage':cat['entries'][k]['stage']} for k in possible_exact],'matches':[{'score':n,'entry':{key:e[key] for key in keys} if summary else e} for n,k,e in hits[:limit]],'note':'Context filters precede ranking. A result is not an observation, a chosen material, or approval. Ambiguous aliases need role/context; no default fallback.'}
+    note = ('仅供设计复核，未执行：' + advice) if advice else 'Context filters precede ranking. A result is not an observation, a chosen material, or approval. Ambiguous aliases need role/context; no default fallback.'
+    return {'status':'ambiguous_candidates_only' if len(exact)>1 else 'context_excluded_exact' if possible_exact and not exact else 'candidates_only','query':query,'positive_query':positive,'excluded_phrases':negative,'excluded_candidates':sorted(excluded),'intent_review_required':bool(negative or hints or advice or len(exact)>1),'catalog_sha256':cat['sha256'],'exact_matches':sorted(exact),'unfiltered_exact_candidates':[{'id':k,'slots':cat['entries'][k]['semantic_slots'],'stage':cat['entries'][k]['stage']} for k in possible_exact],'matches':[{'score':n,'entry':{key:e[key] for key in keys} if summary else e} for n,k,e in hits[:limit]],'note':note}
 
 
 def permissions(g,policy):

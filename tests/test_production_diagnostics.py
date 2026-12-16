@@ -146,6 +146,84 @@ class ProductionDiagnostics(unittest.TestCase):
         self.assertEqual(limited['status'], 'blocked_scope')
         self.assertIsNone(limited['proposed_change'])
 
+    def test_moire_keeps_fixed_framing_but_not_just_centered_framing(self):
+        case = next(c for c in CASES if c[2] == 'pattern-moire')
+        permissions = ('--allow', 'framing', '--allow', 'camera')
+        evidence = self.opts(case[5], '--evidence')
+        capture = ('--scope', 'capture', *permissions, *evidence)
+        fixed = '海报上两人正中对称，取景固定，服装有摩尔纹。'
+        for query in (fixed, fixed + '可以调整取景。', '固定机位，衣服有摩尔纹', '保持原构图，服装有摩尔纹',
+                      '裁切不变，服装有摩尔纹，但可以调整机位', 'Moiré on fabric, framing is fixed.'):
+            with self.subTest(query=query):
+                result = self.run_case((query, 'photo'), *capture)
+                self.assertEqual(result['status'], 'blocked_scope')
+                self.assertIn('framing', result['blocked_changes'])
+                self.assertIsNone(result['proposed_change'])
+                self.assertNotIn('试拍', result['checks']['angle-distance-test'])
+        for query in ('服装有摩尔纹，机位已固定', '服装有摩尔纹，机位和取景都固定了',
+                      '服装有摩尔纹，只诊断，不许动机位', '服装有摩尔纹，不许动机位',
+                      '服装有摩尔纹，机位别动'):
+            with self.subTest(query=query):
+                result = self.run_case((query, 'photo'), *capture)
+                self.assertEqual(result['status'], 'blocked_scope')
+                self.assertIn('framing', result['blocked_changes'])
+                self.assertIsNone(result['proposed_change'])
+        camera = self.run_case(('相机固定，服装有摩尔纹', 'photo'), *capture)
+        self.assertIn('camera', camera['blocked_changes'])
+        self.assertIn('resolution-check', camera['checks'])
+        self.assertIsNone(camera['proposed_change'])
+        centered = fixed.replace('取景固定，', '')
+        for query in (centered, '取景不固定，服装有摩尔纹',
+                      '回放里仅看到服装有摩尔纹，允许调整角度。', '只看到了服装有摩尔纹，允许试拍。'):
+            with self.subTest(query=query):
+                result = self.run_case((query, 'photo'), *capture)
+                self.assertEqual(result['status'], 'candidate_checklist')
+                self.assertIn('试拍', result['proposed_change'])
+        review = self.run_case((fixed, 'photo'), '--scope', 'inspect', *permissions, *evidence)
+        self.assertEqual(review['status'], 'review_only')
+        self.assertIn('framing', review['protected'])
+        self.assertIsNone(review['proposed_change'])
+        self.assertIn('源素材', review['checks']['resolution-check'])
+        self.assertNotIn('试拍', review['checks']['angle-distance-test'])
+        pending = self.run_case((fixed, 'photo'))
+        self.assertEqual(pending['status'], 'needs_evidence')
+        self.assertEqual(set(pending['missing_evidence']), set(case[5]))
+        self.assertNotIn('试拍', pending['missing_evidence']['angle-distance-test'])
+        self.assertIsNone(pending['proposed_change'])
+        pending = self.run_case((centered, 'photo'), '--scope', 'capture', *permissions)
+        self.assertEqual(pending['status'], 'needs_evidence')
+        self.assertIsNone(pending['proposed_change'])
+        flicker = next(c for c in CASES if c[2] == 'practical-flicker')
+        shutter = self.run_case(('固定机位，灯光频闪', 'video'), '--scope', 'capture', '--allow', 'camera',
+                                *self.opts(flicker[5], '--evidence'))
+        self.assertEqual(shutter['status'], 'candidate_checklist')
+        self.assertNotIn('camera', shutter['blocked_changes'])
+        for query in ('回放里仅看到灯光频闪，允许调整拍摄时基。',
+                      '回放里只看到了灯光频闪，允许调整拍摄时基。'):
+            with self.subTest(query=query):
+                shutter = self.run_case((query, 'video'), '--scope', 'capture', '--allow', 'camera',
+                                        *self.opts(flicker[5], '--evidence'))
+                self.assertEqual(shutter['status'], 'candidate_checklist')
+                self.assertIn('短 A/B', shutter['proposed_change'])
+
+    def test_moire_inspection_only_keeps_existing_comparisons_without_reshooting(self):
+        case = next(c for c in CASES if c[2] == 'pattern-moire')
+        capture = ('--scope', 'capture', '--allow', 'framing', '--allow', 'camera',
+                   *self.opts(case[5], '--evidence'))
+        for query in ('服装有摩尔纹，仅允许查看纹路', '服装有摩尔纹，只准验证',
+                      '服装有摩尔纹，只诊断', '服装有摩尔纹，只看纹路',
+                      '服装有摩尔纹，仅允许检查纹路'):
+            with self.subTest(query=query):
+                result = self.run_case((query, 'photo'), *capture)
+                self.assertEqual(result['status'], 'blocked_scope')
+                self.assertIn('light_field', result['protected'])
+                self.assertNotIn('试拍', result['checks']['angle-distance-test'])
+                self.assertIsNone(result['proposed_change'])
+        held = self.run_case(case, '--hold', 'angle-distance-test')
+        self.assertEqual(held['status'], 'needs_evidence')
+        self.assertIn('已有', held['held_evidence']['angle-distance-test'])
+        self.assertNotIn('试拍', held['held_evidence']['angle-distance-test'])
+
     def test_natural_combinations_are_not_whole_sentence_aliases(self):
         samples = [
             ('两台相机混录的S-Log3和Log C4，一台暗一台偏灰，怎样合到一条线上？',

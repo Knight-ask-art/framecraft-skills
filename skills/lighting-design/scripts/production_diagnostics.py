@@ -29,6 +29,23 @@ RETAIN = re.compile(
 # An unresolved compound (e.g. 不改曝光和其他东西) still hits TEXT_LIMIT.
 RETAIN_CLAUSE = re.compile(r'(^|[.,;!?。\n])\s*(?:' + RETAIN.pattern + r')\s*(?=$|[.,;!?。\n])')
 COLOR_LOCK = re.compile(r'(?:不|别|不许|不准)(?:调色|修色|改色)')
+# The moiré card uniquely requires changing both framing and camera to try
+# angles or distances. Don't impose its capture locks on other workflows.
+_FRAMING = r'取景|构图|裁切|机位|相机位置'
+_EN_FRAMING = r'framing|composition|crop|camera position'
+_SHOT_FIELD = rf'(?:(?:现有|原有|原来|原始|原)的?)?(?:{_FRAMING}|相机)'
+_SHOT_PAIR = rf'{_SHOT_FIELD}(?:\s*(?:和|与|以及|及|、|跟)\s*{_SHOT_FIELD})?'
+_EN_SHOT_FIELD = rf'(?:(?:the|existing|current|original) )*(?:{_EN_FRAMING}|camera)'
+_EN_SHOT_PAIR = rf'{_EN_SHOT_FIELD}(?: and {_EN_SHOT_FIELD})?'
+_MOVE_LOCK = r'(?:不能|不许|不准|不要|不|别)(?:调整|改变|改动|移动|改|动|挪)'
+MOIRE_LOCK = re.compile(
+    rf'(?:保持|保留|维持|锁定|锁住|(?<!不)(?<!没)(?<!无需)(?<!不用)(?<!不必)(?<!不要)固定'
+    rf'|{_MOVE_LOCK})\s*{_SHOT_PAIR}'
+    rf'|{_SHOT_PAIR}\s*(?:都|均)?(?:已经|已)?(?:保持不变|锁定|锁住|固定|不变|照旧|{_MOVE_LOCK})'
+    rf'|\b(?:(?:keep|lock|preserve|retain|(?<!not )fixed|locked) {_EN_SHOT_PAIR}(?: unchanged)?'
+    rf'|{_EN_SHOT_PAIR} (?:(?:is|are) )?(?:fixed|locked|unchanged))\b'
+)
+MOIRE_INSPECT = re.compile(r'(?:只|仅)(?:能|许|准|允许)?(?:诊断|检查|分析|查看|看|观察|验证|核对)(?!到|见|过|了)')
 # Only normalize the interrogative in this diagnostic. Keep real negatives,
 # including 没有串色, and leave the general knowledge search untouched.
 SPILL_QUESTION = re.compile(r'有没有(?=(?:明显的?|出现|发生)?(?:串色|染色|溢色|溢光|越界|偏色|色偏))')
@@ -41,7 +58,8 @@ NEGATIVE_LOCKS = {
 TEXT_SCOPE = {
     'capture': re.compile(r'只(?:能|许)?(?:改|调)相机|仅(?:允许)?(?:改|调)相机|\b(?:capture|camera) only\b'),
     'grade': re.compile(r'只(?:能|许)?(?:调色|修色)|仅(?:允许)?(?:调色|修色)|\b(?:grade|colour correct|color correct) only\b'),
-    'inspect': re.compile(r'只(?:是|能|许|想)?(?:请你)?(?:检查|分析|看(?:一下)?|观察)|仅(?:检查|分析|观察)|\b(?:inspect|analyze|analyse) only\b'),
+    # “只看到/只看到了” reports an observation, not a restriction.
+    'inspect': re.compile(r'只(?:是|能|许|想)?(?:请你)?(?:检查|分析|看(?!到|见|过|了)|观察)|仅(?:检查|分析|观察)|\b(?:inspect|analyze|analyse) only\b'),
     'output': re.compile(r'仅(?:改)?导出|只(?:改)?导出|\b(?:export|output) only\b'),
 }
 FIELDS = {'id', 'name', 'aliases', 'signals', 'media', 'scope', 'changes', 'checks', 'related',
@@ -139,13 +157,28 @@ def diagnose(query, cards, *, medium=None, scope='inspect', evidence=(), hold=()
         return result
 
     row = matches[0]
-    missing = {k: v for k, v in row['checks'].items() if k not in evidence and k not in hold}
-    held = {k: v for k, v in row['checks'].items() if k in hold}
+    is_moire = row['id'] == 'pattern-moire'
+    if is_moire:
+        for lock in MOIRE_LOCK.finditer(folded):
+            phrase = lock.group()
+            if re.search(rf'{_FRAMING}|{_EN_FRAMING}', phrase):
+                negative_locks.add('framing')
+            if re.search(r'相机(?!位置)|camera(?! position)', phrase):
+                negative_locks.add('camera')
+        if scope != 'inspect' and MOIRE_INSPECT.search(folded):
+            text_scope_conflict = True
     preserve = set(row['preserve']) | set(protect) | negative_locks
     blocked = sorted(set(row['changes']) & preserve)
     unauthorized = sorted(set(row['changes']) - set(allow))
+    permitted = scope == row['scope'] and not (blocked or unauthorized or text_limit or text_scope_conflict)
+    checks = row['checks']
+    if is_moire and not permitted:
+        # Keep the checkpoint (and any missing/held state), not a request for a new take.
+        checks = {**checks, 'angle-distance-test': '保持机位、裁切和光场，只查已有的角度或距离对照；没有则待核。'}
+    missing = {k: v for k, v in checks.items() if k not in evidence and k not in hold}
+    held = {k: v for k, v in checks.items() if k in hold}
     result.update(
-        workflow=row['id'], checks=row['checks'], missing_evidence=missing, held_evidence=held,
+        workflow=row['id'], checks=checks, missing_evidence=missing, held_evidence=held,
         protected=sorted(preserve), blocked_changes=blocked,
         unauthorized_changes=unauthorized, decision=row['decision'],
         fallback=row['fallback'], acceptance=row['acceptance'], related=row['related'],
@@ -154,7 +187,7 @@ def diagnose(query, cards, *, medium=None, scope='inspect', evidence=(), hold=()
     if scope == 'inspect':
         result.update(status='needs_evidence' if missing or held else 'review_only',
                       reason='Inspection never suggests changing the scene or file.')
-    elif scope != row['scope'] or blocked or unauthorized or text_limit or text_scope_conflict:
+    elif not permitted:
         # Unresolved negative instructions can contain limits not represented by flags.
         # Never funnel them into an affirmative change or strip them on the user's behalf.
         result.update(status='blocked_scope',

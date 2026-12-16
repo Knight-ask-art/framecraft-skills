@@ -324,6 +324,51 @@ class H3HandoffTests(unittest.TestCase):
         del shot["continuity_anchors"]
         self.assertNotIn(local, self.prompt("--mode", "flf2v", "--overwrite"))
 
+    def test_numeric_sign_and_margin_separators_are_literal_in_reviewed_locks(self) -> None:
+        sign = "左侧牌面“L1  /20”务必看得清"
+        margin = "左侧边缘留 1 /3 空白"
+        shot = self.spec["shots"][0]
+        shot.update(continuity_anchors=[sign, margin], depth_of_field="画左清晰，画右微虚")
+        for mode in ("t2v", "i2v", "flf2v"):
+            with self.subTest(mode=mode):
+                self.out = self.root / mode
+                text = self.prompt("--mode", mode)
+                locks = text.split("detailed_description:\n")[1].split("[Shot 1]")[0]
+                self.assertIn(f"{sign}；{margin}", locks)
+                self.assertNotIn("景深：", text)
+                receipt = json.loads((self.out / "reproducibility.json").read_text(encoding="utf-8"))
+                self.assertEqual(receipt["prompt_native_sha256"], compile_prompt.sha256_text(text))
+        second = '门牌 "B07  /12" 不变，右侧留出 2 /5空白'
+        self.spec["global"]["continuity_invariants"] = [second, sign]
+        text = self.prompt("--mode", "flf2v", "--overwrite")
+        self.assertIn(f"{second}；{sign}；{margin}", text)
+        self.assertEqual(text.count(sign), 1)
+
+    def test_numeric_lock_does_not_clear_an_asset_or_another_field(self) -> None:
+        sign = "左侧牌面“L1  /20”务必看得清"
+        mode = ("--mode", "flf2v")
+        self.prompt(*mode)
+
+        def snapshot():
+            return {p.relative_to(self.out): p.read_bytes() for p in self.out.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        shot = self.spec["shots"][0]
+        frame = self.spec["visual_evidence"][0]["path"]
+        for value in ("参考图“L1  /20”", "附件名：牌面“L1  /20”", "牌面“L1  /20.png”",
+                      "左侧边缘留 1 /3.png 空白", "参考帧：/3", "分镜编号“L1  /20”",
+                      f"{sign}，参考帧：./layout.jpg", f"{sign}，对照 {frame}", f"{sign}，对照 {self.root}"):
+            with self.subTest(value=value):
+                shot["continuity_anchors"] = [value]
+                result = self.run_cli(*mode, "--overwrite")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("continuity_anchors", result.stderr)
+                self.assertEqual(snapshot(), before)
+        self.out = self.root / "other"
+        shot["continuity_anchors"] = []
+        self.brief["subjects"][0]["description"] = sign
+        self.blocked("subjects[0].description", *mode)
+
     def test_static_focus_planes_follow_the_reviewed_shot_not_subject_order(self) -> None:
         self.brief["subjects"].append({"role": "character", "description": "画左戴帽的摊主"})
         shot = self.spec["shots"][0]
