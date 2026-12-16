@@ -49,6 +49,18 @@ MOIRE_INSPECT = re.compile(r'(?:只|仅)(?:能|许|准|允许)?(?:诊断|检查|
 # Only normalize the interrogative in this diagnostic. Keep real negatives,
 # including 没有串色, and leave the general knowledge search untouched.
 SPILL_QUESTION = re.compile(r'有没有(?=(?:明显的?|出现|发生)?(?:串色|染色|溢色|溢光|越界|偏色|色偏))')
+# Require a source and a relevant region together. A black monitor preview,
+# a crushed background or simply a low-key look says nothing about skin detail.
+_SKIN_REGION = r'(?:左|右)?(?:脸颊|面颊|脸部|面部|眼窝|耳颈|暗侧脸颊)'
+_SHADOW = r'(?:暗部|阴影|暗侧)'
+SOURCE_SHADOW_LOSS = re.compile(
+    r'(?:^|[,;:.!?。\n])\s*(?:已确认|确认|核对发现)?在?(?:这张|这段)?'
+    r'(?:原片|源片|原始素材|源素材)(?:中|里|上)?的?'
+    rf'(?:{_SKIN_REGION}(?:的?{_SHADOW})?|{_SHADOW})'
+    r'(?:的?(?:细节|层次|纹理))?(?:已经|已)?(?:完全|彻底|全部|全|都)?'
+    r'(?:丢(?:失|了|光|尽|(?=$|[,;.!?。\n]))|没了|压死|(?:剪切|压)[成至](?:一片)?(?:纯黑|死黑)'
+    r'|一片死黑|无(?:任何)?(?:细节|层次))'
+)
 NEGATIVE_LOCKS = {
     '改曝光': {'camera', 'value'}, '动曝光': {'camera', 'value'},
     '改快门': {'camera'}, '动相机': {'camera'}, '重照明': {'light_field', 'shadow_geometry'},
@@ -175,6 +187,11 @@ def diagnose(query, cards, *, medium=None, scope='inspect', evidence=(), hold=()
     if is_moire and not permitted:
         # Keep the checkpoint (and any missing/held state), not a request for a new take.
         checks = {**checks, 'angle-distance-test': '保持机位、裁切和光场，只查已有的角度或距离对照；没有则待核。'}
+    if row['id'] == 'lowkey-skin' and SOURCE_SHADOW_LOSS.search(folded):
+        # A user-reported loss takes precedence over a stale checkpoint label.
+        # Keep the other holds and the ordinary scope/permission checks intact.
+        hold = {*hold, 'local-detail'}
+        checks = {**checks, 'local-detail': '原话提到暗部丢失，先核对原片与监看链。未确认目标区域仍有层次前，不建议提亮或补纹理。'}
     missing = {k: v for k, v in checks.items() if k not in evidence and k not in hold}
     held = {k: v for k, v in checks.items() if k in hold}
     result.update(

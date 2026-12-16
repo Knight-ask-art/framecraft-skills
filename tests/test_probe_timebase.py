@@ -105,6 +105,44 @@ class ProbeTimebase(unittest.TestCase):
                     self.assertEqual(source["video_start_seconds"], delay)
                     self.assertEqual(source["video_duration_seconds"], 2)
 
+    def test_wav_zero_maps_to_shot_clock_not_necessarily_first_picture(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for delay, origin, gap in ((0.6, 0, False), (0, 0, False), (0.6, 5, False), (0, 0, True)):
+                with self.subTest(delay=delay, origin=origin, gap=gap):
+                    out = root / f"clip-{int(delay * 10)}-{origin}-{int(gap)}"
+                    video = out.with_suffix(".mp4" if gap else ".mov")
+                    audio = (["-af", "aselect='not(between(t,0.3,0.8))'", "-c:a", "aac"]
+                             if gap else ["-c:a", "pcm_s16le"])
+                    subprocess.run([
+                        "ffmpeg", "-v", "error", "-nostdin", "-f", "lavfi", "-i", "color=black:s=160x90:r=25:d=2",
+                        "-itsoffset", str(delay), "-f", "lavfi", "-i", "sine=frequency=400:sample_rate=16000:duration=1.2",
+                        "-vf", "drawbox=color=white:t=fill:enable='gte(n,15)'", "-c:v", "mpeg4", "-threads:v", "1",
+                        *audio, "-output_ts_offset", str(origin), str(video),
+                    ], check=True)
+                    decoded = json.loads(subprocess.check_output([
+                        "ffprobe", "-v", "error", "-select_streams", "a:0", "-show_frames", "-show_entries",
+                        "frame=pts,nb_samples:stream=time_base:format=start_time", "-of", "json", str(video),
+                    ]))
+                    self.assertEqual(decoded["streams"][0]["time_base"], "1/16000")
+                    self.assertAlmostEqual(float(decoded["format"]["start_time"]), origin)
+                    frames = decoded["frames"]
+                    self.assertEqual(frames[0]["pts"], round(16000 * (origin + delay)))
+                    self.assertEqual(any(a["pts"] + a["nb_samples"] != b["pts"]
+                                         for a, b in zip(frames, frames[1:])), gap)
+                    old = root / "plain.wav"
+                    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(video),
+                                    "-vn", "-ac", "1", "-ar", "16000", str(old)], check=True)
+                    subprocess.run([sys.executable, str(PROBE), str(video), "--extract-audio", "--output-dir", str(out)],
+                                   check=True, capture_output=True)
+                    record = json.loads((out / "video_manifest.json").read_text(encoding="utf-8"))
+                    self.assertEqual(record["shot_intervals"][1]["start"], 0.6)
+                    wav = record["audio"]
+                    self.assertEqual(Path(wav["path"]).read_bytes(), old.read_bytes())
+                    with wave.open(wav["path"], "rb") as handle:
+                        self.assertEqual(handle.getnframes(), sum(f["nb_samples"] for f in frames))
+                    self.assertEqual(wav["timeline_start_seconds"], None if gap else delay)
+
     def test_missing_track_duration_uses_decoded_endpoint_not_audio_tail(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

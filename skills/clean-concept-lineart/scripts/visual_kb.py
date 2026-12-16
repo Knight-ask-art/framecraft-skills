@@ -18,6 +18,7 @@ TAG_ALIASES.update({
     '台阶': 'stairs', '窗框': 'window', '屋顶': 'roof', '钢梁': 'beam',
     '管道': 'pipe', '钢材': 'steel', '街道': 'street', '海岸线': 'shoreline',
     '断面': 'plane-break', '接缝': 'joint', '线条粗细': 'line-weight',
+    '原图绑定': 'binding', '错景': 'wrong-scene',
 })
 ROLES = {'source':{'benchmark_target','structure','pair_before'},'drawing':{'finish','pair_after'},'crop':{'stroke'},'failure':{'diagnosis'},'incumbent':{'same_case_comparison'}}
 
@@ -96,7 +97,13 @@ def retrieve(root,cat,cards,scene,tags,case,family,target=None,research=False):
     eligible=lambda a: a['scene']==scene and a['family'] not in excluded and a['sha256']!=target_hash and a['pixel_sha256']!=target_pixel and a['rights'] in {'project-internal-research-only','public-domain','explicitly-licensed-reference'}
     def refs(role):
         return sorted([a for a in assets.values() if eligible(a) and role in a['roles'] and rank(a,ts)>0 and (a['quality']!='research-preview' or research)],key=lambda a:(-rank(a,ts),a['id']))
-    rules=sorted([c for c in cards['cards'] if c['scene'] in {scene,'all'} and rank(c,ts)>0],key=lambda c:(-rank(c,ts),c['scene']=='all',c['id']))[:6]
+    rules=sorted([c for c in cards['cards'] if c['scene'] in {scene,'all'} and rank(c,ts)>0],key=lambda c:(-rank(c,ts),c['scene']=='all',c['id']))
+    if len(rules) > 6:
+        # Reserve room for explicitly requested source checks before truncation.
+        # Perspective/occlusion alone need not imply conversion or image binding.
+        preserve = {'G03': 'geometry' in ts, 'G05': bool(ts & {'binding', 'wrong-scene'})}
+        rules.sort(key=lambda card: not preserve.get(card['id'], False))
+        rules = rules[:6]
     if not rules: rules=[c for c in cards['cards'] if c['scene']=='all'][:3]
     finish=refs('finish'); structure=refs('structure'); pairlist=[]
     if research:

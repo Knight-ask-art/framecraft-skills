@@ -44,6 +44,27 @@ class LineartWorkflows(unittest.TestCase):
         self.assertEqual(unknown['tags'], ['玻璃色'])
         self.assertNotIn('I03', [r['id'] for r in unknown['environment_knowledge']['rules']])
 
+    def test_dense_street_conversion_keeps_geometry_and_binding_checks(self):
+        street = ('masonry', 'window', 'roof', 'joint', 'street', 'occlusion', 'line-weight')
+
+        def rules(*tags):
+            data = self.retrieve('environment', 'architecture', *tags)
+            self.assertEqual(set(data['rules_by_mode']), {'environment'})
+            self.assertFalse(data['reference_binding_verified'] or data['visual_acceptance'])
+            self.assertEqual(data['generation_inputs'], [])
+            return [card['id'] for card in data['environment_knowledge']['rules']]
+
+        plain = rules(*street)
+        self.assertEqual(plain, ['A01', 'A02', 'A03', 'A04', 'A05', 'G01'])
+        self.assertEqual(rules('geometry', 'binding'), ['G05', 'G03'])
+        conversion = rules(*street, 'geometry', 'binding')
+        self.assertEqual(conversion, ['G03', 'G05'] + plain[:4])
+        self.assertEqual(conversion, rules('砖石', '窗户', '屋顶', '节点', '街道', '遮挡', '线重', '几何', '原图绑定'))
+        self.assertEqual(rules(*street, 'geometry'), ['G03'] + plain[:5])
+        self.assertEqual(rules(*street, 'binding'), ['G05'] + plain[:5])
+        self.assertEqual(rules(*street, '错景'), ['G05'] + plain[:5])
+        self.assertEqual(rules(*street, '原图绑定色'), plain)
+
     def test_single_pose_and_shared_scene_do_not_mix_modes(self):
         pose = self.retrieve('character', 'none', '坐下', '前后遮挡')
         self.assertEqual(pose, self.retrieve('character', 'none', 'sit', 'overlap'))

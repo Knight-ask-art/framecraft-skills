@@ -127,6 +127,34 @@ class ProductionDiagnostics(unittest.TestCase):
         self.assertIn('shadow_geometry', result['protected'])
         self.assertIn('局部明度', result['proposed_change'])
 
+    def test_source_shadow_loss_outweighs_a_stale_local_detail_label(self):
+        case = next(c for c in CASES if c[2] == 'lowkey-skin')
+        evidence = self.opts(case[5], '--evidence')
+        grade = ('--scope', 'grade', '--allow', 'value')
+        for report in ('原片脸颊暗部细节已经完全丢失', '源素材的眼窝已经一片死黑',
+                       '原片暗部层次全丢了', '源片面颊阴影已经剪切成纯黑'):
+            with self.subTest(report=report):
+                query = ('低调深肤人像，' + report + '，只调色', 'photo')
+                result = self.run_case(query, *grade, *evidence)
+                self.assertEqual(result['status'], 'needs_evidence')
+                self.assertIsNone(result['proposed_change'])
+                self.assertEqual(result['missing_evidence'], {})
+                self.assertEqual(list(result['held_evidence']), ['local-detail'])
+                self.assertIn('原片', result['held_evidence']['local-detail'])
+        query = ('低调深肤人像，原片脸颊暗部细节已经完全丢失', 'photo')
+        partial = self.run_case(query, *grade, '--hold', 'skin-anchor')
+        self.assertEqual(set(partial['held_evidence']), {'skin-anchor', 'local-detail'})
+        self.assertEqual(list(partial['missing_evidence']), ['view-transform'])
+        self.assertEqual(self.run_case(query, *grade, *evidence, '--protect', 'value')['status'],
+                         'blocked_scope')
+        for control in ('监看屏上脸颊暗部细节已经完全丢失，原片仍有层次',
+                        '原片背景暗部细节已经完全丢失，面颊仍有细节',
+                        '原片脸颊暗部细节并未丢失', '原片眼窝很暗但还有层次'):
+            with self.subTest(control=control):
+                out = self.run_case(('低调深肤人像，' + control, 'video'), *grade, *evidence)
+                self.assertEqual(out['status'], 'candidate_checklist')
+                self.assertIn('局部明度', out['proposed_change'])
+
     def test_ambiguity_no_hits_wrong_medium_and_partial_permission(self):
         query = ('镜头有条纹彩带', 'video')
         ambiguous = self.run_case(query)

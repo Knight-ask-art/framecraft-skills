@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import wave
 from bisect import bisect_left
 from collections import deque
 from fractions import Fraction
@@ -560,6 +561,67 @@ def verify_video_start(stream: dict, container: dict, start: float) -> None:
             raise ValueError("decoded video start conflicts with the source timeline; check A/V offsets")
 
 
+AUDIO_FRAME = re.compile(
+    r"^\[ashowinfo@(src|wav) [^]]+\]\s+n:\s*(\d+)\s+pts:\s*(-?\d+)\s+.*?"
+    r"\brate:\s*(\d+)\s+nb_samples:\s*(\d+)\b"
+)
+
+
+def extract_audio(ffmpeg: str, video: Path, wav: Path, streams: list[dict], container: dict,
+                  video_stream: dict) -> dict:
+    """WAV has no input PTS. Map sample zero to the shot clock only on a continuous decode."""
+    # Observe both sides of the normal mono conversion, in their own sample ticks.
+    # Don't synthesize silence, stretch gaps, or override FFmpeg's track choice.
+    filters = ("asettb=1/sr,ashowinfo@src,aformat=sample_fmts=s16:sample_rates=16000:"
+               "channel_layouts=mono,asettb=1/16000,ashowinfo@wav")
+    command = [ffmpeg, "-hide_banner", "-loglevel", "info", "-nostats", "-nostdin", "-y",
+               "-i", str(video), "-vn", "-af", filters, "-ac", "1", "-ar", "16000", str(wav)]
+    continuous = len(streams) == 1 and timing_seconds(video_stream.get("start_time")) is not None
+    # Track counts as we drain stderr; do not keep an entire clip's worth of logs.
+    first = {}
+    counts = {"src": 0, "wav": 0}
+    blocks = {"src": 0, "wav": 0}
+    tail = deque(maxlen=8)
+    with subprocess.Popen(command, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace") as proc:
+        assert proc.stderr is not None
+        for line in proc.stderr:
+            if not line.startswith("[ashowinfo@"):
+                tail.append(line)
+                continue
+            match = AUDIO_FRAME.match(line)
+            if not match:
+                continuous = False
+                continue
+            side = match[1]
+            index, pts, rate, size = map(int, match.groups()[1:])
+            start, hz = first.setdefault(side, (pts, rate))
+            if (index != blocks[side] or pts != start + counts[side] or hz != rate
+                    or size <= 0 or rate <= 0 or start < 0):
+                continuous = False
+            counts[side] += size
+            blocks[side] += 1
+        if proc.wait():
+            raise RuntimeError(f"audio extraction failed: {''.join(tail).strip()}")
+    offset = None
+    if continuous and len(first) == 2:
+        origin = timing_seconds(container.get("start_time"))
+        track = timing_seconds(streams[0].get("start_time"))
+        pts, hz = first["src"]
+        sample, out_hz = first["wav"]
+        try:
+            with wave.open(str(wav), "rb") as handle:
+                if (origin is not None and track is not None and track >= origin
+                        and abs(pts / hz - (track - origin)) <= 0.000002 + 0.5 / hz
+                        and abs(sample / out_hz - pts / hz) <= 0.5 / out_hz + 1e-9
+                        and handle.getframerate() == out_hz == 16000 and handle.getnchannels() == 1
+                        and handle.getnframes() == counts["wav"]
+                        and abs(counts["src"] * out_hz - counts["wav"] * hz) <= hz):
+                    offset = sample / out_hz
+        except (EOFError, wave.Error):
+            pass  # Keep the audio artifact, not a speculative time mapping.
+    return {"path": str(wav), "sha256": sha256_file(wav), "timeline_start_seconds": offset}
+
+
 def cut_decisions(timestamps: list[float], duration: float, min_shot_duration: float, video_start: float = 0.0):
     last = video_start
     for timestamp in timestamps:
@@ -1028,13 +1090,7 @@ def main() -> int:
     audio_path = None
     if args.extract_audio and audio_streams:
         audio_file = output_dir / "audio_16khz_mono.wav"
-        audio_run = run([
-            ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-            "-i", str(video), "-vn", "-ac", "1", "-ar", "16000", str(audio_file),
-        ], check=False)
-        if audio_run.returncode != 0:
-            raise RuntimeError(f"audio extraction failed: {audio_run.stderr.strip()}")
-        audio_path = {"path": str(audio_file), "sha256": sha256_file(audio_file)}
+        audio_path = extract_audio(ffmpeg, video, audio_file, audio_streams, container, video_stream)
 
     contact_sheets = []
     if args.contact_sheet:

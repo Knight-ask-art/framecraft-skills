@@ -19,6 +19,8 @@ python scripts/knowledge_base.py diagnose "屏幕上出现条纹彩带" --medium
 python scripts/knowledge_base.py diagnose "不要重照明，深肤色压黑了，只调色" --medium photo --scope grade --allow value --evidence skin-anchor --evidence local-detail --evidence view-transform
 ```
 
+“低调深肤人像，原片脸颊暗部细节已经完全丢失”这类明确指出源片层次丢失的简报，优先将 `local-detail` 留待核对，即使沿用的参数已将它列为证据。仅监看画面压黑、背景死黑或脸上光线暗，不据此断定原片肤色层次已丢。只覆盖部分明确的中文短句，其他表述仍须核对原片。
+
 - 缺证据或证据不足是 `needs_evidence`，具体项见 `missing_evidence`、`held_evidence`；不是图像评分。存在同一标签的矛盾声明时拒绝生成检查单。
 - `needs_context` 请先确定问题所在介质/工种，`no_candidate` 则回一般检索或人工分解，不硬套场景。
 - `blocked_scope` 表示改动不合授权、已保护、选择执行环节错误，或文字限制还需确认；只保留诊断、复核与备选说明。范围判定仅覆盖少量明确表达，复杂否定/冲突仍需人工确认。
