@@ -419,17 +419,21 @@ def h3_prompt(data: dict, mode: str) -> str:
         if (not isinstance(value, str) or not value.strip() or value.splitlines() != [value]
                 or re.search(r"<\s*/?\s*(?:d|subject)\b|\[shot\s+\d+\]", value, re.I)):
             raise ValueError(f"h3: {field} needs one line without section, speaker or dialogue wrappers")
-        if field != "dialogue.text" and (
-                "无法从视频可靠判断" in value or value.strip().lower() in {"未知", "不详", "unknown", "n/a"}
-                or looks_like_file_path(value) or any(_path_matches(value))):
-            raise ValueError(f"h3: {field} needs a reviewed description, not a path or placeholder")
+        if field != "dialogue.text":
+            status = r"(?:[待未](?:确认|定|核[对实]?|复核)|未知|不详|unknown|n/a|tbd)"
+            pending = re.fullmatch(r"(?:E\d+[\W_]*)?" + status, value.strip().strip(_REF_PUNCT), re.I)
+            if field in {"soundscape", "music"}:
+                # Recognize an entire labeled status, not words within an approved mix or track title.
+                label = r"(?:(?:原片|目标)?(?:原声|录音|音轨|音频|声景|现场声|环境声|配乐|背景音乐|音乐|BGM)\s*[:：]?\s*)?"
+                pending = pending or re.fullmatch(
+                    label + r"(?:暂\s*)?" + status, value.strip().strip(_REF_PUNCT + "…").strip(), re.I)
+            if ("无法从视频可靠判断" in value or pending or
+                    looks_like_file_path(value) or any(_path_matches(value))):
+                raise ValueError(f"h3: {field} needs a reviewed description, not a path or placeholder")
         return value
 
     def shot_fact(value: str, field: str) -> str:
         text = prose(value, field)
-        if re.fullmatch(r"(?:E\d+[\W_]*)?(?:待确认|未确认|[待未]核[对实]?|未知|不详)",
-                        text.strip(_REF_PUNCT), re.I):
-            raise ValueError(f"h3: {field} needs a reviewed description, not a placeholder")
         if not re.search(r"[\u3400-\u9fff]", text):
             raise ValueError(f"h3: {field} needs Chinese shot prose; hand other languages to tudou-single-h3")
         return text
@@ -442,6 +446,10 @@ def h3_prompt(data: dict, mode: str) -> str:
         if pinned and (not frame or frame["role"] != role):
             raise ValueError(f"h3: {field} must be an explicit {role} evidence ID")
         if frame:
+            # Legacy keyframe selection strips outer quotes/space. Never approve one
+            # exact ID here while exporting a different (possibly analysis-only) ID.
+            if _unwrap_quotes(value) != value:
+                raise ValueError(f"h3: {field} needs an evidence ID without outer quotes or whitespace")
             if frame["role"] != role:
                 raise ValueError(f"h3: {field} is not {role} evidence")
             value = frame["caption_zh"]
@@ -522,12 +530,15 @@ def h3_prompt(data: dict, mode: str) -> str:
         return compact([shot_fact(shot[key], key) for key in fields])
 
     scene = data["global"]
-    anchors = scene.get("continuity_invariants", [])
-    if not isinstance(anchors, list):
-        raise ValueError("h3: continuity_invariants must be a list of reviewed descriptions")
-    lock = compact([prose(value, "global") for value in (
+    locks = [prose(value, "global").strip() for value in (
         scene.get("visual_style"), scene.get("environment"), lighting_text(scene.get("lighting", {})),
-        scene.get("palette_and_materials"), *anchors) if value])
+        scene.get("palette_and_materials")) if value]
+    for record, field in ((scene, "continuity_invariants"), (shot, "continuity_anchors")):
+        values = record.get(field, [])
+        if not isinstance(values, list):
+            raise ValueError(f"h3: {field} must be a list of reviewed descriptions")
+        locks.extend(prose(value, field).strip() for value in values)
+    lock = compact(list(dict.fromkeys(locks)))
     framing = observed("shot_size", "camera_angle", "composition")
     action = observed("subject_action", "motion_trajectory")
     camera = observed("camera_motion")

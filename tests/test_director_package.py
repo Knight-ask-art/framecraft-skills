@@ -37,9 +37,12 @@ class DirectorPackage(unittest.TestCase):
             shutil.copyfile(ROOT / name, checkout / name)
         shutil.copytree(ROOT / "skills", checkout / "skills",
                         ignore=shutil.ignore_patterns(".*", "__pycache__", "*.pyc"))
+        shutil.copytree(ROOT / "shared", checkout / "shared",
+                        ignore=shutil.ignore_patterns(".*", "__pycache__", "*.pyc"))
         script = checkout / "tools/build_runtime.py"
         script.parent.mkdir()
         shutil.copyfile(ROOT / "tools/build_runtime.py", script)
+        shutil.copyfile(ROOT / "tools/sync_shared.py", script.with_name("sync_shared.py"))
         (checkout / "benchmarks").mkdir()
         (checkout / "benchmarks/private-test.txt").touch()
         # Pin the fixture's config through the builder's later git archive,

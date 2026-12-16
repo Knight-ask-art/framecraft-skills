@@ -38,6 +38,9 @@ CASES = (
     ('角色换场色板全跑掉，人物不是同一套颜色', 'illustration',
      'animation-look-continuity', 'art', ('color',),
      ('character-model', 'scene-palette', 'cut-pair'), '场次变体', 'identity'),
+    ('修表台的冷日光要留，暖台灯只照工作垫，故意保留两种光色。保持曝光，只调色，怎样检查暖光是否漫到窗边？',
+     'photo', 'daylight-practical-spill', 'grade', ('color',),
+     ('pool-intent', 'source-footprints', 'spill-comparison'), '已确认越界', 'camera'),
 )
 
 
@@ -177,6 +180,116 @@ class ProductionDiagnostics(unittest.TestCase):
                                        '--allow', 'camera', *self.opts(case[5], '--evidence'))
                 self.assertEqual(result['status'], 'blocked_scope')
                 self.assertIsNone(result['proposed_change'])
+
+    def test_daylight_and_practical_spill_needs_each_zone_not_a_camera_adjustment(self):
+        case = next(c for c in CASES if c[2] == 'daylight-practical-spill')
+        options = ('--scope', 'grade', '--allow', 'color')
+        complete = self.opts(case[5], '--evidence')
+        for absent in case[5]:
+            with self.subTest(absent=absent):
+                known = self.opts([k for k in case[5] if k != absent], '--evidence')
+                result = self.run_case(case, *options, *known)
+                self.assertEqual(result['status'], 'needs_evidence')
+                self.assertEqual(list(result['missing_evidence']), [absent])
+                self.assertIsNone(result['proposed_change'])
+        allowed = self.run_case(case, *options, *complete, '--allow', 'camera')
+        self.assertEqual(allowed['status'], 'candidate_checklist')
+        self.assertTrue({'camera', 'value', 'light_field', 'shadow_geometry', 'intrinsic_color'}
+                        <= set(allowed['protected']))
+        self.assertIn('light.relation.mixed-source-separation', allowed['related'])
+        self.assertIn('同一材质', allowed['checks']['spill-comparison'])
+        self.assertIn('交界', allowed['acceptance'])
+        self.assertIn('不改曝光', allowed['proposed_change'])
+        review = self.run_case(case, *complete)
+        self.assertEqual(review['status'], 'review_only')
+        self.assertIsNone(review['proposed_change'])
+        for constraint in ('不调色', '只检查', '只改相机', '不改曝光和颜色', '保持曝光和颜色'):
+            with self.subTest(constraint=constraint):
+                query = '冷窗光和暖台灯交界串色，' + constraint
+                out = self.run_case((query, 'photo'), *options, *complete)
+                self.assertEqual(out['status'], 'blocked_scope')
+                self.assertIsNone(out['proposed_change'])
+        for flags in (('--scope', 'capture', '--allow', 'camera'),
+                      ('--scope', 'grade', '--allow', 'camera'), (*options, '--protect', 'color')):
+            with self.subTest(flags=flags):
+                out = self.run_case(case, *flags, *complete)
+                self.assertEqual(out['status'], 'blocked_scope')
+                self.assertIsNone(out['proposed_change'])
+
+    def test_light_pool_does_not_infer_daylight_or_erase_a_real_second_symptom(self):
+        for query in ('餐桌上方的暖吊灯和冷窗光交界有点脏，曝光不变',
+                      'Cool daylight by the window and a warm desk lamp: check color spill. Keep exposure.'):
+            with self.subTest(query=query):
+                result = self.run_case((query, 'video'))
+                self.assertEqual(result.get('workflow'), 'daylight-practical-spill')
+                self.assertEqual(result['status'], 'needs_evidence')
+        for query in ('日光灯与台灯交界串色', '冷窗光下没有暖台灯，只看偏色',
+                      '冷日光下的墙面串色', '暖台灯只照书页', '窗光和台灯都挺好'):
+            with self.subTest(control=query):
+                self.assertNotIn('daylight-practical-spill',
+                                 [r['id'] for r in self.run_case((query, 'photo'))['candidates']])
+        both = self.run_case(('窗外过曝，冷窗光和暖台灯的交界还在串色', 'photo'))
+        self.assertEqual(both['status'], 'needs_context')
+        self.assertEqual({c['id'] for c in both['candidates']}, {'backlit-window', 'daylight-practical-spill'})
+        self.assertIsNone(both['proposed_change'])
+
+    def test_practical_coverage_needs_a_real_question_not_a_look_alone(self):
+        case = next(c for c in CASES if c[2] == 'daylight-practical-spill')
+        flags = ('--scope', 'grade', '--allow', 'color', *self.opts(case[5], '--evidence'))
+        for query in ('自然光从车窗进来，暖顶灯的颜色溢到了窗边扶手上，想核对一下。',
+                      '天光和钨丝灯各照半张纸，怎么判断交界是否越界？'):
+            with self.subTest(query=query):
+                result = self.run_case((query, 'video'))
+                self.assertEqual(result.get('workflow'), case[2])
+                self.assertEqual(result['status'], 'needs_evidence')
+        for look in ('窗边冷日光，暖台灯只照垫子，保持曝光',
+                     '冷窗光和暖阅读灯，两种颜色都要保留，混光就是我要的效果。',
+                     '自然光和暖顶灯的交界很好看，保留这种冷暖分区'):
+            with self.subTest(look=look):
+                result = self.run_case((look, 'video'), *flags)
+                self.assertEqual(result['status'], 'no_candidate')
+                self.assertIsNone(result['proposed_change'])
+        other = '冷窗光和暖顶灯，混光不是问题，只想请你看一下灯牌频闪'
+        result = self.run_case((other, 'video'), '--scope', 'capture', '--allow', 'camera',
+                               *self.opts(CASES[2][5], '--evidence'))
+        self.assertEqual(result.get('workflow'), 'practical-flicker')
+        self.assertEqual(result['status'], 'blocked_scope')
+        self.assertIsNone(result['proposed_change'])
+
+    def test_question_is_not_a_negative_and_each_coordinated_lock_survives(self):
+        case = next(c for c in CASES if c[2] == 'daylight-practical-spill')
+        query = '冷日光和暖阅读灯交界有没有溢色？'
+        opts = ('--scope', 'grade', '--allow', 'color')
+        complete = (*opts, *self.opts(case[5], '--evidence'))
+        missing = self.run_case((query, 'photo'), *opts)
+        self.assertEqual(missing['status'], 'needs_evidence')
+        self.assertEqual(missing['negative_phrases'], [])
+        for lock in ('保留现有曝光和颜色', '保留原有的色彩与当前曝光', '曝光和颜色不变',
+                     '颜色和曝光不变', 'keep existing exposure and colour', 'keep colors and exposure'):
+            with self.subTest(lock=lock):
+                out = self.run_case((query + lock, 'photo'), *complete)
+                self.assertEqual(out['status'], 'blocked_scope')
+                self.assertTrue({'camera', 'color', 'value'} <= set(out['protected']))
+                self.assertEqual(out['blocked_changes'], ['color'])
+                self.assertIsNone(out['proposed_change'])
+        allowed = self.run_case((query + '保持原有曝光，只调色', 'photo'), *complete)
+        self.assertEqual(allowed['status'], 'candidate_checklist')
+        self.assertIn('camera', allowed['protected'])
+        denied = self.run_case(('冷日光和暖阅读灯交界没有溢色', 'photo'), *complete)
+        self.assertIn('溢色', denied['negative_phrases'])
+        self.assertIsNone(denied['proposed_change'])
+
+    def test_exposure_lock_is_not_a_symptom_or_permission_to_test_exposure(self):
+        opts = ('--scope', 'capture', '--allow', 'camera', *self.opts(CASES[0][5], '--evidence'))
+        for query in ('窗边冷日光，暖台灯只照垫子，保持曝光，如何检查串色？',
+                      '窗逆光，保持曝光', '窗逆光，曝光不变', 'backlit window, keep exposure'):
+            with self.subTest(query=query):
+                result = self.run_case((query, 'photo'), *opts)
+                self.assertEqual(result['status'], 'blocked_scope')
+                self.assertIn('camera', result['protected'])
+                self.assertIsNone(result['proposed_change'])
+        allowed = self.run_case(('窗边曝光怎么定？', 'photo'), *opts)
+        self.assertEqual(allowed['status'], 'candidate_checklist')
 
     def test_external_source_untouched_and_inspection_cannot_apply_change(self):
         fixture = self.cwd / '保留母版.fixture'

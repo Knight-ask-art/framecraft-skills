@@ -12,14 +12,36 @@ SCOPE_CHANGES = {
     'art': {'color', 'value'},
 }
 TEXT_LIMIT = re.compile(r'别(?:改|动|加|用|换)|不(?:改|动|调整|改变)|不能|不可|不得|禁止|严禁|保持原|保持不变|锁定|\b(?:do not|don.t|must not|keep original|keep existing)\b')
+# Parse the entire coordinated lock before removing any symptom words.
+# Keeping exposure is not a backlit-window symptom. An adjective or a
+# reversed list (“保留现有颜色和曝光”) must not silently drop either lock.
+_COLOR = r'颜色|色彩|色调'
+_FIELD = rf'(?:(?:当前|现有|已有|既有|原有|原来|原始|原|拍摄)的?)?(?:曝光(?:量|值)?|{_COLOR})'
+_PAIR = rf'{_FIELD}(?:\s*(?:和|与|及|以及|、|跟)\s*{_FIELD})?'
+_EN_FIELD = r'(?:(?:the|existing|current|original) )*(?:exposure|colou?rs?)'
+_EN_PAIR = rf'{_EN_FIELD}(?: and {_EN_FIELD})?'
+RETAIN = re.compile(
+    rf'(?:保持|保留|维持|锁定|锁住|固定|不改|不动|别动|别改|不调整|不改变)\s*{_PAIR}(?:不变)?'
+    rf'|{_PAIR}\s*(?:保持不变|锁定|锁住|固定|不变|不动|不改|照旧)'
+    rf'|\b(?:(?:keep|lock|preserve|retain) {_EN_PAIR}(?: unchanged)?|{_EN_PAIR} (?:locked|unchanged))\b'
+)
+# An isolated, understood lock need not block an unrelated permitted change.
+# An unresolved compound (e.g. 不改曝光和其他东西) still hits TEXT_LIMIT.
+RETAIN_CLAUSE = re.compile(r'(^|[.,;!?。\n])\s*(?:' + RETAIN.pattern + r')\s*(?=$|[.,;!?。\n])')
+COLOR_LOCK = re.compile(r'(?:不|别|不许|不准)(?:调色|修色|改色)')
+# Only normalize the interrogative in this diagnostic. Keep real negatives,
+# including 没有串色, and leave the general knowledge search untouched.
+SPILL_QUESTION = re.compile(r'有没有(?=(?:明显的?|出现|发生)?(?:串色|染色|溢色|溢光|越界|偏色|色偏))')
 NEGATIVE_LOCKS = {
+    '改曝光': {'camera', 'value'}, '动曝光': {'camera', 'value'},
     '改快门': {'camera'}, '动相机': {'camera'}, '重照明': {'light_field', 'shadow_geometry'},
     '改构图': {'framing'}, '改变构图': {'framing'}, '改固有色': {'intrinsic_color'},
     'relight': {'light_field', 'shadow_geometry'}, 'move the camera': {'camera', 'framing'},
 }
 TEXT_SCOPE = {
+    'capture': re.compile(r'只(?:能|许)?(?:改|调)相机|仅(?:允许)?(?:改|调)相机|\b(?:capture|camera) only\b'),
     'grade': re.compile(r'只(?:能|许)?(?:调色|修色)|仅(?:允许)?(?:调色|修色)|\b(?:grade|colour correct|color correct) only\b'),
-    'inspect': re.compile(r'只(?:是|能|许)?(?:检查|分析|看(?:一下)?|观察)|仅(?:检查|分析|观察)|\b(?:inspect|analyze|analyse) only\b'),
+    'inspect': re.compile(r'只(?:是|能|许|想)?(?:请你)?(?:检查|分析|看(?:一下)?|观察)|仅(?:检查|分析|观察)|\b(?:inspect|analyze|analyse) only\b'),
     'output': re.compile(r'仅(?:改)?导出|只(?:改)?导出|\b(?:export|output) only\b'),
 }
 FIELDS = {'id', 'name', 'aliases', 'signals', 'media', 'scope', 'changes', 'checks', 'related',
@@ -61,6 +83,8 @@ def validate(cards, catalog, media, lock_labels):
 
 def has(text, term):
     term = fold(term)
+    if term == '日光':  # 日光灯 is a fluorescent lamp, not evidence of daylight.
+        return re.search(r'日光(?!灯|色|型)', text) is not None
     if not term.isascii():
         return term in text
     # Respect Latin token boundaries but permit conventional mixed script such
@@ -77,10 +101,20 @@ def matches_workflow(text, workflow):
 
 
 def diagnose(query, cards, *, medium=None, scope='inspect', evidence=(), hold=(), allow=(), protect=()):
-    q, negative = query_parts(query)
+    q, negative = query_parts(SPILL_QUESTION.sub('是否有', query))
     folded = fold(query)
     negative_locks = set().union(*(NEGATIVE_LOCKS.get(part, set()) for part in negative))
-    text_limit = bool(any(part not in NEGATIVE_LOCKS for part in negative) or TEXT_LIMIT.search(folded))
+    for lock in RETAIN.finditer(folded):
+        phrase = lock.group()
+        if '曝光' in phrase or 'exposure' in phrase:
+            negative_locks.update(('camera', 'value'))
+        if re.search(rf'{_COLOR}|colou?r', phrase):
+            negative_locks.add('color')
+    q = RETAIN.sub(' ', q)
+    if COLOR_LOCK.search(folded):
+        negative_locks.add('color')
+    text_limit = bool(any(part not in NEGATIVE_LOCKS for part in negative)
+                      or TEXT_LIMIT.search(RETAIN_CLAUSE.sub(' ', folded)))
     text_scope_conflict = any(rule.search(folded) and requested != scope
                               for requested, rule in TEXT_SCOPE.items())
     candidates = []

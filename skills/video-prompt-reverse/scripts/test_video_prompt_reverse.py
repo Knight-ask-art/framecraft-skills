@@ -8,6 +8,8 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
+import base64
+import hashlib
 import json
 import shutil
 import subprocess
@@ -298,6 +300,137 @@ class H3HandoffTests(unittest.TestCase):
         self.assertIn("00:01.250", text)
         for line in self.brief["dialogue"]:
             self.assertEqual(text.count(f"S{line['speaker']}：<d>{line['text']}</d>"), 1)
+
+    def test_shot_prop_lock_survives_alongside_global_invariants(self) -> None:
+        self.brief["subjects"].append({"role": "character", "description": "画左戴帽的摊主"})
+        shot = self.spec["shots"][0]
+        for index, anchors in enumerate(("保持左右", [None], [""], ["待确认"], ["</d>"], ["./layout.png"])):
+            with self.subTest(anchors=anchors):
+                self.out = self.root / f"invalid-{index}"
+                shot["continuity_anchors"] = anchors
+                self.blocked("continuity_anchors")
+        self.out = self.root / "out"
+        shared = "地面反光保持在路缘内"
+        local = "雨伞始终由左侧摊主持握"
+        self.spec["global"]["continuity_invariants"] = [shared]
+        shot["continuity_anchors"] = [shared, local]
+        for mode in ("t2v", "i2v", "flf2v"):
+            text = self.prompt("--mode", mode, "--overwrite")
+            visual = text.split("detailed_description:\n")[1].split("overall_soundscape:\n")[0]
+            for lock in (shared, local):
+                self.assertIn(lock, visual)
+                self.assertEqual(text.count(lock), 1)
+        del shot["continuity_anchors"]
+        self.assertNotIn(local, self.prompt("--mode", "flf2v", "--overwrite"))
+
+    def test_pending_mix_is_not_silence_or_a_license_to_use_source_audio(self) -> None:
+        shot = self.spec["shots"][0]
+        shot.update(sound_and_music="原片手风琴", speech_function="画外解说")
+        for key, value in (("soundscape", "待确认"), ("music", "未核实。")):
+            old, self.brief[key] = self.brief[key], value
+            with self.subTest(key=key):
+                self.out = self.root / key
+                self.blocked(key)
+            self.brief[key] = old
+        self.out = self.root / "out"
+        self.brief.update(soundscape="全程静音", music="无配乐")
+        quiet = self.prompt()
+        self.assertIn("全程静音；无对白", quiet)
+        self.assertNotIn("<d>", quiet)
+        self.brief["subjects"].extend([
+            {"role": "object", "description": "摊边收音机"},
+            {"role": "character", "description": "左侧摊主"},
+        ])
+        self.brief.update(soundscape="只有人声", dialogue=[
+            {"speaker": 3, "start": 2.85, "end": 3.95, "text": "待确认"},
+        ])
+        late = self.prompt("--overwrite")
+        self.assertEqual(late.count("<d>"), 1)
+        self.assertIn("00:02.850–00:03.950 S3：<d>待确认</d>", late)
+        self.assertNotIn("(S1)", late)
+        for text in (quiet, late):
+            self.assertIn("无配乐", text)
+            self.assertNotIn("原片手风琴", text)
+            self.assertNotIn("画外解说", text)
+
+    def test_labeled_pending_mix_cannot_replace_a_reviewed_package(self) -> None:
+        shot = self.spec["shots"][0]
+        shot.update(sound_and_music="原声待核实", speech_function="录音暂未确认")
+        self.brief.update(soundscape="全程静音", music="无配乐")
+        mode = ("--mode", "flf2v")
+        quiet = self.prompt(*mode)
+        self.assertIn("全程静音；无对白", quiet)
+        self.assertNotIn("原声待核实", quiet)
+
+        def snapshot():
+            return {p.relative_to(self.out): hashlib.sha256(p.read_bytes()).hexdigest()
+                    for p in self.out.rglob("*") if p.is_file()}
+
+        self.brief.update(soundscape="人声比配乐近", music="只用原创曲《待确认》", dialogue=[
+            {"speaker": 1, "start": 2.85, "end": 3.95, "text": "待确认。"},
+        ])
+        approved = self.prompt(*mode, "--overwrite")
+        self.assertIn("只用原创曲《待确认》", approved)
+        self.assertIn("00:02.850–00:03.950 S1：<d>待确认。</d>", approved)
+        self.assertNotIn("录音暂未确认", approved)
+        before = snapshot()
+        self.assertTrue({Path("prompt_native.txt"), Path("generation_plan.json"), Path("reproducibility.json"),
+                         Path("keyframes/S01_first.jpg"), Path("keyframes/S01_last.jpg")} <= set(before))
+        for field, pending in (
+            ("music", "原片配乐：未确认"),
+            ("music", "配乐：待确认。"),
+            ("soundscape", "原声待核实"),
+            ("soundscape", "录音暂未确认"),
+            ("soundscape", "环境声 ： 暂待确认！"),
+        ):
+            old, self.brief[field] = self.brief[field], pending
+            result = self.run_cli(*mode, "--overwrite")
+            after = snapshot()
+            self.brief[field] = old
+            self.prompt(*mode, "--overwrite")
+            with self.subTest(field=field, pending=pending):
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(f"h3: {field}", result.stderr)
+                self.assertEqual(after, before)
+
+    def test_endpoint_alias_cannot_condition_on_an_extraction_only_png(self) -> None:
+        # Three distinct 16x9 grayscale PNGs; only the two inner frames are approved.
+        paths = [self.root / f"{name}.png" for name in ("open", "close", "layout")]
+        for path, encoded in zip(paths, (
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAAAAAAeQfPuAAAAD0lEQVR4nGPwRgMMg0QAAJylKjGHJXzJAAAAAElFTkSuQmCC",
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAAAAAAeQfPuAAAAD0lEQVR4nGM4jAYYBokAAMmRbbG+ruMhAAAAAElFTkSuQmCC",
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAAAAAAeQfPuAAAAD0lEQVR4nGP4jwYYBokAAOAHj3GkYCoYAAAAAElFTkSuQmCC",
+        )):
+            path.write_bytes(base64.b64decode(encoded))
+        first, last = self.spec["visual_evidence"]
+        first.update(path=str(paths[0]), timestamp=0.25)
+        last.update(path=str(paths[1]))
+        layout = {**first, "path": str(paths[2]), "role": "extraction_only", "caption_zh": "仅借构图"}
+        self.spec["visual_evidence"] = [
+            {**layout, "id": "E01", "timestamp": 0}, first, last, {**layout, "id": "E02", "timestamp": 3.75},
+        ]
+        shot = self.spec["shots"][0]
+        first["id"] = shot["opening_frame"] = "OPEN_A"
+        last["id"] = shot["ending_frame"] = "END_B"
+        for mode, field, item, alias in (
+            ("i2v", "opening_frame", first, "E01 "), ("flf2v", "ending_frame", last, "“E02”"),
+        ):
+            canonical = item["id"]
+            with self.subTest(mode=mode):
+                self.out = self.root / mode
+                item["id"] = shot[field] = alias
+                self.blocked(field, "--mode", mode)
+            item["id"] = shot[field] = canonical
+        self.out = self.root / "out"
+        for mode, count in (("i2v", 1), ("flf2v", 2)):
+            text = self.prompt("--mode", mode, "--overwrite")
+            self.assertIn("“OPEN  24h”", text)
+            self.assertNotIn("仅借构图", text)
+            for name in ("generation_plan.json", "reproducibility.json"):
+                record = json.loads((self.out / name).read_text(encoding="utf-8"))["keyframes"][0]
+                for slot, expected in zip(("first", "last"), paths[:count]):
+                    self.assertEqual(Path(record[slot + "_frame"]).read_bytes(), expected.read_bytes())
+                    self.assertEqual(record[slot + "_sha256"], hashlib.sha256(expected.read_bytes()).hexdigest())
 
     def test_preflight_rejects_missing_or_injected_handoff_before_output(self) -> None:
         for config, hint in [

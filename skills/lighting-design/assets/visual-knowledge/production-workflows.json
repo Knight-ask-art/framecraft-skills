@@ -850,6 +850,143 @@
           "scene"
         ]
       ]
+    },
+    {
+      "id": "daylight-practical-spill",
+      "name": "日光与实景灯：区分有意混光和越界染色",
+      "aliases": [
+        "窗光与灯光串色",
+        "daylight and practical spill"
+      ],
+      "media": [
+        "photo",
+        "video"
+      ],
+      "scope": "grade",
+      "changes": [
+        "color"
+      ],
+      "checks": {
+        "pool-intent": "指明哪些面要保留日光、哪些面应有灯色，哪些交界本来就允许混色。",
+        "source-footprints": "在同一画幅标出日光、实景灯各自到达的面与重叠区；核对遮挡，不能只凭灯具入画判断。",
+        "spill-comparison": "在相同监看下，沿同一材质的漫反射面跨区对照，避开镜面高光；确认非预期染色确实越过约定边界，否则暂缓。"
+      },
+      "related": [
+        "light.relation.mixed-source-separation",
+        "light.relation.practical-source",
+        "perception.concept.material-illuminant"
+      ],
+      "sources": [
+        "arri-handbook",
+        "pbr-light"
+      ],
+      "decision": "先看染色是否随灯的实际覆盖衰减；交界自然混合并非故障。全帧同向漂移则另核输入和监看，不能当局部串色。",
+      "change": "仅在已确认越界的区域试做局部色偏对照，沿原有过渡逐渐收弱；保留两种光色和真实交界，不改曝光、明度或投影，不套全局白平衡。",
+      "fallback": "覆盖或意图不清、无可比材质、未见越界时，保留原貌，只标注待核区。未知物体不作白点，不凭空加灰卡。",
+      "acceptance": "同画幅对照：日光区与灯下各保留约定色相，交界柔顺无硬边；只减少越界染色，原有明暗与材质可辨。视频还要回放移动经过交界的片段。",
+      "preserve": [
+        "camera",
+        "value",
+        "light_field",
+        "shadow_geometry",
+        "intrinsic_color",
+        "geometry",
+        "framing"
+      ],
+      "signals": [
+        [
+          "窗光",
+          "日光",
+          "天光",
+          "自然光",
+          "daylight",
+          "window light",
+          "skylight"
+        ],
+        [
+          "台灯",
+          "桌灯",
+          "工作灯",
+          "阅读灯",
+          "吊灯",
+          "顶灯",
+          "壁灯",
+          "床头灯",
+          "射灯",
+          "落地灯",
+          "钨丝灯",
+          "白炽灯",
+          "灯泡",
+          "灯带",
+          "暖灯",
+          "实景灯",
+          "实用灯",
+          "task light",
+          "practical light",
+          "warm practical",
+          "ceiling light",
+          "pendant light",
+          "tungsten",
+          "lamp"
+        ],
+        [
+          "交界",
+          "分区",
+          "边界",
+          "只照",
+          "只落",
+          "覆盖",
+          "overlap",
+          "pool",
+          "boundary",
+          "串色",
+          "染色",
+          "溢色",
+          "溢光",
+          "溢到",
+          "溢出",
+          "漫到",
+          "漫开",
+          "越界",
+          "染到",
+          "偏色",
+          "spill",
+          "bleed",
+          "color cast",
+          "colour cast"
+        ],
+        [
+          "检查",
+          "核对",
+          "判断",
+          "分辨",
+          "发黄",
+          "黄边",
+          "发脏",
+          "有点脏",
+          "偏黄",
+          "污染",
+          "check",
+          "judge",
+          "verify",
+          "dirty",
+          "串色",
+          "染色",
+          "溢色",
+          "溢光",
+          "溢到",
+          "溢出",
+          "漫到",
+          "漫开",
+          "越界",
+          "染到",
+          "偏色",
+          "spill",
+          "bleed",
+          "color cast",
+          "colour cast"
+        ]
+      ]
     }
   ]
 }

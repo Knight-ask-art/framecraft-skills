@@ -14,7 +14,7 @@ description: >-
 
 知识库用 `search` 查候选、`get` 看条目、`recipe` 看组合；用 `validate-catalog` 检查目录一致性。按[知识库检索指南](references/knowledge-system.md)限定场景、媒介和权限。遇到跨灯肤色、镜头匹配、品牌本色、画面导出色差或文字被烟雾抢走，读[色彩工作流](references/color-workflows.md)再给局部可验收的方案。命中不等于已观察或已授权，本包不提供图谱编译或审核。
 
-遇到逆光曝光、相机条带、多机混剪、跨时补拍、HDR 转 SDR、印刷或动画保色，按[生产诊断矩阵](references/production-diagnostics.md)用 `diagnose` 给出欠缺证据、保护项和对照办法。只有具备相应证据及授权，才提供限定的修改建议；不改素材或生成。
+遇到日光与实景灯串色、逆光曝光、相机条带、多机混剪、跨时补拍、HDR 转 SDR、印刷或动画保色，按[生产诊断矩阵](references/production-diagnostics.md)用 `diagnose` 给出欠缺证据、保护项和对照办法。只有具备相应证据及授权，才提供限定的修改建议；不改素材或生成。
 
 结构化 Handoff 与人物的 claims 合约各有范围。Handoff 对光影关系与输入职责负责，claims 用于同场景设计合并。二者没有自动转换器，不能将一个 JSON 当成另一个输入。由协调助手从已选设计提取自然语言，若用户要求机器可验证转换，则说明尚未支持。
 

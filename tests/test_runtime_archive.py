@@ -12,21 +12,31 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RuntimeArchive(unittest.TestCase):
+    def prepare(self, root):
+        builder = root / "tools/build_runtime.py"
+        builder.parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / "tools/build_runtime.py", builder)
+        sync = builder.with_name("sync_shared.py")
+        shutil.copyfile(ROOT / "tools/sync_shared.py", sync)
+        shutil.copytree(ROOT / "shared", root / "shared",
+                        ignore=shutil.ignore_patterns(".*", "__pycache__", "*.pyc"))
+        subprocess.run([sys.executable, "-B", str(sync)], cwd=root, check=True)
+        return builder
+
     def test_runtime_is_committed_complete_and_repeatable(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "源 码"
-            root.mkdir()
-            builder = root / "tools/build_runtime.py"
-            builder.parent.mkdir()
-            shutil.copyfile(ROOT / "tools/build_runtime.py", builder)
-            wanted = {
+            builder = self.prepare(root)
+            wanted = {p.relative_to(root).as_posix(): p.read_bytes()
+                      for p in (root / "skills").rglob("*") if p.is_file()}
+            wanted.update({
                 "skills/one/SKILL.md": b"standalone skill",
                 "skills/one/scripts/check.py": b"# shared",
                 "skills/one/assets/example.png": b"\x89PNG\r\n\x1a\n",
                 "skills/two/SKILL.md": b"second skill",
                 "skills/two/LICENSE": b"bundled notice",
                 "skills/two/scripts/check.py": b"# shared",
-            }
+            })
             wanted.update({name: name.encode() for name in (
                 "AGENTS.md", "README.md", "CHANGELOG.md", "NOTICES.md", "LICENSE", "requirements.txt"
             )})
@@ -36,7 +46,8 @@ class RuntimeArchive(unittest.TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(data)
-            for args in (["init", "-q"], ["add", "--", *wanted, *dev, "tools/build_runtime.py"],
+            for args in (["init", "-q"], ["config", "--local", "core.autocrlf", "false"],
+                         ["add", "."],
                          ["-c", "user.name=Offline", "-c", "user.email=test@example.invalid",
                           "commit", "-q", "--no-gpg-sign", "-m", "fixture"]):
                 subprocess.run(["git", "-c", "core.autocrlf=false", *args],
@@ -55,3 +66,53 @@ class RuntimeArchive(unittest.TestCase):
             again = subprocess.run([*command, a.name], cwd=temp, capture_output=True)
             self.assertEqual(again.returncode, 2)
             self.assertEqual(a.read_bytes(), expected)
+
+    def test_build_checks_committed_mirrors_not_repaired_worktree(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "作者 副本"
+            builder = self.prepare(root)
+            for name in ("AGENTS.md", "README.md", "CHANGELOG.md", "NOTICES.md", "LICENSE",
+                         "requirements.txt"):
+                (root / name).write_bytes(name.encode())
+
+            def git(*args):
+                subprocess.run(["git", "-c", "user.name=Offline", "-c", "user.email=test@example.invalid",
+                                *args], cwd=root, check=True)
+
+            git("init", "-q")
+            git("config", "--local", "core.autocrlf", "false")
+            git("add", ".")
+            command = [sys.executable, "-B", str(builder)]
+            output = Path(temp) / "output.zip"
+            script = "skills/realistic-photography/scripts/compose_contract.py"
+            schema = "shared/handoff-v2/handoff.schema.json"
+            for path in (script, schema):
+                with self.subTest(path=path):
+                    if path == script:
+                        (root / script).write_bytes(b"# prior version")
+                        git("add", script)
+                    else:
+                        git("rm", "-q", "--cached", schema)
+                    git("commit", "-q", "--no-gpg-sign", "-m", "forgot to commit a file")
+                    # Restore both worktree and index, but do not commit the repair yet.
+                    sync = [sys.executable, "-B", str(builder.with_name("sync_shared.py"))]
+                    subprocess.run(sync, cwd=temp, check=True)
+                    subprocess.run([*sync, "--check"], cwd=temp, check=True)
+                    git("add", path)
+                    dest = Path(temp) / (Path(path).name + ".zip")
+                    result = subprocess.run([*command, dest.name], cwd=temp, capture_output=True)
+                    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                    self.assertFalse(dest.exists())
+                    self.assertEqual(result.stdout, b"")
+                    self.assertIn(b"HEAD", result.stderr)
+                    self.assertIn(path.encode(), result.stderr)
+                    self.assertNotIn(b"Traceback", result.stderr)
+
+            git("commit", "-q", "--no-gpg-sign", "-m", "commit the real sources")
+            expected = (root / script).read_bytes()
+            (root / script).write_bytes(b"# staged future version")
+            git("add", script)
+            (root / script).write_bytes(expected)
+            subprocess.run([*command, output.name], cwd=temp, check=True, capture_output=True)
+            with ZipFile(output) as archive:
+                self.assertEqual(archive.read("framecraft-skills/" + script), expected)
