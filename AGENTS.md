@@ -7,6 +7,7 @@
 | 一句话、长稿或跨模块创作 | [帧造总导演](skills/framecraft/SKILL.md) 先分工。尊重点名的单项；宿主不保证隐式优先，可直接使用 `$framecraft` |
 | 真人选角、局部修脸或去胶感 | [人物](skills/realistic-human-skin/SKILL.md)，优先保护已有满意面孔 |
 | 摄影机位、自然成像或现场光 | [摄影](skills/realistic-photography/SKILL.md) 定取景，[光影](skills/lighting-design/SKILL.md) 定光向与受光 |
+| 开机前拆剧本、盘点角色服装或准备试镜 | [资产圣经](skills/asset-bible/SKILL.md) 拆四张清单，分别交出图与表演需求，不混填 |
 | 只借画风、反推原图或选配色 | [图片反推](skills/image-prompt-reverse/SKILL.md) 提取获准关系，[风格库](skills/visual-style-library/SKILL.md) 核对承色物 |
 | 明确要环境或人物站位线稿 | [线稿](skills/clean-concept-lineart/SKILL.md)，普通构图不转线稿 |
 | 指定图像平台 | [Sunburst](skills/gpt-image-26-sunburst/SKILL.md) 或 [MJ](skills/midjourney-v9/SKILL.md) 最后合并一次 |
@@ -15,6 +16,7 @@
 | 虚构武戏、追逐、双人错身 | [动作编排](skills/action-choreography/SKILL.md) 用非接触表演与剪影借位，确认屏位、轨迹和反应 |
 | 即梦 Seedance 正向写词、分镜板转视频或排障 | [Seedance 导演](skills/seedance-director/SKILL.md) 分清六格是六镜还是一镜中的六个时刻 |
 | 可灵 Kling 3.0 短镜、声画剧情或图生视频 | [可灵视频](skills/kling-video/SKILL.md) 有首帧先写运动，不照抄外观 |
+| 设计对白、配乐、环境、拟音与跨切点声音 | [电影声音](skills/cinematic-sound/SKILL.md) 先给声音交接，不冒充已混音 |
 | 本地成片查黑场、静音、响度或多段合成 | [粗剪质检](skills/video-roughcut-qc/SKILL.md) 查实片，按清单先预演，不自动导出或覆盖 |
 
 从原片借镜时先取证，按需编排表演，最后只交指定平台的一份稿。未指定平台用自然语言，不因题材代选模型。没有同名模块时保留已确认要求，说明缺口，不假称已调用。

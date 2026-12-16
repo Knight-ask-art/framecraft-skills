@@ -51,11 +51,27 @@ python scripts/roughcut_qc.py concat left.mp4 right.mp4 -o portrait.mp4 --normal
 | 有声与无声混合 | 在归一化参数之外另加 `--fill-silence` 才能在缺轨处补静音。全无音轨时保持无音轨。 |
 | 用户明确要 −14 LUFS | 归一化时另加 `--lufs -14`。执行前至少一段必须测得综合响度。整条粗剪单遍 loudnorm，目标 −14 LUFS、真峰值设为 −2 dBTP；编码后实测偏差超过 1 LU、真峰值高于 −1 dBTP 或无法复测则不发布。不是双遍母带处理或平台保证。 |
 
-限 2–32 段，每段不超过 600 秒的零起点 MOV/MP4 系素材，只含画面和可选音频；章节、额外轨道、未获准的流侧数据、声画起点不同或尾差超过 50 ms 需先处置。归一化限定相同色彩标签、逐行方像素 SDR yuv420p、单声道或双声道；元数据不全不能证明色准。画布边长取 16–8192 的偶数，帧率 1–120。每次子进程上限 600 秒。导出不保留原文件级元数据，不是归档备份。
+限 2–32 段，每段不超过 600 秒的零起点 MOV/MP4 系素材，只含画面和可选音频；章节、额外轨道、未获准的流侧数据、声画起点不同或尾差超过 50 ms 需先处置。归一化默认限定相同色彩标签、逐行方像素 SDR yuv420p、单声道或双声道；元数据不全不能证明色准。画布边长取 16–8192 的偶数，帧率 1–120。每次子进程上限 600 秒。导出不保留原文件级元数据，不是归档备份。
 
 预演也要解码检查源片方向，流复制只省去重编码。按每段最多 72,000 帧、单片 `verify` 和成片复测最多 2,304,000 帧逐行核对；同路径在一次预演内只查一次。依赖本机 ffprobe 的帧级矩阵输出，格式无法识别、解码报错或超出检查预算时不据此导出。方向测试使用 FFmpeg/ffprobe 7.1.6、H.264 MP4 合成片，另需 `transpose`、`sidedata` 及测试夹具用的 `-display_rotation`、`h264_metadata`。
 
+## 统一色彩与套卡
+
+先把不同回片变到同一 SDR 编码，再决定全片是否需要同一个风格。只统一编码用第一条；第二条多加一份已认可的帧造色卡。都只预演，不发布视频。
+
+```text
+python scripts/roughcut_qc.py concat H3.mp4 Seedance.mp4 Kling.mp4 -o base.mp4 --normalize --canvas 1920x1080 --fps 25 --bt709
+python scripts/roughcut_qc.py concat H3.mp4 Seedance.mp4 Kling.mp4 -o styled.mp4 --normalize --canvas 1920x1080 --fps 25 --bt709 --lut look.cube
+```
+
+1. **先核对源片。** `--bt709` 对照 ffprobe 流标签与每一帧。要求 8 位逐行 SDR yuv420p，范围为 tv 或 pc（pc 也接收 yuvj420p）。矩阵、原色、传递三者均为 bt709、均为 smpte170m、均为 bt470bg，或矩阵与原色为 bt709 而传递为 iec61966-2-1。信息缺失、中途变化、其他组合、PQ/HLG 或范围冲突则暂停。标签可能误写；已知是 Log、HDR 或与回片规格相冲突时，即使探测显示 SDR 也先核实，不能猜测或直接改标。
+2. **再核对风格。** `--lut` 只接受 `$visual-style-library` 导出的 Framecraft v1 17³/33³、红最快、全范围 BT.709 RGB 单表，文件路径相对当前目录，最多 1,300,000 字节。检查声明、端点、精确样本数、范围及逐轴单调性；不代验来源。全片只用一份，不支持遮罩或分镜强度。需保护商品、肤色或局部不变时，只做第一条或交给分区调色。
+3. **确认后导出。** 先比对 `inputs[].source_color` 和 `color.target`，有 LUT 时比对 `color.lut.sha256` 与制卡回执。复用同一条命令，附 `--lut-sha256` 加预演回执的 64 位小写摘要，再加 `--execute`。带 LUT 预演可省略摘要，实际执行必须提供，缺失或内容变更一律停止；需要换卡就重新预演。仅转换不套卡时只加 `--execute`。FFmpeg 只读临时目录内已核验的同一份字节，固定文件名 `look.cube`，不是直接拼接原路径。
+4. **看实片。** `colorspace` 按源矩阵、原色、传递、范围实际转换，非快速改标。套卡时先转 10 位 BT.709 限幅 YUV，再以 709 矩阵展开为全范围 16 位编码 RGB，经 `lut3d` 四面体插值一次后转回限幅 YUV；这一步在各镜缩放、补边之前。强度 0 必须是恒等网格，校验后旁路 RGB 往返。仅转换时直接输出 8 位 YUV。两条路径均为 BT.709、tv、yuv420p 的 H.264；写出前复核流和逐帧证据，见 `postcheck.color`。有损编码可能引入量化、溢出或色带，限幅标签不保证每个采样都在播出范围。对照切点两侧的中性物、肤色和暗部；同 LUT 不能修复源片曝光、白平衡、场景光向或模型风格差异。
+
 ## 自检和来源
+
+`python scripts/test_roughcut_color.py -v` 使用本地合成片核对混标、实际解码色块、灰阶、LUT 摘要与错误成片拒绝发布；另需 FFmpeg 的 colorspace、scale、format、lut3d、setparams 和 libx264。色彩流程参考 [kajisho5/color-grading-skill 固定版本的 FFmpeg 接口说明](https://github.com/kajisho5/color-grading-skill/blob/07e40a42ea7ae62d25174fd83cbd732a4f40ff5a/docs/ffmpeg-skill.md) 中的 LUT、单独改标和成片复查；本地独立实现，不调用上游程序。[MIT 原文](../LICENSE) 与下方同作者许可逐字节相同。
 
 `python scripts/roughcut_qc.py --self-test` 仅验证标准库逻辑，不会生成素材。另运行 `python scripts/test_roughcut_qc.py` 验证粗剪与方向，`python scripts/test_roughcut_cadence.py` 验证帧节奏（合成片实测版本 7.1.6，另需 setts 位流滤镜）。均在临时目录中合成短片。缺 FFmpeg/ffprobe 时媒体测试跳过；实测依赖 libx264、AAC、lavfi、blackdetect、silencedetect、ebur128、loudnorm 等组件。未覆盖的系统和编码器版本需另验。
 

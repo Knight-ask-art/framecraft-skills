@@ -2,7 +2,7 @@
 
 说一句想拍什么，或者交来一段反复改过的长稿、几张参考图。帧造先分清哪些不能动，再给一份能直接用的提示词或分镜，不需要你挑模块、填表或手动拼词。
 
-**这版源码有 15 个技能**：帧造总导演和 14 个专业模块。已发布的 **v0.1.2 预览包仍为 10 个**，不含总导演、动作编排、Seedance 导演、可灵视频和粗剪质检。
+**这版候选源码有 17 个技能**：帧造总导演和 16 个专业模块，包括前期资产圣经和电影声音。已发布的 **v0.1.2 预览包仍为 10 个**，不包含这批改动。
 
 ## 真实生图：原始简报 vs 按帧造整理
 
@@ -22,7 +22,7 @@
 
 ## 快速开始
 
-1. 要试总导演和四个新增视频模块，请取[候选源码 #1](https://github.com/Knight-ask-art/framecraft-skills/pull/1) 对应的分支。只需旧版专业模块可[下载 v0.1.2 预览包](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.2) 并解压。
+1. 要试总导演、资产圣经、电影声音和粗剪色彩交接，请取[候选源码 #1](https://github.com/Knight-ask-art/framecraft-skills/pull/1) 对应的分支。只需旧版专业模块可[下载 v0.1.2 预览包](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.2) 并解压。
 2. 用能读取项目指令的助手打开仓库，先读 [AGENTS.md](AGENTS.md)。也可以把 [skills](skills) 下选中的完整子目录复制到宿主的技能目录，保留 SKILL.md、references、scripts 和 assets 的相对位置。已有同名模块时先备份。
 3. 第一次可说“先只给提示词，别出图”。整包按需分工；只装总导演不会自动装齐专业模块。允许隐式调用不保证宿主先选它，必要时直接点名 `$framecraft`。明确点名的专业技能优先。
 
@@ -49,11 +49,12 @@
 | 技能 | 用途 |
 | --- | --- |
 | [帧造总导演](skills/framecraft/SKILL.md) | 先判断交付，处理长稿冲突、参考分工、跨镜连续和返工止损 |
+| [资产圣经](skills/asset-bible/SKILL.md) | 把剧本拆成场景、角色服装、道具特效和表演声线四份清单，给三视图与试镜各自留出边界 |
 | [人物真人化](skills/realistic-human-skin/SKILL.md) | 选角、去塑料感、参考图分工、局部修脸与身份保护 |
 | [写实摄影](skills/realistic-photography/SKILL.md) | 机位、曝光、焦点、生活照与胶片质感 |
 | [光影设计](skills/lighting-design/SKILL.md) | 布光、色调、材质响应和重照明边界 |
 | [中性概念线稿](skills/clean-concept-lineart/SKILL.md) | 空间布局、人物站位、动作设计与场景线稿 |
-| [视觉风格库](skills/visual-style-library/SKILL.md) | [下载后本地打开色卡页](skills/visual-style-library/index.html)，选配色与渐变 |
+| [视觉风格库](skills/visual-style-library/SKILL.md) | [下载后本地打开色卡页](skills/visual-style-library/index.html)，选配色与渐变，按需导出本地 BT.709 创意 LUT |
 | [图片反推](skills/image-prompt-reverse/SKILL.md) | 反推提示、借画风、对照片返工 |
 | [Sunburst](skills/gpt-image-26-sunburst/SKILL.md) | 整理图像需求、参考职责与编辑保护项 |
 | [Midjourney](skills/midjourney-v9/SKILL.md) | 提示词、参考用途、用户提供的风格码与参数检查 |
@@ -62,11 +63,12 @@
 | [动作编排](skills/action-choreography/SKILL.md) | 非接触武戏、追逐、站位与运动轨迹、借位和切镜 |
 | [Seedance 导演](skills/seedance-director/SKILL.md) | 即梦 Seedance 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、十二类返片排障 |
 | [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 短镜、多人声画与只写运动变化的图生视频 |
+| [电影声音](skills/cinematic-sound/SKILL.md) | 给对白、配乐、环境底和拟音分工，设计声音先入或延后的切点 |
 | [粗剪质检](skills/video-roughcut-qc/SKILL.md) | 本地核对规格、首尾黑场与静音、综合响度，按顺序预演或导出新片 |
 
-**从原片到成片**：只借运镜就先提取证据。文戏看谁在说、谁在听；动作戏看谁先动、谁后回应。最后只按你选的平台整理一份稿。没指定模型就用自然语言，不替你选。新四个模块可分别整目录复制；跨模块协作需要宿主能找到相应技能。
+**从原片到成片**：只借运镜就先提取证据。文戏看谁在说、谁在听；动作戏看谁先动、谁后回应。最后只按你选的平台整理一份稿。没指定模型就用自然语言，不替你选。专业模块可分别整目录复制；跨模块协作需要宿主能找到相应技能。
 
-**拿到视频后**：[粗剪命令与阈值](skills/video-roughcut-qc/references/qc-standards.md)区分查参数、解码复核和拼接。`concat` 默认只预演，流和时间戳都兼容才直接复制。转码、补静音和响度处理需单独确认。实际导出要明确加 `--execute`，只写新文件；检测到黑场或停顿先复看，不自动剪掉。
+**拿到视频后**：[粗剪命令与阈值](skills/video-roughcut-qc/references/qc-standards.md)区分查参数、解码复核和拼接。`concat` 默认只预演，流和时间戳都兼容才直接复制。转码、补静音和响度处理需单独确认。多来源 SDR 回片先核实色彩标签；获准后可在已有粗剪转换中选择统一 BT.709 及选定的本地 LUT。不明输入不靠改标签假装统一。实际导出要明确加 `--execute`，只写新文件；检测到黑场或停顿先复看，不自动剪掉。
 
 ## 怎么核对结果
 

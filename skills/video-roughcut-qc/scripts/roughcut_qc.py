@@ -77,9 +77,9 @@ def media_environment():
     return env
 
 
-def run(argv):
+def run(argv, *, cwd=None):
     p = subprocess.run(argv, shell=False, stdin=subprocess.DEVNULL, capture_output=True,
-                       encoding="utf-8", errors="replace", timeout=600, env=media_environment())
+                       encoding="utf-8", errors="replace", timeout=600, env=media_environment(), cwd=cwd)
     require(p.returncode == 0, f"{Path(argv[0]).name} failed", diagnostic=p.stderr[-1200:])
     return p
 
@@ -100,7 +100,7 @@ def capabilities(option):
     return set(re.findall(r"(?m)^\s*[A-Z.]{3,}\s+(\w+)\s+", listing))
 
 
-def local(name, *, output=False, listing=False, base=None):
+def local(name, *, output=False, listing=False, lut=False, base=None):
     require(isinstance(name, str) and name.strip() and not any(c in name for c in "\x00\r\n")
             and not name.replace("\\", "/").startswith("//") and "://" not in name
             and ":" not in name[len(Path(name).drive):],
@@ -119,6 +119,9 @@ def local(name, *, output=False, listing=False, base=None):
         if listing:
             require(p.is_file() and p.suffix.lower() == ".json" and p.stat().st_size <= 262144,
                     "expected a local .json manifest up to 256 KiB")
+        elif lut:
+            require(p.is_file() and p.suffix.lower() == ".cube" and p.stat().st_size <= 1_300_000,
+                    "expected one local Framecraft .cube up to 1300000 bytes")
         else:
             require(p.is_file() and p.suffix.lower() in (".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi"),
                     "expected a local MP4/M4V/MOV/MKV/WebM/AVI video")
@@ -593,7 +596,84 @@ def manifest(paths):
     return "\n".join(lines) + "\n"
 
 
-def normalized_inputs(clips, canvas, fps, audio, lufs):
+def read_lut(names, pins):
+    # Accept only the bundled exporter's narrow SDR subset. Freeze these exact
+    # bytes for the render; never interpolate user paths into a filtergraph.
+    require(len(names) == 1 and (not pins or len(pins) == 1), "supply one global LUT and at most one digest")
+    path = local(names[0], lut=True)
+    with path.open("rb") as f:
+        payload = f.read(1_300_001)
+    digest = hashlib.sha256(payload).hexdigest()
+    require(not pins or pins[0] == digest, "LUT differs from approved SHA-256", actual=digest)
+    rows = payload.decode("utf-8").split("\n")
+    require(len(payload) <= 1_300_000 and len(rows) >= 6 and rows[-1] == ""
+            and rows[0] == "# Framecraft v1 BT709 RGB full"
+            and rows[2] in ("LUT_3D_SIZE 17", "LUT_3D_SIZE 33")
+            and rows[3:5] == ["DOMAIN_MIN 0 0 0", "DOMAIN_MAX 1 1 1"],
+            "expected a Framecraft v1 full-range BT.709 RGB cube in UTF-8/LF")
+    title = re.fullmatch(r'TITLE "([a-z][a-z0-9_-]{0,63}) (0\.[0-9]{3}|1\.000)"', rows[1])
+    size = int(rows[2].split()[-1])
+    require(title and len(rows) == size ** 3 + 6, "invalid LUT title or sample count")
+    unit = r"(?:0\.[0-9]{9}|1\.000000000)"
+    triple = re.compile(f"{unit} {unit} {unit}")
+    require(rows[5] == "0.000000000 0.000000000 0.000000000"
+            and rows[-2] == "1.000000000 1.000000000 1.000000000", "LUT must preserve black and white")
+    grid, bypass = [], title[2] == "0.000"
+    for i, row in enumerate(rows[5:-1]):
+        require(triple.fullmatch(row), "invalid or out-of-range LUT sample", sample=i)
+        value = row.split()  # fixed-width nonnegative values sort numerically
+        for channel, step in enumerate((1, size, size ** 2)):
+            if bypass:
+                require(value[channel] == f"{((i // step) % size) / (size - 1):.9f}",
+                        "strength zero requires an identity LUT", sample=i)
+            if (i // step) % size:
+                require(all(x <= y for x, y in zip(grid[i - step], value)),
+                        "nonmonotone LUT sample", sample=i)
+        grid.append(value)
+    return payload, dict(card=title[1], strength=title[2], size=size, sha256=digest, bypass=bypass,
+                         domain="BT709 RGB full", interpolation="tetrahedral", scope="all_clips")
+
+
+BT709 = dict(pix_fmt="yuv420p", color_range="tv", color_space="bt709",
+             color_primaries="bt709", color_transfer="bt709")
+
+
+def color_rows(rows, tags, expected):
+    fields = sorted(f"{k}={v}" for k, v in tags.items())
+    count = 0
+    for count, row in enumerate(rows, 1):
+        require(count <= expected and sorted(row.rstrip("\r\n|").split("|")) == fields,
+                "missing or changing frame color evidence", frame=count)
+    require(count == expected, "color and display frame counts differ")
+    return count
+
+
+def checked_color(path, video, frames):
+    tags = {k: video.get(k) for k in BT709}
+    profile = (tags["color_space"], tags["color_primaries"], tags["color_transfer"])
+    require(profile in {("bt709", "bt709", "bt709"), ("bt709", "bt709", "iec61966-2-1"),
+                        ("smpte170m", "smpte170m", "smpte170m"), ("bt470bg", "bt470bg", "bt470bg")}
+            and tags["color_range"] in ("tv", "pc")
+            and (tags["pix_fmt"] == "yuv420p" or (tags["pix_fmt"] == "yuvj420p" and tags["color_range"] == "pc")),
+            "unknown or unsupported SDR color tags; verify source, do not just retag", tags=tags)
+    scan_frames(path, "v:0", "frame=" + ",".join(tags), "color", color_rows, tags, frames)
+    return tags
+
+
+def color_chain(tags, lut):
+    # Convert range, matrix, primaries AND transfer before the creative look.
+    # No implicit RGB matrix inference from clip dimensions (notably SD clips).
+    chain = (f"colorspace=ispace={tags['color_space']}:iprimaries={tags['color_primaries']}:"
+             f"itrc={tags['color_transfer']}:irange={tags['color_range']}:all=bt709:range=tv:fast=0")
+    if not lut:
+        return chain + ":format=yuv420p,"
+    return (chain + ":format=yuv420p10,"
+            "scale=in_color_matrix=bt709:in_range=tv:out_range=pc,format=gbrp16le,"
+            "lut3d=file=look.cube:interp=tetrahedral,"
+            "scale=in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p,")
+
+
+def normalized_inputs(clips, canvas, fps, audio, lufs, *, bt709=False, lut=False):
     w, h = canvas
     graph, inputs, labels, total = [], [], [], 0
     for i, (info, _) in enumerate(clips):
@@ -607,7 +687,8 @@ def normalized_inputs(clips, canvas, fps, audio, lufs):
         count = int(Fraction(str(info["duration_s"])) * fps + Fraction(1, 2))
         require(count, "clip shorter than the requested output frame")
         total += count
-        graph.append(f"[{i}:v:0]{transform}setpts=PTS-STARTPTS,fps={fps},"
+        conversion = color_chain(info["source_color"], lut) if bt709 else ""
+        graph.append(f"[{i}:v:0]{transform}setpts=PTS-STARTPTS,fps={fps},{conversion}"
                      f"scale={w}:{h}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
                      f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p[v{i}]")
         labels.append(f"[v{i}]")
@@ -624,12 +705,15 @@ def normalized_inputs(clips, canvas, fps, audio, lufs):
     graph.append("".join(labels) + ending)
     cmd = [*inputs, "-filter_complex", ";".join(graph), "-map", "[v]", "-c:v", "libx264",
            "-crf", "18", "-r", str(fps)]
+    if bt709:
+        cmd.extend(["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709",
+                    "-color_trc", "bt709", "-pix_fmt", "yuv420p"])
     if audio:
         cmd.extend(["-map", "[a]", "-c:a", "aac", "-ar", "48000", "-b:a", "192k"])
     return cmd, total
 
 
-def plan(args, clips, filters):
+def plan(args, clips, filters, *, apply_lut=False):
     infos = [c[0] for c in clips]
     audio = any(i["audio_present"] for i in infos)
     missing = [n for n, i in enumerate(infos, 1) if not i["audio_present"]]
@@ -639,6 +723,10 @@ def plan(args, clips, filters):
     require(not args.fill_silence or (audio and missing), "--fill-silence is only for mixed audio")
     require(not args.lufs or audio, "no audio to normalize")
     required = {"blackdetect"} | ({"silencedetect"} if audio else set())
+    if args.bt709:
+        required |= {"colorspace", "scale", "format"}
+    if apply_lut:
+        required.add("lut3d")
     if args.bake_rotation:
         require(args.normalize, "--bake-rotation requires --normalize, --canvas and --fps")
         required |= {"sidedata", "transpose"}
@@ -672,20 +760,26 @@ def plan(args, clips, filters):
     if args.normalize:
         require(args.canvas and args.fps and all(16 <= x <= 8192 and x % 2 == 0 for x in args.canvas),
                 "--normalize requires an even --canvas (16..8192) and --fps")
-        colors = set()
+        colors, checked = set(), {}
         for info, doc in clips:
             v = next(s for s in doc["streams"] if s["codec_type"] == "video")
-            require(v.get("sample_aspect_ratio") in (None, "1:1") and v.get("pix_fmt") == "yuv420p"
+            require(v.get("sample_aspect_ratio") in (None, "1:1") and (args.bt709 or v.get("pix_fmt") == "yuv420p")
                     and v.get("field_order") in ("progressive", None)
                     and v.get("color_transfer") not in ("smpte2084", "arib-std-b67")
                     and (not info["audio_present"] or info["channels"] in (1, 2)),
                     "normalize only progressive square-pixel SDR yuv420p and mono/stereo")
-            colors.add(tuple(v.get(k) for k in ("color_range", "color_space", "color_transfer", "color_primaries")))
-        require(len(colors) == 1, "different color tags; decide color management first")
+            if args.bt709:
+                path = info["path"]
+                if path not in checked:
+                    checked[path] = checked_color(path, v, info["display"]["frames_checked"])
+                info["source_color"] = checked[path]
+            else:
+                colors.add(tuple(v.get(k) for k in ("color_range", "color_space", "color_transfer", "color_primaries")))
+        require(len(colors) <= 1, "different color tags; decide color management first")
         encoders = {"libx264"} | ({"aac"} if audio else set())
         require(encoders <= capabilities("-encoders"), "missing libx264 or AAC encoder")
         canvas, fps = args.canvas, args.fps
-        body, frames = normalized_inputs(clips, canvas, fps, audio, args.lufs)
+        body, frames = normalized_inputs(clips, canvas, fps, audio, args.lufs, bt709=args.bt709, lut=apply_lut)
     else:
         require(not (args.lufs or args.canvas or args.fps), NORMALIZE_HINT)
         frames = compatible(clips)
@@ -705,6 +799,12 @@ def plan(args, clips, filters):
 
 def concat(args, filters):
     dest = local(args.output, output=True)
+    require(not args.bt709 or args.normalize, "--bt709 requires --normalize, --canvas and --fps")
+    require(not args.lut or args.bt709, "--lut requires explicit --bt709")
+    require(not args.lut_sha256 or args.lut, "--lut-sha256 requires --lut")
+    require(not (args.execute and args.lut) or args.lut_sha256,
+            "--execute with --lut requires --lut-sha256 from the approved preview")
+    payload, look = read_lut(args.lut, args.lut_sha256) if args.lut else (None, None)
     require(bool(args.inputs) != (args.manifest is not None), "use positional clips or --manifest, not both")
     file = local(args.manifest, listing=True) if args.manifest is not None else None
     names = json.loads(file.read_text(encoding="utf-8-sig")) if file else args.inputs
@@ -712,7 +812,10 @@ def concat(args, filters):
             "supply 2..32 local paths as a JSON string array or positional clips")
     paths = [local(n, base=file.parent if file else None) for n in names]
     require(dest not in paths, "destination would be an input")
-    result = plan(args, [probe(p) for p in paths], filters)
+    apply_lut = look is not None and not look["bypass"]
+    result = plan(args, [probe(p) for p in paths], filters, apply_lut=apply_lut)
+    if args.bt709:
+        result["color"] = dict(target=BT709, lut=look)
     result.update(output=str(dest), input_manifest=str(file) if file else None, dry_run=not args.execute)
     if not args.execute:
         return dict(result, status="dry_run")
@@ -730,10 +833,20 @@ def concat(args, filters):
         if result["ffconcat"]:
             listing.write_bytes(result["ffconcat"].encode("utf-8"))
         mapping = {"<LIST>": str(listing), "<STAGED_MP4>": str(staged)}
-        run([mapping.get(token, token) for token in result["argv"]])
+        argv = [mapping.get(token, token) for token in result["argv"]]
+        if apply_lut:
+            (Path(work) / "look.cube").write_bytes(payload)
+            run(argv, cwd=work)
+        else:
+            run(argv)
         checked = verify(staged, filters)
         checked.pop("path")
         failed = compare(checked, **result["expected"])
+        if args.bt709:
+            video = ffprobe(staged, "-select_streams", "v:0", "-show_streams")["streams"][0]
+            checked["color"] = checked_color(staged, video, checked["frames"])
+            if checked["color"] != BT709:
+                failed["color"] = BT709
         if checked["display"]["rotation_ccw"] != 0:
             failed["display_transform"] = "no remaining rotation on any frame"
         if checked["audio_present"] and (checked["audio_duration_s"] is None
@@ -806,6 +919,11 @@ def cli(argv=None):
     join.add_argument("--manifest", help="UTF-8 .json path array, relative to its containing folder")
     join.add_argument("-o", "--output", required=True, help="new local .mp4")
     join.add_argument("--normalize", action="store_true", help="allow re-encode, fit and pad; needs canvas + fps")
+    join.add_argument("--bt709", action="store_true", help="convert supported tagged SDR clips to limited BT.709")
+    join.add_argument("--lut", action="append", metavar="LOOK.cube",
+                      help="one Framecraft full-range BT.709 RGB LUT for all clips; requires --bt709")
+    join.add_argument("--lut-sha256", action="append", metavar="HASH",
+                      help="pin the approved LUT bytes; required with --lut --execute")
     join.add_argument("--bake-rotation", action="store_true",
                       help="allow --normalize to turn verified +/-90 degree pictures into upright pixels")
     join.add_argument("--canvas", type=size, metavar="WIDTHxHEIGHT")

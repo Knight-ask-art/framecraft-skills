@@ -24,7 +24,8 @@ VIDEO = {"video-prompt-reverse", "tudou-single-h3", "action-choreography",
          "seedance-director", "kling-video", "video-roughcut-qc"}
 EXPECTED = VIDEO | {DIRECTOR, "realistic-human-skin", "realistic-photography",
                     "clean-concept-lineart", "image-prompt-reverse", "lighting-design",
-                    "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9"}
+                    "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9",
+                    "asset-bible", "cinematic-sound"}
 
 
 class DirectorPackage(unittest.TestCase):
@@ -76,7 +77,7 @@ class DirectorPackage(unittest.TestCase):
     def test_readme_and_matrix_reach_every_bundled_skill(self):
         self.assertEqual({p.name for p in self.root.iterdir()}, self.expected)
         modules = {p.parent.name for p in self.skills.glob("*/SKILL.md")}
-        self.assertEqual(len(modules), 15)
+        self.assertEqual(len(modules), 17)
         self.assertEqual(modules, EXPECTED)
         self.assertCountEqual(self.entries, [f"framecraft-skills/skills/{m}/SKILL.md" for m in modules])
         for filename in ("README.md", "AGENTS.md"):
@@ -110,9 +111,29 @@ class DirectorPackage(unittest.TestCase):
         ])
         for name in linked:
             self.assertTrue((ROOT / "docs/visual-evidence" / name).is_file())
-        for module in (VIDEO - {"tudou-single-h3"}) | {"image-prompt-reverse"}:
+        for module in (VIDEO - {"tudou-single-h3"}) | {"image-prompt-reverse", "asset-bible", "cinematic-sound"}:
             notice = Path("skills", module, "LICENSE")
             self.assertEqual((self.root / notice).read_bytes(), (ROOT / notice).read_bytes())
+
+    def test_new_production_skills_keep_reference_links_local(self):
+        for module in ("asset-bible", "cinematic-sound"):
+            folder = self.skills / module
+            home = folder.resolve()
+            for doc in folder.rglob("*.md"):
+                raw = doc.read_bytes()
+                self.assertNotIn(b"\r", raw, doc)
+                text = raw.decode("utf-8")
+                for url in re.findall(r"\]\(([^)\n]+)\)", text):
+                    rel = url.strip().split("#", 1)[0]
+                    if not rel or rel.startswith(("https:", "http:", "mailto:")):
+                        continue
+                    target = (doc.parent / rel).resolve()
+                    self.assertTrue(target.is_relative_to(home), (doc, rel))
+                    self.assertTrue(target.exists(), (doc, rel))
+            self.assertTrue((folder / "LICENSE").is_file(), module)
+            self.assertTrue((folder / "assets/icon.svg").is_file(), module)
+        asset = (self.skills / "asset-bible/SKILL.md").read_text(encoding="utf-8")
+        self.assertLessEqual(len(asset.splitlines()), 140)
 
     def test_video_entry_points_in_runtime(self):
         entry = (self.skills / DIRECTOR / "SKILL.md").read_text(encoding="utf-8")
@@ -131,6 +152,51 @@ class DirectorPackage(unittest.TestCase):
         self.assertEqual(result["status"], "pass")
         self.assertGreaterEqual(result["logic_checks"], 10)
         self.assertIn(result["media"].split(":")[0], ("not_run", "unavailable"))
+
+    def test_color_lut_round_trip_from_unpacked_runtime(self):
+        with tempfile.TemporaryDirectory(prefix="look-") as path:
+            work = Path(path)
+            cube = work / "my look.cube"
+            receipt = json.loads(self.cli("visual-style-library", "export_lut.py",
+                                          "--card", "sequence", "--size", "17",
+                                          "--strength", "0.6", "-o", str(cube)).stdout)
+            self.assertEqual(receipt["sha256"], sha256(cube.read_bytes()).hexdigest())
+            self.assertEqual(receipt["domain"], "BT709 RGB full")
+            self.assertEqual(receipt["samples"], 17 ** 3)
+            if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
+                return  # LUT export always runs; actual render needs media tools.
+            filters = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], check=True,
+                                     capture_output=True, text=True, encoding="utf-8").stdout
+            encoders = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], check=True,
+                                      capture_output=True, text=True, encoding="utf-8").stdout
+            if not all(name in filters for name in ("colorspace", "lut3d", "blackdetect",
+                                                     "silencedetect", "ebur128")) or "libx264" not in encoders:
+                return  # Do not imply that every supplied FFmpeg has this capability.
+            files = []
+            for index, profile in enumerate(("bt709", "smpte170m")):
+                clip = work / f"clip {index}.mp4"
+                subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error",
+                                "-f", "lavfi", "-i", "color=c=0x907060:s=48x32:r=25:d=0.48",
+                                "-vf", f"setsar=1,setparams=colorspace={profile}:color_primaries={profile}:color_trc={profile}:range=limited",
+                                "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                                "-color_range", "tv", "-colorspace", profile,
+                                "-color_primaries", profile, "-color_trc", profile, str(clip)],
+                               capture_output=True, check=True)
+                files.append(str(clip))
+            output = work / "approved look.mp4"
+            args = ("concat", *files, "-o", str(output), "--normalize", "--canvas", "48x32",
+                    "--fps", "25", "--bt709", "--lut", str(cube), "--lut-sha256", receipt["sha256"])
+            preview = json.loads(self.cli("video-roughcut-qc", "roughcut_qc.py", *args).stdout)
+            self.assertEqual(preview["status"], "dry_run")
+            self.assertFalse(output.exists())
+            result = json.loads(self.cli("video-roughcut-qc", "roughcut_qc.py", *args, "--execute").stdout)
+            self.assertEqual(result["status"], "written")
+            self.assertTrue(output.is_file())
+            self.assertEqual(result["color"]["lut"]["sha256"], receipt["sha256"])
+            self.assertEqual(result["postcheck"]["color"], {
+                "pix_fmt": "yuv420p", "color_range": "tv", "color_space": "bt709",
+                "color_primaries": "bt709", "color_transfer": "bt709",
+            })
 
     def test_empty_stage_is_environment_only(self):
         x = self.cli("clean-concept-lineart", "layout_kb.py", "retrieve", "--mode", "environment",

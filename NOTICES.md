@@ -58,3 +58,30 @@
 - [ARIS-Movie-Director](https://github.com/wanshuiyin/ARIS-Movie-Director/tree/fe285ef410141f616d42f57f016746c70d21c1c9)（Ruofeng Yang，[MIT](https://github.com/wanshuiyin/ARIS-Movie-Director/blob/fe285ef410141f616d42f57f016746c70d21c1c9/LICENSE)）：先固定角色与场景依据，将生成和独立复核分开。不表示随包提供多模型渲染服务。
 
 人物方法参考 Foyege 教程，由本项目独立整理。各模块所列教育资料属于方法来源，并未随包再分发课程、照片或原视频。
+
+## 三件套升级 · 未发布候选
+
+### 资产圣经
+
+[技能入口](skills/asset-bible/SKILL.md) · [本目录 MIT 全文](skills/asset-bible/LICENSE)
+
+- [EVZheng-Lab/ad-asset-bible · SKILL.md](https://github.com/EVZheng-Lab/ad-asset-bible/blob/8ed3496c880b9a3d51a859352c14e87d8952623a/SKILL.md) · [MIT](https://github.com/EVZheng-Lab/ad-asset-bible/blob/8ed3496c880b9a3d51a859352c14e87d8952623a/LICENSE) · Copyright (c) 2026 EV
+  - 改编独立场景、角色服装、跨场道具／特效与表演的资产盘点方法。帧造自编双向隔离、三视图、试镜和虚构例子；未纳入外部表演引文、媒体或素材模板。
+
+### 电影声音
+
+[技能入口](skills/cinematic-sound/SKILL.md) · [本地改编范围](skills/cinematic-sound/SOURCES.md) · [本目录三份许可全文](skills/cinematic-sound/LICENSE)
+
+- [bitwize-music-studio/claude-ai-music-skills](https://github.com/bitwize-music-studio/claude-ai-music-skills/tree/f43666fb5885981e3a6bda3f40c59d3295124cea) · [CC0 1.0 Universal](https://github.com/bitwize-music-studio/claude-ai-music-skills/blob/f43666fb5885981e3a6bda3f40c59d3295124cea/LICENSE)
+  - 将分轨区分、串音复核与局部回退改写为对白、配乐、环境音和拟音的听审过程。没有拷入配方库、艺人资料或媒体。
+- [elevenlabs/skills](https://github.com/elevenlabs/skills/tree/0b96c4747da23706eb3dcd1a305f3424417d3c10) · [MIT](https://github.com/elevenlabs/skills/blob/0b96c4747da23706eb3dcd1a305f3424417d3c10/LICENSE) · Copyright (c) 2024 ElevenLabs
+  - 改编配乐分段、声效时长及单发／循环的文字委托，不附服务集成、模型、账号或录音许可。
+- [wuwangzhang1216/DirectorSKILL](https://github.com/wuwangzhang1216/DirectorSKILL/tree/c65ae0d14457053efb1e354c7e7f7e120d97fad1) · [MIT](https://github.com/wuwangzhang1216/DirectorSKILL/blob/c65ae0d14457053efb1e354c7e7f7e120d97fad1/LICENSE) · Copyright (c) 2026 wangzhang-wu
+  - 将连续环境底、听点、声音提前或延后以及可用素材余量改写为本地声音设计核对。未搬用固定响度、模板或剥离原声的默认做法。
+
+### 色卡与粗剪协作
+
+- [kajisho5/color-grading-skill](https://github.com/kajisho5/color-grading-skill/tree/07e40a42ea7ae62d25174fd83cbd732a4f40ff5a) · [MIT](https://github.com/kajisho5/color-grading-skill/blob/07e40a42ea7ae62d25174fd83cbd732a4f40ff5a/LICENSE) · Copyright (c) 2026 kajisho5
+  - 参考 `docs/ffmpeg-skill.md` 里变换与标记分离、LUT 插值和成片复测。色卡采样算法、LUT 校验、粗剪命令和测试自研，未引入上游 LUT、示范成片、FFmpeg 二进制或额外 Python 依赖。分别在[视觉风格库](skills/visual-style-library/LICENSE)和[粗剪质检](skills/video-roughcut-qc/LICENSE)保留适用许可；旧粗剪的同作者 MIT 声明文本同时适用于此处引用部分。
+
+本次额外核对了 O-Side Media、Sogni-AI、Terry Jia 和 Yuanzhen Pictures 的指定仓库；没有将这些项目的文件、撤回内容或媒体并入此版本。上游 SPDX 标签或根许可不等于单独引用、原录音、图片或第三方素材的可用许可。

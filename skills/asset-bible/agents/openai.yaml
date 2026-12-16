@@ -1,0 +1,9 @@
+interface:
+  display_name: "开机前副导演"
+  short_description: "按剧本盘点场景、角色和道具，分开交付三视图要求与试镜稿"
+  default_prompt: "用 $asset-bible 盘点这份剧本的四本账，标出换装、状态变化和必须先准备的参考图。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true

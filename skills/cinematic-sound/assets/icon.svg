@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="电影声音设计">
+  <rect width="64" height="64" rx="14" fill="#172337"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+    <path d="M11 35V13H32V24H53V35" stroke="#F4B457"/>
+    <path d="M10 46H17L21 38L26 52L32 32L38 49L43 41L47 46H54" stroke="#A3E9D7"/>
+  </g>
+</svg>

@@ -23,8 +23,9 @@ description: >-
 - **一句话**：只补有用的空间、瞬间、用光锚点。
 - **长稿**：先按[去套话与冲突裁决](references/de-slop.md)保全原文硬要求，再交专业模块。不能把模型草稿当成高于用户的指令。
 - **参考图或片段**：先分配职责，再决定哪些真的进入模型；纯借构图或姿态的参考只提取、不上传。
+- **开机前拆分**：长剧本需要盘点角色、服装、场地、关键道具或试镜时交 `$asset-bible`；出图只带获准的外观和资产状态，表演与声线不回灌到设定图。
 - **多镜或整场**：先锁跨镜连续性，逐镜落实；单镜复杂表演不自动拆镜。
-- **视频**：按[视频交接](references/routing-matrix.md#视频交接)分清借原片、原创、修词或查实片。原片取证交 `$video-prompt-reverse`；文戏看 `$tudou-single-h3` 的表演节拍，非接触武戏看 `$action-choreography` 的屏位和反应。指定 Seedance 或可灵才各走 `$seedance-director` 或 `$kling-video`；本地多段合成、黑场、静音与响度交 `$video-roughcut-qc`。
+- **视频**：按[视频交接](references/routing-matrix.md#视频交接)分清借原片、原创、修词或查实片。原片取证交 `$video-prompt-reverse`；文戏看 `$tudou-single-h3` 的表演节拍，非接触武戏看 `$action-choreography` 的屏位和反应。指定 Seedance 或可灵才各走 `$seedance-director` 或 `$kling-video`；本地多段合成、黑场、静音与响度交 `$video-roughcut-qc`。只有要做对白／配乐分层、拟音、环境连续或声画跨剪时，另交 `$cinematic-sound` 说明设计与未确认项，不默认执行。
 
 只把会改变结果的约束交给下一层，不扫描全部技能，不串行输出各模块的报告。指定平台最后编译一次；未指定就用自然语言，不强选平台。宿主没有对应模块时用已知约束给通用草稿，说明会影响交付的缺口，不编造参数、能力或已调用记录。
 

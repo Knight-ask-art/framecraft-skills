@@ -1,11 +1,17 @@
 """Opt-in scene wording hypotheses, not an analyzer, model call, or compile receipt."""
+import re
 import unicodedata
 
 from handoff_contract import need
 
 
 VERSION = 'framecraft-sunburst-scene-compensation/1'
-CASES = ('warm_cast', 'two_person_sync', 'occluded_fill')
+ENVIRONMENT_LOCKS = {
+    'stage_set_layout': {'geometry', 'framing', 'camera'},
+    'uniform_roughness': {'material', 'light_field', 'value'},
+    'flat_cavity_fill': {'light_field', 'shadow_geometry', 'value'},
+    'cutout_depth_and_gibberish': {'camera', 'value', 'output'},
+}
 
 
 def shape(value, required, optional=()):
@@ -22,11 +28,12 @@ def normalized(value):
     return ' '.join(unicodedata.normalize('NFKC', value).casefold().split())
 
 
-def excerpt(value, context):
+def excerpt(value, context, *, unicode_space=False):
     shape(value, ('context_id', 'excerpt'))
     ident, quote = value['context_id'], value['excerpt']
-    need(isinstance(ident, str) and isinstance(quote, str) and quote == quote.strip()
-         and 1 <= len(quote) <= 120 and quote.isprintable(), 'invalid scene compensation excerpt')
+    need(isinstance(ident, str) and isinstance(quote, str) and quote == quote.strip() and 1 <= len(quote) <= 120
+         and all(c.isprintable() or unicode_space and unicodedata.category(c) == 'Zs' for c in quote),
+         'invalid scene compensation excerpt')
     need(quote in context.get(ident, ''), 'scene compensation excerpt not bound to the original brief')
     return quote
 
@@ -106,27 +113,157 @@ def occluded_fill(case, context):
                        'fill or a new catchlight to brighten that eye. Do not reveal parts hidden by the occluder.')
 
 
+def declared_environment_share(source, evidence, visibility):
+    # Whitespace and width variants are normal; a number from a bound, range or
+    # unrelated label is not an exact area. Read the complete context item.
+    source = unicodedata.normalize('NFKC', source).casefold()
+    quantity = str(visibility) + r'\s*%'
+    if source.count('%') != 1 or not re.search(r'(?<![\d.])' + quantity, evidence):
+        return False
+    chinese = (r'占(?:据|了)?\s*(?:(?:整[个幅张]|全幅)\s*)?(?:画面|构图|镜头)'
+               r'(?:的|比例(?:为|是|[:=])?)?\s*' + quantity)
+    english = (r'\b(?:occupies|fills|makes up|accounts for|takes up|covers)\s+' + quantity +
+               r'\s+of\s+(?:the|this)\s+(?:image|frame|shot|composition)')
+    exact = re.search(r'(?:^|[。.!?;\n])([^。.!?;\n]*?)(?:' + chinese + '|' + english +
+                      r')\s*(?=$|[。.!?;\n])', source)
+    not_a_location_share = (r'(?:不|未|没(?:有)?|\bnot)\s*$'
+                            r'|(?:人物|人脸|商品|标签|主体|\b(?:person|face|product|label|subject)\b)\s*$')
+    return bool(exact and not re.search(not_a_location_share, exact[1]))
+
+
+def visible_environment(notes, packet, context):
+    """Check an author's source-bound declaration, never estimate pixels or infer from a place name."""
+    if 'environment' not in notes:
+        return False
+    env = notes['environment']
+    shape(env, ('view', 'visibility'), ('evidence',))
+    view = choice(env['view'], 'location', 'controlled_studio', 'fully_blurred', 'prop_only',
+                  'portrait_only', 'unknown')
+    visibility = env['visibility']
+    need(visibility in ('verified', 'unknown') or type(visibility) is int and 0 <= visibility <= 100,
+         'visibility must be verified, unknown, or the declared whole percentage')
+    evidence = normalized(excerpt(env['evidence'], context, unicode_space=True)) if 'evidence' in env else ''
+    if not evidence or view != 'location' or packet['task']['medium'] != 'photo' or visibility == 'unknown':
+        return False
+    source = context[env['evidence']['context_id']]
+    if visibility == 'verified':
+        # Do not let a shorter quote conceal a percentage elsewhere in this item.
+        return not re.search(r'%|百分之|\bpercent(?:age)?\b', normalized(source))
+    need(declared_environment_share(source, evidence, visibility),
+         'visibility must match an exact, unqualified frame percentage in the cited context item')
+    return visibility > 30
+
+
+def stage_set_layout(case, context):
+    shape(case, ('layout',), ('route', 'foreground_crop'))
+    layout = choice(case['layout'], 'working_path', 'intentional_symmetry', 'locked', 'unknown')
+    route = excerpt(case['route'], context) if 'route' in case else None
+    crop = excerpt(case['foreground_crop'], context) if 'foreground_crop' in case else None
+    if layout in ('intentional_symmetry', 'locked'):
+        return 'preserved', None
+    if layout == 'unknown' or not route:
+        return 'review', '哪条实际通行线或靠墙使用关系可以落实，构图是否刻意对称？'
+    clause = (f'Follow the existing path of use: {route}. Leave that passage open; '
+              'avoid a staged semicircle or mirrored framing.')
+    if crop:
+        clause += f' Keep only the specified foreground cut at the frame edge: {crop}.'
+    return 'applied', clause
+
+
+def uniform_roughness(case, context):
+    shape(case, ('surfaces',))
+    surfaces = case['surfaces']
+    need(isinstance(surfaces, list) and len(surfaces) in (2, 3), 'cite two or three adjacent visible surfaces')
+    responses = {'narrow': 'narrow reflection with a defined edge',
+                 'soft': 'soft sheen with a feathered edge', 'matte': 'matte, diffuse transition'}
+    pairs = []
+    for item in surfaces:
+        shape(item, ('surface', 'reflection'))
+        pairs.append((excerpt(item['surface'], context), choice(item['reflection'], *responses, 'unknown')))
+    names = [normalized(name) for name, _ in pairs]
+    kinds = {kind for _, kind in pairs}
+    if ('unknown' in kinds or len(kinds) < 2 or
+            any(a in b for i, a in enumerate(names) for j, b in enumerate(names) if i != j)):
+        return 'review', '哪些相邻可见表面在同一光源下确有不同反光？同种表面不强拉差异。'
+    return 'applied', ('In the same incident light, keep the existing finishes distinct: ' +
+                       '; '.join(f'{name}: {responses[kind]}' for name, kind in pairs) + '.')
+
+
+def flat_cavity_fill(case, context):
+    shape(case, ('lighting',), ('cavity', 'wear'))
+    lighting = choice(case['lighting'], 'blocked', 'specified_fill', 'unknown')
+    cavity = excerpt(case['cavity'], context) if 'cavity' in case else None
+    wear = ''
+    if 'wear' in case:
+        trace = case['wear']
+        shape(trace, ('cause', 'site'))
+        cause = choice(trace['cause'], 'traffic', 'moisture')
+        site = excerpt(trace['site'], context)
+        wear = f' Keep the stated {cause} marks local to {site}, without scattered speckles.'
+    if lighting == 'specified_fill':
+        return 'preserved', None
+    if lighting == 'unknown' or not cavity:
+        return 'review', '哪片现有遮挡挡住了入射光？先核对暗处的实际补光与反射。'
+    return 'applied', (f'At the existing occlusion ({cavity}), keep only the blocked area darker than '
+                       'adjacent lit surfaces. Retain real bounce and shadow detail; no added fill.' + wear)
+
+
+def cutout_depth_and_gibberish(case, context):
+    shape(case, ('depth',), ('planes', 'distant_text'))
+    depth = choice(case['depth'], 'progressive', 'locked', 'unknown')
+    planes = excerpt(case['planes'], context) if 'planes' in case else None
+    lettering = ''
+    if 'distant_text' in case:
+        text = case['distant_text']
+        shape(text, ('legibility', 'target'))
+        target = excerpt(text['target'], context)
+        legibility = choice(text['legibility'], 'not_readable', 'required', 'unknown')
+        if legibility == 'required' or depth == 'locked':
+            return 'preserved', None
+        if legibility == 'unknown':
+            return 'review', '远处哪些字必须逐字读清？未指明不可读的文字不简化。'
+        lettering = f' Only {target} reads as distant color and shape, without simulated letters.'
+    if depth == 'locked':
+        return 'preserved', None
+    if depth == 'unknown' or not planes:
+        return 'review', '哪段近远层次允许变化？先保住清晰度与原字。'
+    return 'applied', (f'Across {planes}, let sharpness and contrast through the air fall off gradually with distance, '
+                       'not at a hard cutout edge. Keep all required lettering exact and legible.' + lettering)
+
+
 _RULES = {
     'warm_cast': warm_cast,
     'two_person_sync': two_person_sync,
     'occluded_fill': occluded_fill,
+    'stage_set_layout': stage_set_layout,
+    'uniform_roughness': uniform_roughness,
+    'flat_cavity_fill': flat_cavity_fill,
+    'cutout_depth_and_gibberish': cutout_depth_and_gibberish,
 }
+CASES = tuple(_RULES)
 
 
 def propose(packet, original, notes):
     """Run after the caller has validated the base text-only design and target."""
-    shape(notes, ('version', 'handoff_id', 'cases'))
+    shape(notes, ('version', 'handoff_id', 'cases'), ('environment',))
     need(notes['version'] == VERSION, 'unknown scene compensation version')
     need(notes['handoff_id'] == packet['handoff_id'], 'stale scene compensation handoff binding')
     cases = notes['cases']
     shape(cases, (), CASES)
     need(bool(cases), 'select at least one explicit scene compensation case')
     context = {item['id']: item['text'] for item in packet['task']['context']}
+    selected = ENVIRONMENT_LOCKS.keys() & cases.keys()
+    need(len(selected) <= 2, 'choose at most two relevant environment cases')
+    need(selected or 'environment' not in notes, 'environment notes require an environment case')
+    visible = visible_environment(notes, packet, context)
+    protected = {lock['target'] for lock in packet['scope']['protected']}
     decisions, clauses = {}, []
     for case in CASES:
         if case not in cases:
             continue
         decision, phrase = _RULES[case](cases[case], context)
+        if case in selected and (not visible or protected & ENVIRONMENT_LOCKS[case]):
+            decision, phrase = 'preserved', None
         decisions[case] = {'status': decision}
         if decision == 'applied':
             clauses.append(phrase)
@@ -143,5 +280,8 @@ def propose(packet, original, notes):
         'executed': False, 'visual_acceptance': False,
     }
     if clauses and not pending:
+        if any(decisions[key]['status'] == 'applied' for key in selected):
+            clauses[-1] += (' Preserve the specified framing, white balance, identities and required text.'
+                            ' Add no subjects, props or lettering.')
         output['candidate_text'] = original + '\n' + '\n'.join(clauses)
     return output
