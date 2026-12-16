@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="可灵视频提示词">
+  <rect width="64" height="64" rx="14" fill="#10333B"/>
+  <path d="M10 20V12h8m28 0h8v8m0 24v8h-8m-28 0h-8v-8" fill="none" stroke="#FFF4DD" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M15 27v10m6-13v16m6-19v22m6-16v10" fill="none" stroke="#7CE0C1" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M39 21 54 32 39 43Z" fill="#FFE4A1"/>
+</svg>

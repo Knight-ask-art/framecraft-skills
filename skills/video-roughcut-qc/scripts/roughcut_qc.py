@@ -1,0 +1,523 @@
+#!/usr/bin/env python3
+"""Offline rough cuts: inspect, check the edges, plan, then optionally render."""
+import argparse
+from fractions import Fraction
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+class Hold(Exception):
+    def __init__(self, reason, **details):
+        self.report = dict(status="hold", reason=reason, **details)
+        super().__init__(reason)
+
+
+def require(condition, reason, **details):
+    if not condition:
+        raise Hold(reason, **details)
+
+
+def number(value):
+    try:
+        n = float(value)
+        if math.isfinite(n):
+            return n
+    except (TypeError, ValueError, OverflowError):
+        pass
+    return None
+
+
+def ratio(value):
+    if not re.fullmatch(r"[0-9]{1,10}(?:[/.][0-9]{1,10})?", str(value)):
+        return None
+    try:
+        n = Fraction(str(value))
+        if 0 < n <= 1000000000:
+            return n
+    except (ValueError, ZeroDivisionError):
+        pass
+    return None
+
+
+def rate(value):
+    n = ratio(value)
+    if not n or not 1 <= n <= 120 or n.denominator > 100000:
+        raise argparse.ArgumentTypeError("use 1..120 fps, e.g. 25 or 30000/1001")
+    return n
+
+
+def size(value):
+    m = re.fullmatch(r"(\d{1,4})[xX](\d{1,4})", value)
+    if not m or min(map(int, m.groups())) <= 0:
+        raise argparse.ArgumentTypeError("use WIDTHxHEIGHT")
+    return tuple(map(int, m.groups()))
+
+
+def seconds(value):
+    n = number(value)
+    if not n or not 0 < n < 86400:
+        raise argparse.ArgumentTypeError("use a positive duration in seconds (<86400)")
+    return n
+
+
+def run(argv):
+    env = dict(os.environ, LC_ALL="C", AV_LOG_FORCE_NOCOLOR="1")
+    for key in ("FFREPORT", "AV_LOG_FORCE_COLOR"):
+        env.pop(key, None)
+    p = subprocess.run(argv, shell=False, stdin=subprocess.DEVNULL, capture_output=True,
+                       encoding="utf-8", errors="replace", timeout=600, env=env)
+    require(p.returncode == 0, f"{Path(argv[0]).name} failed", diagnostic=p.stderr[-1200:])
+    return p
+
+
+def preflight():
+    versions = {}
+    for tool in ("ffprobe", "ffmpeg"):
+        path = shutil.which(tool)
+        require(path, f"missing {tool} on PATH; supply a local FFmpeg installation")
+        first = run([path, "-version"]).stdout.splitlines()
+        require(first and first[0].startswith(tool + " version "), f"cannot identify {tool}")
+        versions[tool] = first[0]
+    return versions
+
+
+def capabilities(option):
+    listing = run(["ffmpeg", "-hide_banner", option]).stdout
+    return set(re.findall(r"(?m)^\s*[A-Z.]{3,}\s+(\w+)\s+", listing))
+
+
+def local(name, *, output=False, listing=False, base=None):
+    require(isinstance(name, str) and name.strip() and not any(c in name for c in "\x00\r\n")
+            and not name.replace("\\", "/").startswith("//") and "://" not in name
+            and ":" not in name[len(Path(name).drive):],
+            "use a local file, not a URL, network share or multiline path")
+    p = Path(name)
+    if base is not None and not p.is_absolute():
+        require(not p.drive and not p.root, "use relative paths or absolute local paths")
+        p = base / p
+    # Never follow the destination leaf: even a broken symlink is occupied.
+    if output:
+        p = p.parent.resolve(strict=True) / p.name
+        require(p.parent.is_dir() and p.suffix.lower() == ".mp4", "choose a new .mp4 in a local folder")
+        require(not os.path.lexists(p), "destination already exists (possibly an input or alias)")
+    else:
+        p = p.resolve(strict=True)
+        if listing:
+            require(p.is_file() and p.suffix.lower() == ".json" and p.stat().st_size <= 262144,
+                    "expected a local .json manifest up to 256 KiB")
+        else:
+            require(p.is_file() and p.suffix.lower() in (".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi"),
+                    "expected a local MP4/M4V/MOV/MKV/WebM/AVI video")
+    require(not any(c in str(p) for c in "\r\n") and not p.as_posix().startswith("//"),
+            "local single-line paths only")
+    return p
+
+
+def source(path):
+    return ["-protocol_whitelist", "file", "-format_whitelist", "mov,matroska,webm,avi",
+            "-i", str(path)]
+
+
+def ffprobe(path, *options):
+    return json.loads(run(["ffprobe", "-v", "error", "-of", "json",
+                           *options, *source(path)]).stdout)
+
+
+def probe(path):
+    doc = ffprobe(path, "-show_streams", "-show_format", "-show_chapters",
+                  "-show_data_hash", "sha256")
+    streams, fmt = doc.get("streams", []), doc.get("format", {})
+    videos = [s for s in streams if s.get("codec_type") == "video"]
+    audio = [s for s in streams if s.get("codec_type") == "audio"]
+    require(len(videos) == 1 and not videos[0].get("disposition", {}).get("attached_pic")
+            and len(audio) <= 1, "need one picture track and at most one audio track; select tracks first")
+    v, a = videos[0], audio[0] if audio else {}
+    fps = ratio(v.get("avg_frame_rate"))
+    duration = number(v.get("duration"))
+    container = number(fmt.get("duration"))
+    require((duration or container or 0) > 0 and fps and v.get("width") and v.get("height"),
+            "duration, dimensions or average frame rate unknown")
+    report = dict(path=str(path), duration_s=duration or container,
+                  duration_source="video" if duration else "container",
+                  container_duration_s=container, video_start_s=number(v.get("start_time")),
+                  width=v["width"], height=v["height"], fps=float(fps), fps_fraction=str(fps),
+                  nominal_fps=v.get("r_frame_rate"), video_codec=v.get("codec_name"),
+                  audio_present=bool(a), audio_codec=a.get("codec_name"), channels=a.get("channels"),
+                  sample_rate_hz=number(a.get("sample_rate")), audio_start_s=number(a.get("start_time")),
+                  audio_duration_s=number(a.get("duration")))
+    return report, doc
+
+
+def loudness(log, present, enabled):
+    result = dict(method="ebur128", integrated_lufs=None, true_peak_dbtp=None)
+    if not present or not enabled:
+        return dict(result, state="no_audio" if not present else "filter_unavailable")
+    matches = re.findall(r"Summary:\s+Integrated loudness:\s+I:\s+(\S+) LUFS", log)
+    peaks = re.findall(r"True peak:\s+Peak:\s+(\S+) dBFS", log)
+    if peaks:
+        result["true_peak_dbtp"] = number(peaks[-1])
+    if not matches:
+        return dict(result, state="no_summary")
+    value = number(matches[-1])
+    if value is None or value <= -70:
+        return dict(result, state="below_gate_or_too_short")
+    return dict(result, state="measured", integrated_lufs=value)
+
+
+def edges(log, info):
+    def intervals(kind, pairs, duration, tolerance):
+        return [dict(kind=kind, start_s=a, end_s=b, at_start=a <= 0.001,
+                     at_end=None if duration is None else b >= duration - tolerance)
+                for start, end in pairs if (a := number(start)) is not None
+                and (b := number(end)) is not None and b >= a]
+
+    black = re.findall(r"\[(?:Parsed_)?blackdetect(?:_\d+)? [^\]]+\] black_start:(\S+) black_end:(\S+)", log)
+    # At EOF blackdetect reports the last frame's PTS, not its end time.
+    events = intervals("black", black, info["duration_s"], 1 / info["fps"] + 0.002)
+    if info["audio_present"]:
+        prefix = r"\[(?:Parsed_)?silencedetect(?:_\d+)? [^\]]+\] "
+        starts = re.findall(prefix + r"silence_start:\s*(\S+)", log)
+        ends = re.findall(prefix + r"silence_end:\s*(\S+)", log)
+        require(len(starts) == len(ends), "incomplete silence analysis")
+        events += intervals("silence", zip(starts, ends), info["audio_duration_s"], 0.025)
+    return events
+
+
+def verify(path, filters):
+    info, _ = probe(path)
+    present = info["audio_present"]
+    required = {"blackdetect"} | ({"silencedetect"} if present else set())
+    require(required <= filters, "missing FFmpeg filter(s)", missing=sorted(required - filters))
+    cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-xerror", *source(path),
+           "-map", "0:v:0", "-vf", "setpts=PTS-STARTPTS,blackdetect=d=0.12:pix_th=0.10:pic_th=0.98"]
+    enabled = "ebur128" in filters
+    if present:
+        chain = "asetpts=PTS-STARTPTS,silencedetect=noise=-50dB:d=0.20"
+        if enabled:
+            chain += ",ebur128=framelog=verbose:peak=true"
+        cmd.extend(["-map", "0:a:0", "-af", chain])
+    p = run([*cmd, "-progress", "pipe:1", "-f", "null", "-"])
+    frames = re.findall(r"(?m)^frame=\s*(\d+)", p.stdout)
+    require(frames and int(frames[-1]) > 0 and "progress=end" in p.stdout,
+            "no complete video decode")
+    events = edges(p.stderr, info)
+    warnings = [f"{e['kind']}_{side}" for e in events
+                for side in ("start", "end") if e["at_" + side]]
+    if present and info["audio_duration_s"] is None:
+        warnings.append("audio_end_unknown")
+    return dict(info, frames=int(frames[-1]), intervals=events, review=warnings,
+                loudness=loudness(p.stderr, present, enabled))
+
+
+def compare(info, duration, dimensions, fps, audio, frames=None):
+    failures = {}
+    if duration is not None and abs(info["duration_s"] - duration) > 1 / info["fps"] + 0.001:
+        failures["duration_s"] = duration
+    if dimensions and (info["width"], info["height"]) != dimensions:
+        failures["size"] = dimensions
+    if fps and Fraction(info["fps_fraction"]) != Fraction(fps):
+        failures["fps"] = str(fps)
+    if audio is not None and info["audio_present"] != audio:
+        failures["audio_present"] = audio
+    if frames is not None and info["frames"] != frames:
+        failures["frames"] = frames
+    return failures
+
+
+# No pixel-only shortcut. Compare stream placement, headers and decoder setup.
+SIGNATURE = (
+    "index codec_type codec_name codec_tag_string profile level extradata_hash time_base "
+    "width height coded_width coded_height pix_fmt sample_aspect_ratio field_order has_b_frames "
+    "color_range color_space color_transfer color_primaries chroma_location r_frame_rate "
+    "avg_frame_rate nal_length_size channels channel_layout sample_rate sample_fmt initial_padding"
+).split()
+NORMALIZE_HINT = "use --normalize --canvas WIDTHxHEIGHT --fps RATE after reviewing the change"
+
+
+def packet_check(info, doc):
+    """Require contiguous constant-step packets and no edits, priming or clipped tails."""
+    packets = ffprobe(info["path"], "-show_entries", "packet=stream_index,pts,dts,duration,flags")
+    first_dts = []
+    for stream in doc["streams"]:
+        group = [p for p in packets.get("packets", []) if p.get("stream_index") == stream["index"]]
+        video = stream["codec_type"] == "video"
+        base = ratio(stream.get("time_base"))
+        step = (1 / Fraction(info["fps_fraction"]) if video else
+                Fraction(1024, int(stream["sample_rate"])))
+        require(base and group and (step / base).denominator == 1,
+                "unverified packet clock; " + NORMALIZE_HINT)
+        ticks = int(step / base)
+        start = group[0].get("dts")
+        require(isinstance(start, int) and group[0].get("pts") == 0
+                and "K" in group[0].get("flags", "") and (video or start == 0),
+                "non-keyframe start or audio priming; " + NORMALIZE_HINT)
+        order = range(0, len(group) * ticks, ticks)
+        require(all(p.get("dts") == start + t and p.get("duration") == ticks
+                    and isinstance(p.get("pts"), int) and "flags" in p
+                    and not set("CD").intersection(p["flags"]) and not p.get("side_data_list")
+                    for p, t in zip(group, order))
+                and sorted(p["pts"] for p in group) == list(order)
+                and abs(float(len(group) * step) - info["duration_s"]) < 0.00001,
+                "packet gap, edit, variable timing or partial frame; " + NORMALIZE_HINT)
+        first_dts.append(start)
+        if video:
+            frames = len(group)
+    return first_dts, frames
+
+
+def compatible(clips):
+    initial, dts, frames = None, None, 0
+    for info, doc in clips:
+        streams = doc["streams"]
+        require(all(s.get("codec_name") in ("h264", "aac") and s.get("extradata_hash")
+                    and s.get("time_base") and s.get("profile") for s in streams)
+                and all(s.get("channel_layout") and ratio(s.get("sample_rate"))
+                        for s in streams if s["codec_type"] == "audio")
+                and ratio(info["nominal_fps"]) == Fraction(info["fps_fraction"])
+                and info["container_duration_s"] is not None
+                and abs(info["duration_s"] - info["container_duration_s"]) < 0.00001,
+                "need constant-rate H.264 with complete headers and optional AAC; " + NORMALIZE_HINT)
+        signature = [{k: s.get(k) for k in SIGNATURE} for s in streams]
+        if initial is None:
+            initial = signature
+        require(initial == signature, "stream layout or codec configuration differs; " + NORMALIZE_HINT)
+        current, count = packet_check(info, doc)
+        require(dts is None or current == dts, "decoder delay differs; " + NORMALIZE_HINT)
+        dts, frames = current, frames + count
+    return frames
+
+
+def manifest(paths):
+    # Only our own file directives, never a supplied playlist. Prefix file: for drive letters.
+    lines = ["ffconcat version 1.0"]
+    for path in paths:
+        value = path.as_posix()
+        require(not any(c in value for c in "\r\n\x00"), "multiline path")
+        lines.append("file 'file:" + value.replace("'", "'\\''") + "'")
+    return "\n".join(lines) + "\n"
+
+
+def normalized_inputs(clips, canvas, fps, audio, lufs):
+    w, h = canvas
+    graph, inputs, labels, total = [], [], [], 0
+    for i, (info, _) in enumerate(clips):
+        inputs.extend(source(info["path"]))
+        count = int(Fraction(str(info["duration_s"])) * fps + Fraction(1, 2))
+        require(count, "clip shorter than the requested output frame")
+        total += count
+        graph.append(f"[{i}:v:0]setpts=PTS-STARTPTS,fps={fps},"
+                     f"scale={w}:{h}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
+                     f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p[v{i}]")
+        labels.append(f"[v{i}]")
+        if audio:
+            chain = (f"[{i}:a:0]asetpts=PTS-STARTPTS,aresample=48000,"
+                     "aformat=sample_fmts=fltp:channel_layouts=stereo,apad"
+                     if info["audio_present"] else "anullsrc=r=48000:cl=stereo")
+            samples = round(48000 * count / fps)
+            graph.append(f"{chain},atrim=end_sample={samples}[a{i}]")
+            labels.append(f"[a{i}]")
+    ending = f"concat=n={len(clips)}:v=1:a={int(audio)}[v]"
+    if audio:
+        ending += "[mix];[mix]loudnorm=I=-14:TP=-2:LRA=11,aresample=48000[a]" if lufs else "[a]"
+    graph.append("".join(labels) + ending)
+    cmd = [*inputs, "-filter_complex", ";".join(graph), "-map", "[v]", "-c:v", "libx264",
+           "-crf", "18", "-r", str(fps)]
+    if audio:
+        cmd.extend(["-map", "[a]", "-c:a", "aac", "-ar", "48000", "-b:a", "192k"])
+    return cmd, total
+
+
+def plan(args, clips, filters):
+    infos = [c[0] for c in clips]
+    audio = any(i["audio_present"] for i in infos)
+    missing = [n for n, i in enumerate(infos, 1) if not i["audio_present"]]
+    require(not audio or not missing or (args.normalize and args.fill_silence),
+            "mixed audio presence: authorize --fill-silence and " + NORMALIZE_HINT,
+            missing_audio_clips=missing)
+    require(not args.fill_silence or (audio and missing), "--fill-silence is only for mixed audio")
+    require(not args.lufs or audio, "no audio to normalize")
+    required = {"blackdetect"} | ({"silencedetect"} if audio else set())
+    if args.lufs:
+        required |= {"ebur128", "loudnorm"}
+    require(required <= filters, "missing FFmpeg filter(s)", missing=sorted(required - filters))
+    for info, doc in clips:
+        require("mov" in doc["format"]["format_name"].split(",")
+                and len(doc["streams"]) == 1 + int(info["audio_present"]) and not doc.get("chapters"),
+                "concat supports MOV/MP4 picture and optional audio only; review extra tracks/chapters")
+        require(info["duration_source"] == "video" and info["video_start_s"] == 0
+                and info["duration_s"] <= 600 and all(not s.get("side_data_list") for s in doc["streams"]),
+                "need zero-based video up to 600s without rotation or side data")
+        if info["audio_present"]:
+            require(info["audio_start_s"] == 0 and info["audio_duration_s"] is not None
+                    and abs(info["audio_duration_s"] - info["duration_s"]) <= 0.05,
+                    "audio offset, unknown duration or tail discrepancy >50 ms; review sync first")
+    script = None
+    if args.normalize:
+        require(args.canvas and args.fps and all(16 <= x <= 8192 and x % 2 == 0 for x in args.canvas),
+                "--normalize requires an even --canvas (16..8192) and --fps")
+        colors = set()
+        for info, doc in clips:
+            v = next(s for s in doc["streams"] if s["codec_type"] == "video")
+            require(v.get("sample_aspect_ratio") in (None, "1:1") and v.get("pix_fmt") == "yuv420p"
+                    and v.get("field_order") in ("progressive", None)
+                    and v.get("color_transfer") not in ("smpte2084", "arib-std-b67")
+                    and (not info["audio_present"] or info["channels"] in (1, 2)),
+                    "normalize only progressive square-pixel SDR yuv420p and mono/stereo")
+            colors.add(tuple(v.get(k) for k in ("color_range", "color_space", "color_transfer", "color_primaries")))
+        require(len(colors) == 1, "different color tags; decide color management first")
+        encoders = {"libx264"} | ({"aac"} if audio else set())
+        require(encoders <= capabilities("-encoders"), "missing libx264 or AAC encoder")
+        canvas, fps = args.canvas, args.fps
+        body, frames = normalized_inputs(clips, canvas, fps, audio, args.lufs)
+    else:
+        require(not (args.lufs or args.canvas or args.fps), NORMALIZE_HINT)
+        frames = compatible(clips)
+        canvas, fps = (infos[0]["width"], infos[0]["height"]), Fraction(infos[0]["fps_fraction"])
+        script = manifest([Path(i["path"]) for i in infos])
+        body = ["-protocol_whitelist", "file", "-format_whitelist", "concat,mov",
+                "-f", "concat", "-safe", "0", "-i", "<LIST>", "-map", "0", "-c", "copy"]
+    argv = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-n", "-xerror",
+            *body, "-map_metadata", "-1", "-map_chapters", "-1", "<STAGED_MP4>"]
+    expected = dict(duration=float(frames / fps), dimensions=canvas, fps=str(fps), audio=audio, frames=frames)
+    return dict(mode="normalize" if args.normalize else "stream_copy", argv=argv, ffconcat=script,
+                inputs=infos, expected=expected, silent_fill_clips=missing if audio else [],
+                loudness_target="single-pass loudnorm, -14 LUFS (rough cut only)" if args.lufs else None)
+
+
+def concat(args, filters):
+    dest = local(args.output, output=True)
+    require(bool(args.inputs) != (args.manifest is not None), "use positional clips or --manifest, not both")
+    file = local(args.manifest, listing=True) if args.manifest is not None else None
+    names = json.loads(file.read_text(encoding="utf-8-sig")) if file else args.inputs
+    require(isinstance(names, list) and 2 <= len(names) <= 32 and all(isinstance(n, str) for n in names),
+            "supply 2..32 local paths as a JSON string array or positional clips")
+    paths = [local(n, base=file.parent if file else None) for n in names]
+    require(dest not in paths, "destination would be an input")
+    result = plan(args, [probe(p) for p in paths], filters)
+    result.update(output=str(dest), input_manifest=str(file) if file else None, dry_run=not args.execute)
+    if not args.execute:
+        return dict(result, status="dry_run")
+    if args.lufs:
+        # Avoid applying undefined gain to gated or silent material. Per-source
+        # levels are not a prediction of the final mix; measure the encode too.
+        meters = [verify(path, filters)["loudness"] for path in dict.fromkeys(paths)]
+        require(any(m["state"] == "measured" for m in meters),
+                "no source has a measurable integrated level; omit --lufs or review audio",
+                input_loudness=meters)
+        result["input_loudness"] = meters
+    # Stage on the same filesystem, close the UTF-8 LF list before FFmpeg opens it.
+    with tempfile.TemporaryDirectory(prefix="roughcut-", dir=dest.parent) as work:
+        staged, listing = Path(work) / "render.mp4", Path(work) / "inputs.ffconcat"
+        if result["ffconcat"]:
+            listing.write_bytes(result["ffconcat"].encode("utf-8"))
+        mapping = {"<LIST>": str(listing), "<STAGED_MP4>": str(staged)}
+        run([mapping.get(token, token) for token in result["argv"]])
+        checked = verify(staged, filters)
+        checked.pop("path")
+        failed = compare(checked, **result["expected"])
+        if checked["audio_present"] and (checked["audio_duration_s"] is None
+                or abs(checked["duration_s"] - checked["audio_duration_s"]) > 0.05):
+            failed["audio_duration"] = "within 50 ms of video"
+        if args.lufs:
+            meter = checked["loudness"]
+            value, peak = meter["integrated_lufs"], meter["true_peak_dbtp"]
+            if value is None or abs(value + 14) > 1 or peak is None or peak > -1:
+                failed["loudness"] = "-14 ±1 LUFS and <= -1 dBTP after encoding"
+        require(not failed, "postcheck failed; output not published", expected=failed, measured=checked)
+        # Create-only publication. Never replace a destination that appeared after planning.
+        try:
+            os.link(staged, dest)
+        except OSError as exc:
+            raise Hold("destination occupied or filesystem lacks hard links; no overwrite", detail=str(exc))
+        return dict(result, status="written", postcheck=checked)
+
+
+def self_test():
+    # No binaries or media needed. Real subprocess integration lives in test_roughcut_qc.py.
+    log = ("[blackdetect @ 1] black_start:0 black_end:0.96 black_duration:0.96\n"
+           "[silencedetect @ 2] silence_start: 0\n[silencedetect @ 2] silence_end: 1.0 | silence_duration: 1\n"
+           "Summary:\n  Integrated loudness:\n    I: -20.1 LUFS\n  True peak:\n    Peak: -6.1 dBFS")
+    info = dict(duration_s=1, fps=25, fps_fraction="25", audio_present=True,
+                audio_duration_s=1, width=320, height=180, frames=25)
+    events = edges(log, info)
+    checks = [
+        len(events) == 2 and all(e["at_start"] and e["at_end"] for e in events),
+        loudness(log, True, True)["integrated_lufs"] == -20.1,
+        loudness(log, False, True)["state"] == "no_audio",
+        loudness("", True, False)["state"] == "filter_unavailable",
+        loudness(log.replace("-20.1", "-70.0"), True, True)["integrated_lufs"] is None,
+        rate("30000/1001") == Fraction(30000, 1001) and number("nan") is None,
+        not compare(info, 1, (320, 180), 25, True, 25),
+        len(compare(info, 2, (180, 320), 24, False, 24)) == 5,
+        "a'\\''b.mp4" in manifest([Path("a'b.mp4")]),
+    ]
+    try:
+        manifest([Path("a\nb.mp4")])
+    except Hold:
+        checks.append(True)
+    require(len(checks) == 10 and all(checks), "standard-library self-test failed")
+    missing = [t for t in ("ffmpeg", "ffprobe") if not shutil.which(t)]
+    return dict(status="pass", logic_checks=len(checks), missing=missing,
+                media="unavailable" if missing else "not_run: use scripts/test_roughcut_qc.py")
+
+
+def cli(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    p.add_argument("--self-test", action="store_true", help="offline logic only; no binaries needed")
+    sub = p.add_subparsers(dest="command")
+    sub.add_parser("probe", allow_abbrev=False, help="read stream facts").add_argument("input")
+    parser = sub.add_parser("verify", allow_abbrev=False, help="decode, check edges and measure")
+    parser.add_argument("input")
+    parser.add_argument("--expect-duration", type=seconds, metavar="SECONDS")
+    parser.add_argument("--expect-size", type=size, metavar="WIDTHxHEIGHT")
+    parser.add_argument("--expect-fps", type=rate)
+    parser.add_argument("--expect-audio", choices=["present", "absent"])
+    join = sub.add_parser("concat", help="preview ordered cuts; never overwrite", allow_abbrev=False)
+    join.add_argument("inputs", nargs="*", help="ordered clips instead of --manifest")
+    join.add_argument("--manifest", help="UTF-8 .json path array, relative to its containing folder")
+    join.add_argument("-o", "--output", required=True, help="new local .mp4")
+    join.add_argument("--normalize", action="store_true", help="allow re-encode, fit and pad; needs canvas + fps")
+    join.add_argument("--canvas", type=size, metavar="WIDTHxHEIGHT")
+    join.add_argument("--fps", type=rate, help="e.g. 25 or 30000/1001")
+    join.add_argument("--fill-silence", action="store_true", help="allow silent inserts at missing audio tracks")
+    join.add_argument("--lufs", type=int, choices=[-14], help="explicit rough-cut target; requires --normalize")
+    mode = join.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="probe and return argv only (default)")
+    mode.add_argument("--execute", action="store_true", help="stage, verify and publish a new file")
+    args = p.parse_args(argv)
+    if args.self_test and not args.command:
+        return self_test()
+    if args.self_test or not args.command:
+        p.error("choose --self-test or one command")
+    versions = preflight()
+    if args.command == "probe":
+        report, _ = probe(local(args.input))
+        report["status"] = "probed"
+    elif args.command == "verify":
+        report = verify(local(args.input), capabilities("-filters"))
+        expected_audio = {"present": True, "absent": False, None: None}[args.expect_audio]
+        failed = compare(report, args.expect_duration, args.expect_size, args.expect_fps, expected_audio)
+        report.update(status="mismatch" if failed else ("review" if report["review"] else "measured"),
+                      unmet_expectations=failed)
+    else:
+        report = concat(args, capabilities("-filters"))
+    return dict(report, versions=versions)
+
+
+if __name__ == "__main__":
+    try:
+        data = cli()
+    except Hold as err:
+        data = err.report
+    except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as err:
+        data = dict(status="hold", reason=str(err))
+    sys.stdout.buffer.write((json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2)
+                             + "\n").encode("utf-8", errors="backslashreplace"))
+    sys.exit({"mismatch": 1, "hold": 2}.get(data["status"], 0))

@@ -20,6 +20,11 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTOR = "framecraft"
 PIN = "f5d5be7c3b865c60b527f03d02595d871234dd5f"
+VIDEO = {"video-prompt-reverse", "tudou-single-h3", "action-choreography",
+         "seedance-director", "kling-video", "video-roughcut-qc"}
+EXPECTED = VIDEO | {DIRECTOR, "realistic-human-skin", "realistic-photography",
+                    "clean-concept-lineart", "image-prompt-reverse", "lighting-design",
+                    "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9"}
 
 
 class DirectorPackage(unittest.TestCase):
@@ -55,6 +60,7 @@ class DirectorPackage(unittest.TestCase):
         subprocess.run([sys.executable, "-B", str(script), "runtime.zip"], cwd=base,
                        capture_output=True, check=True)
         with ZipFile(base / "runtime.zip") as package:
+            cls.entries = [n for n in package.namelist() if n.endswith("/SKILL.md")]
             package.extractall(base)
         cls.root = base / "framecraft-skills"
         cls.expected = {*docs, "skills"}
@@ -70,7 +76,9 @@ class DirectorPackage(unittest.TestCase):
     def test_readme_and_matrix_reach_every_bundled_skill(self):
         self.assertEqual({p.name for p in self.root.iterdir()}, self.expected)
         modules = {p.parent.name for p in self.skills.glob("*/SKILL.md")}
-        self.assertEqual(len(modules), 11)
+        self.assertEqual(len(modules), 15)
+        self.assertEqual(modules, EXPECTED)
+        self.assertCountEqual(self.entries, [f"framecraft-skills/skills/{m}/SKILL.md" for m in modules])
         for filename in ("README.md", "AGENTS.md"):
             doc = (self.root / filename).read_text(encoding="utf-8")
             self.assertEqual(set(re.findall(r"\(skills/([\w-]+)/SKILL\.md\)", doc)), modules, filename)
@@ -102,9 +110,27 @@ class DirectorPackage(unittest.TestCase):
         ])
         for name in linked:
             self.assertTrue((ROOT / "docs/visual-evidence" / name).is_file())
-        for module in ("image-prompt-reverse", "video-prompt-reverse"):
+        for module in (VIDEO - {"tudou-single-h3"}) | {"image-prompt-reverse"}:
             notice = Path("skills", module, "LICENSE")
             self.assertEqual((self.root / notice).read_bytes(), (ROOT / notice).read_bytes())
+
+    def test_video_entry_points_in_runtime(self):
+        entry = (self.skills / DIRECTOR / "SKILL.md").read_text(encoding="utf-8")
+        reverse = (self.skills / "video-prompt-reverse/SKILL.md").read_text(encoding="utf-8")
+        for module in VIDEO:
+            self.assertIn("$" + module, entry)
+            if module != "video-prompt-reverse":
+                self.assertIn(f"(../{module}/SKILL.md)", reverse)
+        self.assertNotIn("如另行安装 Seedance", reverse)
+        self.assertIn("单独安装", reverse)
+        qc = "video-roughcut-qc"
+        help_text = self.cli(qc, "roughcut_qc.py", "--help").stdout
+        for option in ("probe", "verify", "concat", "--self-test"):
+            self.assertIn(option, help_text)
+        result = json.loads(self.cli(qc, "roughcut_qc.py", "--self-test").stdout)
+        self.assertEqual(result["status"], "pass")
+        self.assertGreaterEqual(result["logic_checks"], 10)
+        self.assertIn(result["media"].split(":")[0], ("not_run", "unavailable"))
 
     def test_empty_stage_is_environment_only(self):
         x = self.cli("clean-concept-lineart", "layout_kb.py", "retrieve", "--mode", "environment",

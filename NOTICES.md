@@ -5,9 +5,49 @@
 ## 随包保留的上游作品
 
 - [图片反推](skills/image-prompt-reverse/SKILL.md)基于 [LunarXuan/image-prompt-reverse](https://github.com/LunarXuan/image-prompt-reverse)，保留其 [GPLv3 许可](skills/image-prompt-reverse/LICENSE)。2026-12-15 修改交付、验收与模块协作方式。
-- [视频反推](skills/video-prompt-reverse/SKILL.md)基于 [LunarXuan/video-prompt-reverse](https://github.com/LunarXuan/video-prompt-reverse/tree/bec3e4474f95f3995ed2ec720ad9cb9d3073a812)，保留上游 Copyright (c) 2026 LunarXuan 及完整 [MIT 许可](skills/video-prompt-reverse/LICENSE)。2026-12-16 本地工程适配包括单镜 H3 交接、校验与测试。上游 MIT 声明不为后续新增内容或其他模块另行授予许可。
+- [视频反推](skills/video-prompt-reverse/SKILL.md)基于 [LunarXuan/video-prompt-reverse](https://github.com/LunarXuan/video-prompt-reverse/tree/bec3e4474f95f3995ed2ec720ad9cb9d3073a812)，保留上游 Copyright (c) 2026 LunarXuan 及完整 [MIT 许可](skills/video-prompt-reverse/LICENSE)。2026-12-16 本地工程适配包括单镜 H3、分镜编排、目标平台和粗剪质检的交接、校验与测试。许可文件仅统一为 LF 换行。上游 MIT 声明不为后续新增内容或其他模块另行授予许可。
 
 修改后的源码随包提供。上述适配日期不替代各文件已有的历史记录。
+
+## 新增视频模块 · 2026-12-16
+
+下列七个项目的链接分别指向采用的提交和该提交的许可原文。四个目录各自保留对应的完整 MIT 声明；同一上游用于两个模块时，两处均附全文。MIT 适用于相应上游部分，帧造新增的内容遵循根目录 GPLv3。未随包分发 FFmpeg、ffprobe、远程模型或上游网站。
+
+### 动作编排
+
+[技能入口](skills/action-choreography/SKILL.md) · [本目录两份 MIT 全文](skills/action-choreography/LICENSE)
+
+- [irenerachel/fight-prompt-director](https://github.com/irenerachel/fight-prompt-director/tree/fee4387b4c53a4b282efa67e143ac9b54d964150) · [MIT](https://github.com/irenerachel/fight-prompt-director/blob/fee4387b4c53a4b282efa67e143ac9b54d964150/LICENSE) · Copyright (c) 2026 fight-prompt-director contributors
+  - 将角色差异、动作因果和三档切镜改编为非接触银幕表演，分别交给 Seedance 连续整秒稿与 H3 单片段时间线。
+- [ZzzAloong/fight-scene-director](https://github.com/ZzzAloong/fight-scene-director/tree/6265df37ae701449ef672f46db65ab15c4af9fc2) · [MIT](https://github.com/ZzzAloong/fight-scene-director/blob/6265df37ae701449ef672f46db65ab15c4af9fc2/LICENSE.txt) · Copyright (c) 2026 AIZAO Aloong
+  - 将起幅与轨迹分开，按需接入人景线稿。标注副本用于读出屏幕位移，不混入干净首帧。
+
+### Seedance 导演
+
+[技能入口](skills/seedance-director/SKILL.md) · [改编范围](skills/seedance-director/SOURCES.md) · [本目录四份 MIT 全文](skills/seedance-director/LICENSE)
+
+- [Emily2040/seedance-2.0](https://github.com/Emily2040/seedance-2.0/tree/4668457e560eee06e95d7fcfdf441c8c0bba802e) · [MIT](https://github.com/Emily2040/seedance-2.0/blob/4668457e560eee06e95d7fcfdf441c8c0bba802e/LICENSE) · Copyright (c) 2026 Iamemily2050 (@iamemily2050)
+  - 将短镜与复杂方案分流，重写意外因果、切点连续、配角表演和参考分工，接收总导演锁定的条件。
+- [cclank/lanshu-awesome-ai-video-kit](https://github.com/cclank/lanshu-awesome-ai-video-kit/tree/f4c1bbd09800a0002a169465d14060e3b6a88f1e) · [MIT](https://github.com/cclank/lanshu-awesome-ai-video-kit/blob/f4c1bbd09800a0002a169465d14060e3b6a88f1e/LICENSE) · Copyright (c) 2026 lanshu
+  - 将分镜与十二类排障重写为时序、现象和单项修订，对接视频反推的实片证据。
+- [LearnPrompt/awesome-seedance](https://github.com/LearnPrompt/awesome-seedance/tree/5b9115f8c2bcac856a3a1b24b82999cce9f1652f) · [MIT](https://github.com/LearnPrompt/awesome-seedance/blob/5b9115f8c2bcac856a3a1b24b82999cce9f1652f/LICENSE) · Copyright (c) 2026 LearnPrompt
+  - 改写单页分镜转视频的两步流程，区分角色卡和分镜板的职责，时间码留在图外，新增六格样稿。
+- [alchaincyf/seedance-skill](https://github.com/alchaincyf/seedance-skill/tree/a4ff7d8900c465e430d327456bdb0cb39af56330) · [MIT](https://github.com/alchaincyf/seedance-skill/blob/a4ff7d8900c465e430d327456bdb0cb39af56330/LICENSE) · Copyright (c) 2026 alchaincyf (花叔)
+  - 将机位跟随和白模方法改写为空间预检，核对轨迹、遮挡与视点，不附渲染程序。
+
+### 可灵视频
+
+[技能入口](skills/kling-video/SKILL.md) · [本目录 MIT 全文](skills/kling-video/LICENSE)
+
+- [cclank/lanshu-awesome-ai-video-kit](https://github.com/cclank/lanshu-awesome-ai-video-kit/tree/f4c1bbd09800a0002a169465d14060e3b6a88f1e) · [MIT](https://github.com/cclank/lanshu-awesome-ai-video-kit/blob/f4c1bbd09800a0002a169465d14060e3b6a88f1e/LICENSE) · Copyright (c) 2026 lanshu
+  - 将可灵提示与情绪外化方法改编为短镜、多人声画和图生视频三条路线，按需接入人物、光影和视频反推；示例与图标本地新作。
+
+### 粗剪质检
+
+[技能入口](skills/video-roughcut-qc/SKILL.md) · [本目录 MIT 全文](skills/video-roughcut-qc/LICENSE)
+
+- [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill/tree/041d3f3a8ef97c76a248ea68db72eff2271f3cf9) · [MIT](https://github.com/kajisho5/ffmpeg-skill/blob/041d3f3a8ef97c76a248ea68db72eff2271f3cf9/LICENSE) · Copyright (c) 2026 kajisho5
+  - 参考拼接兼容性与响度复测流程，独立编写本地 Python 工具，只处理回片检查、清单预演和获准的新片导出，不携带或调用上游脚本。
 
 ## 方法参考
 

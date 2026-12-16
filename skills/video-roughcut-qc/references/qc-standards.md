@@ -1,0 +1,42 @@
+# 本地粗剪操作卡
+
+在本技能根目录运行。Python 3.9+ 标准库，媒体命令另需 PATH 中的 FFmpeg 与 ffprobe。只读分析和预演不写媒体文件。工具只接受本地路径，不接网址、播放列表、任意滤镜或自定义命令。使用可信本地磁盘和素材，不使用映射的网络盘。
+
+## 先查一镜
+
+```text
+python scripts/roughcut_qc.py probe A.mp4
+python scripts/roughcut_qc.py verify A.mp4 --expect-duration 4 --expect-size 1920x1080 --expect-fps 25 --expect-audio present
+```
+
+四个预期条件都可省略。无声片可指定 `--expect-audio absent`。时长以视频轨为先，缺失时标明容器回退；容差一帧加 1 ms。尺寸是编码宽高，非旋转后的显示宽高。帧率比较精确分数，例如 `30000/1001` 而非四舍五入的 29.97。支持 MP4、M4V、MOV、MKV、WebM、AVI 的单视频、至多单音轨文件。
+
+- `verify` 完整解码，按各轨起点的相对秒报告候选区间。近黑检测使用 FFmpeg blackdetect：像素阈值 0.10、画面比例 98%、持续至少 0.12 秒。尾部容许一帧加 2 ms，因为末帧时间戳不含帧宽；单帧闪黑不在此检测范围。
+- 静音阈值 −50 dB，连续 0.20 秒，尾部容差 25 ms。音轨时长未知时尾部位置标为未知。AAC 填充可能令检测终点稍超标称时长。缺轨不是一段静音。
+- `loudness` 是 ebur128 对整条音轨的综合响度和真峰值。仅 `measured` 视为已测到综合值。`no_audio`、`filter_unavailable`、`no_summary`、`below_gate_or_too_short` 不填假数字。没有测到综合值不能据此断言音轨静音。
+- 返回 UTF-8 JSON。退出 0 表示完成当前操作，`review` 值得复看，`dry_run` 没有导出；1 表示用户明确要求的规格不符；2 表示缺工具、参数错误或处理暂停。命令行语法错误由 argparse 打印用法。工具不会判断镜头表演、内容或平台验收。
+
+## 按顺序拼接
+
+```text
+python scripts/roughcut_qc.py concat A.mp4 B.mp4 -o cut.mp4
+python scripts/roughcut_qc.py concat --manifest edits.json -o cut.mp4 --dry-run
+python scripts/roughcut_qc.py concat --manifest edits.json -o cut.mp4 --normalize --canvas 1920x1080 --fps 25
+```
+
+位置参数与 `--manifest` 二选一。清单是 UTF-8 的 .json 文件，最多 256 KiB，示例：`["镜头/02.mp4", "镜头/01.mp4", "镜头/02.mp4"]`。相对路径从清单所在目录解析。输出从当前目录解析。预演读取文件参数和必要的包时序，返回 `inputs`、`argv`、`expected`。不要粘贴执行 argv：`<LIST>` 是工具内部生成的 UTF-8/LF 清单，`<STAGED_MP4>` 是临时文件。确认方案后原命令加 `--execute`。在目标目录暂存，复测通过后用硬链接只创建新文件；文件系统不支持或目标已存在则停止，另选位置。不会替换源片或已有输出。
+
+| 情况 | 处理 |
+|---|---|
+| 流可原样拼 | 只允许恒帧率 H.264，可带完整对齐的 AAC。比对轨序、编码私有数据哈希、色彩格式、时基和音频布局，还核实首关键帧、包步长、时间戳与尾包。普通 AAC 可能有负起点预卷，参数相同也不能直接拼。 |
+| 尺寸、帧率、时基或预卷不兼容 | 经确认才使用 `--normalize --canvas 宽x高 --fps 帧率`。等比缩放加黑边，不裁画面；每段按目标帧取整，H.264、yuv420p；有声时转 48 kHz 双声道 AAC，按取整画长补齐或截断音尾。会重编码，帧取整可能改变切点。 |
+| 有声与无声混合 | 在归一化参数之外另加 `--fill-silence` 才能在缺轨处补静音。全无音轨时保持无音轨。 |
+| 用户明确要 −14 LUFS | 归一化时另加 `--lufs -14`。执行前至少一段必须测得综合响度。整条粗剪单遍 loudnorm，目标 −14 LUFS、真峰值设为 −2 dBTP；编码后实测偏差超过 1 LU、真峰值高于 −1 dBTP 或无法复测则不发布。不是双遍母带处理或平台保证。 |
+
+限 2–32 段，每段不超过 600 秒的零起点 MOV/MP4 系素材，只含画面和可选音频；章节、额外轨道、旋转等流侧数据、声画起点不同或尾差超过 50 ms 需先处置。归一化限定相同色彩标签、逐行方像素 SDR yuv420p、单声道或双声道；元数据不全不能证明色准。画布边长取 16–8192 的偶数，帧率 1–120。每次子进程上限 600 秒。导出不保留原文件级元数据，不是归档备份。
+
+## 自检和来源
+
+`python scripts/roughcut_qc.py --self-test` 仅验证标准库逻辑，不会生成素材。另运行 `python scripts/test_roughcut_qc.py` 才会在临时目录中合成短片并验证。缺 FFmpeg/ffprobe 时媒体测试跳过；实测依赖 libx264、AAC、lavfi、blackdetect、silencedetect、ebur128、loudnorm 等组件。未覆盖的系统和编码器版本需另验。
+
+上游 [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill/tree/041d3f3a8ef97c76a248ea68db72eff2271f3cf9) 固定提交 `041d3f3a8ef97c76a248ea68db72eff2271f3cf9`，参考其 `scripts/join.py` 和 `scripts/loudness.py` 关于流兼容、时间偏移和编码后复测的处理思路。这里独立实现有限的本地流程，不携带或调用上游程序。[原始 MIT 许可](../LICENSE) SHA-256：`7522b29e4d6e90f2a8fab15f07d224b1064c70692a872be9996ac1a88cf474e9`。

@@ -2,7 +2,7 @@
 
 说一句想拍什么，或者交来一段反复改过的长稿、几张参考图。帧造先分清哪些不能动，再给一份能直接用的提示词或分镜，不需要你挑模块、填表或手动拼词。
 
-**这版源码有 11 个技能**，包括新增的帧造总导演和 10 个专业模块。已发布的 **v0.1.2 预览包仍为 10 个**，不含总导演。
+**这版源码有 15 个技能**：帧造总导演和 14 个专业模块。已发布的 **v0.1.2 预览包仍为 10 个**，不含总导演、动作编排、Seedance 导演、可灵视频和粗剪质检。
 
 ## 真实生图：原始简报 vs 按帧造整理
 
@@ -22,7 +22,7 @@
 
 ## 快速开始
 
-1. 要试总导演，请取包含 `skills/framecraft` 的源码。只需旧版专业模块可[下载 v0.1.2 预览包](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.2) 并解压。
+1. 要试总导演和四个新增视频模块，请取[候选源码 #1](https://github.com/Knight-ask-art/framecraft-skills/pull/1) 对应的分支。只需旧版专业模块可[下载 v0.1.2 预览包](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.2) 并解压。
 2. 用能读取项目指令的助手打开仓库，先读 [AGENTS.md](AGENTS.md)。也可以把 [skills](skills) 下选中的完整子目录复制到宿主的技能目录，保留 SKILL.md、references、scripts 和 assets 的相对位置。已有同名模块时先备份。
 3. 第一次可说“先只给提示词，别出图”。整包按需分工；只装总导演不会自动装齐专业模块。允许隐式调用不保证宿主先选它，必要时直接点名 `$framecraft`。明确点名的专业技能优先。
 
@@ -37,6 +37,10 @@
 | 从多张合照选人 | 图一只取右边女生，图二只取左边男生。两个人换到阴天的渡轮上，别带过来原来的阳光。 |
 | 接手长提示 | 保留原稿的服装、位置和对白，检查互相冲突的要求，最后只给我一份可复制的版本。 |
 | 借参考片 | 只借这段视频的运镜和剪辑节奏，故事换成夜班便利店。 |
+| 安排动作 | 剪纸武戏，两人隔幕争台。先让人以为他们在较劲，最后才看出是合演。只给非接触拆镜。 |
+| 转六格分镜 | 把这页从左到右、先上后下的六格写成 12 秒 Seedance 视频词。每格一镜，别拍出格线和时间码。 |
+| 图生视频 | 可灵 3.0，固定首帧和机位。让柜台上的盒子滑到右边那人手里，盒上原字别被挡住。 |
+| 查回片 | 按 03、01、03 的顺序预演粗剪，告诉我哪里有片尾静音。先别导出。 |
 
 真人默认尊重创作者决定的长相。先看脸部结构、表情与现场光，再决定需要多少皮肤细节。保留自然的区域差异，避免统一磨皮、无来源的面部补光和刻意加痘。插画与风格化 CG 沿用目标媒介。
 
@@ -53,8 +57,16 @@
 | [图片反推](skills/image-prompt-reverse/SKILL.md) | 反推提示、借画风、对照片返工 |
 | [Sunburst](skills/gpt-image-26-sunburst/SKILL.md) | 整理图像需求、参考职责与编辑保护项 |
 | [Midjourney](skills/midjourney-v9/SKILL.md) | 提示词、参考用途、用户提供的风格码与参数检查 |
-| [H3 单片段](skills/tudou-single-h3/SKILL.md) | 对白、表演、声音和运镜的时间线 |
 | [视频反推](skills/video-prompt-reverse/SKILL.md) | 抽帧、分镜取证、转写镜头与回片修订 |
+| [H3 单片段](skills/tudou-single-h3/SKILL.md) | MiniMax H3 文戏、微表情、对白与声音时间线 |
+| [动作编排](skills/action-choreography/SKILL.md) | 非接触武戏、追逐、站位与运动轨迹、借位和切镜 |
+| [Seedance 导演](skills/seedance-director/SKILL.md) | 即梦 Seedance 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、十二类返片排障 |
+| [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 短镜、多人声画与只写运动变化的图生视频 |
+| [粗剪质检](skills/video-roughcut-qc/SKILL.md) | 本地核对规格、首尾黑场与静音、综合响度，按顺序预演或导出新片 |
+
+**从原片到成片**：只借运镜就先提取证据。文戏看谁在说、谁在听；动作戏看谁先动、谁后回应。最后只按你选的平台整理一份稿。没指定模型就用自然语言，不替你选。新四个模块可分别整目录复制；跨模块协作需要宿主能找到相应技能。
+
+**拿到视频后**：[粗剪命令与阈值](skills/video-roughcut-qc/references/qc-standards.md)区分查参数、解码复核和拼接。`concat` 默认只预演，流和时间戳都兼容才直接复制。转码、补静音和响度处理需单独确认。实际导出要明确加 `--execute`，只写新文件；检测到黑场或停顿先复看，不自动剪掉。
 
 ## 怎么核对结果
 
@@ -64,7 +76,7 @@
 
 ## 依赖与边界
 
-- 阅读技能和编写提示词无需运行脚本。辅助脚本按模块选择使用，开发验证采用 Python 3.13。只运行随包工具时，在根目录执行 `python -m pip install -r requirements.txt`。读图、制卡用 Pillow，交接包的 JSON Schema 校验用 jsonschema。视频抽帧另需系统提供 FFmpeg 和 ffprobe。执行外部命令前请检查配置和输入。
+- 阅读技能和编写提示词无需运行脚本。辅助脚本按模块选择使用，开发验证采用 Python 3.13。只运行随包工具时，在根目录执行 `python -m pip install -r requirements.txt`。读图、制卡用 Pillow，交接包的 JSON Schema 校验用 jsonschema。视频抽帧和实际粗剪检测另需系统提供 FFmpeg 和 ffprobe。粗剪 CLI 的帮助和逻辑自检只需 Python 标准库。执行外部命令前请检查配置和输入。
 - 真人双人照做过小规模 Sunburst 探索。多张合照可能互相影响，换景后可能残留原姿势或光线。修脸时请从认可的原图开始，逐人检查。没有验证跨题材稳定胜出或精确锁脸。
 - 平台功能以实际可用界面为准。历史参数表与实验文档仅供查阅。本版不附历史回归原图、第三方风格码汇编和许可待核实的模块。历史研究工具与实验素材已移出本运行包。
 
@@ -82,5 +94,7 @@ python tools/sync_shared.py --check
 python -m unittest discover -s tests -v
 python tools/build_runtime.py framecraft-local.zip
 ```
+
+粗剪逻辑自检：`python skills/video-roughcut-qc/scripts/roughcut_qc.py --self-test`，不运行媒体分析。有本地 FFmpeg 和 ffprobe 时，可另跑 `python skills/video-roughcut-qc/scripts/test_roughcut_qc.py`，在临时目录合成短片核对；工具缺失时跳过媒体验证。
 
 构建只读取已提交的 HEAD，需指定新文件名，不会发布。运行包保留技能、说明、许可和运行依赖清单；根级测试、打包工具、基准题与对照图留在源码。README 中的线上图片需要网络。

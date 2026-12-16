@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="动作编排：双弧合月">
+  <rect width="64" height="64" rx="14" fill="#142738"/>
+  <g fill="none" stroke-width="5" stroke-linecap="round">
+    <path d="M27 12A19 19 0 0 0 27 50" stroke="#8BDCD1"/>
+    <path d="M37 14A19 19 0 0 1 37 52" stroke="#FF995D"/>
+  </g>
+  <path d="M27 23 41 32 27 41Z" fill="#F3ECDD"/>
+</svg>
