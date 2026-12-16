@@ -51,6 +51,7 @@ _REFERENCE_WORD = (
     r"(?:first|last|start|end)\s*frame|frame)(?![a-z])"
 )
 _REF_LABEL = re.compile(_REFERENCE_WORD, re.I)
+_LABELED_SLOT = re.compile(rf"{_REFERENCE_WORD}\s*[:：]\s*(.+)", re.I)
 _REF_PUNCT = " \t\r\n`\"'“”‘’<>:：,，.。;；!！?？-—_|()（）[]【】{}"
 _REF_GROUP = rf"[（(【\[]\s*{_REFERENCE_WORD}\s*[）)】\]]"
 _PATH_MARK = "\x00"
@@ -107,6 +108,12 @@ class EvidenceCaption:
     caption: str
 
 
+@dataclass(frozen=True)
+class BoundEvidenceId:
+    """An explicit slot ID already interpreted, not text to scan again."""
+    identifier: str
+
+
 def build_evidence_caption_map(data: dict) -> dict[str, list[EvidenceCaption]]:
     """Index captions by shot, retaining evidence IDs and paths for legacy references."""
     by_shot: dict[str, list[EvidenceCaption]] = {}
@@ -143,6 +150,8 @@ def _matching_evidence(reference: str, entries: list[EvidenceCaption]) -> Eviden
 
 def _frame_text_and_references(value: object, entries: list[EvidenceCaption]) -> tuple[str, list[str]]:
     """Separate standalone references from prose and remove path annotations from prose."""
+    if isinstance(value, BoundEvidenceId):
+        return "", [value.identifier]
     text = str(value or "").strip()
     if not text:
         return "", []
@@ -698,6 +707,33 @@ def compile_visual_evidence(
     return records
 
 
+def bind_labeled_slots(data: dict, mode: str) -> dict:
+    """Resolve only whole labeled conditioning IDs, never words inside a caption."""
+    ids = {item["id"] for item in data["visual_evidence"]}
+    fields = ("opening_frame", "ending_frame") if mode == "flf2v" else ("opening_frame",)
+    shots = [shot.copy() for shot in data["shots"]]
+    for shot in shots:
+        for field in fields:
+            value = shot[field].strip()
+            match = _LABELED_SLOT.fullmatch(value)
+            if not match:
+                continue
+            if value in ids:
+                shot[field] = BoundEvidenceId(value)
+                continue
+            pin = match[1]
+            without_period = pin[:-1].rstrip() if pin.endswith(("。", ".")) else pin
+            bare = _unwrap_quotes(without_period) if not without_period.startswith("<") else without_period
+            for candidate in (pin, without_period, bare):
+                if candidate in ids:
+                    shot[field] = BoundEvidenceId(candidate)
+                    break
+            else:
+                if re.fullmatch(r"E\d+", bare):
+                    raise ValueError(f"{shot['id']}.{field}: unknown evidence ID {bare}")
+    return dict(data, shots=shots)
+
+
 def select_keyframes(
     data: dict, mode: str, captions: dict[str, list[EvidenceCaption]],
 ) -> dict[str, tuple[str, str | None]]:
@@ -712,25 +748,55 @@ def select_keyframes(
     choices = {}
     for shot in data["shots"]:
         shot_id = shot["id"]
-        frames = sorted(by_shot.get(shot_id, []), key=lambda x: x["timestamp"])
+        frames = by_shot.get(shot_id, [])
         if not frames:
             raise ValueError(f"{shot_id}: {mode} needs keyframe evidence for each shot")
+        order_error = f"{shot_id}: flf2v needs two frames with first_timestamp < last_timestamp"
+        if mode == "flf2v" and len(frames) < 2:
+            raise ValueError(order_error)
         entries = captions[shot_id]
 
-        def select(field: str, fallback: dict) -> dict:
+        def select(role: str) -> dict:
+            field = f"{role}_frame"
             _, refs = _frame_text_and_references(shot[field], all_entries)
-            if not refs:
-                return fallback
-            if len(refs) == 1 and (match := _matching_evidence(refs[0], entries)):
-                return by_id[match.identifier]
-            raise ValueError(f"{shot_id}.{field} must resolve to one evidence item in this shot")
+            if refs:
+                if len(refs) == 1 and (match := _matching_evidence(refs[0], entries)):
+                    return by_id[match.identifier]
+                raise ValueError(f"{shot_id}.{field} must resolve to one evidence item in this shot")
+            # Display-only sheets may share a timestamp with a clean endpoint.
+            candidates = [frame for frame in frames if frame["role"] == role]
+            if len(candidates) != 1:
+                hint = "pin one by ID" if candidates else f"supply a clean frame with role '{role}'"
+                raise ValueError(f"{shot_id}.{field}: found {len(candidates)} {role} frames; {hint}")
+            return candidates[0]
 
-        first = select("opening_frame", frames[0])
-        last = select("ending_frame", frames[-1]) if mode == "flf2v" else None
+        first = select("opening")
+        last = select("ending") if mode == "flf2v" else None
         if last is not None and last["timestamp"] <= first["timestamp"]:
-            raise ValueError(f"{shot_id}: flf2v needs two frames with first_timestamp < last_timestamp")
+            raise ValueError(order_error)
+        for role, item in (("opening", first), ("ending", last)):
+            if item is not None and item["role"] != role:
+                raise ValueError(f"{shot_id}.{role}_frame: {item['id']} has role {item['role']!r}; "
+                                 f"select a clean '{role}' frame in this shot")
         choices[shot_id] = (first["id"], last["id"] if last else None)
     return choices
+
+
+def check_conditioning_files(
+    data: dict, planned: dict[str, tuple[Path, str]], choices: dict[str, tuple[str, str | None]],
+) -> None:
+    """A second ID cannot promote a display-only file to a conditioning image."""
+    display = [item for item in data["visual_evidence"]
+               if item["role"].strip().casefold() in {"contact_sheet", "extraction_only"}]
+    for shot_id, pair in choices.items():
+        for role, identifier in zip(("opening", "ending"), pair):
+            if identifier is None:
+                continue
+            source = planned[identifier][0]
+            for item in display:
+                if source.samefile(planned[item["id"]][0]):
+                    raise ValueError(f"{shot_id}.{role}_frame: {identifier} shares a file with "
+                                     f"{item['role']} {item['id']}; review the roles or supply a clean frame")
 
 
 def export_keyframes(
@@ -790,9 +856,12 @@ def main() -> int:
     output_dir = args.output_dir.resolve()
     if output_dir.exists() and any(output_dir.iterdir()) and not args.overwrite:
         parser.error(f"output directory is not empty: {output_dir}; use --overwrite deliberately")
+    if args.target != "h3" and mode in {"i2v", "flf2v"}:
+        data = bind_labeled_slots(data, mode)
     captions = build_evidence_caption_map(data)
     choices = select_keyframes(data, mode, captions)
     planned = plan_evidence(data)
+    check_conditioning_files(data, planned, choices)
 
     profile_path = Path(__file__).resolve().parent.parent / "references" / "model_profiles.json"
     profiles = json.loads(profile_path.read_text(encoding="utf-8"))

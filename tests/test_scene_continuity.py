@@ -143,6 +143,32 @@ class Scenes(unittest.TestCase):
         p["look"]["reject"].append("light-background")
         self.hold(p, "no_safe_match")
 
+    def test_red_receiver_is_shot_local_and_cannot_override_a_shared_veto(self):
+        p = {
+            "brief": "夜场放映，只有放映机刻度可留红，切镜不补红点。",
+            "medium": "film", "query": "受光区重新绑定", "review": "transfer.rule.receiver-rebinding",
+            "locks": {"geometry": "保持各镜裁切", "lighting": "不加灯", "time": "夜场"},
+            "look": {"task": "night", "intent": "red-signal", "facts": ["red-receiver"]},
+            "carriers": {"mark": "机身刻度", "cloth": "椅背暗部"},
+            "shots": [
+                {"id": "A", "scene": "放映室", "beat": "胶片转动", "framing": "机身近景",
+                 "light": "台灯照到刻度", "paint": "mark", "direction": "只留刻度一点红"},
+                {"id": "B", "scene": "观众席", "beat": "观众坐定", "framing": "椅背中景，机身出画",
+                 "light": "银幕反光扫过椅背", "paint": "cloth", "direction": "暗面分层，不加红点"},
+            ],
+        }
+        self.hold(p, "variant.facts")
+        p["shots"][0]["variant"] = {"facts": ["red-receiver"]}
+        self.hold(p, "variant.facts")
+        del p["look"]["facts"]
+        self.hold(p, "needs_evidence")
+        p["shots"][1].update(framing="透过放映窗仍见刻度", light="原台灯照到刻度",
+                             paint="mark", direction="保留同一红点", variant={"facts": ["red-receiver"]})
+        result = self.record(SCRIPT, p)
+        self.assertEqual([s["choice"]["id"] for s in result["shots"]], ["ember", "ember"])
+        p["look"]["without"] = ["red-receiver"]
+        self.hold(p, "without")
+
     def test_changed_backdrop_reverses_the_decision_without_recoloring_the_bottle(self):
         p = examples()["product"]
         p["brief"] = "同款及同一色样改拍暗幕镜面广告，禁止亮底。"

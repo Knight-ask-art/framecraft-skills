@@ -62,6 +62,8 @@ When the user wants to **swap subjects or restyle a video while keeping high vis
 
 The probe follows decoded frame timestamps, including for variable-frame-rate sources. Use the opening and ending timestamps from each shot interval as the first choices for keyframe evidence. The sampler prioritizes those frames within `--max-frames`. For a densely edited clip, raise the limit or probe shorter sections if you need more evidence. For an ambiguous flash, inspect `sampling.scene_candidates` and rerun with `--flash-corr-threshold 1` to review the raw FFmpeg cuts. `--min-shot-duration` is opt-in and defaults to zero.
 
+**先分清查阅图与条件帧。** 接触表（`contact_sheet`）留作查阅，构图样例（`extraction_only`）只借布局，不用作首尾帧。图生视频逐镜核对干净首帧，标作 `opening`；首尾帧模式再标出稍后的 `ending`。同一职责有多张候选时，按已确认用途指定同镜证据 ID，不按图库顺序猜。旧记录只写了 `keyframe` 时先核对实际画面；未能确认就暂停交接。
+
 ## Compile the deliverables
 
 Read [references/model-adapters.md](references/model-adapters.md) only for requested target models (`generic`, `seedance`, `minimax`, `h3`, `veo`, `kling`, `wan`, `sora`). Run:

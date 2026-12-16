@@ -1,5 +1,6 @@
 """Opt-in local FFmpeg tests. Only small synthetic media, in a disposable folder."""
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 CLI = Path(__file__).with_name("roughcut_qc.py").resolve()
@@ -74,6 +76,108 @@ class Media(unittest.TestCase):
         self.assertEqual(result.returncode, code, result.stdout + result.stderr)
         self.assertNotIn("Traceback", result.stderr)
         return json.loads(result.stdout)
+
+    def test_phone_display_and_orientation_of_both_shots(self):
+        if b"-display_rotation" not in self.ff("-h", "full"):
+            self.skipTest("need FFmpeg display-matrix fixture support")
+        # The yellow corner distinguishes a correct turn from a mirror or a double turn.
+        picture = ("color=blue:s=320x180:d=1:r=25,drawbox=0:0:160:180:color=red:t=fill,"
+                   "drawbox=0:0:90:90:color=yellow:t=fill")
+        self.ff("-f", "lavfi", "-i", picture, "-c:v", "libx264", "marker.mp4")
+        names = ["左 '转.mp4", "右转.mp4"]
+        for name, angle in zip(names, (90, -90)):
+            self.ff("-display_rotation", str(angle), "-i", "marker.mp4", "-c", "copy", name)
+            check = self.cli("verify", name, "--expect-size", "320x180", "--expect-display-size", "180x320")
+            self.assertEqual(check["display"]["rotation_ccw"], angle)
+            self.assertEqual(check["display"]["frames_checked"], 25)
+        wrong = self.cli("verify", "marker.mp4", "--expect-display-size", "180x320", code=1)
+        self.assertEqual(wrong["unmet_expectations"], {"display_size": [180, 320]})
+        self.assertEqual(self.cli("verify", names[0], "--expect-size", "180x320", code=1)["status"], "mismatch")
+
+        cmd = ["concat", *names, "-o", "竖版.mp4"]
+        initial = set(self.root.rglob("*"))
+        hashes = [hashlib.sha256((self.root / path).read_bytes()).digest() for path in names]
+        self.cli(*cmd, "--execute", code=2)
+        self.cli(*cmd, "--bake-rotation", "--execute", code=2)
+        cmd.extend(["--normalize", "--canvas", "180x320", "--fps", "25"])
+        self.cli(*cmd, "--execute", code=2)
+        cmd.append("--bake-rotation")
+        preview = self.cli(*cmd)
+        self.assertEqual(preview["status"], "dry_run")
+        self.assertEqual([x["display"]["rotation_ccw"] for x in preview["inputs"]], [90, -90])
+        self.assertEqual(set(self.root.rglob("*")), initial)
+        saved = self.cli(*cmd, "--execute")
+        self.assertEqual(saved["status"], "written")
+        self.assertEqual(saved["postcheck"]["display"],
+                         dict(state="checked", rotation_ccw=0, dimensions=[180, 320], frames_checked=50))
+        self.assertEqual(hashes, [hashlib.sha256((self.root / path).read_bytes()).digest() for path in names])
+        raw = self.ff("-noautorotate", "-i", "竖版.mp4", "-pix_fmt", "rgb24", "-f", "rawvideo", "-")
+        stride = 180 * 320 * 3
+        self.assertEqual(len(raw), 50 * stride)
+        red, yellow, blue = (1, 0, 0), (1, 1, 0), (0, 0, 1)
+        for n in range(50):
+            corners = []
+            for y in (40, 280):
+                for x in (45, 135):
+                    pos = n * stride + (180 * y + x) * 3
+                    corners.append(tuple(int(c > 128) for c in raw[pos:pos + 3]))
+            expected = [blue, blue, yellow, red] if n < 25 else [red, yellow, blue, blue]
+            self.assertEqual(corners, expected, n)
+
+    def test_reflection_fractional_and_conflicting_turns_do_not_render(self):
+        if b"-display_rotation" not in self.ff("-h", "full"):
+            self.skipTest("need FFmpeg display-matrix fixture support")
+        self.ff("-display_rotation", "90", "-display_hflip", "-i", self.first, "-c", "copy", "flip.mp4")
+        self.ff("-display_rotation", "90.5", "-i", self.first, "-c", "copy", "almost.mp4")
+        self.ff("-display_rotation", "90", "-i", self.first, "-c", "copy", "-bsf:v",
+                "h264_metadata=display_orientation=insert:rotate=-90", "conflict.mp4")
+        before = set(self.root.rglob("*"))
+        for path in ("flip.mp4", "almost.mp4", "conflict.mp4"):
+            self.assertIn("display_transform_unverified", self.cli("verify", path)["review"])
+            self.cli("verify", path, "--expect-display-size", "180x320", code=2)
+            for mode in ("--dry-run", "--execute"):
+                held = self.cli("concat", self.second, path, *NORMALIZE, "--bake-rotation",
+                                "-o", "uncertain.mp4", mode, code=2)
+                self.assertEqual(held["clip"], 2)
+        self.assertEqual(set(self.root.rglob("*")), before)
+
+    def test_hidden_first_or_late_frame_transform_blocks_copy_and_normalize(self):
+        self.ff("-i", self.second, "-c", "copy", "plain.mp4")
+        self.ff("-i", self.second, "-c", "copy", "-bsf:v",
+                "h264_metadata=display_orientation=insert:rotate=90", "hidden.mp4")
+        (self.root / "delayed.txt").write_bytes(b"file 'plain.mp4'\nfile 'hidden.mp4'\n")
+        self.ff("-f", "concat", "-safe", "1", "-i", "delayed.txt", "-c", "copy", "late.mp4")
+        before = set(self.root.rglob("*"))
+        for path in ("hidden.mp4", "late.mp4"):
+            self.assertEqual(self.cli("probe", path)["stream_rotation_ccw"], 0)
+            self.assertEqual(self.cli("verify", path)["display"]["state"], "review")
+            for options in ([], NORMALIZE):
+                for mode in ("--dry-run", "--execute"):
+                    held = self.cli("concat", path, self.second, *options, "-o", "hidden-out.mp4", mode, code=2)
+                    self.assertIn("unverified display", held["reason"])
+        self.assertEqual(set(self.root.rglob("*")), before)
+
+    def test_residual_rotation_on_real_staged_file_prevents_publication(self):
+        if b"-display_rotation" not in self.ff("-h", "full"):
+            self.skipTest("need FFmpeg display-matrix fixture support")
+        spec = importlib.util.spec_from_file_location("roughcut_qc", CLI)
+        qc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(qc)
+        verify = qc.verify
+
+        def add_residual_matrix(path, filters):
+            # Exercise the actual postcheck with a bad encode, not a made-up report.
+            modified = path.with_name("rotated.mp4")
+            self.ff("-display_rotation", "90", "-i", path, "-c", "copy", modified)
+            modified.replace(path)
+            return verify(path, filters)
+
+        before = set(self.root.rglob("*"))
+        with patch.object(qc, "verify", add_residual_matrix), self.assertRaises(qc.Hold) as caught:
+            qc.cli(["concat", str(self.first), str(self.second), "--execute", "-o", str(self.root / "bad-cut.mp4")])
+        self.assertIn("display_transform", caught.exception.report["expected"])
+        self.assertEqual(caught.exception.report["measured"]["display"]["rotation_ccw"], 90)
+        self.assertEqual(set(self.root.rglob("*")), before)
 
     def test_probe_verify_and_mismatch(self):
         data = self.cli("probe", "tone.mp4")

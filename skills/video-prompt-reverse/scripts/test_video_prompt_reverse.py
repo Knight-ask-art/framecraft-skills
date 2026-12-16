@@ -16,6 +16,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
@@ -529,6 +530,186 @@ class H3HandoffTests(unittest.TestCase):
         result = self.run_cli("--mode", "flf2v", "--overwrite")
         self.assertEqual(result.returncode, 1)
         self.assertEqual((self.out / "prompt_native.txt").read_text(encoding="utf-8"), text)
+
+
+class ConditioningRoleTests(unittest.TestCase):
+    """A display gallery is not an ordered list of inputs to a generator."""
+
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        # Same-size PNGs; the role, not the name, dimensions or gallery order, decides.
+        paths = [self.root / f"{n}.png" for n in range(4)]
+        for path, encoded in zip(paths, (
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAAAAADVHSBLAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAD0lEQVR4nGNQQQMMAyMAAMjEEgH3/p9WAAAAAElFTkSuQmCC",
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAAAAADVHSBLAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAD0lEQVR4nGPQRAMMAyMAAHLTFIE2KmNZAAAAAElFTkSuQmCC",
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAAAAADVHSBLAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAD0lEQVR4nGPQRQMMAyMAAPrTFoHtf0DPAAAAAElFTkSuQmCC",
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAAAAADVHSBLAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAD0lEQVR4nGMwQgMMAyMAAKTiGQHoij59AAAAAElFTkSuQmCC",
+        )):
+            path.write_bytes(base64.b64decode(encoded))
+        self.spec = make_valid_spec(paths[1], paths[2])
+        self.first, self.last = self.spec["visual_evidence"]
+        self.sheet = dict(self.first, id="E00", path=str(paths[0]), role="contact_sheet", caption_zh="三格节奏表")
+        self.layout = dict(self.last, id="E03", path=str(paths[3]), role="extraction_only",
+                           timestamp=3.75, caption_zh="只借构图")
+        self.spec["visual_evidence"] = [self.sheet, self.first, self.last, self.layout]
+        self.shot = self.spec["shots"][0]
+
+    def compile(self, out: Path, mode: str) -> subprocess.CompletedProcess:
+        path = self.root / "spec.json"
+        path.write_text(json.dumps(self.spec), encoding="utf-8")
+        return run_script("compile_prompt.py", str(path), "--target", "kling", "--mode", mode,
+                          "--output-dir", str(out), "--overwrite")
+
+    def test_descriptions_keep_prose_but_only_clean_endpoints_export(self) -> None:
+        for mode, count in (("i2v", 1), ("flf2v", 2)):
+            with self.subTest(mode=mode):
+                out = self.root / mode
+                result = self.compile(out, mode)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+                def read(name):
+                    return json.loads((out / name).read_text(encoding="utf-8"))
+
+                gallery = read("visual_evidence.json")
+                self.assertEqual([f["role"] for f in gallery], ["contact_sheet", "opening", "ending", "extraction_only"])
+                text = (out / "prompt_native.txt").read_text(encoding="utf-8")
+                self.assertIn(self.shot["ending_frame"], text)
+                self.assertNotIn("三格节奏表", text)
+                plan = read("generation_plan.json")["keyframes"]
+                self.assertEqual(plan, read("reproducibility.json")["keyframes"])
+                self.assertEqual(len(list((out / "keyframes").iterdir())), count)
+                for slot, item in zip(("first", "last"), (self.first, self.last)[:count]):
+                    expected = Path(item["path"]).read_bytes()
+                    self.assertEqual(Path(plan[0][slot + "_frame"]).read_bytes(), expected)
+                    self.assertEqual(plan[0][slot + "_timestamp"], item["timestamp"])
+                    self.assertEqual(plan[0][slot + "_sha256"], hashlib.sha256(expected).hexdigest())
+
+    def test_unknown_multiple_and_conflicting_roles_hold_before_writes(self) -> None:
+        out = self.root / "approved"
+        # Exact approved paths and IDs still disambiguate two openings and two endings.
+        self.sheet["role"], self.layout["role"] = "opening", "ending"
+        opening, ending = self.shot["opening_frame"], self.shot["ending_frame"]
+        self.shot.update(opening_frame=self.first["path"], ending_frame=self.last["id"])
+        result = self.compile(out, "flf2v")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for slot, item in (("first", self.first), ("last", self.last)):
+            self.assertEqual((out / f"keyframes/S01_{slot}.png").read_bytes(), Path(item["path"]).read_bytes())
+
+        def snapshot():
+            return {p.relative_to(out): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        self.shot.update(opening_frame=opening, ending_frame=ending)
+        self.sheet["role"], self.layout["role"] = "contact_sheet", "extraction_only"
+        for mode, field, value, item, role in (
+            ("i2v", "opening_frame", opening, self.sheet, "opening"),
+            ("flf2v", "ending_frame", ending, self.layout, "ending"),
+            ("i2v", "opening_frame", self.sheet["id"], self.sheet, "contact_sheet"),
+            ("flf2v", "ending_frame", self.layout["path"], self.layout, "extraction_only"),
+            ("i2v", "opening_frame", opening, self.first, "unknown"),
+            ("flf2v", "ending_frame", ending, self.last, "keyframe"),
+        ):
+            with self.subTest(mode=mode, field=field, role=role), patch.dict(self.shot, {field: value}), patch.dict(item, role=role):
+                dest = out if mode == "flf2v" else self.root / "blocked"
+                result = self.compile(dest, mode)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("S01." + field, result.stderr)
+                self.assertFalse((self.root / "blocked").exists())
+                self.assertEqual(snapshot(), before)
+
+        self.first["role"] = "unknown"
+        text_out = self.root / "t2v"
+        result = self.compile(text_out, "t2v")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((text_out / "keyframes").exists())
+
+    def test_labeled_slot_ids_select_captions_without_scanning_signage(self) -> None:
+        self.first["caption_zh"] = "右侧的灯箱写着 E00"
+        self.shot.update(opening_frame="首帧：E01", ending_frame="ending frame: E02")
+        out = self.root / "labeled"
+        result = self.compile(out, "flf2v")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ("prompt_native.txt", "timeline.md"):
+            text = (out / name).read_text(encoding="utf-8")
+            for item in (self.first, self.last):
+                self.assertIn(item["caption_zh"], text)
+        for value in ("首帧：E00", "opening frame: E00", "参考：E99", "首帧：E9"):
+            with self.subTest(value=value):
+                self.shot["opening_frame"] = value
+                blocked = self.root / "blocked"
+                result = self.compile(blocked, "flf2v")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("S01.opening_frame", result.stderr)
+                self.assertFalse(blocked.exists())
+        self.shot.update(opening_frame="首帧：令牌 E00 在右侧", ending_frame="招牌写着「E03」")
+        result = self.compile(out, "flf2v")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        text = (out / "prompt_native.txt").read_text(encoding="utf-8")
+        for field in ("opening_frame", "ending_frame"):
+            self.assertIn(self.shot[field], text)
+
+    def test_display_only_file_cannot_be_reused_under_a_second_id(self) -> None:
+        self.sheet.update(path=self.first["path"], role="opening")
+        prose = self.shot["opening_frame"]
+        self.shot["opening_frame"] = self.first["id"]
+        out = self.root / "approved"
+        result = self.compile(out, "flf2v")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+        for value, role in ((prose, "contact_sheet"), (self.first["id"], "extraction_only")):
+            with self.subTest(value=value, role=role):
+                self.shot["opening_frame"] = value
+                self.sheet["role"] = role
+                result = self.compile(out, "flf2v")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                for detail in ("S01.opening_frame", role, self.sheet["id"], self.first["id"]):
+                    self.assertIn(detail, result.stderr)
+                self.assertEqual({p: p.read_bytes() for p in out.rglob("*") if p.is_file()}, before)
+
+    def test_labeled_slot_punctuation_is_not_a_license_to_substitute(self) -> None:
+        self.first["caption_zh"] = "开场灯箱已经点亮"
+        out = self.root / "approved"
+        for value in ("首帧：E01。", "首帧：“E01”", 'opening frame: "E01".'):
+            with self.subTest(value=value):
+                self.shot.update(opening_frame=value, ending_frame="ending frame: E02.")
+                result = self.compile(out, "flf2v")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                text = (out / "prompt_native.txt").read_text(encoding="utf-8")
+                self.assertIn(self.first["caption_zh"], text)
+                self.assertIn(self.last["caption_zh"], text)
+                self.assertEqual((out / "keyframes/S01_first.png").read_bytes(), Path(self.first["path"]).read_bytes())
+        before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+        for value in ("首帧：E00。", "首帧：“E00”", 'opening frame: "E00".', "首帧：“E99”。", "opening frame: E99."):
+            with self.subTest(value=value):
+                self.shot["opening_frame"] = value
+                result = self.compile(out, "flf2v")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("S01.opening_frame", result.stderr)
+                self.assertEqual({p: p.read_bytes() for p in out.rglob("*") if p.is_file()}, before)
+        for value in ("首帧：令牌 E00 在右侧。", "首帧：招牌写着“E00”。", "首帧：E00。随后检查右侧。"):
+            with self.subTest(value=value):
+                self.shot["opening_frame"] = value
+                result = self.compile(out, "flf2v")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(value, (out / "prompt_native.txt").read_text(encoding="utf-8"))
+
+    def test_declared_punctuation_in_labeled_ids_beats_normalization(self) -> None:
+        self.sheet.update(role="opening", caption_zh="经确认的另一张首帧")
+        for index, (identifier, value) in enumerate((
+            ("E01。", "首帧：E01。"), ("“E01”", "首帧：“E01”"), ("首帧：E01。", "首帧：E01。"),
+        )):
+            with self.subTest(identifier=identifier):
+                self.sheet["id"] = identifier
+                self.shot["opening_frame"] = value
+                out = self.root / f"exact-{index}"
+                result = self.compile(out, "flf2v")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(self.sheet["caption_zh"], (out / "timeline.md").read_text(encoding="utf-8"))
+                self.assertEqual((out / "keyframes/S01_first.png").read_bytes(), Path(self.sheet["path"]).read_bytes())
+                receipt_spec = json.loads((out / "generation_spec.json").read_text(encoding="utf-8"))
+                self.assertEqual(receipt_spec["shots"][0]["opening_frame"], value)
 
 
 class CompilePromptTests(unittest.TestCase):

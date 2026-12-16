@@ -32,3 +32,15 @@ python scripts/catalog.py pick --task commercial --medium photo --intent product
 - `facts` 是确认存在，`without` 是确认不存在；没有证据的事实不填任何一边。`reject` 禁止特定色彩动作，和 `locks` 保护既有属性是两回事。资料不足不是美学失败。
 
 旧 `list` 仍只做任务/媒介浏览，`show` 仍可按已选 ID 取资产。图册每卡可展开核对所需事实和近邻，不替你下结论。
+
+### 放映室切到观众席：同一个红点不一定还在画内
+
+“全片只留放映机刻度上的一点红。”先锁灯位、时相与构图。近景里刻度可见且获准承色，选「暗场朱红」。切到观众席，刻度已出画，椅背只保暗部层次，不另染一点红来维持连续。
+
+```sh
+python scripts/catalog.py pick --task night --medium film --intent red-signal --lock lighting --lock time --lock geometry --fact red-receiver
+```
+
+逐镜核实 `red-receiver`，不要把上一镜的确认沿用到下一镜。刻度出画且无其他获准对象时，把 `--fact red-receiver` 换成 `--without red-receiver`，结果是 `no_safe_match`；不知道刻度是否入画时去掉这项证据，结果是 `needs_evidence`。两者都不套卡。「沉面微光」只解决暗面轮廓，不承担红色信号；明确只要暗部分层时才另查 `--task value --intent low-key-read`。
+
+在源码版跨镜检查中，逐镜确认后把 `red-receiver` 写入本镜的 `variant.facts`，不能写入全片 `look.facts`。若 `look.without` 已明确全片没有可用对象，单镜也不能覆盖它。

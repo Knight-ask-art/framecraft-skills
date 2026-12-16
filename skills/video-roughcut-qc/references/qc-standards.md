@@ -7,9 +7,13 @@
 ```text
 python scripts/roughcut_qc.py probe A.mp4
 python scripts/roughcut_qc.py verify A.mp4 --expect-duration 4 --expect-size 1920x1080 --expect-fps 25 --expect-audio present
+python scripts/roughcut_qc.py verify phone.mp4 --expect-size 1920x1080 --expect-display-size 1080x1920
 ```
 
-四个预期条件都可省略。无声片可指定 `--expect-audio absent`。时长以视频轨为先，缺失时标明容器回退；容差一帧加 1 ms。尺寸是编码宽高，非旋转后的显示宽高。帧率比较精确分数，例如 `30000/1001` 而非四舍五入的 29.97。支持 MP4、M4V、MOV、MKV、WebM、AVI 的单视频、至多单音轨文件。
+预期条件都可省略。无声片可指定 `--expect-audio absent`。时长以视频轨为先，缺失时标明容器回退；容差一帧加 1 ms。帧率比较精确分数，例如 `30000/1001` 而非四舍五入的 29.97。支持 MP4、M4V、MOV、MKV、WebM、AVI 的单视频、至多单音轨文件。
+
+- **手机竖片**：`--expect-size` 仍核对编码宽高；`--expect-display-size` 独立核对方像素、按已核实方向播放的宽高。例中横向编码、竖向显示可以同时通过。两者都不能判断人物是否站正。`probe` 的 `stream_rotation_ccw` 只读流信息，0 不代表帧内一定没有转向。
+- `verify` 的 `display` 报告逐帧检查、逆时针角度和显示宽高。仅接受无变换或完整的纯 ±90° 矩阵；只报整数角度、镜像、偏斜、平移、重复变换、仅帧内转向或中途变化都需复看。方像素未证实时不报显示宽高。请求核对显示尺寸但无法确认返回 `hold`，明确不符返回 `mismatch`。这不是对所有播放器的兼容承诺。
 
 - `verify` 完整解码，按各轨起点的相对秒报告候选区间。近黑检测使用 FFmpeg blackdetect：像素阈值 0.10、画面比例 98%、持续至少 0.12 秒。尾部容许一帧加 2 ms，因为末帧时间戳不含帧宽；单帧闪黑不在此检测范围。
 - 静音阈值 −50 dB，连续 0.20 秒，尾部容差 25 ms。音轨时长未知时尾部位置标为未知。AAC 填充可能令检测终点稍超标称时长。缺轨不是一段静音。
@@ -22,6 +26,7 @@ python scripts/roughcut_qc.py verify A.mp4 --expect-duration 4 --expect-size 192
 python scripts/roughcut_qc.py concat A.mp4 B.mp4 -o cut.mp4
 python scripts/roughcut_qc.py concat --manifest edits.json -o cut.mp4 --dry-run
 python scripts/roughcut_qc.py concat --manifest edits.json -o cut.mp4 --normalize --canvas 1920x1080 --fps 25
+python scripts/roughcut_qc.py concat left.mp4 right.mp4 -o portrait.mp4 --normalize --canvas 1080x1920 --fps 25 --bake-rotation
 ```
 
 位置参数与 `--manifest` 二选一。清单是 UTF-8 的 .json 文件，最多 256 KiB，示例：`["镜头/02.mp4", "镜头/01.mp4", "镜头/02.mp4"]`。相对路径从清单所在目录解析。输出从当前目录解析。预演读取文件参数和必要的包时序，返回 `inputs`、`argv`、`expected`。不要粘贴执行 argv：`<LIST>` 是工具内部生成的 UTF-8/LF 清单，`<STAGED_MP4>` 是临时文件。确认方案后原命令加 `--execute`。在目标目录暂存，复测通过后用硬链接只创建新文件；文件系统不支持或目标已存在则停止，另选位置。不会替换源片或已有输出。
@@ -30,10 +35,13 @@ python scripts/roughcut_qc.py concat --manifest edits.json -o cut.mp4 --normaliz
 |---|---|
 | 流可原样拼 | 只允许恒帧率 H.264，可带完整对齐的 AAC。比对轨序、编码私有数据哈希、色彩格式、时基和音频布局，还核实首关键帧、包步长、时间戳与尾包。普通 AAC 可能有负起点预卷，参数相同也不能直接拼。 |
 | 尺寸、帧率、时基或预卷不兼容 | 经确认才使用 `--normalize --canvas 宽x高 --fps 帧率`。等比缩放加黑边，不裁画面；每段按目标帧取整，H.264、yuv420p；有声时转 48 kHz 双声道 AAC，按取整画长补齐或截断音尾。会重编码，帧取整可能改变切点。 |
+| 把播放方向写入像素 | 额外确认 `--bake-rotation`，只配合归一化。各镜须为方像素，至少一镜有纯 ±90° 转向，允许混入无转向镜头。对有转向的镜头关闭自动旋转，去掉方向矩阵，按各自方向转一次再缩放。复测要求输出画布尺寸正确、无待应用的变换。画面上下方向仍需人工复看。 |
 | 有声与无声混合 | 在归一化参数之外另加 `--fill-silence` 才能在缺轨处补静音。全无音轨时保持无音轨。 |
 | 用户明确要 −14 LUFS | 归一化时另加 `--lufs -14`。执行前至少一段必须测得综合响度。整条粗剪单遍 loudnorm，目标 −14 LUFS、真峰值设为 −2 dBTP；编码后实测偏差超过 1 LU、真峰值高于 −1 dBTP 或无法复测则不发布。不是双遍母带处理或平台保证。 |
 
-限 2–32 段，每段不超过 600 秒的零起点 MOV/MP4 系素材，只含画面和可选音频；章节、额外轨道、旋转等流侧数据、声画起点不同或尾差超过 50 ms 需先处置。归一化限定相同色彩标签、逐行方像素 SDR yuv420p、单声道或双声道；元数据不全不能证明色准。画布边长取 16–8192 的偶数，帧率 1–120。每次子进程上限 600 秒。导出不保留原文件级元数据，不是归档备份。
+限 2–32 段，每段不超过 600 秒的零起点 MOV/MP4 系素材，只含画面和可选音频；章节、额外轨道、未获准的流侧数据、声画起点不同或尾差超过 50 ms 需先处置。归一化限定相同色彩标签、逐行方像素 SDR yuv420p、单声道或双声道；元数据不全不能证明色准。画布边长取 16–8192 的偶数，帧率 1–120。每次子进程上限 600 秒。导出不保留原文件级元数据，不是归档备份。
+
+预演也要解码检查源片方向，流复制只省去重编码。按每段最多 72,000 帧、单片 `verify` 和成片复测最多 2,304,000 帧逐行核对；同路径在一次预演内只查一次。依赖本机 ffprobe 的帧级矩阵输出，格式无法识别、解码报错或超出检查预算时不据此导出。方向测试使用 FFmpeg/ffprobe 7.1.6、H.264 MP4 合成片，另需 `transpose`、`sidedata` 及测试夹具用的 `-display_rotation`、`h264_metadata`。
 
 ## 自检和来源
 

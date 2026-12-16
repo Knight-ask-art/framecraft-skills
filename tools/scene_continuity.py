@@ -110,6 +110,8 @@ def choose(look, medium, locks, variant):
     extra = variant.get("facts", [])
     require(text(intent) and isinstance(extra, list) and isinstance(look.get("facts", []), list),
             "请核对本镜意图与依据。")
+    require("red-receiver" not in look.get("facts", []),
+            "红色焦点可能随切镜出画。请从 look.facts 移除 red-receiver，逐镜确认后写入本镜的 variant.facts。")
     facts = look.get("facts", []) + extra
     args = ["pick", "--task", look["task"], "--medium", medium, "--intent", intent]
     for name, items in (("lock", list(locks)), ("fact", facts),
@@ -117,6 +119,8 @@ def choose(look, medium, locks, variant):
         require(isinstance(items, list) and all(text(x) for x in items), "选卡条件不明确。")
         for item in items:
             args.extend(("--" + name, item))
+    require("red-receiver" not in extra or "red-receiver" not in look.get("without", []),
+            "本镜的 red-receiver 与全片 look.without 冲突，请先核实红色焦点能否使用。")
     result = run("visual-style-library/scripts/catalog.py", *args)
     require(result["status"] == "one_match" and len(result["matches"]) == 1,
             f"不套色：{result['status']}，请确认依据或保留原色。")

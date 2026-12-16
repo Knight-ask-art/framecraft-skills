@@ -168,6 +168,34 @@ class StyleCards(unittest.TestCase):
         bad = {item["id"]: item["reasons"] for item in result["excluded"]}
         self.assertIn({"code": "excluded_effect", "values": ["multi-light-zones"]}, bad["night-mixed"])
 
+    def test_red_cue_needs_a_visible_permitted_receiver_in_this_shot(self):
+        locks = ["lighting", "time", "geometry"]
+        unknown = self.select("night", "film", "red-signal", locks=locks)
+        self.assertEqual(unknown["status"], "needs_evidence")
+        absent = self.select("night", "film", "red-signal", locks=locks, without=["red-receiver"])
+        self.assertEqual(absent["status"], "no_safe_match")
+        for result, code in ((unknown, "unconfirmed_fact"), (absent, "explicitly_absent_fact")):
+            self.assertIsNone(result["recommendation"])
+            self.assertEqual(result["matches"], [])
+            reason = next(item["reasons"] for item in result["excluded"] if item["id"] == "ember")
+            self.assertEqual(reason, [{"code": code, "values": ["red-receiver"]}])
+
+    def test_confirmed_red_cue_obeys_veto_and_does_not_substitute_low_key(self):
+        shot = dict(facts=["red-receiver"], locks=["lighting", "time", "geometry"])
+        cue = self.select("night", "film", "red-signal", **shot)
+        self.assertEqual(cue["recommendation"], "ember")
+        match, = cue["matches"]
+        self.assertEqual(match["decisive_evidence"]["confirmed_facts"], ["red-receiver"])
+        alternative = match["nearest_alternative"]
+        self.assertEqual(alternative["id"], "low-key")
+        self.assertIn({"code": "wrong_visual_job", "values": ["low-key-read"]}, alternative["reasons"])
+        veto = self.select("night", "film", "red-signal", reject=["saturated-accent"], **shot)
+        self.assertEqual(veto["status"], "no_safe_match")
+        self.assertIsNone(veto["recommendation"])
+        outline = self.select("value", "film", "low-key-read", without=["red-receiver"],
+                              locks=shot["locks"], reject=["saturated-accent"])
+        self.assertEqual(outline["recommendation"], "low-key")
+
     def test_vertical_text_preserves_layout_and_safe_area(self):
         result = self.select("graphic", "design", "graphics-readability",
                              facts=["stable-type-zone", "vertical-frame"], locks=["text", "vertical", "geometry"])

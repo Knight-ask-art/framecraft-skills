@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from threading import Timer
 
 
 class Hold(Exception):
@@ -67,12 +68,16 @@ def seconds(value):
     return n
 
 
-def run(argv):
+def media_environment():
     env = dict(os.environ, LC_ALL="C", AV_LOG_FORCE_NOCOLOR="1")
     for key in ("FFREPORT", "AV_LOG_FORCE_COLOR"):
         env.pop(key, None)
+    return env
+
+
+def run(argv):
     p = subprocess.run(argv, shell=False, stdin=subprocess.DEVNULL, capture_output=True,
-                       encoding="utf-8", errors="replace", timeout=600, env=env)
+                       encoding="utf-8", errors="replace", timeout=600, env=media_environment())
     require(p.returncode == 0, f"{Path(argv[0]).name} failed", diagnostic=p.stderr[-1200:])
     return p
 
@@ -130,6 +135,74 @@ def ffprobe(path, *options):
                            *options, *source(path)]).stdout)
 
 
+# ffprobe rounds the scalar angle. Even a reflection can report "90".
+QUARTER_TURNS = {
+    90: "00000000: 0 -65536 0 00000001: 65536 0 0 00000002: 0 0 1073741824".split(),
+    -90: "00000000: 0 65536 0 00000001: -65536 0 0 00000002: 0 0 1073741824".split(),
+}
+
+
+def stream_rotation(video, fmt):
+    if any(k.lower() in ("rotate", "rotation") for item in (video, fmt) for k in item.get("tags", {})):
+        return None
+    sides = video.get("side_data_list", [])
+    if not sides:
+        return 0
+    angle = sides[0].get("rotation")
+    if (len(sides) == 1 and sides[0].get("side_data_type") == "Display Matrix"
+            and angle in QUARTER_TURNS and sides[0].get("displaymatrix", "").split() == QUARTER_TURNS[angle]):
+        return angle
+    return None
+
+
+def frame_matches(line, geometry, angle):
+    # Compact format escapes newlines within the matrix. Ignore only FFmpeg's
+    # separate unregistered user-data label, never another transform.
+    fields = line.rstrip("\r\n").split("|")
+    if fields[:3] != geometry:
+        return False
+    side = [x for x in fields[3:] if x != "H.26[45] User Data Unregistered SEI message"]
+    if not angle:
+        return not side
+    return (len(side) == 3 and side[0] == "3x3 displaymatrix" and side[2] == str(angle)
+            and side[1].replace("\\n", " ").split() == QUARTER_TURNS[angle])
+
+
+def scan_orientation(info, angle, limit):
+    # Stream metadata alone misses display-orientation SEI, including a change
+    # on a later keyframe. Read one bounded row per frame, not a whole JSON dump.
+    fields = "frame=width,height,sample_aspect_ratio:frame_side_data=side_data_type,displaymatrix,rotation"
+    cmd = ["ffprobe", "-v", "error", "-select_streams", "v:0", "-of", "compact=p=0:nk=1",
+           "-show_entries", fields, *source(info["path"])]
+    geometry = [str(info["width"]), str(info["height"]), info["sample_aspect_ratio"] or "N/A"]
+    with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          encoding="utf-8", errors="replace", env=media_environment()) as p:
+        timer = Timer(600, p.kill)
+        timer.start()
+        try:
+            count = 0
+            for line in iter(lambda: p.stdout.readline(4096), ""):
+                count += 1
+                if count > limit or len(line) >= 4096 or not frame_matches(line, geometry, angle):
+                    return None
+            return count if p.wait() == 0 else None
+        finally:
+            timer.cancel()
+            if p.poll() is None:
+                p.kill()
+
+
+def checked_display(info, expected_frames, limit=32 * 600 * 120):
+    angle = info["stream_rotation_ccw"]
+    count = scan_orientation(info, angle, limit) if angle is not None else None
+    if not count or (expected_frames is not None and count != expected_frames):
+        return dict(state="review", rotation_ccw=None, dimensions=None, frames_checked=None)
+    dimensions = [info["width"], info["height"]] if info["sample_aspect_ratio"] == "1:1" else None
+    if angle and dimensions:
+        dimensions.reverse()
+    return dict(state="checked", rotation_ccw=angle, dimensions=dimensions, frames_checked=count)
+
+
 def probe(path):
     doc = ffprobe(path, "-show_streams", "-show_format", "-show_chapters",
                   "-show_data_hash", "sha256")
@@ -147,6 +220,7 @@ def probe(path):
     report = dict(path=str(path), duration_s=duration or container,
                   duration_source="video" if duration else "container",
                   container_duration_s=container, video_start_s=number(v.get("start_time")),
+                  sample_aspect_ratio=v.get("sample_aspect_ratio"), stream_rotation_ccw=stream_rotation(v, fmt),
                   width=v["width"], height=v["height"], fps=float(fps), fps_fraction=str(fps),
                   nominal_fps=v.get("r_frame_rate"), video_codec=v.get("codec_name"),
                   audio_present=bool(a), audio_codec=a.get("codec_name"), channels=a.get("channels"),
@@ -212,16 +286,21 @@ def verify(path, filters):
                 for side in ("start", "end") if e["at_" + side]]
     if present and info["audio_duration_s"] is None:
         warnings.append("audio_end_unknown")
-    return dict(info, frames=int(frames[-1]), intervals=events, review=warnings,
+    display = checked_display(info, int(frames[-1]))
+    if display["state"] != "checked":
+        warnings.append("display_transform_unverified")
+    return dict(info, frames=int(frames[-1]), display=display, intervals=events, review=warnings,
                 loudness=loudness(p.stderr, present, enabled))
 
 
-def compare(info, duration, dimensions, fps, audio, frames=None):
+def compare(info, duration, dimensions, fps, audio, frames=None, display_size=None):
     failures = {}
     if duration is not None and abs(info["duration_s"] - duration) > 1 / info["fps"] + 0.001:
         failures["duration_s"] = duration
     if dimensions and (info["width"], info["height"]) != dimensions:
         failures["size"] = dimensions
+    if display_size and info["display"]["dimensions"] != list(display_size):
+        failures["display_size"] = display_size
     if fps and Fraction(info["fps_fraction"]) != Fraction(fps):
         failures["fps"] = str(fps)
     if audio is not None and info["audio_present"] != audio:
@@ -308,11 +387,17 @@ def normalized_inputs(clips, canvas, fps, audio, lufs):
     w, h = canvas
     graph, inputs, labels, total = [], [], [], 0
     for i, (info, _) in enumerate(clips):
+        turn = info["display"]["rotation_ccw"]
+        transform = ""
+        if turn:
+            inputs.append("-noautorotate")
+            direction = "cclock" if turn == 90 else "clock"
+            transform = f"sidedata=mode=delete:type=DISPLAYMATRIX,transpose={direction},"
         inputs.extend(source(info["path"]))
         count = int(Fraction(str(info["duration_s"])) * fps + Fraction(1, 2))
         require(count, "clip shorter than the requested output frame")
         total += count
-        graph.append(f"[{i}:v:0]setpts=PTS-STARTPTS,fps={fps},"
+        graph.append(f"[{i}:v:0]{transform}setpts=PTS-STARTPTS,fps={fps},"
                      f"scale={w}:{h}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
                      f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p[v{i}]")
         labels.append(f"[v{i}]")
@@ -344,20 +429,35 @@ def plan(args, clips, filters):
     require(not args.fill_silence or (audio and missing), "--fill-silence is only for mixed audio")
     require(not args.lufs or audio, "no audio to normalize")
     required = {"blackdetect"} | ({"silencedetect"} if audio else set())
+    if args.bake_rotation:
+        require(args.normalize, "--bake-rotation requires --normalize, --canvas and --fps")
+        required |= {"sidedata", "transpose"}
     if args.lufs:
         required |= {"ebur128", "loudnorm"}
     require(required <= filters, "missing FFmpeg filter(s)", missing=sorted(required - filters))
-    for info, doc in clips:
+    scanned = {}
+    for index, (info, doc) in enumerate(clips, 1):
         require("mov" in doc["format"]["format_name"].split(",")
                 and len(doc["streams"]) == 1 + int(info["audio_present"]) and not doc.get("chapters"),
                 "concat supports MOV/MP4 picture and optional audio only; review extra tracks/chapters")
         require(info["duration_source"] == "video" and info["video_start_s"] == 0
-                and info["duration_s"] <= 600 and all(not s.get("side_data_list") for s in doc["streams"]),
-                "need zero-based video up to 600s without rotation or side data")
+                and info["duration_s"] <= 600 and all(not s.get("side_data_list") for s in doc["streams"]
+                                                     if s["codec_type"] == "audio"),
+                "need zero-based video up to 600s without audio side data")
+        if info["path"] not in scanned:
+            video = next(s for s in doc["streams"] if s["codec_type"] == "video")
+            scanned[info["path"]] = checked_display(info, number(video.get("nb_frames")), 600 * 120)
+        display = info["display"] = scanned[info["path"]]
+        require(display["state"] == "checked" and (not args.bake_rotation or display["dimensions"]),
+                "unverified display transform, mixed frame data or non-square pixels; review source", clip=index)
+        require(not display["rotation_ccw"] or args.bake_rotation,
+                "review rotation before --bake-rotation; " + NORMALIZE_HINT, clip=index)
         if info["audio_present"]:
             require(info["audio_start_s"] == 0 and info["audio_duration_s"] is not None
                     and abs(info["audio_duration_s"] - info["duration_s"]) <= 0.05,
                     "audio offset, unknown duration or tail discrepancy >50 ms; review sync first")
+    require(not args.bake_rotation or any(i["display"]["rotation_ccw"] for i in infos),
+            "--bake-rotation needs at least one confirmed quarter-turn")
     script = None
     if args.normalize:
         require(args.canvas and args.fps and all(16 <= x <= 8192 and x % 2 == 0 for x in args.canvas),
@@ -386,6 +486,8 @@ def plan(args, clips, filters):
     argv = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-n", "-xerror",
             *body, "-map_metadata", "-1", "-map_chapters", "-1", "<STAGED_MP4>"]
     expected = dict(duration=float(frames / fps), dimensions=canvas, fps=str(fps), audio=audio, frames=frames)
+    if args.bake_rotation:
+        expected["display_size"] = canvas
     return dict(mode="normalize" if args.normalize else "stream_copy", argv=argv, ffconcat=script,
                 inputs=infos, expected=expected, silent_fill_clips=missing if audio else [],
                 loudness_target="single-pass loudnorm, -14 LUFS (rough cut only)" if args.lufs else None)
@@ -422,6 +524,8 @@ def concat(args, filters):
         checked = verify(staged, filters)
         checked.pop("path")
         failed = compare(checked, **result["expected"])
+        if checked["display"]["rotation_ccw"] != 0:
+            failed["display_transform"] = "no remaining rotation on any frame"
         if checked["audio_present"] and (checked["audio_duration_s"] is None
                 or abs(checked["duration_s"] - checked["audio_duration_s"]) > 0.05):
             failed["audio_duration"] = "within 50 ms of video"
@@ -477,6 +581,8 @@ def cli(argv=None):
     parser.add_argument("input")
     parser.add_argument("--expect-duration", type=seconds, metavar="SECONDS")
     parser.add_argument("--expect-size", type=size, metavar="WIDTHxHEIGHT")
+    parser.add_argument("--expect-display-size", type=size, metavar="WIDTHxHEIGHT",
+                        help="check square-pixel dimensions after a verified stream rotation")
     parser.add_argument("--expect-fps", type=rate)
     parser.add_argument("--expect-audio", choices=["present", "absent"])
     join = sub.add_parser("concat", help="preview ordered cuts; never overwrite", allow_abbrev=False)
@@ -484,6 +590,8 @@ def cli(argv=None):
     join.add_argument("--manifest", help="UTF-8 .json path array, relative to its containing folder")
     join.add_argument("-o", "--output", required=True, help="new local .mp4")
     join.add_argument("--normalize", action="store_true", help="allow re-encode, fit and pad; needs canvas + fps")
+    join.add_argument("--bake-rotation", action="store_true",
+                      help="allow --normalize to turn verified +/-90 degree pictures into upright pixels")
     join.add_argument("--canvas", type=size, metavar="WIDTHxHEIGHT")
     join.add_argument("--fps", type=rate, help="e.g. 25 or 30000/1001")
     join.add_argument("--fill-silence", action="store_true", help="allow silent inserts at missing audio tracks")
@@ -502,8 +610,12 @@ def cli(argv=None):
         report["status"] = "probed"
     elif args.command == "verify":
         report = verify(local(args.input), capabilities("-filters"))
+        require(not args.expect_display_size or report["display"]["dimensions"],
+                "display size unverified; review matrix, frame geometry and square pixels",
+                display=report["display"])
         expected_audio = {"present": True, "absent": False, None: None}[args.expect_audio]
-        failed = compare(report, args.expect_duration, args.expect_size, args.expect_fps, expected_audio)
+        failed = compare(report, args.expect_duration, args.expect_size, args.expect_fps, expected_audio,
+                         display_size=args.expect_display_size)
         report.update(status="mismatch" if failed else ("review" if report["review"] else "measured"),
                       unmet_expectations=failed)
     else:
