@@ -1,0 +1,202 @@
+"""Exercise the source-only scene runner and real catalog, review and compose CLIs."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "tools/scene_continuity.py"
+COMPOSE = ROOT / "skills/realistic-photography/scripts/compose_contract.py"
+SAMPLE = ROOT / "skills/visual-style-library/assets/salt.png"
+
+
+def examples():
+    return json.loads(SCRIPT.with_name("scene_examples.json").read_text(encoding="utf-8"))
+
+
+class Scenes(unittest.TestCase):
+    def invoke(self, *args, code=0):
+        with tempfile.TemporaryDirectory() as other:
+            proc = subprocess.run([sys.executable, "-B", "-X", "utf8", *map(str, args)],
+                                  cwd=other, capture_output=True, encoding="utf-8", timeout=60)
+        self.assertEqual(proc.returncode, code, proc.stderr + proc.stdout)
+        self.assertNotIn("Traceback", proc.stderr)
+        return proc.stdout
+
+    def record(self, script, spec, *args, code=0):
+        with tempfile.TemporaryDirectory() as td:
+            file = Path(td) / "制作 记录.json"
+            file.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8-sig" if script == SCRIPT else "utf-8")
+            flags = ["--plan", file, "--json"] if script == SCRIPT else [file]
+            return json.loads(self.invoke(script, *flags, *args, code=code))
+
+    def hold(self, spec, reason, *args):
+        report = self.record(SCRIPT, spec, *args, code=2)
+        self.assertEqual(report["status"], "hold")
+        self.assertIn(reason, report["reason"])
+        self.assertNotIn("shots", report)  # No partial pass if the last shot is blocked.
+        self.assertIs(report["visual_pass"], False)
+        self.assertIs(report["submitted"], False)
+
+    def test_authored_pairs_against_independent_expectations(self):
+        # No candidate IDs are sent to pick; these expectations live outside the briefs.
+        cases = {
+            "product": ("product-neutral product-neutral", "product-color-fidelity", "base edge"),
+            "actor": ("night-mixed night-mixed", "skin-cross-illuminants", "street counter"),
+            "reverse": ("sequence sequence sequence", "shot-color-continuity", "wall wall table"),
+            "location": ("sequence-time sequence-time", "receiver-rebinding", "slope bank"),
+            "poster": ("type vertical-copy", "graphic-text-readability", "title mobile"),
+            "animation": ("animation-dawn animation-dawn", "medium-abstraction", "sky hill"),
+            "reference": ("salt salt", "local-vs-global", "sea cabin"),
+            "ceramic": ("high-key-studio high-key-studio", "highlight-rolloff-principle", "foot lip"),
+            "arc": ("narrative-arc narrative-arc narrative-arc", "shot-color-continuity", "corridor panel floor"),
+            "match": ("match-cut match-cut", "shot-color-continuity", "wood desk"),
+        }
+        self.assertEqual(set(examples()), set(cases))
+        for name, (palette, review, paint) in cases.items():
+            with self.subTest(case=name):
+                spec = examples()[name]
+                ref = ["--reference", SAMPLE] if name == "reference" else []
+                data = json.loads(self.invoke(SCRIPT, "--example", name, "--json", *ref))
+                self.assertEqual(data["status"], "plan_only")
+                self.assertIs(data["visual_pass"], False)
+                self.assertIs(data["submitted"], False)
+                self.assertEqual(data["review"]["id"].split(".")[-1], review)
+                self.assertTrue(data["review"]["check"] and data["review"]["repair"])
+                if name in {"ceramic", "animation"}:
+                    pending = data["review"]["pending"]
+                    self.assertEqual(pending["status"], "needs_evidence")
+                    expected = ({"character-model", "scene-palette", "cut-pair"} if name == "animation"
+                                else {"reference-frame", "capture-latitude", "finish-reference"})
+                    self.assertEqual(set(pending["missing_evidence"]), expected)
+                shots = data["shots"]
+                self.assertEqual([s["choice"]["id"] for s in shots], palette.split())
+                self.assertEqual(len(shots), len(spec["shots"]))
+                self.assertGreater(len({s["fields"]["light_ledger"][0]["description"] for s in shots}), 1)
+                for index, shot in enumerate(shots):
+                    fields, claim = shot["fields"], spec["shots"][index]
+                    self.assertEqual(fields["environment"], claim["scene"])
+                    self.assertEqual(fields["light_ledger"][0]["description"], claim["light"])
+                    self.assertEqual(fields["capture_profile"]["framing"], claim["framing"])
+                    virtual = name in {"poster", "animation", "reference"}
+                    self.assertEqual(fields["capture_profile"]["mode"], "virtual" if virtual else "physical_photo")
+                    style = fields["style_intent"]
+                    self.assertEqual(style["palette"], palette.split()[index])
+                    self.assertEqual(style["carrier"], paint.split()[index])
+                    self.assertEqual(style["review"], data["review"]["id"])
+                    scope = fields["edit_scope"]
+                    self.assertEqual(scope["preserve"], spec["locks"])
+                    self.assertEqual(scope["reject"], spec["look"].get("reject", []))
+                    self.assertIn(style["carrier"], scope["permitted"])
+                    self.assertNotIn(style["carrier"], scope["preserve"])
+                    proof = shot["choice"]["decisive_evidence"]
+                    self.assertEqual(set(proof["protected_locks"]), set(scope["preserve"]))
+                    if name == "reference":
+                        self.assertEqual(fields["reference_source"],
+                                         {"role": "style", "id": "B", "sha256": sha256(SAMPLE.read_bytes()).hexdigest()})
+                    else:
+                        self.assertNotIn("reference_source", fields)
+                    if name == "poster":
+                        self.assertEqual(scope["excluded"], ["medium.relation.smoke"])
+                        self.assertIn("回声  A", scope["preserve"]["text"])
+                    if name == "product":
+                        alt = shot["choice"]["constraint_comparison"]
+                        self.assertEqual(alt["id"], "pack-gloss")
+                        reasons = {r["code"]: r["values"] for r in alt["reasons"]}
+                        self.assertIn("white-bg", reasons["unprotected_lock"])
+                        self.assertIn("dark-background", reasons["excluded_effect"])
+
+    def test_readable_output_not_a_provider_payload(self):
+        result = self.invoke(SCRIPT, "--example", "poster")
+        for phrase in ("未生成、未验图", "回声  A", "明确排除：烟雾", "16:9", "9:16", "成片后复核"):
+            self.assertIn(phrase, result)
+        self.assertFalse(result.startswith("{"))
+        self.assertNotRegex(result, r"--(ar|seed|v)\b|model_id|API_KEY")
+
+    def test_one_shot_checks_alone_do_not_compare_title_literals(self):
+        p = examples()["poster"]
+        original = p["locks"]["text"]
+        changed = original.replace("  ", " ")
+        self.assertNotEqual(original, changed)
+        # Both are valid in isolation; compose has no earlier lock unless the caller supplies it.
+        for title in [original, changed]:
+            result = self.record(COMPOSE, {
+                "claims": [{"field": "style_intent", "role": "style", "value": {"medium": "other"}},
+                           {"field": "edit_scope", "role": "user", "value": {"preserve": {"text": title}}}],
+                "execution": {"track": "prompt_only", "capability": "D"},
+            })
+            self.assertEqual(result["status"], "ready_for_prompt")
+        p["shots"][1]["overrides"] = {"text": changed}
+        self.hold(p, "edit_scope: missing or changed locked field")
+
+    def test_no_palette_by_default_or_for_missing_facts(self):
+        p = examples()["actor"]
+        p["look"]["facts"] = []
+        self.hold(p, "needs_evidence")
+        p["look"]["without"] = ["two-practicals"]
+        self.hold(p, "no_safe_match")
+        p = examples()["product"]
+        p["look"]["reject"].append("light-background")
+        self.hold(p, "no_safe_match")
+
+    def test_changed_backdrop_reverses_the_decision_without_recoloring_the_bottle(self):
+        p = examples()["product"]
+        p["brief"] = "同款及同一色样改拍暗幕镜面广告，禁止亮底。"
+        del p["locks"]["white-bg"]
+        p["look"]["reject"] = ["light-background"]
+        for shot in p["shots"]:
+            shot["scene"] = shot["scene"].replace("白幕", "暗幕")
+        p["shots"][1]["direction"] = "用窄灰边分离暗幕，暖光不进标签"
+        shots = self.record(SCRIPT, p)["shots"]
+        for shot in shots:
+            self.assertEqual(shot["choice"]["id"], "pack-gloss")
+            self.assertEqual(shot["fields"]["edit_scope"]["preserve"], p["locks"])
+        p["look"]["reject"] = []
+        self.hold(p, "needs_choice")
+
+    def test_product_cannot_become_an_environment_paint_surface(self):
+        p = examples()["product"]
+        p["shots"][1]["paint"] = "product"
+        self.hold(p, "第 2 镜没有获准")
+        p["carriers"][" Ｐroduct "] = "瓶身"
+        self.hold(p, "锁定区域重合")
+
+    def test_later_shot_must_not_drop_a_shared_veto(self):
+        p = examples()["poster"]
+        p["shots"][1]["variant"]["reject"] = []
+        self.hold(p, "未处理字段")
+        p = examples()["reverse"]
+        p["shots"][-1]["overrides"] = {"geometry": "北侧反打，岚看向画右"}
+        self.hold(p, "第 3 镜：edit_scope")
+
+    def test_missing_or_changed_attachment_scope(self):
+        p = examples()["reference"]
+        self.hold(p, "缺指定参考")
+        self.hold(p, "参考内容与指定原件不同", "--reference", SAMPLE.with_name("salt-tone.png"))
+        p["shots"][1]["role"] = "subject"
+        self.hold(p, "reference_source: missing or changed locked field", "--reference", SAMPLE)
+        self.hold(examples()["poster"], "未分配用途", "--reference", SAMPLE)
+
+    def test_diagnostic_with_missing_exclusion_or_ambiguous_intent(self):
+        p = examples()["poster"]
+        del p["exclude"]
+        self.hold(p, "排除项")
+        p = examples()["reverse"]
+        p["query"] = "对色"
+        self.hold(p, "诊断缺失或有多义")
+
+    def test_incomplete_or_unhandled_input_is_not_generation(self):
+        p = examples()["match"]
+        p["shots"][1]["id"] = " ｆ "
+        self.hold(p, "镜号重复")
+        self.hold({**examples()["actor"], "seed": 1234}, "未处理字段")
+        self.hold({**examples()["actor"], "medium": None}, "未明确媒介")
+        self.hold({**examples()["location"], "shots": []}, "至少两镜")
+
+
+if __name__ == "__main__":
+    unittest.main()

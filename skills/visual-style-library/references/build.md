@@ -37,6 +37,8 @@ python scripts/catalog.py show product-neutral
 
 两项筛选都传时取交集，无匹配返回 `no_match`，不猜测别的卡。带上 `--help` 查看各筛选项。使用 `files.flat` 或 `files.tone` 获得相对于模块根目录的真实附件路径；默认只用 `flat`。列表不是推荐排序，复核每张卡的保护项与近邻再决定。旧自制卡仍只需要 `id/name/colors/weights` 四个字段，不必添加检索元数据。
 
+任务/媒介只能缩小列表，不能保证选对。用 [约束选卡](selection.md) 按简报的实际光区、可变承载物、硬保护与禁止动作进行交叉检查。给创作者默认只交一张卡，拒绝条件不能被其他匹配项抵消。
+
 内置库只维护 [cards.json](../assets/cards.json)（卡片 ID、配色、比例、来源和选择依据）及 [图册模板](../assets/gallery.html.in)。先用制卡工具渲染到临时新目录，只加入本次新增或明确修订的 PNG。随后运行 `python scripts/catalog.py build` 重建图册与选卡文档，用 `python scripts/catalog.py build --check` 核对已提交的页面没有漂移。
 
 图册文字与底色的可读性参考 [W3C WCAG 2.2 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)。这是对实际网页字色的检查，不是对配色审美、电影字幕、成品图像或整页无障碍合规的承诺。

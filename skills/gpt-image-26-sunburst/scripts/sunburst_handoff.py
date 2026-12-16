@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import handoff_contract as contract
+import scene_compensation as compensation
 
 COMPILER = 'gpt-image-26-sunburst'
 MODEL = 'gpt-image-2.6-sunburst'
@@ -79,10 +80,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('handoff', type=Path, help='sealed light-color-handoff/2.0 JSON')
     parser.add_argument('--capability', type=Path, help='optional matching capability declaration for a pending receipt')
+    parser.add_argument('--scene-compensation', type=Path,
+                        help='optional, brief-bound scene compensation notes; returns a separate review draft')
     args = parser.parse_args()
     try:
-        result = draft(contract.read(args.handoff),
-                       contract.read(args.capability) if args.capability else None)
+        packet = contract.read(args.handoff)
+        result = draft(packet, contract.read(args.capability) if args.capability else None)
+        if args.scene_compensation:
+            result['scene_compensation'] = compensation.propose(
+                packet, result['text'], contract.read(args.scene_compensation))
     except (ValueError, OSError, KeyError, TypeError) as exc:
         print(json.dumps({'status': 'blocked', 'reason': str(exc), 'executed': False}))
         return 2

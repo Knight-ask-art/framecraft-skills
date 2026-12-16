@@ -21,6 +21,8 @@ python scripts/knowledge_base.py recipe recipe.rain-mixed-light
 - `get` 返回观察点、条件、避错、如何返工、相关条目和来源声明范围，重点看 `conditions` 与 `avoid`。`use: review` 只提供判断，不生成功能参数；`recipe` 只列候选组合，不展开执行或授权。依据不足时只交解释/可见目标，待素材或规格到齐再判。
 - 源级机制、作者的设计选择、任务中的观察证据与视觉验收是四回事。`verification.structure` 不是视觉认证；当前 `visual` 为 `not_performed`。一般用户不用填写内部表单或接收整本词表。
 
+典型生产问题可用 [只读诊断](production-diagnostics.md) 的 `diagnose`，它用相关词定位工作卡并根据授权、证据和当前工序阻止不适用的行动建议。诊断不会打开或改变文件。
+
 ## 容易混淆的知识边界
 
 - **材质**先定基底，再谈表面状态和受光关系。检索到“拉丝钢”是候选，不证明图里存在钢或拉丝；实际基材不同，同样叫“亮”也可能是不同反射机制。色值记录、屏幕截样和实体本色不能混称。

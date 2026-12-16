@@ -796,8 +796,8 @@ class LintArgumentParser(argparse.ArgumentParser):
         self.exit(1, f"{self.prog}: error: {message}\n")
 
 
-def main(argv=None):
-    parser = LintArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def prompt_parser(description=__doc__):
+    parser = LintArgumentParser(description=description, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("prompt", nargs="?", help="Prompt argument; prefer --file or --stdin for arbitrary text")
     parser.add_argument("--file", type=Path, help="UTF-8 prompt file; - means stdin")
     parser.add_argument("--stdin", action="store_true", help="Read UTF-8 prompt text from stdin")
@@ -815,6 +815,11 @@ def main(argv=None):
     parser.add_argument("--ui", action="store_true", help="Legacy --platform web; does not assert images/version")
     parser.add_argument("--inspiration", action="store_true", help="Legacy assertion of one actual Web inspiration image")
     parser.add_argument("--style-reference", action="store_true", help="Legacy assertion of one actual Web style image")
+    return parser
+
+
+def run_cli(parser, operation, argv=None):
+    """Use the same bounded reader, settings and exit codes for offline tools."""
     args = parser.parse_args(argv)
     if sum((args.prompt is not None, args.file is not None, args.stdin)) != 1:
         parser.error("Supply exactly one of a prompt argument, --file PATH, or --stdin.")
@@ -833,14 +838,14 @@ def main(argv=None):
         report.add("error", "input_read_error", f"Could not read prompt input: {exc}", category="input")
         result = report.result()
     else:
-        result = lint(prompt, args.mode, args.inspiration, args.style_reference, args.ui,
-                      platform=args.platform, inspiration_count=args.inspiration_count,
-                      style_count=args.style_count, edit_count=args.edit_count,
-                      selected_version=args.selected_version, manifest=args.manifest,
-                      selected_resolution=args.selected_resolution, selected_speed=args.selected_speed,
-                      p_kind=args.p_kind, moodboard_count=args.moodboard_count)
+        options = {k: v for k, v in vars(args).items() if k not in ("prompt", "file", "stdin")}
+        result = operation(prompt, **options)
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return {"pass": 0, "blocked": 1, "review": 2}[result["status"]]
+
+
+def main(argv=None):
+    return run_cli(prompt_parser(), lint, argv)
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ import re
 from string import Template
 import sys
 
+import selection
 
 ROOT = Path(__file__).resolve().parents[1]
 TASKS = {
@@ -14,7 +15,7 @@ TASKS = {
     "commercial": "食物与商品", "value": "明度与灰阶", "graphic": "图形与文字",
     "landscape": "风景与空间", "sequence": "分镜连续",
 }
-MEDIA = {"photo": "摄影", "film": "影视", "illustration": "插画", "design": "平面设计"}
+MEDIA = {"photo": "摄影", "film": "影视", "illustration": "插画", "design": "平面设计", "animation": "动画"}
 SOURCES = {"original": "帧造原创配色设计", "historical-inspiration": "历史样片启发的设计，非原图取样"}
 
 
@@ -28,7 +29,7 @@ def text_fields(record, keys):
                                             for k in keys)
 
 
-def load_cards():
+def load_cards(terms):
     cards = json.loads((ROOT / "assets/cards.json").read_text(encoding="utf-8-sig"))
     if not isinstance(cards, list) or not cards:
         raise ValueError("expected a nonempty bundled catalog")
@@ -57,6 +58,7 @@ def load_cards():
                 or any(not isinstance(m, str) or m not in MEDIA for m in media)
                 or len(set(media)) != len(media)):
             raise ValueError(f"{key}: use distinct supported media")
+        selection.validate(card, terms)
         for path in files(card).values():
             if path in output_names or not (ROOT / path).is_file():
                 raise ValueError(f"{key}: missing or duplicate PNG: {path}")
@@ -68,7 +70,12 @@ def load_cards():
     return cards, by_id
 
 
-def gallery_card(card):
+def confirmed_requirements(card, terms):
+    labels = [terms["facts"][f] for f in card["selection"]["decision"]["requires"]]
+    return "；".join(labels) or "无额外现场证据，但仍应符合下列保护项与不用条件"
+
+
+def gallery_card(card, terms):
     key, name = card["id"], escape(card["name"])
     art, data = files(card), card["selection"]
     media = escape(" / ".join(MEDIA[m] for m in data["media"]))
@@ -80,6 +87,7 @@ def gallery_card(card):
 <h3>{name}</h3><p>{escape(data["use"])}</p><p class="meta">{media}</p>
 <p class="actions"><a href="{art["flat"]}" download aria-label="下载{name}面积色卡">下载面积卡</a></p>
 <details><summary aria-label="查看{name}的配色说明与渐变">用法、比例与渐变</summary>
+<p><b>先确认：</b>{escape(confirmed_requirements(card, terms))}。</p>
 <p><b>分配：</b>{escape(data["balance"])}</p>
 <p><b>保留：</b>{escape(data["protect"])}</p><p><b>不用：</b>{escape(data["avoid"])}</p>
 <p><b>比较：</b><a href="#{near["id"]}">{escape(near["when"])}</a></p>
@@ -98,24 +106,25 @@ def groups(cards):
             yield task, label, group
 
 
-def gallery(cards):
+def gallery(cards, terms):
     template = Template((ROOT / "assets/gallery.html.in").read_text(encoding="utf-8"))
     nav, sections = [], []
     for task, label, group in groups(cards):
         nav.append(f'<a href="#group-{task}">{label}</a>')
-        content = "\n".join(gallery_card(card) for card in group)
+        content = "\n".join(gallery_card(card, terms) for card in group)
         sections.append(f'<section aria-labelledby="group-{task}"><h2 id="group-{task}">{label}</h2>'
                         f'<div class="grid">\n{content}\n</div></section>')
     return template.substitute(count=len(cards), navigation="".join(nav), sections="\n".join(sections))
 
 
-def guide(cards):
+def guide(cards, terms):
     lines = [
         "# 从目标选一张", "", "<!-- 由 scripts/catalog.py build 生成；请编辑 assets/cards.json。 -->", "",
         "先按制作目标缩小范围，再看承载区域和不可改项。默认只给无字面积卡；需要相邻色局部过渡才用渐变卡。比例是设计权重，不是实拍取样或要求出图精确占比。", "",
         "色卡不规定构图、光源、材质、品牌色或人脸。已有满意设计或所有区域都锁定时，不套卡。"
         "渐变卡保留纯色区，仅在色带边界混合；比例看面积卡。", "",
-        "可打开[离线图册](../index.html)或查[卡片数据](../assets/cards.json)。有疑问时只交一个主要方案以及最关键的取舍。", "",
+        "可打开[离线图册](../index.html)或查[卡片数据](../assets/cards.json)。"
+        "参见[如何判断与拒绝](selection.md)。有疑问时只交一个主要方案以及最关键的取舍。", "",
     ]
     for _, label, group in groups(cards):
         lines += [f"## {label}", ""]
@@ -128,6 +137,7 @@ def guide(cards):
                 f"### {card['name']} · `{card['id']}`", "",
                 f"{data['use']} {media}。 [面积卡](../{flat}) · [渐变卡](../{tone})", "",
                 f"- **比例：** {weights}",
+                f"- **先确认：** {confirmed_requirements(card, terms)}。",
                 f"- **色彩与明度分配：** {data['balance']}",
                 f"- **保留：** {data['protect']}",
                 f"- **不用：** {data['avoid']}",
@@ -153,13 +163,22 @@ def main():
     listing.add_argument("--medium", choices=MEDIA)
     show = commands.add_parser("show", help="get one bundled card and its two attachment paths")
     show.add_argument("id")
+    commands.add_parser("terms", help="display structured selector vocabulary")
+    pick = commands.add_parser("pick", help="check one scene brief against mandatory conditions")
+    pick.add_argument("--brief", type=Path, help="UTF-8 JSON brief; do not mix with manual filters")
+    pick.add_argument("--task", choices=TASKS)
+    pick.add_argument("--medium", choices=MEDIA)
+    pick.add_argument("--intent")
+    for name in ("lock", "fact", "without", "reject"):
+        pick.add_argument(f"--{name}", action="append")
     build = commands.add_parser("build", help="regenerate the checked-in HTML and Markdown")
     build.add_argument("--check", action="store_true", help="only report outdated generated files")
     args = parser.parse_args()
     try:
-        cards, by_id = load_cards()
+        terms = selection.read_terms(ROOT / "assets/selection-terms.json")
+        cards, by_id = load_cards(terms)
         if args.command == "build":
-            outputs = {ROOT / "index.html": gallery(cards), ROOT / "references/cards.md": guide(cards)}
+            outputs = {ROOT / "index.html": gallery(cards, terms), ROOT / "references/cards.md": guide(cards, terms)}
             for path, content in outputs.items():
                 if args.check:
                     if path.read_text(encoding="utf-8") != content:
@@ -167,11 +186,24 @@ def main():
                 else:
                     path.write_text(content, encoding="utf-8", newline="\n")
             return
-        if args.command == "show":
+        if args.command == "terms":
+            result = {"tasks": TASKS, "media": MEDIA, **terms}
+        elif args.command == "pick":
+            manual = {"task": args.task, "medium": args.medium, "intent": args.intent,
+                      "locks": args.lock, "facts": args.fact, "without": args.without, "reject": args.reject}
+            if args.brief is not None:
+                if any(v is not None for v in manual.values()):
+                    raise ValueError("use --brief or individual flags, not both")
+                request = json.loads(args.brief.read_text(encoding="utf-8-sig"))
+            else:
+                request = {k: v for k, v in manual.items() if v is not None}
+            request = selection.brief(request, TASKS, MEDIA, terms)
+            result = selection.pick(cards, by_id, request, lambda card: {**card, "files": files(card)})
+        elif args.command == "show":
             if args.id not in by_id:
                 raise ValueError(f"unknown card id: {args.id}")
             card = by_id[args.id]
-            result = {**card, "files": files(card)}
+            result = {**card, "files": files(card), "ratio_diagnostic": selection.diagnose(card)}
         else:
             matches = [card for card in cards
                        if (args.task is None or card["selection"]["task"] == args.task)

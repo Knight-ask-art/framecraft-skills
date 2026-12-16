@@ -1,0 +1,855 @@
+{
+  "version": 1,
+  "sources": {
+    "arri-exposure": {
+      "url": "https://www.arri.com/en/cine-systems/cine-cameras/alexa-35-xtreme/alexa-35-and-alexa-35-xtreme-high-dynamic-range",
+      "scope": "机身假色可辅助辨认捕获范围；颜色阈值是厂商机型特定，不在本包复用。"
+    },
+    "arri-handbook": {
+      "url": "https://www.arri.com/en/learn/lighting/lighting-handbook",
+      "scope": "借鉴光源、反光与阴影的布光检查，具体分区是创作判断。"
+    },
+    "pbr-light": {
+      "url": "https://www.pbr-book.org/4ed/Light_Transport_I_Surface_Reflection",
+      "scope": "直接受光与经表面反射的间接光机理；并不从单图测量实际光路。"
+    },
+    "aces-amf": {
+      "url": "https://docs.acescentral.com/amf/guides/implementation/",
+      "scope": "输入解释、技术与创作变换、监看与交付状态分开；不是特定软件菜单。"
+    },
+    "academy-ssi": {
+      "url": "https://www.oscars.org/science-technology/projects/spectral-similarity-index-ssi",
+      "scope": "光谱差异影响数字摄影颜色再现，SSI 比较光谱而非画面审美。"
+    },
+    "aces-output": {
+      "url": "https://docs.acescentral.com/system-components/output-transforms/",
+      "scope": "输出映射考虑目标明度与色域，不能替代存在于源中的成像信息。"
+    },
+    "sony-flicker": {
+      "url": "https://www.sony.com/electronics/support/camcorders-and-video-cameras-tape-camcorders/ccd-trv99/articles/00122281",
+      "scope": "光源变化和曝光读出可以产生亮度或色彩条带；适用控制取决于相机与灯。"
+    },
+    "nikon-moire": {
+      "url": "https://nij.nikon.com/support/faq/products/article?articleNo=000054868",
+      "scope": "细重复纹样与取样结构可能产生混叠；本文不宣称自动解决任何相机。"
+    },
+    "itu-trim": {
+      "url": "https://www.itu.int/pub/R-REP-BT.2446-1-2021",
+      "scope": "HDR/SDR 转换方法与评估的技术报告，不提供任何单项目的固定审美映射。"
+    },
+    "icc-proof": {
+      "url": "https://www.color.org/iccprofile/",
+      "scope": "源与目标配置及色度/感知呈现用途的区分；每种纸张与印刷条件须按供应方资料。"
+    },
+    "toonboom-palette": {
+      "url": "https://learn.toonboom.com/modules/introduction-to-animation1/topic/about-colour-palettes2",
+      "scope": "Toon Boom 官方公开课索引说明主色板和雨/夜场次变体；训练课不是本包支持的软件功能。"
+    }
+  },
+  "workflows": [
+    {
+      "id": "backlit-window",
+      "name": "窗逆光：主体和窗的曝光取舍",
+      "aliases": [
+        "窗外过曝",
+        "窗逆光",
+        "室内逆光",
+        "backlit window",
+        "blown out window"
+      ],
+      "media": [
+        "photo",
+        "video"
+      ],
+      "scope": "capture",
+      "changes": [
+        "camera"
+      ],
+      "checks": {
+        "reference-frame": "同一画幅看主体脸或主物与窗亮部。",
+        "capture-latitude": "用真实设备或原始数据区分传感器已剪切与当前监看压缩。",
+        "priority-region": "确认脸/主体或窗外哪个必须保留。"
+      },
+      "related": [
+        "light.relation.window-field",
+        "appearance.relation.highlight-rolloff"
+      ],
+      "sources": [
+        "arri-exposure"
+      ],
+      "decision": "先选叙事优先级，再区分源剪切与输出剪切；窗只做环境信息时允许局部高亮。",
+      "change": "限定已授权的拍摄曝光试拍，一次只改一个变量；以主体为基准复查窗框和必要窗外细节，不自动补灯。",
+      "fallback": "不能重拍或无源文件时保留现有亮部，不声称能恢复已剪切的窗外。",
+      "acceptance": "同构图对照两帧：主物视觉优先、必要窗边信息可辨、不制造假 HDR 轮廓。",
+      "preserve": [
+        "geometry",
+        "framing",
+        "light_field"
+      ],
+      "signals": [
+        [
+          "落地窗",
+          "窗边",
+          "窗口",
+          "窗外",
+          "窗户",
+          "window"
+        ],
+        [
+          "逆光",
+          "曝光",
+          "过曝",
+          "死白",
+          "白成一片",
+          "压暗",
+          "backlit",
+          "blown",
+          "clipping"
+        ]
+      ]
+    },
+    {
+      "id": "bounce-color-cast",
+      "name": "彩色反弹光：环境颜色与固有色分开",
+      "aliases": [
+        "彩墙反色",
+        "墙面反色",
+        "地板反色",
+        "colored bounce",
+        "wall bounce cast"
+      ],
+      "media": [
+        "photo",
+        "video",
+        "3d"
+      ],
+      "scope": "capture",
+      "changes": [
+        "light_field"
+      ],
+      "checks": {
+        "reference-frame": "确认偏色附着在哪里，是否随物体朝向变化。",
+        "bounce-path": "查主光抵达反射面、反射面面向接收区及遮挡。",
+        "neutral-control": "在同受光区用已知中性件作对照，不假设墙是灰。"
+      },
+      "related": [
+        "light.relation.bounce-fill",
+        "perception.concept.material-illuminant"
+      ],
+      "sources": [
+        "arri-handbook",
+        "pbr-light"
+      ],
+      "decision": "先分辨区域性反弹与全局白平衡；单张成片不足以反推出确切灯位或材质。",
+      "change": "只在实证反弹路径上试用授权的中性反光面或限反弹；保留主光和有意的局部环境反色。",
+      "fallback": "如果只许调观看外观或路径未知，交付局部对照与建议；不改变场景灯位。",
+      "acceptance": "A/B 同一区域对照：相关面减少非所需偏色，主光方向、对应投影与固有色不被串改。",
+      "preserve": [
+        "geometry",
+        "intrinsic_color",
+        "identity",
+        "shadow_geometry"
+      ],
+      "signals": [
+        [
+          "彩墙",
+          "墙面",
+          "地板",
+          "天花",
+          "wall",
+          "ceiling",
+          "floor"
+        ],
+        [
+          "反色",
+          "反弹",
+          "光染过来",
+          "染色",
+          "串色",
+          "bounce",
+          "color spill"
+        ]
+      ]
+    },
+    {
+      "id": "practical-flicker",
+      "name": "实用灯或屏幕频闪：时间条带",
+      "aliases": [
+        "灯光频闪",
+        "LED频闪",
+        "屏幕条带",
+        "荧光灯不停闪",
+        "led flicker",
+        "screen banding",
+        "flicker bands",
+        "条纹彩带"
+      ],
+      "media": [
+        "video",
+        "photo"
+      ],
+      "scope": "capture",
+      "changes": [
+        "camera"
+      ],
+      "checks": {
+        "motion-clip": "需要连续几帧或带同帧行对比的代表序列，区别故意灯效、灯频闪与静态纹样。",
+        "capture-settings": "确认实际机型、快门/帧率组合以及相机功能。",
+        "source-cycle": "确认灯/屏及实际亮度设置；不用地域电网频率替未知 PWM。"
+      },
+      "related": [
+        "light.relation.practical-source",
+        "light.relation.light-temporal-continuity"
+      ],
+      "sources": [
+        "sony-flicker"
+      ],
+      "decision": "物体无细纹但条带跨区域随时间相位变化，优先检查灯/屏与读出关系；条带只跟细纹不先判频闪。",
+      "change": "用该机型支持的实拍控制做短 A/B；保持帧率/曝光意图与动作观感，先验证再定设置。这里不提供固定快门。",
+      "fallback": "无机型/帧率/灯档或不许动相机时判待核；可记录坏帧与受影响灯，不承诺后期恢复。",
+      "acceptance": "必须在最终帧率看全画面回放，确认测试档前后的条带、肤色、动作模糊均符合意图。",
+      "preserve": [
+        "light_field",
+        "anatomy",
+        "geometry"
+      ],
+      "signals": [
+        [
+          "LED",
+          "灯光",
+          "荧光灯",
+          "屏幕",
+          "显示屏",
+          "灯牌",
+          "fluorescent",
+          "screen",
+          "practical"
+        ],
+        [
+          "频闪",
+          "明暗跳",
+          "闪动",
+          "条带",
+          "flicker",
+          "banding"
+        ]
+      ]
+    },
+    {
+      "id": "camera-input-normalization",
+      "name": "多机输入解释：先排除错色彩空间",
+      "aliases": [
+        "多机位色彩空间",
+        "两台相机的log",
+        "多机素材偏色",
+        "multicam input color",
+        "camera log mismatch",
+        "log mismatch"
+      ],
+      "media": [
+        "video"
+      ],
+      "scope": "grade",
+      "changes": [
+        "color"
+      ],
+      "checks": {
+        "input-encodings": "每台机的已证实源编码和已经烘入的技术变换。",
+        "view-transform": "同一可信监看视图及工作空间。",
+        "common-target": "选两机一致受光的共同参照片段。"
+      },
+      "related": [
+        "perception.concept.scene-display",
+        "perception.concept.ocio-pipeline",
+        "filter.post.lut"
+      ],
+      "sources": [
+        "aces-amf"
+      ],
+      "decision": "只有技术输入解释一致后才讨论镜头匹配；不要给已含显示变换的素材再次套 Log 转换。",
+      "change": "在真实调色工具拆分每机技术输入和创作外观，只对批准片段的错误解释做对照；不改母片、灯或用户风格。",
+      "fallback": "缺任一编码或烘入状态时报告待核，先保存源素材和现有版本，不用外观猜设备。",
+      "acceptance": "同参考及监看下可比锚点稳定，再看切换；确认未消掉故意的灯色差与曝光节奏。",
+      "preserve": [
+        "intrinsic_color",
+        "light_field",
+        "shadow_geometry",
+        "medium"
+      ],
+      "signals": [
+        [
+          "双机",
+          "两机",
+          "两台相机",
+          "两台设备",
+          "两台摄像机",
+          "混录",
+          "multicam",
+          "multi-camera",
+          "two cameras"
+        ],
+        [
+          "Log",
+          "Log C",
+          "LogC",
+          "Log C4",
+          "LogC4",
+          "S-Log3",
+          "V-Log",
+          "C-Log",
+          "C-Log3",
+          "色彩空间",
+          "编码"
+        ]
+      ]
+    },
+    {
+      "id": "daylight-continuity",
+      "name": "跨时自然光：留住叙事变化",
+      "aliases": [
+        "太阳挪位",
+        "云过后亮",
+        "下午补拍",
+        "跨时间补拍",
+        "daylight continuity",
+        "different time of day reshoot"
+      ],
+      "media": [
+        "video"
+      ],
+      "scope": "capture",
+      "changes": [
+        "light_field",
+        "camera",
+        "shadow_geometry"
+      ],
+      "checks": {
+        "lighting-log": "核对实际补拍时段、天气、太阳入射面与棚内补光。",
+        "sequence-clip": "观察剪辑相邻段和墙面投影，不单看两张定格。",
+        "story-intent": "确定剪辑要假装同一时刻还是保留日光推进。"
+      },
+      "related": [
+        "light.relation.low-sun",
+        "light.relation.light-temporal-continuity",
+        "light.relation.overcast-sky"
+      ],
+      "sources": [
+        "arri-handbook",
+        "pbr-light"
+      ],
+      "decision": "光向和投影已变时不能指望改白平衡连戏；有意推进时间时不要归一化。",
+      "change": "有实拍授权才选择复拍窗口或可控替代光，先匹配遮挡与相对光向，再比可见亮暗与色。",
+      "fallback": "不能改拍时仅建议编辑遮盖或改叙事连接，不假造被移动的阴影。",
+      "acceptance": "播放切点短段：同一时刻的光向和遮挡关系可信；若故事在推进则两段变化可解释。",
+      "preserve": [
+        "identity",
+        "geometry",
+        "intrinsic_color"
+      ],
+      "signals": [
+        [
+          "太阳",
+          "天色",
+          "日光",
+          "云层",
+          "太阳下山",
+          "daylight",
+          "sunlight"
+        ],
+        [
+          "补拍",
+          "接不上",
+          "光线跳变",
+          "连戏",
+          "不是同一天",
+          "re-shoot",
+          "reshoot"
+        ]
+      ]
+    },
+    {
+      "id": "lowkey-skin",
+      "name": "低调深肤：体积和暗部不被扁平",
+      "aliases": [
+        "深肤低调",
+        "深肤色压黑",
+        "低调深肤",
+        "暗皮压糊",
+        "low key dark skin",
+        "dark skin in low key"
+      ],
+      "media": [
+        "photo",
+        "video"
+      ],
+      "scope": "grade",
+      "changes": [
+        "value"
+      ],
+      "checks": {
+        "skin-anchor": "经认可的同角色参照与肤色/妆发保护项。",
+        "local-detail": "当前素材在指定眼窝、面颊和耳颈区域是否还有有效层次。",
+        "view-transform": "确认观看链与输出，不把显示抬黑当作源画质。"
+      },
+      "related": [
+        "appearance.family.lowkey-dense",
+        "appearance.relation.shadow-toe",
+        "material.identity.skin"
+      ],
+      "sources": [
+        "arri-exposure",
+        "academy-ssi"
+      ],
+      "decision": "低调是明暗层级，不是把深肤色压黑或统一提亮。先查可见轮廓和阴影层次。",
+      "change": "只微调授权的局部明度/暗部过渡，保留深肤、妆发和紧邻背景关系；不增加假眼神光。",
+      "fallback": "确认暗部已丢或显示未知时不补假纹理，无法判断时保持原片与待核状态。",
+      "acceptance": "同一观看条件比较：指定部位有形体，妆容与个体肤色未漂，亮暗主次未失。",
+      "preserve": [
+        "identity",
+        "intrinsic_color",
+        "light_field",
+        "shadow_geometry"
+      ],
+      "signals": [
+        [
+          "深肤",
+          "深肤色",
+          "偏深肤色",
+          "深色皮肤",
+          "深色肤质",
+          "dark skin",
+          "deep skin tone"
+        ],
+        [
+          "压黑",
+          "暗侧",
+          "夜戏",
+          "低调",
+          "细节太暗",
+          "面部糊",
+          "low key",
+          "lost shadows",
+          "underexposed"
+        ]
+      ]
+    },
+    {
+      "id": "highkey-ceramic",
+      "name": "高调白瓷：白体与釉面区分",
+      "aliases": [
+        "白瓷发白",
+        "白瓷没层次",
+        "白瓷高调",
+        "白瓷过曝",
+        "high key porcelain",
+        "white ceramic clipping"
+      ],
+      "media": [
+        "photo",
+        "video",
+        "3d"
+      ],
+      "scope": "capture",
+      "changes": [
+        "camera"
+      ],
+      "checks": {
+        "reference-frame": "分开看白瓷漫反射体、釉面亮带、背景轮廓。",
+        "capture-latitude": "确认是源剪切、显示剪切还是本就无纹理的区域。",
+        "finish-reference": "参考获准样品表面，不默认陶瓷都上釉。"
+      },
+      "related": [
+        "appearance.family.highkey-soft",
+        "material.identity.porcelain",
+        "material.mechanism.specular"
+      ],
+      "sources": [
+        "arri-exposure",
+        "pbr-light"
+      ],
+      "decision": "白瓷体和点状釉面亮点可以都亮，不能让整只产品与背景边界消失。",
+      "change": "仅在批准拍摄环节调合理曝光分配；保留釉面与白体的局部层级，不把高光都压成灰。",
+      "fallback": "没有材质证据或已剪切，不虚构釉料与纹理；需要移动灯或物件则另确认。",
+      "acceptance": "比较同侧杯沿、白体、釉面反光带；商品形体清楚且仍是高调白而非灰。",
+      "preserve": [
+        "intrinsic_color",
+        "light_field",
+        "material",
+        "geometry"
+      ],
+      "signals": [
+        [
+          "白瓷",
+          "白色陶瓷",
+          "白色瓷器",
+          "白色瓷杯",
+          "white porcelain",
+          "white ceramic"
+        ],
+        [
+          "白背景",
+          "高调",
+          "白中白",
+          "过曝",
+          "没层次",
+          "压白",
+          "轮廓不见",
+          "白成一团",
+          "high key",
+          "clipping",
+          "white on white"
+        ]
+      ]
+    },
+    {
+      "id": "pattern-moire",
+      "name": "纹样混叠：区分采样伪纹与衣料纹理",
+      "aliases": [
+        "摩尔纹",
+        "莫尔条纹",
+        "纹样彩纹",
+        "细条纹抽动",
+        "moire",
+        "moiré",
+        "moire pattern",
+        "条纹彩带"
+      ],
+      "media": [
+        "photo",
+        "video"
+      ],
+      "scope": "capture",
+      "changes": [
+        "camera",
+        "framing"
+      ],
+      "checks": {
+        "pattern-crop": "近看规律细织纹、格栅或印刷点阵，标异常彩纹所在范围。",
+        "resolution-check": "在源素材及最终缩放尺寸看，区分捕获混叠与后期重采样。",
+        "angle-distance-test": "仅在允许时短试拍不同角度或距离；原构图做对照。"
+      },
+      "related": [
+        "material.identity.cotton",
+        "material.mechanism.anisotropic"
+      ],
+      "sources": [
+        "nikon-moire"
+      ],
+      "decision": "彩纹随重复图案、距离或缩放变化，优先判采样而非自动改灯。",
+      "change": "在批准构图范围比较少量机位/角度试拍，选择伪纹较少且保持真实纹路的版本；不建议未经验证的快门或锐化值。",
+      "fallback": "锁构图或无设备则交局部对照和不变源，别全画软化、更改印花或破坏织物。",
+      "acceptance": "源查看和最终缩放均无干扰性的伪纹，同时裁切、服装图案与动作边缘保留。",
+      "preserve": [
+        "intrinsic_color",
+        "light_field",
+        "material",
+        "identity"
+      ],
+      "signals": [
+        [
+          "细线",
+          "细条纹",
+          "条纹衣服",
+          "织纹",
+          "格子",
+          "织物",
+          "印花",
+          "fine stripes",
+          "fabric",
+          "pattern"
+        ],
+        [
+          "彩纹",
+          "彩带",
+          "抽动",
+          "跳纹",
+          "花掉",
+          "伪纹",
+          "锯齿",
+          "moiré",
+          "moire"
+        ]
+      ]
+    },
+    {
+      "id": "stage-led-saturation",
+      "name": "舞台彩灯过饱和：保留舞台意图",
+      "aliases": [
+        "舞台饱和压缩",
+        "舞台灯颜色爆",
+        "舞台彩灯过饱和",
+        "舞台蓝灯剪切",
+        "stage led saturation",
+        "stage rgb clipping"
+      ],
+      "media": [
+        "photo",
+        "video"
+      ],
+      "scope": "grade",
+      "changes": [
+        "color"
+      ],
+      "checks": {
+        "source-channels": "查看可信源或转换前通道，区分源通道剪切、技术变换与有意纯色。",
+        "view-transform": "对比目标监看和输出色域，不直接比较亮度不同的截图。",
+        "cue-intent": "确认灯光 cue 和应保留的品牌/服装色或舞台情绪。"
+      },
+      "related": [
+        "appearance.relation.gamut-aware",
+        "perception.concept.cct-spd",
+        "appearance.relation.mixed-source-color"
+      ],
+      "sources": [
+        "academy-ssi",
+        "aces-output"
+      ],
+      "decision": "有意的高饱和和真的色域/通道失真分开。已剪切不能承诺生成丢失的层次。",
+      "change": "在已知输出限制内仅对受影响区比较可控的彩度映射，保护灯阵轮廓和对白可读性；不把整个舞台洗成中性。",
+      "fallback": "源通道已丢或变换不明，只交分路对照和风险记录；不能从一帧推定灯具光谱。",
+      "acceptance": "固定目标色域回放 cue 数帧，脸和服装可辨、有意色差仍在、不生伪边或色阶断裂。",
+      "preserve": [
+        "light_field",
+        "intrinsic_color",
+        "identity",
+        "shadow_geometry"
+      ],
+      "signals": [
+        [
+          "舞台",
+          "演唱会",
+          "表演灯光",
+          "stage",
+          "concert"
+        ],
+        [
+          "偏色剪切",
+          "过饱和",
+          "饱和爆",
+          "灯颜色爆",
+          "压彩",
+          "通道剪切",
+          "艳过头",
+          "无细节",
+          "clipping",
+          "oversaturated"
+        ]
+      ]
+    },
+    {
+      "id": "hdr-sdr-trim",
+      "name": "HDR 转 SDR：目标映射和确认",
+      "aliases": [
+        "hdr转sdr",
+        "hdr到sdr",
+        "hdr→sdr",
+        "hdr to sdr",
+        "hdr into sdr",
+        "sdr trim",
+        "hdr 转 sdr"
+      ],
+      "media": [
+        "video"
+      ],
+      "scope": "output",
+      "changes": [
+        "output"
+      ],
+      "checks": {
+        "hdr-encoding": "已核对母版的 HDR 编码/变换是否已烘入。",
+        "sdr-target": "目标 SDR 交付链、编码、观看条件由交付方明确。",
+        "sample-clips": "至少检查亮灯、肤色、中性锚和真实暗部的小样。"
+      },
+      "related": [
+        "perception.concept.hdr-sdr",
+        "perception.concept.output-transform",
+        "appearance.relation.gamut-aware"
+      ],
+      "sources": [
+        "itu-trim",
+        "aces-output"
+      ],
+      "decision": "分开亮度映射与色域处理；有目标链才比较。保持 HDR 母版完整，不能靠改标签冒充 SDR。",
+      "change": "用受支持的目标转换并在独立 SDR 分支复查亮端和暗部，必要时按交付授权做微调。",
+      "fallback": "规格未知时不填写制式、峰值或显示数值，只提供交付核对表；不修改原母版。",
+      "acceptance": "重新导入的 SDR 在目标监看与播放器核对，亮部、肤色和字幕保持功能，源母版不变。",
+      "preserve": [
+        "identity",
+        "intrinsic_color",
+        "light_field",
+        "medium"
+      ],
+      "signals": [
+        [
+          "HDR"
+        ],
+        [
+          "SDR"
+        ],
+        [
+          "母版",
+          "同片",
+          "交付",
+          "审片",
+          "成片",
+          "投放",
+          "转成",
+          "转制",
+          "输出",
+          "导出",
+          "master",
+          "deliver",
+          "delivery",
+          "version",
+          "convert"
+        ]
+      ]
+    },
+    {
+      "id": "print-proof",
+      "name": "屏幕图转印刷：保色与视觉匹配",
+      "aliases": [
+        "印刷软打样",
+        "印出来偏色",
+        "纸上颜色不对",
+        "print soft proof",
+        "screen to print"
+      ],
+      "media": [
+        "photo",
+        "illustration",
+        "other"
+      ],
+      "scope": "output",
+      "changes": [
+        "output"
+      ],
+      "checks": {
+        "print-condition": "纸张、油墨/工艺与印刷方指定配置。",
+        "source-profile": "文件嵌入配置和目标校样状态已知。",
+        "color-priority": "标明品牌色/中性块要优先匹配色度，还是允许整体感知取舍。"
+      },
+      "related": [
+        "perception.concept.icc-profile",
+        "appearance.relation.gamut-aware",
+        "appearance.relation.intrinsic-color-protection"
+      ],
+      "sources": [
+        "icc-proof"
+      ],
+      "decision": "色度对照与整体观感是两种目标；屏幕光和纸的反射不能等同。",
+      "change": "按交付方的实际设备条件做输出副本对照；确认变换和配置记录后，必要时用纸样/色票复核。",
+      "fallback": "不知道纸张或目标配置时保留屏幕主稿，不指定通用 CMYK，不承诺颜色公差。",
+      "acceptance": "相同允许观看条件下核对关键品牌色与中性图文；明确超出目标色域的处理，留正式样张签核。",
+      "preserve": [
+        "intrinsic_color",
+        "geometry",
+        "medium"
+      ],
+      "signals": [
+        [
+          "印刷",
+          "纸样",
+          "打样",
+          "色样",
+          "print",
+          "proof"
+        ],
+        [
+          "偏色",
+          "色域",
+          "纸张",
+          "色差",
+          "校色",
+          "颜色不对",
+          "icc",
+          "profile",
+          "gamut",
+          "color shift"
+        ]
+      ]
+    },
+    {
+      "id": "animation-look-continuity",
+      "name": "动画跨场：主色与情境色分层",
+      "aliases": [
+        "动画主色板",
+        "角色换场色板",
+        "动画夜景变色",
+        "animation palette drift",
+        "animation color model",
+        "character palette continuity"
+      ],
+      "media": [
+        "video",
+        "illustration",
+        "3d"
+      ],
+      "scope": "art",
+      "changes": [
+        "color"
+      ],
+      "checks": {
+        "character-model": "被认可的角色主色板/色模及对应部位。",
+        "scene-palette": "场次许可的弱光或天气变体与背景，区别本色和感知变化。",
+        "cut-pair": "目标和邻场的帧，按同一显示观察色块和读图。"
+      },
+      "related": [
+        "appearance.relation.cel-value",
+        "appearance.relation.intrinsic-color-protection",
+        "appearance.medium.graphic-color"
+      ],
+      "sources": [
+        "toonboom-palette"
+      ],
+      "decision": "角色识别颜色和分区先锁，夜景变体只调约定色块；不同镜头不以真实皮肤或电影调色作为统一标准。",
+      "change": "只在已许可的场次变体上改动灯色投射对应的色块，保留结构、线稿、角色配色身份和已有阴影语言。",
+      "fallback": "不具备主色板则先交可视方案或色块对照，不重染整个角色，不默认套写实材质。",
+      "acceptance": "相邻关键帧能认出同一人物与同种绘画媒介，环境变化可读，角色轮廓及固有颜色保护明确。",
+      "preserve": [
+        "identity",
+        "intrinsic_color",
+        "geometry",
+        "medium"
+      ],
+      "signals": [
+        [
+          "动画",
+          "赛璐璐",
+          "角色",
+          "动漫",
+          "animation",
+          "character",
+          "cel"
+        ],
+        [
+          "色板",
+          "设色",
+          "颜色",
+          "配色",
+          "用色",
+          "色模",
+          "palette",
+          "color",
+          "colour"
+        ],
+        [
+          "跨场",
+          "换景",
+          "换场",
+          "前后",
+          "连续",
+          "日景",
+          "夜景",
+          "白天",
+          "夜戏",
+          "变了",
+          "cut",
+          "continuity",
+          "shots",
+          "scene"
+        ]
+      ]
+    }
+  ]
+}

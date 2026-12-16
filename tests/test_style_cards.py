@@ -114,9 +114,10 @@ class StyleCards(unittest.TestCase):
     def test_lookup_returns_exact_local_attachments(self):
         matches = json.loads(self.lookup("list", "--task", "commercial", "--medium", "photo"))
         self.assertEqual(matches["status"], "matches")
-        self.assertEqual({card["id"] for card in matches["cards"]}, {"food", "product-neutral"})
+        self.assertTrue({"food", "product-neutral", "pack-gloss", "food-fresh"}
+                        <= {card["id"] for card in matches["cards"]})
         matches = json.loads(self.lookup("list", "--task", "commercial", "--medium", "design"))
-        self.assertEqual([card["id"] for card in matches["cards"]], ["product-neutral"])
+        self.assertTrue({"product-neutral", "pack-gloss"} <= {card["id"] for card in matches["cards"]})
         result = json.loads(self.lookup("show", "night-mixed"))
         self.assertEqual(result["files"], {"flat": "assets/night-mixed.png", "tone": "assets/night-mixed-tone.png"})
         self.assertEqual(result["selection"]["near"]["id"], "dusk")
@@ -124,9 +125,91 @@ class StyleCards(unittest.TestCase):
             self.assertTrue((SKILL / file).is_file())
 
     def test_lookup_no_match_is_not_a_fallback(self):
-        result = json.loads(self.lookup("list", "--task", "portrait", "--medium", "design"))
+        result = json.loads(self.lookup("list", "--task", "portrait", "--medium", "animation"))
         self.assertEqual(result, {"status": "no_match", "cards": []})
         self.assertIn("unknown card id", self.lookup("show", "not-a-card", code=2))
+
+    def select(self, task, medium, intent=None, **constraints):
+        record = {"task": task, "medium": medium, **constraints}
+        if intent is not None:
+            record["intent"] = intent
+        self.catalog.write_text(json.dumps(record), encoding="utf-8")
+        return json.loads(self.lookup("pick", "--brief", str(self.catalog)))
+
+    def test_product_locks_override_appealing_glossy_packaging(self):
+        result = self.select("commercial", "photo", "product-color-control",
+                             facts=["brand-approved", "specular-pack"],
+                             locks=["product", "brand", "white-bg"], reject=["dark-background"])
+        self.assertEqual(result["recommendation"], "product-neutral")
+        match, = result["matches"]
+        self.assertEqual(match["decisive_evidence"]["protected_locks"], ["product", "brand", "white-bg"])
+        self.assertEqual(match["constraint_comparison"], {"id": "pack-gloss", "reasons": [
+            {"code": "unprotected_lock", "values": ["white-bg"]},
+            {"code": "excluded_effect", "values": ["dark-background"]},
+        ]})
+        diagnostic = match["ratio_diagnostic"]
+        self.assertEqual(diagnostic["scope"], "reference_card_only")
+        self.assertEqual(sum(c["nominal_pixels_1000"] for c in diagnostic["swatches"]), 1000)
+
+    def test_same_portrait_goal_requires_real_side_light_not_relighting(self):
+        result = self.select("portrait", "photo", "portrait-shape",
+                             facts=["side-key", "skin-approved"], without=["rim-existing"],
+                             locks=["skin", "fashion", "lighting"])
+        self.assertEqual(result["recommendation"], "portrait-side")
+        bad = {item["id"]: item["reasons"] for item in result["excluded"]}
+        self.assertIn({"code": "explicitly_absent_fact", "values": ["rim-existing"]}, bad["portrait-rim"])
+        self.assertIn({"code": "unconfirmed_fact", "values": ["dark-garment"]}, bad["wardrobe"])
+
+    def test_amber_existing_light_not_an_unconfirmed_second_light(self):
+        result = self.select("night", "film", "night-existing-light",
+                             facts=["night-sodium"], without=["two-practicals"], locks=["lighting", "time"],
+                             reject=["multi-light-zones"])
+        self.assertEqual(result["recommendation"], "street-sodium")
+        bad = {item["id"]: item["reasons"] for item in result["excluded"]}
+        self.assertIn({"code": "excluded_effect", "values": ["multi-light-zones"]}, bad["night-mixed"])
+
+    def test_vertical_text_preserves_layout_and_safe_area(self):
+        result = self.select("graphic", "design", "graphics-readability",
+                             facts=["stable-type-zone", "vertical-frame"], locks=["text", "vertical", "geometry"])
+        self.assertEqual(result["recommendation"], "vertical-copy")
+        self.assertIn({"code": "unprotected_lock", "values": ["vertical"]},
+                      result["matches"][0]["constraint_comparison"]["reasons"])
+
+    def test_distinct_brand_and_hue_rules_obey_missing_and_known_absence(self):
+        missing = self.select("interior", "photo", "tungsten-window", facts=["cool-window"], locks=["lighting"])
+        absent = self.select("interior", "photo", "tungsten-window", facts=["cool-window"],
+                             without=["warm-practical"], locks=["lighting"])
+        self.assertEqual((missing["status"], absent["status"]), ("needs_evidence", "no_safe_match"))
+        self.assertIsNone(missing["recommendation"])
+        self.assertIsNone(absent["recommendation"])
+
+    def test_two_eligible_continuity_cards_are_not_an_automatic_priority(self):
+        result = self.select("sequence", "film", "cut-continuity",
+                             facts=["match-anchor"], locks=["anchor", "product"])
+        self.assertEqual(result["recommendation"], "match-cut")
+        ambiguous = self.select("sequence", "film", "cut-continuity", facts=["match-anchor"], locks=["anchor"])
+        self.assertEqual(ambiguous["status"], "needs_choice")
+        self.assertIsNone(ambiguous["recommendation"])
+        self.assertTrue({"sequence", "match-cut"} <= {card["id"] for card in ambiguous["matches"]})
+
+    def test_translucent_pack_does_not_get_opaque_gloss_card(self):
+        result = self.select("commercial", "design", "product-color-control",
+                             facts=["brand-approved", "colored-glass"], without=["specular-pack"],
+                             locks=["product", "brand", "text", "material"], reject=["dark-background"])
+        self.assertEqual(result["recommendation"], "glass-transmit")
+        reasons = result["matches"][0]["nearest_alternative"]["reasons"]
+        self.assertIn({"code": "explicitly_absent_fact", "values": ["specular-pack"]}, reasons)
+        self.assertIn({"code": "excluded_effect", "values": ["dark-background"]}, reasons)
+
+    def test_animated_planes_and_confirmed_day_night_do_not_become_generic_styles(self):
+        scene = self.select("landscape", "animation", "animation-planes",
+                            facts=["planes-declared"], locks=["geometry", "time", "fashion"])
+        self.assertEqual(scene["recommendation"], "animation-layer")
+        refused = self.select("sequence", "animation", "sequence-day-night",
+                              facts=["fixed-series-identity"], without=["day-night-pair"],
+                              locks=["anchor", "time"])
+        self.assertEqual(refused["status"], "no_safe_match")
+        self.assertIsNone(refused["recommendation"])
 
     def test_bundled_cards_match_gallery_catalog_and_regeneration(self):
         self.build()

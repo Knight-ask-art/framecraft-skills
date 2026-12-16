@@ -11,6 +11,7 @@ if hasattr(sys.stderr, 'reconfigure'):
 import argparse, collections, copy, hashlib, json, re, sys, unicodedata
 from pathlib import Path
 from light_color import ROOT, schema_errors, LOCK_LABELS
+from production_diagnostics import SCOPES, diagnose, validate as validate_production
 from scene_constraints import EXPLICIT_EXCLUSIONS, has, light_issues, material_match, monochrome_target, query_parts, HINTS, ROLE_ATTRIBUTES, medium_clause, IDENTITIES, source_matches, state_matches, explicitly_excluded
 VERSION='0.8.7'
 DB=ROOT/'assets'/'visual-knowledge'
@@ -568,6 +569,14 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='cmd',required=True);sub.add_parser('validate-catalog')
     q=sub.add_parser('search');q.add_argument('query');q.add_argument('--domain',choices=DOMAINS);q.add_argument('--medium',choices=sorted(MEDIA));q.add_argument('--facet');q.add_argument('--family');q.add_argument('--use',choices=['design','review','simulation']);q.add_argument('--stage');q.add_argument('--path',choices=['generate','edit','transfer','grade']);q.add_argument('--dimension',choices=sorted(DIMS),action='append',default=[]);q.add_argument('--limit',type=int,default=8);q.add_argument('--summary',action='store_true');q.add_argument('--slot')
     q=sub.add_parser('get');q.add_argument('ids',nargs='+');q=sub.add_parser('recipe');q.add_argument('id')
+    q = sub.add_parser('diagnose', help='Read-only production review; never modifies media or submits a job.')
+    q.add_argument('query')
+    q.add_argument('--medium', choices=sorted(MEDIA))
+    q.add_argument('--scope', choices=SCOPES, default='inspect')
+    q.add_argument('--evidence', action='append', default=[], help='Known checkpoint label, not a file or proof.')
+    q.add_argument('--hold', action='append', default=[], help='Checked label that is adverse or inconclusive.')
+    q.add_argument('--allow', action='append', default=[], choices=sorted(LOCK_LABELS))
+    q.add_argument('--protect', action='append', default=[], choices=sorted(LOCK_LABELS))
     graph_help='Research command; requires visual_engine.py (not bundled). Use search or get for catalog lookup.'
     for cmd in ('resolve','apply'):
         a=sub.add_parser(cmd,help=graph_help,description=graph_help);a.add_argument('graph',type=Path);a.add_argument('selection',type=Path)
@@ -578,6 +587,14 @@ def main():
         elif a.cmd=='search':out=search(a.query,a.domain,a.limit,summary=a.summary,medium=a.medium,facet=a.facet,family=a.family,use=a.use,stage=a.stage,path=a.path,dimensions=a.dimension,slot=a.slot)
         elif a.cmd=='get':
             cat=load_catalog();valid_ids(a.ids,cat['entries'],'requested entries',1);out={'status':'selected_entries_not_approved','catalog_sha256':cat['sha256'],'entries':[cat['entries'][k] for k in a.ids]}
+        elif a.cmd == 'diagnose':
+            require(nonblank(a.query), 'E_QUERY')
+            production = read_json(DB / 'production-workflows.json')
+            evidence_labels = validate_production(production, load_catalog(), MEDIA, LOCK_LABELS)
+            require(set(a.evidence + a.hold) <= evidence_labels, 'E_UNKNOWN_PRODUCTION_EVIDENCE')
+            require(not set(a.evidence).intersection(a.hold), 'E_CONTRADICTORY_PRODUCTION_EVIDENCE')
+            out = diagnose(a.query, production, medium=a.medium, scope=a.scope,
+                           evidence=a.evidence, hold=a.hold, allow=a.allow, protect=a.protect)
         elif a.cmd=='recipe':
             cat=load_catalog();require(a.id in cat['recipes'],'E_RECIPE');out={'status':'candidate_recipe_not_approved','recipe':cat['recipes'][a.id],'note':'Review each constituent, choose applicable bindings, and approve resolved relations; no automatic expansion.'}
         else:
