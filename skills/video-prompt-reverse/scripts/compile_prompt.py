@@ -14,7 +14,6 @@ import json
 import posixpath
 import re
 import shutil
-import sys
 from dataclasses import dataclass
 from math import gcd
 from pathlib import Path
@@ -23,7 +22,7 @@ from urllib.parse import quote, unquote, urlsplit
 from validate_spec import GENERATION_MODES, validate
 
 
-TARGETS = ("generic", "seedance", "minimax", "veo", "kling", "wan", "sora")
+TARGETS = ("generic", "seedance", "minimax", "h3", "veo", "kling", "wan", "sora")
 MODES = tuple(sorted(GENERATION_MODES))
 _IMAGE_SUFFIX = r"\.(?:jpe?g|png|webp|bmp|tiff?|gif)"
 _WINDOWS_ROOT = re.compile(r"^(?:[a-z]:[/\\]|[/\\]{2}|\\)", re.I)
@@ -388,6 +387,167 @@ def language_prompt(sections: list[tuple[str, str]]) -> str:
     return "\n\n".join(f"{heading}\n\n{text}" for heading, text in non_empty) + "\n"
 
 
+def h3_text_ratio(source: dict) -> str:
+    """Use H3's exact T2V spelling; never round a nearby source ratio."""
+    ratio = aspect_ratio(source)
+    return "21:9" if ratio == "7:3" else ratio
+
+
+def h3_prompt(data: dict, mode: str) -> str:
+    """Render one reviewed continuous take. No generic prose, model calls or guessed speakers."""
+    if len(data["shots"]) != 1:
+        raise ValueError("h3: select a single continuous shot; hand cuts to tudou-single-h3")
+    shot = data["shots"][0]
+    source = data["source"]
+    seconds = source["duration_seconds"]
+    if shot["start"] != 0 or shot["end"] != seconds:
+        raise ValueError("h3: a single shot must cover the entire clip")
+    if not 4 <= seconds <= 15 or not float(seconds).is_integer():
+        raise ValueError("h3: base MiniMax-H3 duration must be 4–15 whole seconds; do not retime silently")
+    if "h3" in data.get("execution_parameters", {}):
+        raise ValueError("h3: offline only; remove execution_parameters.h3")
+    if data["intent"].get("task_mode") == "transfer":
+        raise ValueError("h3: transfer needs reviewed target identities and frames in tudou-single-h3")
+
+    brief = data.get("target_prompts", {}).get("h3")
+    required = {"subjects", "dialogue", "soundscape", "music"}
+    if not isinstance(brief, dict) or set(brief) != required:
+        raise ValueError("target_prompts.h3 requires only subjects, dialogue, soundscape and music; "
+                         "extra references need a separate reference workflow")
+
+    def prose(value: object, field: str) -> str:
+        if (not isinstance(value, str) or not value.strip() or value.splitlines() != [value]
+                or re.search(r"<\s*/?\s*(?:d|subject)\b|\[shot\s+\d+\]", value, re.I)):
+            raise ValueError(f"h3: {field} needs one line without section, speaker or dialogue wrappers")
+        if field != "dialogue.text" and (
+                "无法从视频可靠判断" in value or value.strip().lower() in {"未知", "不详", "unknown", "n/a"}
+                or looks_like_file_path(value) or any(_path_matches(value))):
+            raise ValueError(f"h3: {field} needs a reviewed description, not a path or placeholder")
+        return value
+
+    def shot_fact(value: str, field: str) -> str:
+        text = prose(value, field)
+        if re.fullmatch(r"(?:E\d+[\W_]*)?(?:待确认|未确认|[待未]核[对实]?|未知|不详)",
+                        text.strip(_REF_PUNCT), re.I):
+            raise ValueError(f"h3: {field} needs a reviewed description, not a placeholder")
+        if not re.search(r"[\u3400-\u9fff]", text):
+            raise ValueError(f"h3: {field} needs Chinese shot prose; hand other languages to tudou-single-h3")
+        return text
+
+    evidence = {item["id"]: item for item in data["visual_evidence"]}
+
+    def endpoint(field: str, role: str, pinned: bool) -> str:
+        value = shot[field]
+        frame = evidence.get(value)
+        if pinned and (not frame or frame["role"] != role):
+            raise ValueError(f"h3: {field} must be an explicit {role} evidence ID")
+        if frame:
+            if frame["role"] != role:
+                raise ValueError(f"h3: {field} is not {role} evidence")
+            value = frame["caption_zh"]
+        if re.fullmatch(r"E\d+", value.strip(_REF_PUNCT), re.I):
+            raise ValueError(f"h3: unresolved {field}; use exact evidence IDs or visual descriptions")
+        return shot_fact(value, field)
+
+    opening = endpoint("opening_frame", "opening", mode != "t2v")
+    ending = endpoint("ending_frame", "ending", mode == "flf2v")
+    first, last = (evidence.get(shot[key]) for key in ("opening_frame", "ending_frame"))
+    if first and last and last["timestamp"] <= first["timestamp"]:
+        raise ValueError("h3: ending_frame evidence must follow opening_frame")
+    if mode == "t2v":
+        if any(type(source.get(key)) is not int for key in ("width", "height")):
+            raise ValueError("h3: text-to-video aspect ratio needs reviewed source dimensions")
+        ratio = h3_text_ratio(source)
+        if ratio not in {"21:9", "16:9", "4:3", "1:1", "3:4", "9:16"}:
+            raise ValueError("h3: confirm a supported text-to-video aspect ratio; do not crop silently")
+        format_note = f"纯文本，{ratio}，不附参考图"
+    else:
+        format_note = "仅首帧定起幅，画幅随输入" if mode == "i2v" else "首帧定起幅、尾帧定落幅，画幅随输入"
+
+    subjects = brief["subjects"]
+    if not isinstance(subjects, list) or not subjects:
+        raise ValueError("h3: subjects needs at least one described entity")
+    labels = {"character": "人物", "scene": "场景", "object": "物件"}
+    descriptions, identities = [], set()
+    for n, entry in enumerate(subjects, 1):
+        if (not isinstance(entry, dict) or set(entry) != {"role", "description"}
+                or not isinstance(entry["role"], str) or entry["role"] not in labels):
+            raise ValueError(f"h3: subjects[{n-1}] needs role (character/scene/object) and description")
+        description = prose(entry["description"], f"subjects[{n-1}].description")
+        if entry["role"] == "character":
+            if description.strip() in identities:
+                raise ValueError("h3: distinguish character positions or roles in subjects")
+            identities.add(description.strip())
+        descriptions.append(description)
+
+    def millis(value: object) -> int:
+        if type(value) not in (int, float) or not 0 <= value <= seconds or round(value * 1000) / 1000 != value:
+            raise ValueError("h3: dialogue times must be within this clip, to millisecond precision")
+        return round(value * 1000)
+
+    def timestamp(ms: int) -> str:
+        return f"00:{ms // 1000:02d}.{ms % 1000:03d}"
+
+    if not isinstance(brief["dialogue"], list):
+        raise ValueError("h3: dialogue must be a list; use [] for no dialogue")
+    speakers, lines, previous = set(), [], 0
+    for line in brief["dialogue"]:
+        if not isinstance(line, dict) or set(line) != {"speaker", "start", "end", "text"}:
+            raise ValueError("h3: each dialogue line needs speaker, start, end and text")
+        n = line["speaker"]
+        if type(n) is not int or not 1 <= n <= len(subjects) or subjects[n - 1]["role"] != "character":
+            raise ValueError("h3: dialogue speaker must identify a numbered character")
+        start, end = millis(line["start"]), millis(line["end"])
+        if not previous <= start < end:
+            raise ValueError("h3: dialogue must be ordered, non-overlapping and nonempty")
+        previous = end
+        speakers.add(n)
+        words = prose(line["text"], "dialogue.text")
+        lines.append(f"{timestamp(start)}–{timestamp(end)} S{n}：<d>{words}</d>")
+
+    definitions, retention = [], []
+    if mode == "t2v":
+        retention.append("主体按文字定义，不附参考图。")
+    for n, entry in enumerate(subjects, 1):
+        speaker = f" (S{n})" if n in speakers else ""
+        definitions.append(f"<Subject {n}>{speaker}：{labels[entry['role']]}，{descriptions[n-1]}")
+        anchor = {
+            "character": "身份与衣着独立；" + (f"口型只跟随 S{n} 的对白时间窗" if n in speakers else "不接别人的台词"),
+            "scene": "空间方向和光源关系连续",
+            "object": "材质、形状和接触关系连续",
+        }[entry["role"]]
+        retention.append(f"<Subject {n}>：{anchor}。")
+
+    def observed(*fields: str) -> str:
+        return compact([shot_fact(shot[key], key) for key in fields])
+
+    scene = data["global"]
+    anchors = scene.get("continuity_invariants", [])
+    if not isinstance(anchors, list):
+        raise ValueError("h3: continuity_invariants must be a list of reviewed descriptions")
+    lock = compact([prose(value, "global") for value in (
+        scene.get("visual_style"), scene.get("environment"), lighting_text(scene.get("lighting", {})),
+        scene.get("palette_and_materials"), *anchors) if value])
+    framing = observed("shot_size", "camera_angle", "composition")
+    action = observed("subject_action", "motion_trajectory")
+    camera = observed("camera_motion")
+    changes = compact([prose(shot[key], key) for key in
+                       ("camera_speed", "expression_change", "lighting_change") if shot.get(key)])
+    detail = compact([framing, labeled("<Subject 1>", action), labeled("运镜", camera), changes])
+    sound = prose(brief["soundscape"], "soundscape")
+    music = prose(brief["music"], "music")
+    return "\n".join([
+        "subject_definitions:", *definitions,
+        "summary:", f"{int(seconds)} 秒，{format_note}，连续单镜。<Subject 1>：{shot['subject_action']}。",
+        "retention_analysis:", *retention,
+        "detailed_description:", lock or "遵循上述主体设定，保持空间关系。",
+        f"[Shot 1] 00:00.000–{timestamp(millis(seconds))}",
+        f"起幅：{opening}", detail, f"落幅：{ending}", *lines,
+        "overall_soundscape:", sound + ("；对白限上述时间窗" if lines else "；无对白"),
+        "non_diegetic_music:", music, "",
+    ])
+
+
 def native_prompt(
     data: dict,
     target: str,
@@ -397,6 +557,8 @@ def native_prompt(
     mode: str,
 ) -> tuple[str, str | None]:
     """Produce a paste-ready model-native prompt without injecting meta-commentary prefixes."""
+    if target == "h3":
+        return h3_prompt(data, mode), profile.get("warning")
     supplied = data.get("target_prompts", {}).get(target)
     if isinstance(supplied, str) and supplied.strip():
         text = supplied.strip() + "\n"
@@ -674,7 +836,8 @@ def main() -> int:
         "profile_version": profiles["profile_version"],
         "profile": profile,
         "duration_seconds": data["source"]["duration_seconds"],
-        "aspect_ratio": aspect_ratio(data["source"]),
+        "aspect_ratio": (h3_text_ratio(data["source"]) if args.target == "h3" and mode == "t2v"
+                         else aspect_ratio(data["source"])),
         "keyframes": keyframes,
         "native_prompt_warning": native_warning,
         "execution_parameters": data.get("execution_parameters", {}).get(args.target, {}),

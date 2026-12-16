@@ -5,7 +5,6 @@ if hasattr(sys.stdout, 'reconfigure'):
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
 import json
-import sys
 import unittest
 
 OWNERS = {

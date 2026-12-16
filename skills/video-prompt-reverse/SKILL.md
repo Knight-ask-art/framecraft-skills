@@ -19,7 +19,7 @@ Turn a reference video into an executable, evidence-linked generation package. D
 
 ## Invocation cues
 
-Treat “视频反推提示词” and equivalents (“视频转提示词”, “从视频生成提示词”, “视频逆向提示词”, “逐镜头反推”, “分镜拆解并生成提示词”, “借运镜/节奏”, “对照生成视频修词”, “video-to-prompt”) as direct requests to use this skill. The user may specify a target model (`seedance`/即梦, `minimax`/海螺, `veo`, `kling`/可灵, `wan`/万相, `sora`, or `generic`) and a generation mode (`t2v`, `i2v`, or `flf2v`).
+Treat “视频反推提示词” and equivalents (“视频转提示词”, “从视频生成提示词”, “视频逆向提示词”, “逐镜头反推”, “分镜拆解并生成提示词”, “借运镜/节奏”, “对照生成视频修词”, “video-to-prompt”) as direct requests to use this skill. The user may specify a target model (`seedance`/即梦, `minimax`/通用海螺, `h3`/中文单镜, `veo`, `kling`/可灵, `wan`/万相, `sora`, or `generic`) and a generation mode (`t2v`, `i2v`, or `flf2v`).
 
 ## Choose the intent & generation mode
 
@@ -57,7 +57,7 @@ The probe follows decoded frame timestamps, including for variable-frame-rate so
 
 ## Compile the deliverables
 
-Read [references/model-adapters.md](references/model-adapters.md) only for requested target models (`generic`, `seedance`, `minimax`, `veo`, `kling`, `wan`, `sora`). Run:
+Read [references/model-adapters.md](references/model-adapters.md) only for requested target models (`generic`, `seedance`, `minimax`, `h3`, `veo`, `kling`, `wan`, `sora`). Run:
 
 ```text
 python scripts/compile_prompt.py SPEC.json --target generic --mode t2v --output-dir OUTPUT
@@ -65,9 +65,11 @@ python scripts/compile_prompt.py SPEC.json --target generic --mode t2v --output-
 
 Check `supports_negative_prompt` in `references/model_profiles.json`:
 - For targets that support dedicated negative prompts (`kling`, `wan`, `generic` when tool supports it), populate targeted `negative_constraints` grouped by failure risk (`identity`, `anatomy`, `wardrobe_props`, `environment`, `motion_physics`, `camera_editing`, `rendering`) plus aligned `english_prompt.negative`.
-- For targets without a dedicated negative prompt input (`seedance`, `minimax`, `veo`, `sora`), fold critical stability guards into positive visible descriptions and leave `negative_constraints` empty unless the user explicitly asks for negative prompts.
+- Where this bundle folds stability into positive prose (`seedance`, `minimax`, `h3`, `veo`, `sora`), fold critical stability guards into positive visible descriptions and leave `negative_constraints` empty unless the user explicitly asks for negative prompts.
 
-For every request, return:
+**指定 H3**：按[动作预算与单镜交接](references/model-adapters.md)核对角色、起落、声画、画幅和时长。日常直接交给 `tudou-single-h3` 编排；已有单镜记录可选 `--target h3`，只交 `prompt_native.txt` 的六段正文。无法核对就停在所缺事实，不补造对白，也不用通用 `--target minimax` 的英文草稿顶替。
+
+For other reverse-engineering packages, return:
 
 - a chronological shot table (exact interval, size, angle, composition, camera motion, action/expression, lighting, audio cue, transition, confidence);
 - narrative and pacing logic, visual invariants, and shot-to-shot continuity anchors;
@@ -82,5 +84,3 @@ Do not claim that a prompt is the source video's original prompt. Call it a reve
 
 - **Web-UI / Interactive Repair**: Compare frames from the reference and generated `.mp4` at aligned timestamps, diagnose 1–2 concrete gaps (e.g., reversed pan direction, cut-off subject, slow pacing), keep working clauses intact, and return the patched prompt.
 - **Automated Bounded Loop**: Read [references/optimization-loop.md](references/optimization-loop.md) before running `scripts/closed_loop.py`. Lock one target model/version and explicit generator/evaluator command adapters. Preserve every candidate and score. Stop on target score, max iterations, plateau, or adapter failure; escalate to keyframes or control workflows when text-only optimization plateaus.
-
-指定 H3 时，反推只交镜头事实、动作、表演和声音，最终由 tudou-single-h3 按用户语言输出六段。CLI --target minimax 是通用 Hailuo 草稿，不是 H3 成品。

@@ -17,7 +17,6 @@ import argparse
 import json
 import math
 import re
-import sys
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, localcontext

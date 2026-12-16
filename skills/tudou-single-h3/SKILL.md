@@ -11,6 +11,12 @@ description: Use when a creator needs one ready-to-paste MiniMax H3 prompt for a
 
 长提示先在内部对齐时长、切点、说话人、逐字台词、禁音项和每张素材的职责。把对白和必要动作排进时间线后再分配停顿与余波。若慢速台词超时，先删可选动作；硬要求仍冲突时只问可改时长还是演法。构图图若同时是指定人物来源，保留其身份职责。排除纯分析图以后重新编号。接收光色或表演建议时融入同一时间线。返工只改指定节拍，核对前后的视线、声音与动作接续，交付仍用下方六段。
 
+**反推交接**：只接收选定片段和授权编辑要求。把起幅、动作轨迹、机位、落幅与时间窗核对到同镜证据；听不清的原声不补词。反推模块的 `--target h3` 只编译已核对的中文连续单镜，六段见 `prompt_native.txt`。通用 `--target minimax` 不是 H3。不要把双语分析稿、素材路径或证据图集当成最终输入。多切点、跨语言或多参考由本技能另行编排，不把两条片段合并成一条。
+
+**动作预算**：每镜默认至多一个主体核心动作、一个镜头运动、一个环境附属运动，允许留空。逐条交代“从哪儿 → 怎么动 → 最后在哪里或沿何方向继续”。细节从属同一原因；指定的复杂调度分拍复核而不强删。两人分别绑定身份依据、位置、动作与声音；视线和节拍按剧情分开，明确要求同步的表演照办。回片重点查遮挡前后、交接物和尾段，不宣称超过某秒必然衰减。
+
+**版本核对**：[MiniMax-H3 基础版 V2](https://platform.minimax.io/docs/api-reference/video-generation-v2-create) 为 4–15 整秒；纯文本指定画幅，首尾帧模式按图自适应且不能混用参考模式。不要默认上传；版本未知或创作时长不合时，区分创作要求和可提交范围，先确认，不自动改时长。下文的六秒是创作默认，六段和标签是写作约定。
+
 Turn the user's scene request and any supplied references into one ready-to-paste MiniMax H3 prompt for a single video clip. With reference images, use the reference-based workflow below; with text only, define subjects from the user's description without inventing uploaded references. Do not ask the user to pre-classify references; infer each image's role and preserve the intended identity, wardrobe, location, and visual style.
 
 ## Scope and defaults

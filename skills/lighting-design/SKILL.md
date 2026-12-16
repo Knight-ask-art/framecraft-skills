@@ -12,7 +12,7 @@ description: >-
 
 按需读取[环境](references/environment-depth.md)、[人物](references/human-depth.md)、[媒介](references/style-modes.md)。用 scripts/knowledge_base.py --help 查阅当前知识库工具。普通任务交付自然语言；严格交接使用 scripts/handoff_contract.py --help。
 
-知识库用 `search` 查候选、`get` 看条目、`recipe` 看组合；按[知识库检索指南](references/knowledge-system.md)限定场景、媒介和权限。遇到跨灯肤色、镜头匹配、品牌本色、画面导出色差或文字被烟雾抢走，读[色彩工作流](references/color-workflows.md)再给局部可验收的方案；命中不等于已观察或已授权。研究命令 `resolve` 和 `apply` 依赖本包未提供的图谱引擎，不可用检索结果冒充图谱审核。
+知识库用 `search` 查候选、`get` 看条目、`recipe` 看组合；用 `validate-catalog` 检查目录一致性。按[知识库检索指南](references/knowledge-system.md)限定场景、媒介和权限。遇到跨灯肤色、镜头匹配、品牌本色、画面导出色差或文字被烟雾抢走，读[色彩工作流](references/color-workflows.md)再给局部可验收的方案。命中不等于已观察或已授权，本包不提供图谱编译或审核。
 
 遇到逆光曝光、相机条带、多机混剪、跨时补拍、HDR 转 SDR、印刷或动画保色，按[生产诊断矩阵](references/production-diagnostics.md)用 `diagnose` 给出欠缺证据、保护项和对照办法。只有具备相应证据及授权，才提供限定的修改建议；不改素材或生成。
 

@@ -49,8 +49,15 @@ class Runtime(unittest.TestCase):
         import yaml
         for mod in (ROOT/'skills').iterdir():
             if not mod.is_dir():continue
-            metadata=yaml.safe_load((mod/'agents/openai.yaml').read_text(encoding='utf-8'))
-            self.assertIn('$'+mod.name,metadata['interface']['default_prompt'])
+            with self.subTest(skill=mod.name):
+                metadata = yaml.safe_load((mod/'agents/openai.yaml').read_text(encoding='utf-8'))
+                self.assertIn('$'+mod.name, metadata['interface']['default_prompt'])
+                policy = metadata.get('policy')
+                self.assertIsInstance(policy, dict)
+                self.assertEqual(set(policy), {'products', 'allow_implicit_invocation'})
+                self.assertIsInstance(policy['products'], list)
+                self.assertCountEqual(policy['products'], ['CHAT', 'CODEX'])
+                self.assertIs(policy['allow_implicit_invocation'], True)
     def test_no_debug_blocker(self):
         for p in (ROOT/'skills').glob('*/SKILL.md'):
             self.assertNotIn('Do not retry here',p.read_text(encoding='utf-8'))

@@ -11,7 +11,6 @@ if hasattr(sys.stderr, 'reconfigure'):
 import json
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -193,6 +192,210 @@ class ValidateSpecTests(unittest.TestCase):
             spec["english_prompt"]["negative"] = "   "
             errors = validate_spec.validate(spec)
             self.assertTrue(any("english_prompt.negative" in e for e in errors))
+
+
+class H3HandoffTests(unittest.TestCase):
+    """Synthetic edit decisions, not a claim that a video was generated or watched."""
+
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.out = self.root / "out"
+        self.spec = make_valid_spec(make_dummy_jpg(self.root / "a.jpg"), make_dummy_jpg(self.root / "b.jpg"))
+        self.spec["shots"][0].update(opening_frame="E01", ending_frame="E02")
+        self.spec["visual_evidence"][0]["caption_zh"] = "行人低头，衣领遮住下颌。"
+        self.spec["visual_evidence"][1]["caption_zh"] = "行人望向“OPEN  24h”，下颌露出。"
+        self.brief = {
+            "subjects": [{"role": "character", "description": "右侧深蓝雨衣的行人"}],
+            "dialogue": [], "soundscape": "仅保留雨声", "music": "不加配乐",
+        }
+        self.spec["target_prompts"] = {"h3": self.brief}
+
+    def run_cli(self, *args: str, target: str = "h3") -> subprocess.CompletedProcess:
+        path = self.root / "spec.json"
+        path.write_text(json.dumps(self.spec, ensure_ascii=False), encoding="utf-8")
+        return run_script("compile_prompt.py", str(path), "--target", target, "--output-dir", str(self.out), *args)
+
+    def prompt(self, *args: str, target: str = "h3") -> str:
+        result = self.run_cli(*args, target=target)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return (self.out / "prompt_native.txt").read_text(encoding="utf-8")
+
+    def blocked(self, hint: str, *args: str) -> None:
+        result = self.run_cli(*args)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(hint, result.stderr)
+        self.assertEqual(result.stderr.count("ERROR:"), 1)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(self.out.exists())
+
+    def test_one_clip_text_preserves_exact_endpoints_original_hailuo_and_receipt(self) -> None:
+        text = self.prompt()
+        self.assertEqual([line for line in text.splitlines() if line.endswith(":")], [
+            "subject_definitions:", "summary:", "retention_analysis:", "detailed_description:",
+            "overall_soundscape:", "non_diegetic_music:",
+        ])
+        for part in ("<Subject 1>", "纯文本", "16:9", "[Shot 1]", "00:00.000", "00:04.000",
+                     "缓慢抬头望向左上方", "缓慢向前推镜", "仅保留雨声", "不加配乐"):
+            self.assertIn(part, text)
+        for frame in self.spec["visual_evidence"]:
+            self.assertIn(frame["caption_zh"], text)
+            self.assertNotIn(frame["path"], text)
+        retention = text.split("retention_analysis:\n")[1].split("detailed_description:\n")[0]
+        self.assertIn("不附参考图", retention)
+        self.assertNotIn("<d>", text)
+        receipt = json.loads((self.out / "reproducibility.json").read_text(encoding="utf-8"))
+        self.assertEqual(receipt["prompt_native_sha256"], compile_prompt.sha256_text(text))
+        self.assertEqual(receipt["target"], "h3")
+        self.assertEqual(self.prompt("--overwrite", target="minimax"), self.spec["english_prompt"]["positive"] + "\n")
+
+    def test_h3_text_exact_ratios_match_native_plan_and_receipt(self) -> None:
+        self.spec["english_prompt"]["positive"] = "The pedestrian looks up."
+        for width, height, ratio in (
+            (2520, 1080, "21:9"), (2100, 900, "21:9"), (1920, 1080, "16:9"),
+            (1440, 1080, "4:3"), (1080, 1080, "1:1"), (1080, 1440, "3:4"), (1080, 1920, "9:16"),
+        ):
+            with self.subTest(width=width, height=height):
+                self.spec["source"].update(width=width, height=height)
+                text = self.prompt("--mode", "t2v", "--overwrite")
+                self.assertIn(f"纯文本，{ratio}，", text)
+                for name in ("generation_plan.json", "reproducibility.json"):
+                    self.assertEqual(json.loads((self.out / name).read_text(encoding="utf-8"))["aspect_ratio"], ratio)
+
+    def test_h3_ratio_does_not_round_or_change_other_modes(self) -> None:
+        self.spec["english_prompt"]["positive"] = "The pedestrian looks up."
+        self.spec["source"].update(width=2101, height=900)
+        self.blocked("ratio", "--mode", "t2v")
+        self.spec["source"]["width"] = 2100
+        for target, mode in (("minimax", "t2v"), ("h3", "i2v"), ("h3", "flf2v")):
+            with self.subTest(target=target, mode=mode):
+                text = self.prompt("--mode", mode, "--overwrite", target=target)
+                self.assertNotIn("21:9", text)
+                if target == "h3":
+                    self.assertIn("画幅随输入", text)
+                    self.assertNotIn("7:3", text)
+                else:
+                    self.assertEqual(text, self.spec["english_prompt"]["positive"] + "\n")
+                for name in ("generation_plan.json", "reproducibility.json"):
+                    self.assertEqual(json.loads((self.out / name).read_text(encoding="utf-8"))["aspect_ratio"], "7:3")
+
+    def test_professional_speakers_bound_in_order_without_editing_script(self) -> None:
+        self.brief["subjects"].extend([
+            {"role": "scene", "description": "石巷"},
+            {"role": "character", "description": "左侧戴帽的摊主"},
+        ])
+        self.brief["dialogue"] = [
+            {"speaker": 3, "start": 0.5, "end": 1.25, "text": "[English] <softer> I'm  here."},
+            {"speaker": 1, "start": 1.25, "end": 3, "text": " 还没走？ "},
+        ]
+        self.brief["soundscape"] = "雨声低于人声"
+        text = self.prompt()
+        for n in (1, 3):
+            self.assertEqual(text.count(f"<Subject {n}> (S{n})"), 1)
+        self.assertNotIn("(S2)", text)
+        self.assertIn("00:00.500", text)
+        self.assertIn("00:01.250", text)
+        for line in self.brief["dialogue"]:
+            self.assertEqual(text.count(f"S{line['speaker']}：<d>{line['text']}</d>"), 1)
+
+    def test_preflight_rejects_missing_or_injected_handoff_before_output(self) -> None:
+        for config, hint in [
+            ({}, "target_prompts.h3"), ({"native_prompt": "raw"}, "target_prompts.h3"),
+            ({**self.brief, "music": ""}, "music"), ({**self.brief, "subjects": []}, "subjects"),
+            ({**self.brief, "references": ["E01"]}, "references"),
+        ]:
+            with self.subTest(config=config):
+                self.spec["target_prompts"]["h3"] = config
+                self.blocked(hint)
+        self.spec["target_prompts"]["h3"] = self.brief
+        self.spec["execution_parameters"] = {"h3": {"unsupported": True}}
+        self.blocked("execution_parameters.h3")
+
+    def test_does_not_invent_unreviewed_lines_or_merge_clips(self) -> None:
+        line = {"speaker": 1, "start": 0.5, "end": 1, "text": "等等。"}
+        for changes in ({"speaker": 2}, {"speaker": True}, {"start": -1}, {"end": 4.1},
+                        {"start": 0.9999}, {"text": "先说</d>再说"}, {"text": " "}):
+            with self.subTest(changes=changes):
+                self.brief["dialogue"] = [{**line, **changes}]
+                self.blocked("dialogue")
+        self.brief["dialogue"] = [line, {**line, "text": "谁？"}]
+        self.blocked("dialogue")
+        self.brief["dialogue"] = [line]
+        self.brief["subjects"][0]["role"] = "scene"
+        self.blocked("speaker")
+        self.brief["dialogue"] = []
+        shot = self.spec["shots"][0]
+        self.spec["shots"].append({**shot, "id": "S02", "start": 2, "evidence_timestamps": [3.5]})
+        shot.update(end=2, evidence_timestamps=[0])
+        self.spec["visual_evidence"][1]["shot_id"] = "S02"
+        self.blocked("single")
+
+    def test_preflight_blocks_unresolved_frames_missing_action_and_unconfirmed_format(self) -> None:
+        shot = self.spec["shots"][0]
+        for field, change in (("opening_frame", "E99"), ("ending_frame", "无法从视频可靠判断"),
+                              ("subject_action", ""), ("camera_motion", ""), ("motion_trajectory", "")):
+            old, shot[field] = shot[field], change
+            with self.subTest(field=field):
+                self.blocked(field)
+            shot[field] = old
+        self.spec["source"]["width"] = 777
+        self.blocked("ratio")
+        self.spec["source"]["width"] = 1280
+        for duration in (4.5, 16):
+            self.spec["source"]["duration_seconds"] = shot["end"] = duration
+            self.blocked("duration")
+
+    def test_requires_each_shot_fact_in_chinese_after_resolving_evidence(self) -> None:
+        shot = self.spec["shots"][0]
+        for field, value in (
+            ("shot_size", "medium"), ("camera_angle", "eye level"), ("composition", "right third"),
+            ("subject_action", "look up"), ("motion_trajectory", "upward"), ("camera_motion", "push in"),
+            ("opening_frame", "head down"), ("ending_frame", "head up"),
+            ("opening_frame", "待确认"), ("ending_frame", "E99；待核"), ("opening_frame", "E01？"),
+        ):
+            old, shot[field] = shot[field], value
+            self.out = self.root / f"{field}-{value}"
+            with self.subTest(field=field, value=value):
+                self.blocked(field)
+            shot[field] = old
+        self.out = self.root / "caption"
+        self.spec["visual_evidence"][1]["caption_zh"] = "looks at OPEN 24h"
+        self.blocked("ending_frame")
+        self.spec["visual_evidence"][1]["caption_zh"] = "看向招牌“OPEN 24h”"
+        self.assertIn("看向招牌“OPEN 24h”", self.prompt())
+
+    def test_offline_hold_preserves_user_choices_without_assuming_reference_roles(self) -> None:
+        self.spec["intent"]["task_mode"] = "transfer"
+        self.blocked("transfer")
+        self.spec["intent"]["task_mode"] = "recreate"
+        self.brief["subjects"].append(dict(self.brief["subjects"][0]))
+        self.blocked("distinguish")
+        self.brief["subjects"][1]["description"] = "同样雨衣的双胞胎，站在左边"
+        first, last = self.spec["visual_evidence"]
+        first["timestamp"] = last["timestamp"]
+        self.blocked("ending_frame")
+        first["timestamp"] = 0
+        self.assertIn("<Subject 1>：缓慢抬头", self.prompt())
+
+    def test_first_last_pins_use_evidence_not_composition_or_arbitrary_assets(self) -> None:
+        frame = self.spec["visual_evidence"][0]
+        frame["role"] = "extraction_only"
+        self.blocked("opening_frame", "--mode", "i2v")
+        frame["role"] = "opening"
+        self.spec["shots"][0]["opening_frame"] = "行人低头"
+        self.blocked("opening_frame", "--mode", "i2v")
+        self.spec["shots"][0]["opening_frame"] = "E01"
+        for mode, slots in (("i2v", ["first"]), ("flf2v", ["first", "last"])):
+            text = self.prompt("--mode", mode, "--overwrite")
+            self.assertIn("首帧", text)
+            self.assertNotIn("16:9", text)
+            self.assertEqual(sorted(p.stem for p in (self.out / "keyframes").iterdir()),
+                             ["S01_" + slot for slot in slots])
+        self.spec["shots"][0]["ending_frame"] = "E01"
+        result = self.run_cli("--mode", "flf2v", "--overwrite")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual((self.out / "prompt_native.txt").read_text(encoding="utf-8"), text)
 
 
 class CompilePromptTests(unittest.TestCase):

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/lighting-design/scripts/knowledge_base.py"
@@ -54,18 +55,49 @@ class KnowledgeSearch(unittest.TestCase):
         self.assertEqual(data["excluded_candidates"], ["filter.imaging.halation"])
         self.assertIn("filter.post.bloom", ids)
 
-    def test_standalone_graph_commands_report_missing_engine(self):
-        for cmd, args in (("resolve", []), ("apply", ["approval.json"])):
-            with self.subTest(command=cmd):
+    def test_public_help_lists_only_supported_knowledge_commands(self):
+        for args, code in ((["--help"], 0), ([], 2), (["unknown-command"], 2)):
+            with self.subTest(args=args):
                 result = subprocess.run(
-                    [sys.executable, "-B", str(SCRIPT), cmd, "graph.json", "selection.json", *args],
+                    [sys.executable, "-B", str(SCRIPT), *args],
                     capture_output=True, text=True, encoding="utf-8",
                 )
-                self.assertEqual(result.returncode, 1)
-                self.assertEqual(result.stdout, "")
-                self.assertNotIn("Traceback", result.stderr)
-                self.assertIn("E_GRAPH_ENGINE_UNAVAILABLE", result.stderr)
-                self.assertIn("search", result.stderr)
+                self.assertEqual(result.returncode, code, result.stderr)
+                message = result.stdout + result.stderr
+                for cmd in ("validate-catalog", "search", "get", "recipe", "diagnose"):
+                    self.assertIn(cmd, message)
+                self.assertNotRegex(message, r"\b(?:resolve|apply)\b")
+        self.assertNotRegex((SCRIPT.parents[1] / "SKILL.md").read_text(encoding="utf-8"),
+                            r"\b(?:resolve|apply)\b")
+
+    def test_legacy_names_inside_a_query_are_search_terms(self):
+        for term in ("resolve", "apply"):
+            with self.subTest(term=term):
+                data, _ = self.search(term)
+                self.assertEqual(data["positive_query"], term)
+
+    def test_standalone_graph_commands_report_missing_engine(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original = {"图谱.json": b"{}", "selection.json": b"{}", "approval.json": b"{}"}
+            for file, data in original.items():
+                (root / file).write_bytes(data)
+            for cmd, tail in (("resolve", []), ("apply", ["approval.json"])):
+                for args in (["图谱.json", "selection.json", *tail], ["--help"], []):
+                    with self.subTest(command=cmd, args=args):
+                        result = subprocess.run(
+                            [sys.executable, "-B", str(SCRIPT), cmd, *args], cwd=root,
+                            capture_output=True, text=True, encoding="utf-8",
+                        )
+                        self.assertEqual(result.returncode, 1)
+                        self.assertEqual(result.stdout, "")
+                        self.assertNotIn("Traceback", result.stderr)
+                        self.assertIn("E_GRAPH_ENGINE_UNAVAILABLE", result.stderr)
+                        self.assertIn("已停用", result.stderr)
+                        self.assertIn("本运行包不提供图谱编译或审核", result.stderr)
+                        self.assertIn("search / get", result.stderr)
+                        self.assertIn("diagnose", result.stderr)
+            self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, original)
 
     def test_chinese_list_retains_the_non_atmospheric_sense_of_mist(self):
         data, ids = self.search("不要雾和烟，只用光学扩散滤镜 mist")

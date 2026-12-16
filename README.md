@@ -1,6 +1,8 @@
 # Framecraft Skills · 帧造
 
-用中文描述画面，把想法、参考图或已有长提示整理成一份能直接使用的影视创作指令。首个公开预览版收录 **10 个 Agent Skills**，重点打磨真人摄影、角色选角和多图参考。
+说一句想拍什么，或者交来一段反复改过的长稿、几张参考图。帧造先分清哪些不能动，再给一份能直接用的提示词或分镜，不需要你挑模块、填表或手动拼词。
+
+**这版源码有 11 个技能**，包括新增的帧造总导演和 10 个专业模块。已发布的 **v0.1.2 预览包仍为 10 个**，不含总导演。
 
 ## 真实生图：原始简报 vs 按帧造整理
 
@@ -10,7 +12,9 @@
 | 两个选角参考换到阴天渡轮 | <img src="https://raw.githubusercontent.com/Knight-ask-art/framecraft-skills/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/ferry-before.webp" alt="两位参照演员已摆脱硬直射光，原始简报" width="400"> | <img src="https://raw.githubusercontent.com/Knight-ask-art/framecraft-skills/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/ferry-after.webp" alt="两位演员和外套仍可区分，阴天灰调更克制" width="400"> |
 | 保住蓝盒，只把环境变暖 | <img src="https://raw.githubusercontent.com/Knight-ask-art/framecraft-skills/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/blue-before.webp" alt="保留蓝盒与原字，但出现室内陈设" width="400"> | <img src="https://raw.githubusercontent.com/Knight-ask-art/framecraft-skills/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/blue-after.webp" alt="保留蓝盒和原字，暖背景没有多添道具" width="400"> |
 
-这不是三场全胜：原始版的门口人物视线分离更明确，渡轮两版都去掉了原照硬阳光，蓝盒两版都读得到原字。[查看逐组观察、原始参考、六条提示词和文件校验](https://github.com/Knight-ask-art/framecraft-skills/blob/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/README.md)。同一内置渠道各取第一张，参考和画幅一致；未暴露后端版本或 seed，不等于严谨胜率，也不代表 Midjourney。
+这三组比较的是简报原文和整理稿，不是与其他写词助手比赛。原始版的门口人物视线分离更明确，渡轮两版都去掉了原照硬阳光，蓝盒两版都读得到原字。[查看逐组观察、原始参考、六条提示词和文件校验](https://github.com/Knight-ask-art/framecraft-skills/blob/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/README.md)。同一内置渠道各取第一张，参考和画幅一致；未暴露后端版本或 seed，不能估计胜率，也不代表 Midjourney。
+
+**换成两份完整提示呢？** 第四组让骑手的前轮刚碰水、后轮仍在干地。两版都有小水花，但都不能确认后轮下是干路。见[候选源码 #1](https://github.com/Knight-ask-art/framecraft-skills/pull/1) 中的 `benchmarks/rain.md`，有两张图、实发提示和匿名评审观察。这一组由同一作者写两稿，不冒充独立模型对比。
 
 > 夏日下午，两个穿白衬衫的年轻人坐在旧店门口等人。她靠在他肩上，两个人刚注意到镜头。想要自然的青春胶片感，别把脸磨得像塑料。
 
@@ -18,9 +22,9 @@
 
 ## 快速开始
 
-1. [下载 v0.1.2 预览包](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.2) 并解压，或克隆本仓库。
+1. 要试总导演，请取包含 `skills/framecraft` 的源码。只需旧版专业模块可[下载 v0.1.2 预览包](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.2) 并解压。
 2. 用能读取项目指令的助手打开仓库，先读 [AGENTS.md](AGENTS.md)。也可以把 [skills](skills) 下选中的完整子目录复制到宿主的技能目录，保留 SKILL.md、references、scripts 和 assets 的相对位置。已有同名模块时先备份。
-3. 第一次可直接说“先只给提示词，别出图”。单独安装时，真人摄影建议同时装人物和摄影模块。指定平台时再装对应的模型模块。
+3. 第一次可说“先只给提示词，别出图”。整包按需分工；只装总导演不会自动装齐专业模块。允许隐式调用不保证宿主先选它，必要时直接点名 `$framecraft`。明确点名的专业技能优先。
 
 技能包提供创作方法和辅助脚本。实际生成需要宿主具备对应的图像或视频能力。没有图像输入功能时只能给出文字近似方案。仓库不带 API 密钥，不配置付费渠道，也不会在安装时发出生成请求。
 
@@ -40,6 +44,7 @@
 
 | 技能 | 用途 |
 | --- | --- |
+| [帧造总导演](skills/framecraft/SKILL.md) | 先判断交付，处理长稿冲突、参考分工、跨镜连续和返工止损 |
 | [人物真人化](skills/realistic-human-skin/SKILL.md) | 选角、去塑料感、参考图分工、局部修脸与身份保护 |
 | [写实摄影](skills/realistic-photography/SKILL.md) | 机位、曝光、焦点、生活照与胶片质感 |
 | [光影设计](skills/lighting-design/SKILL.md) | 布光、色调、材质响应和重照明边界 |
@@ -51,6 +56,12 @@
 | [H3 单片段](skills/tudou-single-h3/SKILL.md) | 对白、表演、声音和运镜的时间线 |
 | [视频反推](skills/video-prompt-reverse/SKILL.md) | 抽帧、分镜取证、转写镜头与回片修订 |
 
+## 怎么核对结果
+
+- **图像**：记录原始简报、实发正文、画幅和参考顺序。拿到实图再逐项对人、动作、文字和光线，不用文字更长来证明画面更好。
+- **视频**：只做单条 H3 就说清时长、台词和起止动作。借原片时先确认要用哪一镜；已有核对过的单镜记录，可按[视频反推](skills/video-prompt-reverse/SKILL.md)离线编译 `--target h3`，不要用通用 `minimax` 代替。实际回片再核说话人、接触点与结尾。
+- **返工**：同镜同一问题连续两次实际单变量试验都没改善，就保留能用的最佳版，再讨论换机位或拆镜。只写两版词、生成失败或没收到回片，都不算实测。
+
 ## 依赖与边界
 
 - 阅读技能和编写提示词无需运行脚本。辅助脚本按模块选择使用，开发验证采用 Python 3.13。只运行随包工具时，在根目录执行 `python -m pip install -r requirements.txt`。读图、制卡用 Pillow，交接包的 JSON Schema 校验用 jsonschema。视频抽帧另需系统提供 FFmpeg 和 ffprobe。执行外部命令前请检查配置和输入。
@@ -61,6 +72,15 @@
 
 各模块独立保留来源说明与适用许可，详见 [NOTICES.md](NOTICES.md)。自研部分采用 GPLv3，第三方代码保留原许可与署名，见根目录 LICENSE。
 
-## 运行验证
+## 源码验证与打包
 
-以下命令仅在源码仓库根目录执行。用 Python 3.13 运行 `python -m pip install -r requirements-dev.txt`（含运行依赖和测试元数据用的 PyYAML），然后执行 `python -m unittest discover -s tests -v`。知识库、帮助命令、协议缺省字段、源码换行哈希与色卡像素均有回归用例。源码同步使用 python tools/sync_shared.py，CI 以 --check 模式校验两端一致。两个结构化合约没有自动桥接，普通联合创作以自然语言交接。旧版图像实验只保存在 Git 历史与本地开发区。
+在源码根目录使用 Python 3.13 和 Git。要试一题可直接运行 `python benchmarks/brief.py L01`。20 份原创简报及独立判据见 `benchmarks/README.md`，不是已完成的 20 次生图。日常创作不依赖脚本，两个结构化合约也没有自动桥接。
+
+```sh
+python -m pip install -r requirements-dev.txt
+python tools/sync_shared.py --check
+python -m unittest discover -s tests -v
+python tools/build_runtime.py framecraft-local.zip
+```
+
+构建只读取已提交的 HEAD，需指定新文件名，不会发布。运行包保留技能、说明、许可和运行依赖清单；根级测试、打包工具、基准题与对照图留在源码。README 中的线上图片需要网络。

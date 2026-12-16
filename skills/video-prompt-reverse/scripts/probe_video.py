@@ -15,7 +15,6 @@ import math
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 from bisect import bisect_left
 from collections import deque

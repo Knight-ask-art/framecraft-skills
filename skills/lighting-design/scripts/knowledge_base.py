@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Standalone visual knowledge catalog, v0.8.7. Search entries and inspect candidate recipes.
-Graph resolution and approval are research-only and require a separate, unbundled engine.
-No material identification, physical parameter recovery, filter execution, provider calls, or image validation.
+"""Read-only visual knowledge catalog, v0.8.7.
+No graph compilation or approval, material identification, physical parameter recovery,
+filter execution, provider calls, or image validation.
 """
 import sys
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
-import argparse, collections, copy, hashlib, json, re, sys, unicodedata
+import argparse, collections, copy, hashlib, json, re, unicodedata
 from pathlib import Path
 from light_color import ROOT, schema_errors, LOCK_LABELS
 from production_diagnostics import SCOPES, diagnose, validate as validate_production
@@ -566,9 +566,33 @@ def catalog_summary(cat):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='cmd',required=True);sub.add_parser('validate-catalog')
-    q=sub.add_parser('search');q.add_argument('query');q.add_argument('--domain',choices=DOMAINS);q.add_argument('--medium',choices=sorted(MEDIA));q.add_argument('--facet');q.add_argument('--family');q.add_argument('--use',choices=['design','review','simulation']);q.add_argument('--stage');q.add_argument('--path',choices=['generate','edit','transfer','grade']);q.add_argument('--dimension',choices=sorted(DIMS),action='append',default=[]);q.add_argument('--limit',type=int,default=8);q.add_argument('--summary',action='store_true');q.add_argument('--slot')
-    q=sub.add_parser('get');q.add_argument('ids',nargs='+');q=sub.add_parser('recipe');q.add_argument('id')
+    # Keep the old error contract without advertising retired commands or opening their files.
+    if len(sys.argv) > 1 and sys.argv[1] in ('resolve', 'apply'):
+        print(f'Blocked: E_GRAPH_ENGINE_UNAVAILABLE: 旧命令 {sys.argv[1]} 已停用。'
+              '本运行包不提供图谱编译或审核。查条目用 search / get，只读诊断用 diagnose。',
+              file=sys.stderr)
+        return 1
+
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest='cmd', required=True)
+    sub.add_parser('validate-catalog', help='Check catalog consistency.')
+    q = sub.add_parser('search', help='Find candidate entries by query and context.')
+    q.add_argument('query')
+    q.add_argument('--domain', choices=DOMAINS)
+    q.add_argument('--medium', choices=sorted(MEDIA))
+    q.add_argument('--facet')
+    q.add_argument('--family')
+    q.add_argument('--use', choices=['design', 'review', 'simulation'])
+    q.add_argument('--stage')
+    q.add_argument('--path', choices=['generate', 'edit', 'transfer', 'grade'])
+    q.add_argument('--dimension', choices=sorted(DIMS), action='append', default=[])
+    q.add_argument('--limit', type=int, default=8)
+    q.add_argument('--summary', action='store_true')
+    q.add_argument('--slot')
+    q = sub.add_parser('get', help='Inspect entries by ID.')
+    q.add_argument('ids', nargs='+')
+    q = sub.add_parser('recipe', help='Inspect a candidate combination by ID.')
+    q.add_argument('id')
     q = sub.add_parser('diagnose', help='Read-only production review; never modifies media or submits a job.')
     q.add_argument('query')
     q.add_argument('--medium', choices=sorted(MEDIA))
@@ -577,10 +601,6 @@ def main():
     q.add_argument('--hold', action='append', default=[], help='Checked label that is adverse or inconclusive.')
     q.add_argument('--allow', action='append', default=[], choices=sorted(LOCK_LABELS))
     q.add_argument('--protect', action='append', default=[], choices=sorted(LOCK_LABELS))
-    graph_help='Research command; requires visual_engine.py (not bundled). Use search or get for catalog lookup.'
-    for cmd in ('resolve','apply'):
-        a=sub.add_parser(cmd,help=graph_help,description=graph_help);a.add_argument('graph',type=Path);a.add_argument('selection',type=Path)
-        if cmd=='apply':a.add_argument('approval',type=Path)
     try:
         a=p.parse_args()
         if a.cmd=='validate-catalog':out=catalog_summary(load_catalog())
@@ -597,12 +617,6 @@ def main():
                            evidence=a.evidence, hold=a.hold, allow=a.allow, protect=a.protect)
         elif a.cmd=='recipe':
             cat=load_catalog();require(a.id in cat['recipes'],'E_RECIPE');out={'status':'candidate_recipe_not_approved','recipe':cat['recipes'][a.id],'note':'Review each constituent, choose applicable bindings, and approve resolved relations; no automatic expansion.'}
-        else:
-            require((ROOT/'scripts'/'visual_engine.py').is_file(), 'E_GRAPH_ENGINE_UNAVAILABLE: '+graph_help)
-            from visual_engine import validate_graph,compile_graph
-            g=read_json(a.graph);validate_graph(g,a.graph.parent);s=read_json(a.selection)
-            if a.cmd=='resolve':out=propose(g,s)
-            else:out=apply(g,s,read_json(a.approval));compile_graph(out,a.graph.parent)
         print(json.dumps(out,ensure_ascii=False,indent=2,allow_nan=False));return int(isinstance(out,dict) and out.get('status')=='blocked')
     except (ValueError,TypeError,KeyError,OSError,AttributeError) as e:print('Blocked: '+str(e),file=sys.stderr);return 1
 if __name__=='__main__':raise SystemExit(main())

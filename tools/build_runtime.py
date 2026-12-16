@@ -1,4 +1,8 @@
-"""Build an offline user ZIP from this checkout's committed HEAD, not local edits."""
+"""Create a runtime ZIP from committed HEAD, not local edits.
+
+Use this same builder for release candidates so they match local checks.
+Tagging and publishing are separate steps.
+"""
 import argparse
 from hashlib import sha256
 from io import BytesIO

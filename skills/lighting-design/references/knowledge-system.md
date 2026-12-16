@@ -34,6 +34,6 @@ python scripts/knowledge_base.py recipe recipe.rain-mixed-light
 
 `light_color.py` 支持基于已填写状态的 `validate`、`plan`、`compile`、`affected`、`gate`；可先运行 `python scripts/light_color.py --help`。计划是文字和声明能力检查；调色路径只返回计划，不编译成生图提示。影响路径依赖已填光源和实际受光区，不会从照片测量。审查门禁只核对记录与文件哈希，不自动判断图片好坏或更新基准。同包另有 [Handoff 示例](../assets/handoff-v2/examples/README.md)，用于独立结构化交接；没有自动把检索结果变成 Handoff 的转换器。普通联合创作交给下游的是一份获准的自然语言光色说明，而不是重复执行的提示词。
 
-`knowledge_base.py resolve/apply` 是依赖未分发图谱引擎的兼容研究入口。当前不要把它们列为正常制作步骤；需要可核验的图谱批准时，直说本包不能提供。此前的图谱导出和实验报告不在本运行包。
+**旧脚本迁移**：图谱编译和审核入口已停用。旧调用只向标准错误输出 `E_GRAPH_ENGINE_UNAVAILABLE` 并以状态码 1 退出，不读取传入文件。查知识条目用 `search` 与 `get`，检查生产问题用 `diagnose`。这些结果都不能代替图谱审核；需要可核验的图谱批准时，直说本包不能提供。
 
 维护时保留稳定 ID、检索词与适用媒介；优先补操作和验收缺口，不为同义词复制条目。同步别名、分类和修订审计；显式区分外部来源的原理范围与作者创作建议。给自然语言正反例和已有条目对照，不以程序检查或历史素材代替真实视觉测试。

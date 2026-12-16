@@ -35,6 +35,14 @@
     "prompt_style": "explicit camera-move choreography and motion-first prose",
     "warning": "Generic Hailuo prose only. For H3 hand these shot facts to tudou-single-h3 and compile its six sections in the user language."
   },
+  "h3": {
+    "display_name": "MiniMax-H3 · 中文单镜离线交接",
+    "native_language": "zh",
+    "recommended_modes": ["t2v", "i2v", "flf2v"],
+    "supports_negative_prompt": false,
+    "prompt_style": "tudou-single-h3 six sections with timed dialogue",
+    "warning": "项目写法，非 API 参数或在线验收。仅复制 prompt_native.txt；图集留本地，首尾帧另核授权、顺序和实际画幅。"
+  },
   "veo": {
     "display_name": "Google Veo",
     "native_language": "en",

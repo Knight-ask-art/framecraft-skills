@@ -142,11 +142,13 @@ Write fluent, generator-ready natural prose (avoid injecting meta-disclaimers li
 - **T2V order**: (1) duration, aspect ratio, overall visual style; (2) subject and immutable visual anchors; (3) environment, depth layers, time, light, palette, and materials; (4) chronological shot blocks with opening state, action path, expression, camera movement, ending state, and transition; (5) pacing, effects, dialogue/SFX/ambience intent; (6) continuity requirements.
 - **I2V / FLF2V order**: Lead directly with motion trajectory, expression/lighting evolution, camera choreography, audio cues, and transition pacing without repeating static appearance already fixed by the reference keyframe(s).
 
-Compile the final copy surfaces as exactly two files and two fenced blocks in this exact order:
+For `--target h3`, the only final copy surface is the six-section `prompt_native.txt`, following the [H3 handoff](model-adapters.md). The following bilingual outputs remain local review aids in that mode.
+
+For other targets, compile the final copy surfaces as exactly two files and two fenced blocks in this exact order:
 
 1. Chinese block/file `prompt_zh.txt`: `中文正面提示词` (followed by `中文负面提示词` when negative constraints are present).
 2. English block/file `prompt_en.txt`: `English Positive Prompt` (followed by `English Negative Prompt` when negative constraints are present).
 
-For models where `supports_negative_prompt` is `false` (Seedance, MiniMax, Veo, Sora), prefer folding essential stability guards into positive visible outcomes and leaving `negative_constraints` empty unless the user explicitly asks for negative prompts.
+For bundle profiles where `supports_negative_prompt` is `false` (Seedance, MiniMax, Veo, Sora), prefer folding essential stability guards into positive visible outcomes and leaving `negative_constraints` empty unless the user explicitly asks for negative prompts.
 
 The English pair must be a faithful semantic rendering of the Chinese pair, not a shorter summary. Preserve measurable timing, subject and camera trajectories, audio intent, continuity anchors, and explicit uncertainties. Do not add details unsupported by the evidence.

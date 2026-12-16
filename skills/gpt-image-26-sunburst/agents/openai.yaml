@@ -4,3 +4,6 @@ interface:
   display_name: "Sunburst Image Guard"
   short_description: "Sunburst prompt drafting, edit constraints and review"
   default_prompt: "使用 $gpt-image-26-sunburst 整理我的图像需求与参考职责，并保护指定内容。"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true
