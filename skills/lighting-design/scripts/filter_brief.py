@@ -13,6 +13,52 @@ NO_FILTER = re.compile(r"(?:不|别|勿|禁|无需)(?:要|再|用|加|套|上|�
 DENIAL = r"(?:不(?:要|用|加|做|考虑|需要|希望)|无需|别|勿|禁用|避免|去掉)"
 QUOTED = re.compile(r"""“[^”]*”|‘[^’]*’|「[^」]*」|"[^"]*"|'[^']*'|《[^》]*》|『[^』]*』""")
 
+# In a local brief, a named effect can be a lock, not the requested change.
+SIGN = r"(?:灯牌|招牌)的?"
+CORE = SIGN + r"(?:亮芯|灯芯|中心高光)"
+RIM = SIGN + r"发光的?(?:外缘|外沿|边缘|亮边)"
+CAST = r"(?:鼻影|鼻子?的?投影)的?(?:边缘|边界)"
+LIGHT_AREA = re.compile(rf"{CORE}|{RIM}|{CAST}")
+LIGHT_QUESTION = "是亮芯太刺眼、已有亮边太锐，还是脸上的投影太硬（需核对布光）？"
+CORE_CHECK = "先区分源片和显示端的剪切。压暗不能恢复源片已剪切的细节。"
+SOFTEN = r"(?:柔化?{area}|[让把]{area}(?:稍微|更|变)?柔和?(?:一[点些])?)"
+LIGHT_CHANGE = re.compile(
+    rf"(?:这张|现稿|当前图)?[只仅](?:"
+    rf"(?P<core>让{CORE}(?:没|不)那么刺眼|把{CORE}压低一点|压低{CORE})"
+    rf"|(?P<rim>{SOFTEN.format(area=RIM)})|(?P<cast>{SOFTEN.format(area=CAST)}))"
+)
+LIGHT_LOCKS = {
+    "core": r"人?脸|原字|文字|白平衡|光晕(?:大小|范围)?",
+    "rim": rf"人?脸|原字|文字|白平衡|亮芯|灯芯|{CORE}",
+    "cast": rf"灯牌|招牌|亮芯|灯芯|白平衡|{CORE}",
+}
+
+
+def local_light_brief(text):
+    """Require one direct request and only understood, disjoint locks around it."""
+    parts = [p.strip() for p in re.split(r"[,。;]", text) if p.strip()]
+    changes = [m.lastgroup for p in parts if (m := LIGHT_CHANGE.fullmatch(p))]
+    hold = "先不加滤镜。当前图中哪一处能隔离且已获准单独调整？"
+    if len(changes) != 1:
+        return hold
+    target = changes[0]
+    if target == "core" and "剪切" in text:
+        return "先不加滤镜。" + CORE_CHECK
+    field = "(?:" + LIGHT_LOCKS[target] + ")"
+    lock = rf"{field}(?:[、和与及]{field})*(?:保持)?不变"
+    for p in parts:
+        if not (LIGHT_CHANGE.fullmatch(p) or re.fullmatch(lock, p)
+                or p in ("夜景人像", "这张夜景人像", "允许局部处理")):
+            return hold
+    if target == "core":
+        return (CORE_CHECK + "仅在亮芯还有层次、获准局部调整且能隔离时，才评估让高光过渡更平缓。"
+                "不加泛光，光晕大小、脸、原字和白平衡不变。")
+    if target == "rim":
+        return ("仅在已有发光外缘可隔离且获准局部处理时，才考虑让外缘略柔。"
+                "亮芯、脸、原字和白平衡不变，不套全图滤镜；碰到保护区就停。")
+    return ("先核对投影和光源。只有获准调整布光或局部重照明，且能单独控制这条投影时，才考虑柔化鼻影边缘。"
+            "灯牌、亮芯和白平衡不变，不用滤镜代替布光。")
+
 
 def negation_needs_review(text, entries):
     """Flag nearby negative words for review; never exclude catalog entries."""
@@ -34,10 +80,13 @@ def filter_brief(text, positive, entries):
     current_local = LOCAL_REQUEST.match(current[1].lstrip()) if current else None
     bound_current = current_local and ("参考" not in text or composition_only)
     local = LOCAL_REQUEST.search(positive)
-    if not local and "滤镜" not in text and not re.search(r"只(?:调|改)[^,。;]{0,8}亮度", text):
+    if re.fullmatch(r"(?:夜景人像,\s*)?灯柔一点[。!?]?", text):
+        return "先不加滤镜。" + LIGHT_QUESTION
+    area = LIGHT_AREA.search(text)
+    if not area and not local and "滤镜" not in text and not re.search(r"只(?:调|改)[^,。;]{0,8}亮度", text):
         return ""
     if re.search(r"只(?:查|看|分析|检查)|诊断|评估|是不是[^,。;]*原因", text) or any(
-            "滤镜" in part or LOCAL_REQUEST.search(part) for part in QUOTED.findall(text)):
+            "滤镜" in part or LOCAL_REQUEST.search(part) or LIGHT_AREA.search(part) for part in QUOTED.findall(text)):
         return "引文与故障原因只复核，不加滤镜。"
     if not bound_current and composition_only:
         return "只借构图，不继承参考的光色、人物或滤镜。"
@@ -52,6 +101,14 @@ def filter_brief(text, positive, entries):
         return "不加滤镜，也不换用同类效果；布光与调色按原授权另判。"
     if re.search(r"(?:白底|白瓷|白背景|白色)", text) and re.search(r"商品|产品|包装|品牌|商标|标签|sku", text):
         return "先不加滤镜，保留白色材质与背景的边界、品牌原色和小字。"
+    if area:
+        # Keep the existing brightness and current-edge notes for whole,
+        # unambiguous requests. Never match a prefix or a stripped negative.
+        edge_with_lock = (bound_current and current.start() == 0 and text == positive
+                          and current[1].strip() == current_local[0]
+                          and re.fullmatch(rf",\s*{CORE}不变。?", text[current.end():]))
+        if not edge_with_lock and not re.fullmatch(rf"只(?:调|改){CORE}亮度。?", text):
+            return local_light_brief(text)
     if re.search(r"(?:只|仅)(?:调|改)[^,。;]{0,8}亮度", text):
         return "只核对指定受光区和亮度，不加柔焦或泛光。"
     if re.search(r"现场灯|现场主光|灯光变柔|主灯柔|投影太硬|明暗交界太硬", text):
@@ -80,6 +137,5 @@ def filter_brief(text, positive, entries):
                        + protect + ("只改当前图，参考不继承光色或滤镜。" if bound_current and "参考" in text else "")
                        + "不改原光向或全图色温。无法隔离保护区就不加滤镜。")
     if FILTER_REQUEST.search(positive) and re.search(r"灯[^,。;]{0,5}柔|柔[^,。;]{0,5}灯", positive):
-        return ("先不加滤镜。若是投影或脸上的光太硬，先看布光；若是已有亮边太锐，只核对哪条亮边可单独收柔。"
-                      + protect + "这里指照明柔硬，还是灯本身外沿？")
+        return "先不加滤镜。" + protect + LIGHT_QUESTION
     return "先不加滤镜，不按检索顺序套预设。希望画面哪一处发生什么变化？"

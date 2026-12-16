@@ -116,6 +116,62 @@ class FilterBrief(unittest.TestCase):
         self.assertTrue(browse["intent_review_required"])
         self.assertIn("？", browse["note"])
 
+    def test_sign_core_is_not_a_request_for_the_protected_halo(self):
+        # Same portrait, three separate briefs. A lock can still be a search hit.
+        cases = (
+            ("只让灯牌亮芯没那么刺眼，光晕大小、脸和原字不变",
+             ["filter.imaging.halation", BLOOM],
+             ("局部", "获准", "高光过渡", "源片", "剪切", "不能恢复", "光晕大小", "脸", "原字", "不加泛光")),
+            ("只柔化灯牌发光外缘，允许局部处理，亮芯、脸和原字不变",
+             [], ("获准", "隔离", "外缘", "亮芯", "脸", "原字", "白平衡")),
+            ("只让鼻子投影的边缘柔一点，灯牌、亮芯和白平衡不变",
+             ["filter.post.white-balance"], ("获准", "鼻影", "布光", "重照明", "灯牌", "亮芯", "白平衡不变")),
+        )
+        for change, retained, cues in cases:
+            with self.subTest(change=change):
+                out, ids = self.search("夜景人像，" + change, "--summary")
+                self.assertEqual(ids, retained)
+                self.assertTrue(out["intent_review_required"])
+                self.assertEqual(out["exact_matches"], [])
+                for cue in ("未执行", *cues):
+                    self.assertIn(cue, out["note"])
+                self.assertNotIn("？", out["note"])
+        for query in (NIGHT, "灯柔一点"):
+            out, ids = self.search(query)
+            self.assertEqual(ids, [])
+            self.assertEqual(out["note"].count("？"), 1)
+            for cue in ("亮芯", "亮边", "投影", "不加"):
+                self.assertIn(cue, out["note"])
+
+    def test_local_light_requires_one_clear_current_target(self):
+        for query, cue in (("只调灯牌亮芯亮度", "只核对指定受光区和亮度"),
+                           ("这张只柔灯牌外缘，灯牌亮芯不变", "只让外沿微微化开")):
+            out, ids = self.search(query)
+            self.assertEqual(ids, [])
+            self.assertIn(cue, out["note"])
+            self.assertNotIn("？", out["note"])
+            denied, _ = self.search(query + "，不要局部处理")
+            self.assertNotIn(cue, denied["note"])
+        core = "只让灯牌亮芯没那么刺眼"
+        rim = "只柔化灯牌发光外缘"
+        cast = "只让鼻影边缘柔一点"
+        for query in (
+            "上一版" + core, "只评估：" + core, "海报保留「" + core + "」", "不要" + core,
+            core + "，亮芯不变", core + "，没有局部权限", core + "，亮芯已剪切",
+            core + "，" + rim, rim + "，没有亮边", rim + "，只能全图处理",
+            cast + "，不许重照明", cast + "，人脸不变", "参考图" + cast,
+        ):
+            with self.subTest(query=query):
+                out, _ = self.search(query)
+                self.assertTrue(out["intent_review_required"])
+                for action in ("高光过渡", "外缘略柔", "柔化鼻影"):
+                    self.assertNotIn(action, out["note"])
+                if "剪切" in query:
+                    self.assertIn("不能恢复", out["note"])
+        for domain, medium in ((None, "photo"), ("filter", "lineart")):
+            out, _ = self.search(core, domain=domain, medium=medium)
+            self.assertFalse(out["intent_review_required"])
+
     def test_negation_note_preserves_baseline_candidates_and_exclusions(self):
         for text, retained, old_excluded in (
             ("加数字泛光别让招牌字糊掉", BLOOM, []),

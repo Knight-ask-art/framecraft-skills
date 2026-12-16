@@ -2,12 +2,14 @@
 """Offline rough cuts: inspect, check the edges, plan, then optionally render."""
 import argparse
 from fractions import Fraction
+import hashlib
 import json
 import math
 import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -318,10 +320,10 @@ def cadence_grid(rows, video, frames, target):
                 last_duration_ticks=last_duration, last_interval_ticks=ticks, first_mismatch=first)
 
 
-def scan_frames(path, stream, fields, label, check, *args):
+def scan_frames(path, stream, fields, label, check, *args, ignore_edits=False):
     # Only for explicit verify checks. Stream bounded rows instead of buffering the clip.
     cmd = ["ffprobe", "-v", "error", "-select_streams", stream, "-of", "compact=p=0:nk=0",
-           "-show_entries", fields, *source(path)]
+           "-show_entries", fields, *(["-ignore_editlist", "1"] if ignore_edits else []), *source(path)]
     with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           encoding="utf-8", errors="replace", env=media_environment()) as p:
         timer = Timer(600, p.kill)
@@ -343,13 +345,26 @@ def scan_cadence(path, video, frames, target):
 STEREO_THRESHOLD_DBFS = -50
 
 
-def stereo_frames(rows, expected_samples):
-    total = frames = 0
+def stereo_frames(rows, expected_samples, timeline=None):
+    total = frames = next_byte = 0
     for frames, row in enumerate(rows, 1):
+        if timeline is not None:
+            timing = re.match(r"pts=(\d+)\|duration=(\d+)\|pkt_pos=(\d+)\|pkt_size=(\d+)\|sample_fmt=s16\|", row)
+            require(len(row) < 256 and timing, "mono window: unknown PCM frame timing", frame=frames)
+            pts, duration, offset, size = map(int, timing.groups())
+            timeline.update(row.encode())
+            row = row[timing.end():]
         match = re.fullmatch(r"nb_samples=([1-9][0-9]{0,9})\|channels=2\|channel_layout=stereo\|*",
                              row.rstrip("\r\n"))
         require(len(row) < 256 and match, "stereo signal unverified: check audio frame layout", frame=frames)
+        if timeline is not None:
+            require(pts == total and duration == int(match[1]) and size == 4 * duration and offset >= next_byte,
+                    "mono window: discontinuous or repeated PCM; check MOV edits", frame=frames)
+            require(total + duration <= expected_samples, "mono window: extra PCM samples; check MOV edits")
+            next_byte = offset + size
         total += int(match[1])
+    if timeline is not None:
+        require(total == expected_samples, "mono window: incomplete PCM; check MOV edits or truncation")
     require(total == expected_samples, "stereo signal unverified: frame and meter sample counts differ",
             frame_samples=total, meter_samples=expected_samples)
     return frames
@@ -392,8 +407,59 @@ def stereo_signal(log, info, doc):
                 threshold_dbfs=STEREO_THRESHOLD_DBFS, sides=sides, at_or_below_threshold=weak)
 
 
-def verify(path, filters, *, cadence=None, expect_stereo=False):
+def mono_window(path, info, doc, windows, filters):
+    """Equal-weight fold loss in one agreed audio span. Never infer cue identity."""
+    require(len(windows) == 1 and all(re.fullmatch(r"[0-9]{1,5}(?:\.[0-9]{1,9})?", x) for x in windows[0]),
+            "mono window: supply one START END MAX_LOSS_DB as nonnegative decimals")
+    start, end, limit = map(Fraction, windows[0])
+    audio = next((s for s in doc["streams"] if s["codec_type"] == "audio"), {})
+    video = next(s for s in doc["streams"] if s["codec_type"] == "video")
+    require(path.suffix.lower() == ".mov" and doc["format"].get("format_name", "").startswith("mov,")
+            and info["channels"] == 2 and audio.get("channel_layout") == "stereo"
+            and audio.get("codec_name") == "pcm_s16le" and not audio.get("side_data_list") and "atrim" in filters,
+            "mono window: need confirmed stereo PCM16LE MOV without audio side data and FFmpeg atrim")
+    hz, samples = int(audio.get("sample_rate") or 0), audio.get("duration_ts")
+    base, ticks = ratio(video.get("time_base")), video.get("duration_ts")
+    require(video.get("start_pts") == audio.get("start_pts") == 0 and base and type(ticks) is int
+            and 0 < ticks * base <= 600 and 0 < hz <= 192000 and audio.get("time_base") == f"1/{hz}"
+            and type(samples) is int and 0 < samples <= 600 * hz and audio.get("nb_frames") == str(samples),
+            "mono window: need zero-based video and PCM clocks up to 600s; check MOV edits and sample count")
+    first, stop = start * hz, end * hz
+    require(0 < end - start <= 10 and end <= ticks * base and stop <= samples
+            and first.denominator == stop.denominator == 1,
+            "mono window: use exact sample boundaries in both tracks, START < END, up to 10s")
+    # Reject edits that move samples even when the presented duration is unchanged.
+    fields = "frame=pts,duration,pkt_pos,pkt_size,sample_fmt,nb_samples,channels,channel_layout"
+    normal, raw = hashlib.sha256(), hashlib.sha256()
+    for clock in (normal, raw):
+        scan_frames(path, "a:0", fields, "mono window", stereo_frames, samples, clock, ignore_edits=clock is raw)
+    require(normal.digest() == raw.digest(), "mono window: MOV edit list alters audio frame timing or source")
+
+    # Bound the binary pipe, not just the time requested. No seek, resampling or file output.
+    length = 4 * int(stop - first)
+    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", *source(path), "-map", "0:a:0",
+           "-af", f"atrim=start_sample={first}:end_sample={stop}", "-c:a", "pcm_s16le",
+           "-fs", str(length + 1), "-f", "s16le", "pipe:1"]
+    pcm = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=600, env=media_environment())
+    require(pcm.returncode == 0 and not pcm.stderr and len(pcm.stdout) == length,
+            "mono window: incomplete or inconsistent PCM decode")
+    left = right = summed = 0
+    for x, y in struct.iter_unpack("<hh", pcm.stdout):
+        left += x * x
+        right += y * y
+        summed += (x + y) ** 2
+    require(left and right, "mono window: need nonzero energy on both sides in this interval")
+    loss = 10 * math.log10(2 * (left + right) / summed) if summed else None
+    return dict(state="mismatch" if loss is None or loss > float(limit) else "compatible",
+                method="equal_weight_power_loss", start_s=float(start), end_s=float(end),
+                start_sample=int(first), end_sample_exclusive=int(stop), samples_per_channel=length // 4,
+                max_loss_db=float(limit), loss_db=loss, zero_fold=summed == 0)
+
+
+def verify(path, filters, *, cadence=None, expect_stereo=False, mono_windows=None):
     info, doc = probe(path)
+    if mono_windows:
+        info["mono_window"] = mono_window(path, info, doc, mono_windows, filters)
     present = info["audio_present"]
     required = {"blackdetect"} | ({"silencedetect"} if present else set())
     measure_stereo = expect_stereo and present and info["channels"] == 2
@@ -733,6 +799,8 @@ def cli(argv=None):
     parser.add_argument("--expect-audio", choices=["present", "absent"])
     parser.add_argument("--expect-stereo-signal", action="store_true",
                         help=f"require stereo with a sample peak above {STEREO_THRESHOLD_DBFS} dBFS on each side")
+    parser.add_argument("--expect-mono-window", nargs=3, action="append", metavar=("START", "END", "MAX_LOSS_DB"),
+                        help="one stereo PCM16LE MOV interval [START, END) in seconds; equal-weight fold loss cap")
     join = sub.add_parser("concat", help="preview ordered cuts; never overwrite", allow_abbrev=False)
     join.add_argument("inputs", nargs="*", help="ordered clips instead of --manifest")
     join.add_argument("--manifest", help="UTF-8 .json path array, relative to its containing folder")
@@ -759,8 +827,10 @@ def cli(argv=None):
     elif args.command == "verify":
         require(not (args.expect_stereo_signal and args.expect_audio == "absent"),
                 "--expect-stereo-signal conflicts with --expect-audio absent")
+        require(not (args.expect_mono_window and args.expect_audio == "absent"),
+                "--expect-mono-window conflicts with --expect-audio absent")
         report = verify(local(args.input), capabilities("-filters"), cadence=args.expect_cadence,
-                        expect_stereo=args.expect_stereo_signal)
+                        expect_stereo=args.expect_stereo_signal, mono_windows=args.expect_mono_window)
         require(not args.expect_display_size or report["display"]["dimensions"],
                 "display size unverified; review matrix, frame geometry and square pixels",
                 display=report["display"])
@@ -771,6 +841,8 @@ def cli(argv=None):
             failed["cadence"] = str(args.expect_cadence)
         if args.expect_stereo_signal and report["stereo_signal"]["state"] == "mismatch":
             failed["stereo_signal"] = f"stereo, each side above {STEREO_THRESHOLD_DBFS} dBFS"
+        if args.expect_mono_window and report["mono_window"]["state"] == "mismatch":
+            failed["mono_window"] = dict(max_loss_db=report["mono_window"]["max_loss_db"])
         report.update(status="mismatch" if failed else ("review" if report["review"] else "measured"),
                       unmet_expectations=failed)
     else:

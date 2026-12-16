@@ -239,6 +239,18 @@ def labeled(label: str, value: object, sep: str = "、") -> str:
 
 
 def aspect_ratio(source: dict) -> str:
+    if "verified_geometry" in source:
+        from probe_video import display_geometry
+
+        record = source["verified_geometry"]
+        conflicting = {"rotation", "rotate", "displaymatrix", "side_data_list", "tags",
+                       "sample_aspect_ratio", "display_aspect_ratio"}
+        if not isinstance(record, dict) or conflicting.intersection(source):
+            raise ValueError("ambiguous source geometry; use the complete unmodified probe source")
+        expected, _ = display_geometry(source, record.get("sample_aspect_ratio"))
+        if record != expected:
+            raise ValueError("stale or inconsistent source geometry; re-probe before framing")
+        return record["display_aspect_ratio"]
     width, height = source.get("width"), source.get("height")
     if not isinstance(width, int) or not isinstance(height, int) or width <= 0 or height <= 0:
         return "保持源视频宽高比"
@@ -1034,6 +1046,8 @@ def main() -> int:
         return 1
 
     mode = args.mode or data.get("intent", {}).get("generation_mode") or "t2v"
+    ratio = (h3_text_ratio(data["source"]) if args.target == "h3" and mode == "t2v"
+             else aspect_ratio(data["source"]))
     output_dir = args.output_dir.resolve()
     if output_dir.exists() and any(output_dir.iterdir()) and not args.overwrite:
         parser.error(f"output directory is not empty: {output_dir}; use --overwrite deliberately")
@@ -1097,8 +1111,7 @@ def main() -> int:
         "profile_version": profiles["profile_version"],
         "profile": profile,
         "duration_seconds": data["source"]["duration_seconds"],
-        "aspect_ratio": (h3_text_ratio(data["source"]) if args.target == "h3" and mode == "t2v"
-                         else aspect_ratio(data["source"])),
+        "aspect_ratio": ratio,
         "keyframes": keyframes,
         "native_prompt_warning": native_warning,
         "execution_parameters": data.get("execution_parameters", {}).get(args.target, {}),

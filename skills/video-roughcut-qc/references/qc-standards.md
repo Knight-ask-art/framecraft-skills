@@ -8,6 +8,7 @@
 python scripts/roughcut_qc.py probe A.mp4
 python scripts/roughcut_qc.py verify A.mp4 --expect-duration 4 --expect-size 1920x1080 --expect-fps 25 --expect-audio present
 python scripts/roughcut_qc.py verify mix.mp4 --expect-stereo-signal
+python scripts/roughcut_qc.py verify cue.mov --expect-mono-window 1.500 1.750 4
 python scripts/roughcut_qc.py verify A.mp4 --expect-fps 25 --expect-cadence 25
 python scripts/roughcut_qc.py verify phone.mp4 --expect-size 1920x1080 --expect-display-size 1080x1920
 ```
@@ -25,6 +26,9 @@ python scripts/roughcut_qc.py verify phone.mp4 --expect-size 1920x1080 --expect-
 - **排查单边无声**：`--expect-audio present` 只核对音轨存在。明确要求立体声两边都有信号时，另加 `--expect-stereo-signal`。它要求已确认的 stereo 布局，整轨解码中左右各至少一次采样峰值**大于 −50 dBFS**（按 astats 报告精度）。两边不必同时响，也无最短持续时间；正常停顿和双单声道可以通过。单个脉冲、噪声或串音也可能过线，不能据此证明音量平衡、内容不同、相位正确、整段均有声或听感合格。
 - 看 `stereo_signal.sides` 里的 `sample_peak_dbfs`，不是整轨真峰值。零峰值以 `zero_peak: true` 和空数值表示；低于或等于门槛的侧别列在 `at_or_below_threshold`。任一侧未过线、缺音轨或不是两声道都只对这项显式要求报 `mismatch`。
 - 启用此项时，额外逐音频帧核对声道布局和解码样本总数。与 `--expect-audio absent` 冲突、两声道布局不明、缺 aformat / astats、统计缺失或重复、采样计数不符、采样数不足以覆盖已知音轨时长（容差一个样本）均 `hold`。编码填充计入解码样本；时长未知时仍标记 `audio_end_unknown`，不推断应有尾长。未启用此项时，不改变原有静音、响度或拼接检查。
+- **指定时段的单声道折叠**：两侧都有峰值，叠加时也可能抵消。例中要求音轨第 [1.500, 1.750) 秒等权折叠后功率损失不超过 4 dB。4 是示例约定，不是通用阈值。每次只查一个已确认时段，最多 10 秒；起止和上限用非负十进制数。起点计入，终点不计，须精确落在采样边界（48 kHz 时为第 72000 到 83999 号样本，从 0 起）。
+- `mono_window.loss_db` 比较窗内两侧平均功率与 (L+R)/2 的功率：10 log₁₀(2Σ(L²+R²)/Σ(L+R)²)。大于约定上限才不符；完全抵消时 `zero_fold: true`、数值为空，也报 `mismatch`。环境声仍在时个别声音也可能消失，整窗能量不能分辨声部、证明可懂度、确定抵消原因或预测具体设备的混音。按原时段复听，不自动改音频。
+- 此项仅支持零起点、两轨均不超过 600 秒的立体声 PCM16LE MOV，采样率不高于 192 kHz。按 FFmpeg 可见时间线，用 ffprobe 逐帧比对应用与忽略剪辑列表时的音频时间戳、包位置、布局及样本数，再用 atrim 解出指定窗口。任一侧窗内能量为零、时间或样本证据不完整、错位、超界、重复指定、与无音轨要求冲突等均 `hold`。不推测画面里的提示时刻，不代替播放器验收。
 - `loudness` 是 ebur128 对整条音轨的综合响度和真峰值。仅 `measured` 视为已测到综合值。`no_audio`、`filter_unavailable`、`no_summary`、`below_gate_or_too_short` 不填假数字。没有测到综合值不能据此断言音轨静音。
 - 返回 UTF-8 JSON。退出 0 表示完成当前操作，`review` 值得复看，`dry_run` 没有导出；1 表示用户明确要求的规格不符；2 表示缺工具、参数错误或处理暂停。命令行语法错误由 argparse 打印用法。工具不会判断镜头表演、内容或平台验收。
 

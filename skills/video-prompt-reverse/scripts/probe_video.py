@@ -18,6 +18,7 @@ import subprocess
 import tempfile
 from bisect import bisect_left
 from collections import deque
+from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 from queue import SimpleQueue
@@ -29,6 +30,7 @@ from typing import BinaryIO, Iterable, Iterator
 PTS_RE = re.compile(r"\bpts:\s*(-?\d+)\s+pts_time:\s*(-?[\d.]+(?:e[+-]?\d+)?)", re.I)
 TIME_BASE_RE = re.compile(r"config in time_base:\s*(\d+)/(\d+)")
 FRAME_DURATION_RE = re.compile(r"\bduration:\s*(\d+)\s+duration_time:")
+FRAME_GEOMETRY_RE = re.compile(r"\bsar:\s*(\d+)/(\d+)\s+s:\s*(\d+)x(\d+)\b")
 MAX_FLASH_SECONDS = 0.28
 MOTION_WINDOW_SECONDS = 0.14
 SCENE_SCORE_RE = re.compile(r"lavfi\.scene_score=([0-9]+(?:\.[0-9]+)?)")
@@ -66,6 +68,60 @@ def parse_rate(value: str | None) -> float | None:
             return None
         return float(numerator) / float(denominator)
     return float(value)
+
+
+def display_geometry(source: dict, sar: str) -> tuple[dict, tuple[int, int]]:
+    """Exact, unrotated non-square samples only. A checksum catches stale copies, not forgery."""
+    width, height = source.get("width"), source.get("height")
+    if (not isinstance(sar, str) or not re.fullmatch(r"[1-9][0-9]{0,9}:[1-9][0-9]{0,9}", sar)
+            or any(type(v) is not int or v <= 0 for v in (width, height))
+            or "video_start_seconds" not in source):
+        raise ValueError("incomplete display geometry; re-probe the source")
+    sample = Fraction(*map(int, sar.split(":")))
+    ratio = Fraction(width, height) * sample
+    x, y = ratio.numerator, ratio.denominator
+    # Fit even JPEG dimensions without clipping the edges or rounding the aspect.
+    factor = min(1280 // x, 2560 // y) // 2 * 2
+    if not factor or sample == 1:
+        raise ValueError("cannot confirm anamorphic geometry at this preview size")
+    basis = [source["sha256"], width, height, source["video_start_seconds"], source["duration_seconds"], sar]
+    record = {"sample_aspect_ratio": sar, "display_aspect_ratio": f"{x}:{y}",
+              "basis_sha256": hashlib.sha256(json.dumps(basis).encode()).hexdigest()}
+    return record, (x * factor, y * factor)
+
+
+def verify_frame_geometry(ffprobe: str, video: Path, stream: dict, frame_count: int) -> None:
+    """A filter graph can pin SAR to its first input. Check every decoded frame independently."""
+    fields = ("width", "height", "sample_aspect_ratio")
+    expected = {f"{key}={stream[key]}" for key in fields}
+    command = [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_frames", "-show_entries",
+               "frame=" + ",".join(fields) + ":frame_side_data=side_data_type", "-of", "default", str(video)]
+    count, remaining = 0, None
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, encoding="utf-8", errors="replace") as process:
+        assert process.stdout is not None
+        try:
+            for raw in process.stdout:
+                line = raw.strip()
+                if not line or line in ("[SIDE_DATA]", "[/SIDE_DATA]"):
+                    continue
+                if line.startswith("side_data_type="):
+                    if stream["sample_aspect_ratio"] != "1:1" and "displaymatrix" in line.lower().replace(" ", ""):
+                        raise ValueError("cannot verify anamorphic frame geometry with a display transform")
+                elif line == "[FRAME]" and remaining is None:
+                    remaining = expected.copy()
+                elif line == "[/FRAME]" and remaining == set():
+                    count += 1
+                    remaining = None
+                elif remaining and line in remaining:
+                    remaining.remove(line)
+                else:
+                    raise ValueError(f"unknown or changing geometry at decoded frame {count + 1}; check or split the clip")
+            if process.wait() or remaining is not None or count != frame_count:
+                raise ValueError("incomplete frame geometry scan; check the whole clip")
+        finally:
+            if process.poll() is None:
+                process.kill()
 
 
 def iter_scene_metadata(lines: Iterable[str]) -> Iterator[dict]:
@@ -140,12 +196,18 @@ def detect_scene_candidates(
 
 def scan_video_frames(
     ffmpeg: str, video: Path, candidates: list[dict], thumbnail_file: BinaryIO,
-    *, retain_context: bool,
+    *, retain_context: bool, stream: dict,
 ) -> tuple[list[float], dict[int, int], dict[int, int], float | None]:
     """Pair thumbnails with PTS and return the last decoded frame's end if exposed."""
+    sar = stream["sample_aspect_ratio"]
+    anamorphic = sar != "1:1"
+    expected = (*sar.split(":"), str(stream["width"]), str(stream["height"]))
+    conflict = False
+    # Observe decoded samples before the thumbnail scale rewrites their SAR.
+    rotate_flags = ["-noautorotate"] if anamorphic else []
     command = [
-        ffmpeg, "-hide_banner", "-nostdin", "-nostats", "-i", str(video), "-map", "0:v:0", "-an",
-        "-vf", f"scale={THUMB_W}:{THUMB_H}:flags=area,format=rgb24,showinfo=checksum=0",
+        ffmpeg, "-hide_banner", "-nostdin", "-nostats", *rotate_flags, "-i", str(video), "-map", "0:v:0", "-an",
+        "-vf", f"showinfo=checksum=0,scale={THUMB_W}:{THUMB_H}:flags=area,format=rgb24",
         "-fps_mode", "passthrough", "-threads:v", "1", "-f", "rawvideo", "-",
     ]
     candidate_times = sorted(item["timestamp"] for item in candidates) if retain_context else []
@@ -159,14 +221,21 @@ def scan_video_frames(
     terminal_end = None
 
     def read_pts(stderr: BinaryIO) -> None:
+        nonlocal conflict
         numerator, denominator = 0, 1
         try:
             for raw_line in stderr:
                 line = raw_line.decode("utf-8", errors="replace")
                 if "Parsed_showinfo" in line:
+                    if anamorphic and "displaymatrix" in line.lower().replace(" ", ""):
+                        conflict = True
                     if base := TIME_BASE_RE.search(line):
                         numerator, denominator = int(base.group(1)), int(base.group(2))
                     elif match := PTS_RE.search(line):
+                        geometry = FRAME_GEOMETRY_RE.search(line)
+                        if not geometry or geometry.groups()[:2] != expected[:2] or (
+                                anamorphic and geometry.groups() != expected):
+                            conflict = True
                         pts = int(match.group(1))
                         timestamp = pts * numerator / denominator if numerator else float(match.group(2))
                         duration = FRAME_DURATION_RE.search(line)
@@ -204,6 +273,8 @@ def scan_video_frames(
             if process.poll() is None:
                 process.kill()
             reader.join()
+    if conflict:
+        raise ValueError("cannot verify constant sample geometry; check rotation, pixel aspect or mixed sources")
     if not timestamps or any(right < left for left, right in zip(timestamps, timestamps[1:])):
         raise RuntimeError("Video has no usable display-order frame timeline")
     return timestamps, candidate_frames, offsets, terminal_end
@@ -680,14 +751,15 @@ def select_analysis_frames(
 
 def extract_analysis_frames(
     ffmpeg: str, video: Path, frames_dir: Path, timestamps: list[float], indices: list[int],
+    display_size: tuple[int, int] | None = None,
 ) -> list[dict]:
     with tempfile.TemporaryDirectory(dir=frames_dir) as temporary:
         stage = Path(temporary)
         expression = "+".join(f"eq(n\\,{index})" for index in indices)
         filter_file = stage / "frames.filter"
-        filter_file.write_text(
-            f"select={expression},scale=1280:-2:force_original_aspect_ratio=decrease", encoding="ascii",
-        )
+        scale = (f"scale={display_size[0]}:{display_size[1]},setsar=1" if display_size else
+                 "scale=1280:-2:force_original_aspect_ratio=decrease")
+        filter_file.write_text(f"select={expression},{scale}", encoding="ascii")
         run([
             ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", str(video),
             "-map", "0:v:0", "-an", "-filter_script:v", str(filter_file), "-fps_mode", "passthrough",
@@ -905,6 +977,14 @@ def main() -> int:
     if reported_length is None or reported_length <= 0:
         parser.error("could not determine a positive duration")
 
+    sar = video_stream.get("sample_aspect_ratio")
+    if not sar or sar in ("N/A", "0:1"):
+        parser.error("cannot verify display geometry; confirm pixel aspect before framing")
+    if sar != "1:1" and ("rotate" in video_stream.get("tags", {}) or any(
+            "displaymatrix" in side or "rotation" in side or side.get("side_data_type") == "Display Matrix"
+            for side in video_stream.get("side_data_list", []))):
+        parser.error("cannot verify anamorphic geometry with a display transform; check orientation first")
+
     fps = parse_rate(video_stream.get("avg_frame_rate") or video_stream.get("r_frame_rate"))
     raw_candidates = detect_scene_candidates(
         ffmpeg, video, args.scene_threshold, raw_only=args.flash_corr_threshold >= 1.0,
@@ -912,7 +992,9 @@ def main() -> int:
     with tempfile.TemporaryFile() as thumbnails:
         frame_times, candidate_frames, offsets, terminal_end = scan_video_frames(
             ffmpeg, video, raw_candidates, thumbnails, retain_context=args.flash_corr_threshold < 1.0,
+            stream=video_stream,
         )
+        verify_frame_geometry(ffprobe, video, video_stream, len(frame_times))
         video_start = frame_times[0]
         verify_video_start(video_stream, container, video_start)
         duration, duration_basis = video_end(
@@ -924,10 +1006,24 @@ def main() -> int:
             flash_corr_threshold=args.flash_corr_threshold, min_shot_duration=args.min_shot_duration,
             video_start=video_start,
         )
+    source = {
+        "path": str(video), "sha256": sha256_file(video), "duration_seconds": duration,
+        "video_start_seconds": video_start, "video_duration_seconds": video_length,
+        "duration_basis": duration_basis, "fps": fps,
+        "width": video_stream.get("width"), "height": video_stream.get("height"),
+        "video_codec": video_stream.get("codec_name"), "has_audio": bool(audio_streams),
+        "audio_codecs": [item.get("codec_name") for item in audio_streams],
+    }
+    display_size = None
+    if sar != "1:1":
+        geometry, display_size = display_geometry(source, sar)
+        if geometry["display_aspect_ratio"] != video_stream.get("display_aspect_ratio"):
+            raise ValueError("conflicting stream geometry; check display and sample aspect ratios")
+        source["verified_geometry"] = geometry
     indices = select_analysis_frames(frame_times, scene_times, duration, flashes, args.interval, args.max_frames)
     frames_dir = output_dir / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
-    extracted = extract_analysis_frames(ffmpeg, video, frames_dir, frame_times, indices)
+    extracted = extract_analysis_frames(ffmpeg, video, frames_dir, frame_times, indices, display_size)
 
     audio_path = None
     if args.extract_audio and audio_streams:
@@ -955,20 +1051,7 @@ def main() -> int:
 
     manifest = {
         "manifest_version": "1.2",
-        "source": {
-            "path": str(video),
-            "sha256": sha256_file(video),
-            "duration_seconds": duration,
-            "video_start_seconds": video_start,
-            "video_duration_seconds": video_length,
-            "duration_basis": duration_basis,
-            "fps": fps,
-            "width": video_stream.get("width"),
-            "height": video_stream.get("height"),
-            "video_codec": video_stream.get("codec_name"),
-            "has_audio": bool(audio_streams),
-            "audio_codecs": [item.get("codec_name") for item in audio_streams],
-        },
+        "source": source,
         "sampling": {
             "interval_seconds": args.interval,
             "scene_threshold": args.scene_threshold,

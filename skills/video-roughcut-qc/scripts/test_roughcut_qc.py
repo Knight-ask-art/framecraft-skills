@@ -2,9 +2,11 @@
 import hashlib
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -46,6 +48,14 @@ class Logic(unittest.TestCase):
                      row.replace("1024", "1000")):
             with self.assertRaises(qc.Hold):
                 qc.stereo_frames([row, last], 2048)
+
+        def timed(pts, offset):
+            return f"pts={pts}|duration=1024|pkt_pos={offset}|pkt_size=4096|sample_fmt=s16|" + row
+
+        for last in ("", timed(-1, 5000), timed(0, 5000), timed(1025, 5000), timed(1024, 800),
+                     timed(1024, 5000).replace("stereo", "unknown")):
+            with self.assertRaises(qc.Hold):
+                qc.stereo_frames([timed(0, 800), last], 2048, hashlib.sha256())
 
     def test_self_test_and_missing_binary(self):
         empty = dict(os.environ, PATH="")
@@ -263,6 +273,49 @@ class Media(unittest.TestCase):
         self.assertEqual(self.cli("verify", self.first, "--expect-audio", "absent", flag, code=2)["status"],
                          "hold")
         self.assertEqual(snapshot(), before)
+
+    def test_explicit_mono_window_loses_a_cue_despite_stereo_peaks_and_audible_bed(self):
+        # Same 375 Hz ambience throughout. Only the 1500 Hz cue changes sign on R.
+        flag = "--expect-mono-window"
+        cue = [flag, "1.500", "1.750", "4"]
+        for name, sign in (("same.mov", 1), ("opposite.mov", -1)):
+            raw = bytearray(4 * 192000)
+            for n in range(192000):
+                a = round(4096 * math.sin(2 * math.pi * n / 128))
+                c = round(8192 * math.sin(2 * math.pi * n / 32)) if 72000 <= n < 84000 else 0
+                struct.pack_into("<hh", raw, 4 * n, a + c, a + sign * c)
+            (self.root / "mix.pcm").write_bytes(raw)
+            self.ff("-f", "lavfi", "-i", "color=blue:s=96x64:r=25:d=4", "-f", "s16le", "-ar", "48000",
+                    "-channel_layout", "stereo", "-i", "mix.pcm", "-c:v", "libx264", "-c:a", "pcm_s16le", name)
+            self.assertEqual(self.ff("-i", name, "-map", "0:a", "-f", "s16le", "-"), raw)
+            args = ["verify", name, "--expect-audio", "present", "--expect-stereo-signal"]
+            old = self.cli(*args)
+            self.assertNotIn("mono_window", old)
+            self.assertEqual((old["status"], old["intervals"], old["stereo_signal"]["state"]),
+                             ("measured", [], "compatible"))
+            new = self.cli(*args, *cue, code=int(sign < 0))
+            self.assertEqual(new["stereo_signal"], old["stereo_signal"])
+            self.assertEqual(new["loudness"], old["loudness"])
+            window = new["mono_window"]
+            self.assertEqual((window["start_sample"], window["end_sample_exclusive"]), (72000, 84000))
+            self.assertAlmostEqual(window["loss_db"], 0 if sign > 0 else 6.989991, places=5)
+            self.assertEqual(set(new["unmet_expectations"]), set() if sign > 0 else {"mono_window"})
+
+        args = ["verify", "opposite.mov", flag]
+        self.assertAlmostEqual(self.cli(*args, "0", "4", "1")["mono_window"]["loss_db"], 0.969101, places=5)
+        self.assertEqual(self.cli(*args, "1.75", "2", "0")["mono_window"]["loss_db"], 0)
+        self.assertEqual(self.cli(*args, "1.5", "1.75", "7")["status"], "measured")
+        for invalid in (["1.5", "1.5", "1"], ["0.00001", "1", "1"], ["1", "4.1", "1"], ["1", "2", "nan"],
+                        ["1", "2", "1", *cue], ["1", "2", "1", "--expect-audio", "absent"]):
+            self.assertEqual(self.cli(*args, *invalid, code=2)["status"], "hold")
+        self.ff("-ss", "0.25", "-i", "opposite.mov", "-c", "copy", "edited.mov")
+        for name, pan in (("nothing.mov", "0*c0|c1=0*c0"), ("cancel.mov", "c0|c1=-1*c0")):
+            self.ff("-i", "same.mov", "-af", "pan=stereo|c0=" + pan, "-c:v", "copy", "-c:a", "pcm_s16le", name)
+        for name in ("edited.mov", "nothing.mov", "tone.mp4", self.first):
+            self.assertEqual(self.cli("verify", name, *cue, code=2)["status"], "hold")
+        null = self.cli("verify", "cancel.mov", *cue, code=1)["mono_window"]
+        self.assertTrue(null["zero_fold"])
+        self.assertIsNone(null["loss_db"])
 
     def test_manifest_order_and_copy(self):
         cmd = ["concat", "--manifest", self.edits, "-o", "joined.mp4"]

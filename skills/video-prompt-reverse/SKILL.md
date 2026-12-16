@@ -64,6 +64,10 @@ The probe follows decoded frame timestamps, including for variable-frame-rate so
 
 **先分清查阅图与条件帧。** 接触表（`contact_sheet`）留作查阅，构图样例（`extraction_only`）只借布局，不用作首尾帧。图生视频逐镜核对干净首帧，标作 `opening`；首尾帧模式再标出稍后的 `ending`。同一职责有多张候选时，按已确认用途指定同镜证据 ID，不按图库顺序猜。旧记录只写了 `keyframe` 时先核对实际画面；未能确认就暂停交接。
 
+**宽银幕先核显示比例。** 720×576 不一定是 5:4。像素宽高比为 64:45 时，应按 16:9 看主体占幅、对称轴与两侧保护区，别用居中裁切补救。探测脚本对已核实的恒定非方像素输出方像素查阅帧，保留整个画面；接触表只供查阅。把 `video_manifest.json` 的 `source` 整段沿用到逐镜记录，原宽高仍是存储尺寸。编译时复核其中的 `verified_geometry` 与源摘要、时间和尺寸是否一致，不会重新读取原片。旧记录没有此字段仍按存储尺寸，已知或疑似变形宽银幕先重新探测。像素比不明、非方像素叠加旋转或显示几何冲突时，先核原片，不猜比例或改动用户原稿。
+
+探测会额外逐帧核对一次尺寸与像素比，`--max-frames` 只限制导出的帧数，不减少核对时间。几何中途变化时先确认分段再分别分析，不按首帧套全片。
+
 ## Compile the deliverables
 
 Read [references/model-adapters.md](references/model-adapters.md) only for requested target models (`generic`, `seedance`, `minimax`, `h3`, `veo`, `kling`, `wan`, `sora`). Run:
