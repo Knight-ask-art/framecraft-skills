@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import unicodedata
 import unittest
 
 from PIL import Image
@@ -57,17 +58,33 @@ class DirectorBenchmark(unittest.TestCase):
 
     def test_fourth_demo_preserves_both_outputs_and_mapping(self):
         record = (BENCH / "rain.md").read_text(encoding="utf-8")
-        first, second = re.findall(r"^```text\n(.*?)\n```$", record, re.M | re.S)
-        self.assertNotEqual(first, second)
-        for version, png, webp in (
-            ("ordinary", "6ceeab165b147044a17000eee70d57a64ccaac53e1204600a38c220dc4887e27",
+        # Published order reverses both the call order and the blind review pair.
+        self.assertIn("先帧造、后普通", record)
+        self.assertIn("左为帧造、右为普通", record)
+        self.assertRegex(record, r"\n\| 普通精修 \| 帧造整理 \|\n\| --- \| --- \|\n"
+                         r"\| !\[普通精修：[^\]\n]+\]\(fixtures/rain-ordinary\.webp\) \| "
+                         r"!\[帧造整理：[^\]\n]+\]\(fixtures/rain-framecraft\.webp\) \|\n")
+        prompts = re.findall(r"^```text\n(.*?)\n```$", record, re.M | re.S)
+        self.assertEqual(len(prompts), 2)
+        rows = []
+        for body, heading, label, version, prompt_sha, png, webp in (
+            (prompts[0], "普通精修", "普通", "ordinary",
+             "5e8ee9d3eacb80be80d75de470260222ec8937dea05dac46b0ade0b648bfb4c7",
+             "6ceeab165b147044a17000eee70d57a64ccaac53e1204600a38c220dc4887e27",
              "a313439333222e3fd12e328df5d9d250bc1bbd47070ac7adf972e008f2ddbb37"),
-            ("framecraft", "d3902af1a9ec523aa3976c6387919a50e18df48792df42ac8baf23ebbb6bc5d7",
+            (prompts[1], "帧造整理", "帧造", "framecraft",
+             "3d8e8aa3455a9ca26b6d34443f624cf431ac39e78410b0370452efb045ede7e8",
+             "d3902af1a9ec523aa3976c6387919a50e18df48792df42ac8baf23ebbb6bc5d7",
              "09d5a9892386b3466f608d9199f60d8eacd011867ca004227901a573d8dd3055"),
         ):
+            # Hash the actual UTF-8 body, without trimming or normalizing it.
+            self.assertIn(f"\n{heading}：\n\n```text\n{body}\n```", record)
+            self.assertTrue(unicodedata.is_normalized("NFC", body), version)
+            self.assertEqual(sha256(body.encode("utf-8")).hexdigest(), prompt_sha, version)
             path = BENCH / "fixtures" / f"rain-{version}.webp"
             self.assertEqual(sha256(path.read_bytes()).hexdigest(), webp)
-            self.assertIn(f"`{png}` | `{webp}`", record)
+            rows.append(f"| {label} | `{png}` | `{webp}` |")
             with Image.open(path) as image:
                 image.load()
                 self.assertEqual(image.size, (1024, 1536))
+        self.assertIn("\n".join(rows), record)

@@ -19,7 +19,9 @@ FIXED_RAIN_SHA = '40a5d138a4450e3a6c8080791b982556ade7ff5088a1405ce574e0f9ac1a65
 SOURCE_FIELDS = ('reference_source','identity_anchor','edit_source')
 
 def valid_comparison(c):
-    return isinstance(c,dict) and set(c)==set(DIMS) and all(isinstance(v,dict) and v.get('state') in STATES and isinstance(v.get('evidence'),str) for v in c.values())
+    return isinstance(c,dict) and set(c)==set(DIMS) and all(
+        isinstance(v,dict) and isinstance(v.get('state'),str) and v['state'] in STATES
+        and isinstance(v.get('evidence'),str) for v in c.values())
 
 def nonblank(x): return isinstance(x,str) and bool(x.strip())
 
@@ -33,7 +35,7 @@ def bound_source_key(track, evidence):
         return 'edit_source' if 'edit_source' in evidence else 'baseline'
     return None
 
-def verified_record(r):
+def verified_record(r, *, require_improvement=True):
     # This checks the record structure and internal consistency, NOT whether assertions are true.
     if not nonblank(r.get('case_id')): return False
     evidence=r.get('media_evidence',{})
@@ -46,8 +48,9 @@ def verified_record(r):
     if any(evidence['candidate'][k]==evidence[x][k] for x in ('original','baseline') for k in ('id','sha256')): return False
     if r['case_id']=='rain-night-selfie' and evidence['original']['sha256']!=FIXED_RAIN_SHA: return False
     if evidence['original']['id']==evidence['baseline']['id'] and evidence['original']['sha256']!=evidence['baseline']['sha256']: return False
-    # If B has changed, the original O must still be compared, independently.
-    if evidence['original']['sha256']!=evidence['baseline']['sha256']:
+    # A separate O comparison is mandatory after B changes. Never ignore
+    # explicit original evidence, even when O and B share the same bytes.
+    if evidence['original']['sha256']!=evidence['baseline']['sha256'] or 'original_comparisons' in r:
         original=r.get('original_comparisons')
         if not valid_comparison(original): return False
         if any(v['state'] in ('regressed','unknown') or not v['evidence'].strip() for v in original.values()): return False
@@ -73,18 +76,23 @@ def verified_record(r):
         allowed,actual=iso.get('allowed_source_ids'),iso.get('submitted_source_ids')
         if not isinstance(allowed,list) or not isinstance(actual,list) or not all(nonblank(x) for x in allowed+actual) or len(set(actual))!=len(actual) or any(x not in allowed for x in actual): return False
         if actual!=([] if r['track']=='generate' else [ex['source_id']]): return False
-    c,g=r['comparisons'],r['gates']
+    c=r['comparisons']
     target=r.get('target_dimension')
-    if not isinstance(target,str) or target not in c or c[target]['state']!='improved': return False
+    if not isinstance(target,str) or target not in c: return False
+    if require_improvement and c[target]['state']!='improved': return False
     ge=r.get('gate_evidence',{})
     if not isinstance(ge,dict) or set(ge)!=set(GATES) or not all(nonblank(v) for v in ge.values()): return False
     refs=r.get('real_references',[])
     if not isinstance(refs,list) or not refs: return False
     if any(not isinstance(v,dict) or not all(nonblank(v.get(k)) for k in ('url','scope','observation','limitations')) or not v['url'].startswith(('https://','http://')) or v.get('viewed') is not True for v in refs): return False
+    return valid_exemptions(r)
+
+def valid_exemptions(r):
     # Fixed regression is mandatory in every dimension. Generic cases can mark N/A only with reason.
+    c,g=r['comparisons'],r['gates']
     na=[k for k,v in c.items() if v['state']=='not_applicable']+[k for k,v in g.items() if v=='not_applicable']
     if any(k in na for k in ('G0','G5','G6','protection','overall')): return False
-    if r['case_id']=='rain-night-selfie' and na: return False
+    if r.get('case_id')=='rain-night-selfie' and na: return False
     reasons=r.get('na_reasons',{})
     if not isinstance(reasons,dict) or any(not nonblank(reasons.get(k)) for k in na): return False
     return True
@@ -92,27 +100,33 @@ def verified_record(r):
 def decide_record(r):
     def out(status, why, visual=False, technical=False):
         return {'status':status,'reason':why,'technical_candidate_pass':technical,'technical_independent_generation_pass':technical and r.get('track')=='generate','visual_pass':visual,'independent_generation_pass':visual and r.get('track')=='generate','update_baseline':status=='promote','change_path':r.get('same_root_failures',0)>=2}
-    if r.get('track') not in {'edit','generate','reference_generate','pixel_adjustment'}: raise ValueError('invalid track')
+    if not isinstance(r,dict): raise ValueError('review record must be a JSON object')
+    if r.get('track') not in ('edit','generate','reference_generate','pixel_adjustment'): raise ValueError('invalid track')
     for k in ('baseline_available','candidate_visible','source_bound','edit_supported','target_improved'):
         if type(r.get(k)) is not bool: raise ValueError('invalid boolean: '+k)
-    if r.get('user_feedback') not in {'accepted','rejected','pending'}: raise ValueError('invalid user_feedback')
+    if r.get('user_feedback') not in ('accepted','rejected','pending'): raise ValueError('invalid user_feedback')
     if type(r.get('same_root_failures')) is not int or r['same_root_failures']<0: raise ValueError('invalid failures')
     c,g=r.get('comparisons',{}),r.get('gates',{})
-    if set(c)!=set(DIMS) or set(g)!=set(GATES): raise ValueError('incomplete or extra dimensions/gates')
-    for d,x in c.items():
-        if not isinstance(x,dict) or x.get('state') not in STATES or not isinstance(x.get('evidence'),str): raise ValueError('invalid dimension '+d)
-    if any(v not in GSTATE for v in g.values()): raise ValueError('invalid gate state')
+    if not valid_comparison(c): raise ValueError('invalid comparisons: expected eight dimensions with state and evidence')
+    if not isinstance(g,dict) or set(g)!=set(GATES) or not all(isinstance(v,str) and v in GSTATE for v in g.values()):
+        raise ValueError('invalid gates: expected G0 through G6 with valid states')
     if r['user_feedback']=='rejected': return out('reject','user rejection')
     if r['track']=='edit' and not (r['source_bound'] and r['edit_supported']): return out('blocked','unverified edit binding or capability')
-    if not (r['baseline_available'] and r['candidate_visible']): return out('hold','missing visible candidate or baseline')
     if any(x['state']=='regressed' for x in c.values()) or g['G0']=='fail': return out('reject','regression or contract failure')
     oc=r.get('original_comparisons')
     if valid_comparison(oc) and any(x['state']=='regressed' for x in oc.values()): return out('reject','regression against immutable original')
-    if any(x['state']=='unknown' or not x['evidence'].strip() for x in c.values()) or any(c[k]['state']=='not_applicable' for k in ('protection','overall')): return out('hold','unknown comparison or missing evidence')
-    if not r['target_improved'] or not any(x['state']=='improved' for x in c.values()): return out('keep_baseline','no evidenced improvement')
     if any(v=='fail' for v in g.values()): return out('reject','absolute gate failure; keep baseline')
+    if not (r['baseline_available'] and r['candidate_visible']): return out('hold','missing visible candidate or baseline')
+    if any(x['state']=='unknown' or not x['evidence'].strip() for x in c.values()) or any(c[k]['state']=='not_applicable' for k in ('protection','overall')): return out('hold','unknown comparison or missing evidence')
     if any(v=='unknown' for v in g.values()): return out('hold','absolute gate unknown; keep baseline')
-    if not verified_record(r): return out('hold','missing or inconsistent execution evidence; keep baseline')
+    improved=r['target_improved'] and any(x['state']=='improved' for x in c.values())
+    # An old comparison-only tie needs no files. Declared evidence, including a
+    # separate comparison against O after B changed, cannot be skipped on a tie.
+    if improved or 'media_evidence' in r or 'original_comparisons' in r or r.get('case_id')=='rain-night-selfie':
+        if not verified_record(r,require_improvement=improved): return out('hold','missing or inconsistent execution evidence; keep baseline')
+    elif not valid_exemptions(r):
+        return out('hold','invalid or unexplained exemption; keep baseline')
+    if not improved: return out('keep_baseline','no evidenced improvement')
     technical=True
     if r['user_feedback']!='accepted': return out('candidate','user review pending; technical result is separate',technical=technical)
     return out('promote','non-regressing accepted candidate; absolute gates evaluated separately',visual=technical,technical=technical)
@@ -138,7 +152,8 @@ def verify_files(r, root):
 def decide(r, media_root=None):
     result=decide_record(r)
     result['media_files_verified']=False
-    if not result['technical_candidate_pass']: return result
+    if not result['technical_candidate_pass'] and not (result['status']=='keep_baseline' and 'media_evidence' in r):
+        return result
     ok,reason=verify_files(r,media_root)
     if not ok:
         result.update(status='hold',reason=reason,technical_candidate_pass=False,technical_independent_generation_pass=False,visual_pass=False,independent_generation_pass=False,update_baseline=False)
@@ -353,12 +368,15 @@ class Tests(unittest.TestCase):
             self.assertFalse(decide(r,d)['technical_candidate_pass'])
 
 if __name__=='__main__':
-    import argparse
-    if sys.argv[1:] != ['--self-test']:
-        parser=argparse.ArgumentParser(description=__doc__)
-        parser.add_argument('record', help='review JSON; media paths are relative to this file')
-        parser.parse_args()
-
     if sys.argv[1:]==['--self-test']: unittest.main(argv=[sys.argv[0]])
     else:
-        with open(sys.argv[1],encoding='utf-8') as f: print(json.dumps(decide(json.load(f),Path(sys.argv[1]).resolve().parent),ensure_ascii=False,indent=2))
+        import argparse
+        parser=argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('record', type=Path, help='review JSON; media paths are relative to this file')
+        path=parser.parse_args().record
+        try:
+            record=json.loads(path.read_text(encoding='utf-8-sig'))
+            result=decide(record,path.resolve().parent)
+        except (OSError,ValueError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result,ensure_ascii=False,indent=2))
