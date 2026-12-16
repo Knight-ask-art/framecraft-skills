@@ -56,7 +56,7 @@ python scripts/sunburst_handoff.py assets/handoff-v2/examples/handoff.json --sce
 | `cases` 中的键 | 字段和规则 |
 | --- | --- |
 | `warm_cast` | `intent` = `neutral_base`、`cool_base`、`localized_warmth`、`overall_warmth` 或 `unknown`；`existing_neutral` 可选（原有中性物件的摘句）。此程序不创建新物件。 |
-| `two_person_sync` | `timing` = `independent`、`deliberately_matched` 或 `unknown`。如需编译独立反应，给 `people` 中两项，均有 `role`、`beat` 摘句，可选 `feature` 摘句。共享动作对象时，仍可选不同阶段的原有动作。 |
+| `two_person_sync` | `timing` = `independent`、`deliberately_matched` 或 `unknown`。如需编译独立反应，给 `people` 中两项，均有 `role`、`beat` 摘句，可选 `feature` 摘句。共享动作对象时，仍可选不同阶段的原有动作。 如果摘句在所引原文中只出现在对方的「角色名：内容」署名行内，先核对归属，不自动挪给另一人。建议每人一行；同一行多人、无署名的散文及代词仍需人工核对。 |
 | `occluded_fill` | `lighting` = `blocked_key_no_added_fill`、`specified_fill` 或 `unknown`；`eye_detail` = `shadow_allowed`、`clear_required` 或 `unknown`。需要保暗并有既定光路时，给 `subject`、`blocker` 摘句。 |
 | `stage_set_layout` | `layout` = `working_path`、`intentional_symmetry`、`locked` 或 `unknown`。使用动线给 `route` 摘句，只有明确批准的前景裁切才给 `foreground_crop` 摘句。 |
 | `uniform_roughness` | `surfaces` 取 2–3 项，各含 `surface` 摘句和 `reflection`（`narrow`、`soft`、`matte` 或 `unknown`）。指代须分开、至少两种已知响应。 |

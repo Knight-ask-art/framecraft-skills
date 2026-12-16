@@ -45,6 +45,18 @@ python scripts/catalog.py pick --task graphic --medium film --intent graphics-re
 
 深色要求、稳定字区和不透明底分别核实。仅知道要深底，不等于已有不透明条；底不明时只问“人名条是否已有可用的不透明底？”（`needs_evidence`）。明确是透底浮字（`--without opaque-background`）就保留原版，不擅自加条。若同时禁止深底（`--reject dark-background`），先指出冲突。竖版广告还要守安全区（`--lock vertical`）或锁品牌时，没有同时满足要求的卡就不套（`no_safe_match`），不换浅底。
 
+### 浅灰底的黑色镜头盖：黑的是商品，不是背景
+
+> 商品页主图用浅中性灰底。黑色镜头盖的正面与侧边已有明暗差，别改品牌色、材质和轮廓。
+
+保留浅底与现有明暗坡度，在原光线下检查正侧面能否分清；不加镜面高光，也不为了套「黑物分面」把底压暗。浅灰不是严格纯白，确认交付要求后记作 `white-background`，不必虚构更强的 `white-bg` 锁。单有一块白色参照物不能推定交付底色。
+
+```sh
+python scripts/catalog.py pick --task value --medium photo --intent matte-black-volume --fact black-object --fact light-falloff --fact white-background --lock product --lock brand --lock material --lock geometry
+```
+
+明度任务中依赖暗底的卡与这一交付事实冲突（`conflicting_fact: white-background`），本例为 `no_safe_match`。保留原稿，不改用其他意图的卡。浅底商品片上另有独立的深色标注条时，字条按自己的区域判断，不必把暗色全禁掉。
+
 ### 镜面铁茶罐：只借暗侧幕，不重画反光
 
 > 铁茶罐的品牌色和印字已定，正面那道窗形高光要原样保留。只把旁边已有的侧幕压成暗灰，罐身、光位、构图不动。

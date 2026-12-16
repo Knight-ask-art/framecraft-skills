@@ -112,6 +112,27 @@ class Media(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         return json.loads(result.stdout)
 
+    def test_half_frame_conversion_uses_video_clock_before_rounding(self):
+        # 14/24 s = 17.5 frames at 30 fps. Rounded text 0.583333 gives
+        # 17.49999, so the old plan expected 17 and rejected the correct cut.
+        self.ff("-f", "lavfi", "-i", "color=blue:s=320x180:r=24",
+                "-frames:v", "14", "-c:v", "libx264", "short.mp4")
+        args = ["concat", "short.mp4", "tone.mp4", "short.mp4", "--normalize",
+                "--canvas", "320x180", "--fps", "30", "--fill-silence", "-o", "cut30.mp4"]
+        plan = self.cli(*args)
+        self.assertEqual(plan["expected"]["frames"], 18 + 30 + 18)
+        self.assertEqual(plan["silent_fill_clips"], [1, 3])
+        self.assertEqual(" ".join(plan["argv"]).count("atrim=end_sample=28800"), 2)
+        self.assertFalse((self.root / "cut30.mp4").exists())
+        saved = self.cli(*args, "--execute")
+        self.assertEqual(saved["expected"], plan["expected"])
+        self.assertEqual(saved["postcheck"]["frames"], 66)
+        raw = self.ff("-i", "cut30.mp4", "-an", "-pix_fmt", "rgb24", "-f", "rawvideo", "-")
+        stride = 320 * 180 * 3
+        self.assertEqual(len(raw), stride * 66)
+        self.assertEqual([raw[i] > raw[i+2] for i in range(0, len(raw), stride)],
+                         [False] * 18 + [True] * 30 + [False] * 18)
+
     def test_phone_display_and_orientation_of_both_shots(self):
         if b"-display_rotation" not in self.ff("-h", "full"):
             self.skipTest("need FFmpeg display-matrix fixture support")

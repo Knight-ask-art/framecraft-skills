@@ -693,7 +693,7 @@ def clip_color_chain(info, index, lut):
 def normalized_inputs(clips, canvas, fps, audio, lufs, *, bt709=False, lut=False):
     w, h = canvas
     graph, inputs, labels, total = [], [], [], 0
-    for i, (info, _) in enumerate(clips):
+    for i, (info, doc) in enumerate(clips):
         turn = info["display"]["rotation_ccw"]
         transform = ""
         if turn:
@@ -701,7 +701,17 @@ def normalized_inputs(clips, canvas, fps, audio, lufs, *, bt709=False, lut=False
             direction = "cclock" if turn == 90 else "clock"
             transform = f"sidedata=mode=delete:type=DISPLAYMATRIX,transpose={direction},"
         inputs.extend(source(info["path"]))
-        count = int(Fraction(str(info["duration_s"])) * fps + Fraction(1, 2))
+        # FFprobe rounds duration text to microseconds. That can put a
+        # half-frame tie just below the fps filter's round-nearest boundary.
+        video = next(s for s in doc["streams"] if s["codec_type"] == "video")
+        duration = Fraction(str(info["duration_s"]))
+        base, ticks = ratio(video.get("time_base")), video.get("duration_ts")
+        if base and type(ticks) is int:
+            exact = ticks * base
+            require(0 < exact <= 600 and abs(exact - duration) <= Fraction(1, 1000000),
+                    "video clock conflicts with duration; review input", clip=i + 1)
+            duration = exact
+        count = int(duration * fps + Fraction(1, 2))
         require(count, "clip shorter than the requested output frame")
         total += count
         conversion = clip_color_chain(info, i, lut) if bt709 else ""

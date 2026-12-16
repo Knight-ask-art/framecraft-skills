@@ -113,6 +113,11 @@ def assess(card, request):
           and "light-background" in d["effects"] and "dark-info-plate" in q.get("facts", [])):
         # The text bed itself must be dark, not necessarily the surrounding image.
         check("conflicting_fact", ["dark-info-plate"])
+    elif (s["task"] == "value" and "dark-background" in d["effects"]
+          and "white-background" in q.get("facts", [])):
+        # A pale delivery backdrop rules out dark ground for the value study.
+        # It need not be pure white, nor forbid a separate dark title plate.
+        check("conflicting_fact", ["white-background"])
     check("unprotected_lock", set(q.get("locks", [])) - set(d["supports"]))
     absent = set(d["requires"]) & set(q.get("without", []))
     # Approval implies a usable backdrop. Its explicit absence overrides that

@@ -69,6 +69,20 @@ def warm_cast(case, context):
     return 'applied', clause
 
 
+def cited_only_under_peer(binding, context, peer, own):
+    """Only a direct, signed row is evidence here; never guess from prose or ID order."""
+    quote = binding['excerpt']
+    lines = [line for line in context[binding['context_id']].splitlines() if quote in line]
+    for line in lines:
+        row = re.fullmatch(r'([^:：]+)[:：](.*)', line)
+        if not row or normalized(row[1]) != peer or quote not in row[2]:
+            return False
+        # Two cards on one line are not an unambiguous peer row.
+        if re.search(re.escape(own) + r'\s*:', normalized(row[2])):
+            return False
+    return bool(lines)
+
+
 def two_person_sync(case, context):
     shape(case, ('timing',), ('people',))
     timing = choice(case['timing'], 'independent', 'deliberately_matched', 'unknown')
@@ -90,6 +104,10 @@ def two_person_sync(case, context):
     a, b = normalized(first), normalized(second)
     if a in b or b in a or normalized(first_beat) == normalized(second_beat):
         return 'review', '人物指代或反应仍然重合；在原有表演范围内，哪位看哪里、哪位先有反应？'
+    for person, peer, own in ((people[0], b, a), (people[1], a, b)):
+        for field in ('beat', 'feature'):
+            if field in person and cited_only_under_peer(person[field], context, peer, own):
+                return 'review', '该动作或特征只摘自另一位角色的署名行。请核对原稿，确认各自的归属。'
     clause = (f'At this same instant, {first}: {first_beat}; {second}: {second_beat}. '
               'Keep their gaze and facial reactions independently timed, within the stated performance. '
               'Do not swap facial features or blend identities; preserve any likeness specified in the brief. '

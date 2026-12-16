@@ -196,6 +196,36 @@ class StyleCards(unittest.TestCase):
                               locks=shot["locks"], reject=["saturated-accent"])
         self.assertEqual(outline["recommendation"], "low-key")
 
+    def test_pale_backdrop_precludes_dark_value_cards_but_not_a_local_caption(self):
+        locks = ["product", "brand", "material", "geometry"]
+        evidence = ["black-object", "light-falloff"]
+        for intent, facts in (("matte-black-volume", evidence),
+                              ("low-neutral", ["neutral-in-scene", "light-falloff"]),
+                              ("low-key-read", [])):
+            with self.subTest(intent=intent):
+                guard = locks if intent == "matte-black-volume" else ["geometry"]
+                base = self.select("value", "photo", intent, facts=facts, locks=guard)
+                self.assertEqual(base["status"], "one_match")
+                blocked = self.select("value", "photo", intent,
+                                      facts=facts + ["white-background"], locks=guard)
+                self.assertEqual(blocked["status"], "no_safe_match")
+                self.assertIsNone(blocked["recommendation"])
+                self.assertEqual(blocked["matches"], [])
+                reasons = next(e["reasons"] for e in blocked["excluded"]
+                               if e["id"] == base["recommendation"])
+                self.assertEqual(reasons, [{"code": "conflicting_fact", "values": ["white-background"]}])
+
+        unknown = self.select("value", "photo", "matte-black-volume",
+                              locks=locks, without=["white-background"])
+        self.assertEqual(unknown["status"], "needs_evidence")
+        airy = self.select("value", "film", "studio-high-edge", locks=["product", "geometry"],
+                           facts=["white-background", "neutral-in-scene"])
+        self.assertEqual(airy["recommendation"], "high-key-studio")
+        plate = self.select("graphic", "film", "graphics-readability", locks=["text", "geometry"],
+                            facts=["white-background", "dark-info-plate", "stable-type-zone",
+                                   "opaque-background"])
+        self.assertEqual(plate["recommendation"], "dark-info")
+
     def test_vertical_text_preserves_layout_and_safe_area(self):
         result = self.select("graphic", "design", "graphics-readability",
                              facts=["stable-type-zone", "vertical-frame"], locks=["text", "vertical", "geometry"])

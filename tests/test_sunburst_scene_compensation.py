@@ -111,6 +111,49 @@ class SunburstSceneCompensation(unittest.TestCase):
         self.assertEqual(p['status'], 'needs_review')
         self.assertNotIn('candidate_text', p)
 
+    def test_signed_role_cards_cannot_silently_exchange_features_or_beats(self):
+        self.packet['task']['mode'] = 'human'
+        self.packet['task']['context'] = [
+            {'id': 'ctx:brief', 'owner': 'host', 'text': '两位成年人在录音室核对母带，身份不可互换。'},
+            {'id': 'ctx:a', 'owner': 'host', 'text': '左侧录音师：圆眉，已垂眼检查刻度。'},
+            {'id': 'ctx:b', 'owner': 'host', 'text': '右侧乐手: 方下颌，正抬头看时钟。'},
+        ]
+        self.packet['scope']['protected'] = [{'target': 'identity', 'strength': 'required'}]
+        self.save('brief.json', seal(self.packet, 'handoff_id'))
+        people = [
+            {'role': self.cite('a', '左侧录音师'), 'beat': self.cite('a', '已垂眼检查刻度'),
+             'feature': self.cite('a', '圆眉')},
+            {'role': self.cite('b', '右侧乐手'), 'beat': self.cite('b', '正抬头看时钟'),
+             'feature': self.cite('b', '方下颌')},
+        ]
+        cases = {'two_person_sync': {'timing': 'independent', 'people': people},
+                 'warm_cast': {'intent': 'neutral_base'}}
+        control = self.compare(cases)
+        self.assertIn('Keep 圆眉 with 左侧录音师.', control['scene_compensation']['candidate_text'])
+        for field in ('feature', 'beat'):
+            with self.subTest(field=field):
+                swapped = [dict(p) for p in people]
+                swapped[0][field], swapped[1][field] = swapped[1][field], swapped[0][field]
+                result = self.compare({**cases, 'two_person_sync': dict(cases['two_person_sync'], people=swapped)})
+                self.assertEqual(result['text'], control['text'])
+                note = result['scene_compensation']
+                self.assertEqual(note['status'], 'needs_review')
+                self.assertEqual(note['decisions']['warm_cast']['status'], 'held')
+                self.assertIn('署名', note['decisions']['two_person_sync']['question'])
+                self.assertNotIn('candidate_text', note)
+
+        # One role per line in the same context; shared features need not be reassigned.
+        text = '左侧录音师：圆眉，已垂眼检查刻度。\n右侧乐手: 圆眉，正抬头看时钟。'
+        self.packet['task']['context'] = [{'id': 'ctx:both', 'owner': 'host', 'text': text}]
+        self.save('brief.json', seal(self.packet, 'handoff_id'))
+        for person in people:
+            person['feature'] = self.cite('both', '圆眉')
+            for item in person.values():
+                item['context_id'] = 'ctx:both'
+        self.assertEqual(self.compare(cases)['scene_compensation']['status'], 'candidate_pending_review')
+        people[1]['beat'] = self.cite('both', '垂眼检查刻度')
+        self.assertEqual(self.compare(cases)['scene_compensation']['status'], 'needs_review')
+
     def test_dark_family_preserves_form_real_bounce_and_existing_fill_intent(self):
         shadow = self.shadow()
         p = self.compare({'occluded_fill': shadow})['scene_compensation']
