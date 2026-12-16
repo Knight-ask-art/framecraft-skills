@@ -28,6 +28,7 @@ from typing import BinaryIO, Iterable, Iterator
 
 PTS_RE = re.compile(r"\bpts:\s*(-?\d+)\s+pts_time:\s*(-?[\d.]+(?:e[+-]?\d+)?)", re.I)
 TIME_BASE_RE = re.compile(r"config in time_base:\s*(\d+)/(\d+)")
+FRAME_DURATION_RE = re.compile(r"\bduration:\s*(\d+)\s+duration_time:")
 MAX_FLASH_SECONDS = 0.28
 MOTION_WINDOW_SECONDS = 0.14
 SCENE_SCORE_RE = re.compile(r"lavfi\.scene_score=([0-9]+(?:\.[0-9]+)?)")
@@ -140,8 +141,8 @@ def detect_scene_candidates(
 def scan_video_frames(
     ffmpeg: str, video: Path, candidates: list[dict], thumbnail_file: BinaryIO,
     *, retain_context: bool,
-) -> tuple[list[float], dict[int, int], dict[int, int]]:
-    """Pair each decoded thumbnail with its PTS and retain candidate context on disk."""
+) -> tuple[list[float], dict[int, int], dict[int, int], float | None]:
+    """Pair thumbnails with PTS and return the last decoded frame's end if exposed."""
     command = [
         ffmpeg, "-hide_banner", "-nostdin", "-nostats", "-i", str(video), "-map", "0:v:0", "-an",
         "-vf", f"scale={THUMB_W}:{THUMB_H}:flags=area,format=rgb24,showinfo=checksum=0",
@@ -155,6 +156,7 @@ def scan_video_frames(
     timestamps: list[float] = []
     candidate_frames: dict[int, int] = {}
     offsets: dict[int, int] = {}
+    terminal_end = None
 
     def read_pts(stderr: BinaryIO) -> None:
         numerator, denominator = 0, 1
@@ -167,7 +169,10 @@ def scan_video_frames(
                     elif match := PTS_RE.search(line):
                         pts = int(match.group(1))
                         timestamp = pts * numerator / denominator if numerator else float(match.group(2))
-                        stamps.put((pts, timestamp))
+                        duration = FRAME_DURATION_RE.search(line)
+                        ticks = int(duration.group(1)) if duration is not None else 0
+                        end = (pts + ticks) * numerator / denominator if numerator and ticks > 0 else None
+                        stamps.put((pts, timestamp, end))
                 elif line.strip():
                     diagnostics.append(line.strip())
         finally:
@@ -182,7 +187,7 @@ def scan_video_frames(
                 stamp = stamps.get()
                 if len(rgb) != THUMB_BYTES or stamp is None:
                     raise RuntimeError("FFmpeg returned a thumbnail without a matching frame timestamp")
-                pts, timestamp = stamp
+                pts, timestamp, terminal_end = stamp
                 index = len(timestamps)
                 timestamps.append(timestamp)
                 if pts in candidate_pts:
@@ -201,7 +206,7 @@ def scan_video_frames(
             reader.join()
     if not timestamps or any(right < left for left, right in zip(timestamps, timestamps[1:])):
         raise RuntimeError("Video has no usable display-order frame timeline")
-    return timestamps, candidate_frames, offsets
+    return timestamps, candidate_frames, offsets, terminal_end
 
 
 def frame_luma_stats(rgb: bytes) -> dict | None:
@@ -435,10 +440,59 @@ def compare_frames(
     return score, metric
 
 
-def cut_decisions(timestamps: list[float], duration: float, min_shot_duration: float):
-    last = 0.0
+def timing_seconds(value: str | None) -> float | None:
+    if value in (None, "", "N/A"):
+        return None
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError("non-finite video timing metadata")
+    return result
+
+
+def video_end(
+    start: float, last_pts: float, track_length: float | None, terminal_end: float | None,
+    container_length: float | None, time_base: str | None, *, single_stream: bool,
+) -> tuple[float, str]:
+    if track_length is not None:
+        end, basis = start + track_length, "video_start_plus_duration"
+    elif terminal_end is not None:
+        # Metadata is quoted to microseconds and a muxer may round a display
+        # interval to a track tick. Reject larger contradictions, not rounding.
+        tolerance = 0.000002 + (parse_rate(time_base) or 0)
+        if container_length is not None and terminal_end > container_length + tolerance:
+            raise ValueError("decoded final frame exceeds container duration; check video endpoint")
+        end, basis = terminal_end, "decoded_final_frame"
+    elif start == 0 and single_stream and container_length is not None:
+        # Legacy FFmpeg may not expose frame duration. Only a single
+        # undelayed video can use the container as a labeled fallback.
+        end, basis = container_length, "container_fallback"
+    else:
+        raise ValueError("cannot verify video end from the track or final frame; container may include audio or subtitle tails")
+    if end <= last_pts:
+        raise ValueError("cannot verify a video timeline covering the final decoded frame")
+    return end, basis
+
+
+def verify_video_start(stream: dict, container: dict, start: float) -> None:
+    """Check the first decoded picture against FFmpeg's input-relative clock."""
+    # FFmpeg usually subtracts format.start_time, but some demuxers rebase the
+    # selected stream alone. Don't silently shift picture against the audio.
+    stream_start = timing_seconds(stream.get("start_time"))
+    origin = timing_seconds(container.get("start_time"))
+    if stream_start is None or origin is None:
+        if start != 0:
+            raise ValueError("cannot verify delayed video start on the source timeline")
+    else:
+        # ffprobe prints microseconds; FFmpeg rounds the origin to a stream tick.
+        tolerance = 0.000002 + (parse_rate(stream.get("time_base")) or 0) / 2
+        if start < 0 or abs(start - (stream_start - origin)) > tolerance:
+            raise ValueError("decoded video start conflicts with the source timeline; check A/V offsets")
+
+
+def cut_decisions(timestamps: list[float], duration: float, min_shot_duration: float, video_start: float = 0.0):
+    last = video_start
     for timestamp in timestamps:
-        if not 0 < timestamp < duration:
+        if not video_start < timestamp < duration:
             yield timestamp, "at_video_boundary"
         elif min(timestamp - last, duration - timestamp) + 1e-9 < min_shot_duration:
             yield timestamp, "below_min_shot_duration"
@@ -457,6 +511,7 @@ def filter_scene_candidates(
     *,
     flash_corr_threshold: float,
     min_shot_duration: float,
+    video_start: float = 0.0,
 ) -> tuple[list[float], list[dict], list[tuple[int, int]]]:
     bypass = flash_corr_threshold >= 1.0
     frames = [candidate_frames.get(item["pts"]) for item in candidates]
@@ -569,7 +624,7 @@ def filter_scene_candidates(
 
     kept = [item for item in records if item["kept"]]
     for record, (_, reason) in zip(kept, cut_decisions(
-        [item["timestamp"] for item in kept], duration, min_shot_duration
+        [item["timestamp"] for item in kept], duration, min_shot_duration, video_start
     )):
         if reason:
             discard(record, reason)
@@ -658,11 +713,12 @@ def build_shot_intervals(
     extracted_frames: list[dict],
     *,
     min_shot_duration: float = 0.0,
+    video_start: float = 0.0,
 ) -> list[dict]:
     """Partition the timeline into half-open intervals and attach only in-shot frames."""
-    cuts = [ts for ts, reason in cut_decisions(sorted(set(scene_timestamps)), duration, min_shot_duration)
+    cuts = [ts for ts, reason in cut_decisions(sorted(set(scene_timestamps)), duration, min_shot_duration, video_start)
             if reason is None]
-    boundaries = [0.0, *cuts, duration]
+    boundaries = [video_start, *cuts, duration]
     frames = sorted(extracted_frames, key=lambda item: item["timestamp"])
     timestamps = [frame["timestamp"] for frame in frames]
     intervals = []
@@ -771,7 +827,12 @@ def build_contact_sheets(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog=("A positive video-track or container duration is required. With only container duration, "
+                "use the decoded last frame's duration when available. "
+                "Only an undelayed single-stream video can fall back to container duration."),
+    )
     parser.add_argument("video", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--interval", type=float, default=1.0, help="Regular sampling interval in seconds")
@@ -818,10 +879,6 @@ def main() -> int:
     if not ffprobe or not ffmpeg:
         parser.error("ffprobe and ffmpeg must both be available on PATH")
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    frames_dir = output_dir / "frames"
-    frames_dir.mkdir(exist_ok=True)
-
     probe = run([
         ffprobe,
         "-v", "error",
@@ -831,12 +888,21 @@ def main() -> int:
         str(video),
     ])
     metadata = json.loads(probe.stdout)
-    video_stream = next((item for item in metadata.get("streams", []) if item.get("codec_type") == "video"), None)
+    streams = metadata.get("streams", [])
+    video_stream = next((item for item in streams if item.get("codec_type") == "video"), None)
     if video_stream is None:
         parser.error("input contains no video stream")
-    audio_streams = [item for item in metadata.get("streams", []) if item.get("codec_type") == "audio"]
-    duration = float(video_stream.get("duration") or metadata.get("format", {}).get("duration") or 0)
-    if duration <= 0:
+    audio_streams = [item for item in streams if item.get("codec_type") == "audio"]
+    container = metadata.get("format", {})
+    try:
+        video_length = timing_seconds(video_stream.get("duration"))
+        container_length = timing_seconds(container.get("duration"))
+    except ValueError as exc:
+        parser.error(str(exc))
+    reported_length = video_length if video_length is not None else container_length
+    # Raw demuxers can synthesize plausible frame timestamps and durations
+    # from an assumed rate. Keep the original duration-evidence gate.
+    if reported_length is None or reported_length <= 0:
         parser.error("could not determine a positive duration")
 
     fps = parse_rate(video_stream.get("avg_frame_rate") or video_stream.get("r_frame_rate"))
@@ -844,14 +910,23 @@ def main() -> int:
         ffmpeg, video, args.scene_threshold, raw_only=args.flash_corr_threshold >= 1.0,
     )
     with tempfile.TemporaryFile() as thumbnails:
-        frame_times, candidate_frames, offsets = scan_video_frames(
+        frame_times, candidate_frames, offsets, terminal_end = scan_video_frames(
             ffmpeg, video, raw_candidates, thumbnails, retain_context=args.flash_corr_threshold < 1.0,
+        )
+        video_start = frame_times[0]
+        verify_video_start(video_stream, container, video_start)
+        duration, duration_basis = video_end(
+            video_start, frame_times[-1], video_length, terminal_end, container_length,
+            video_stream.get("time_base"), single_stream=len(streams) == 1,
         )
         scene_times, scene_candidates, flashes = filter_scene_candidates(
             raw_candidates, frame_times, candidate_frames, thumbnails, offsets, duration,
             flash_corr_threshold=args.flash_corr_threshold, min_shot_duration=args.min_shot_duration,
+            video_start=video_start,
         )
     indices = select_analysis_frames(frame_times, scene_times, duration, flashes, args.interval, args.max_frames)
+    frames_dir = output_dir / "frames"
+    frames_dir.mkdir(parents=True, exist_ok=True)
     extracted = extract_analysis_frames(ffmpeg, video, frames_dir, frame_times, indices)
 
     audio_path = None
@@ -876,14 +951,17 @@ def main() -> int:
             tile_width=args.sheet_tile_width,
         )
 
-    shot_intervals = build_shot_intervals(scene_times, duration, extracted)
+    shot_intervals = build_shot_intervals(scene_times, duration, extracted, video_start=video_start)
 
     manifest = {
         "manifest_version": "1.2",
         "source": {
             "path": str(video),
             "sha256": sha256_file(video),
-            "duration_seconds": round(duration, 6),
+            "duration_seconds": duration,
+            "video_start_seconds": video_start,
+            "video_duration_seconds": video_length,
+            "duration_basis": duration_basis,
             "fps": fps,
             "width": video_stream.get("width"),
             "height": video_stream.get("height"),

@@ -264,8 +264,80 @@ def edges(log, info):
     return events
 
 
-def verify(path, filters):
-    info, _ = probe(path)
+def cadence_grid(rows, video, frames, target):
+    """Check decoded presentation boundaries, not packet order or a nominal rate."""
+    base = ratio(video.get("time_base"))
+    start, length = video.get("start_pts"), video.get("duration_ts")
+    require(base and type(start) is int and type(length) is int and length > 0
+            and 3 <= frames <= 32 * 600 * 120 and str(frames) == video.get("nb_frames"),
+            "cadence unverified: need video clock, bounds and 3..2304000 confirmed frames")
+    period = 1 / (base * target)
+    require(period >= 1, "cadence unverified: video time base too coarse for target")
+    num, den = period.numerator, period.denominator
+
+    def boundaries():
+        count = 0
+        for count, row in enumerate(rows, 1):
+            match = re.fullmatch(r"pts=(-?[0-9]{1,19})\|duration=([1-9][0-9]{0,18})\|*", row.rstrip("\r\n"))
+            require(count <= frames and len(row) < 256 and match,
+                    "cadence unverified: missing or malformed frame timing", frame=count)
+            pts, duration = map(int, match.groups())
+            if count == 1:
+                require(pts == start, "cadence unverified: video start conflicts with first PTS")
+            else:
+                yield pts, None
+        require(count == frames, "cadence unverified: incomplete frame scan")
+        yield start + length, duration
+
+    previous = start
+    low = high = longest = 0
+    shortest = length
+    first = None
+    for index, (end, last_duration) in enumerate(boundaries(), 1):
+        ticks = end - previous
+        require(ticks > 0, "cadence unverified: repeated or reversed boundary", frame=index)
+        shortest, longest = min(shortest, ticks), max(longest, ticks)
+        error = (end - start) * den - index * num
+        # One common rounding phase must explain every PTS. A spread of one
+        # tick or more cannot come from quantizing the same regular grid.
+        low, high = min(low, error), max(high, error)
+        if last_duration is not None:
+            # A separately rescaled last duration may differ by one tick.
+            # Accept that ambiguity only on a complete, quantized grid.
+            require(ticks == last_duration or (high - low < den and abs(last_duration * den - num) < den),
+                    "cadence unverified: conflicting video end")
+            # If only the end is off-grid, independently rounded tail and
+            # total lengths can leave no common phase. Do not guess which.
+            if first is None and high - low >= den and abs(error) < den and abs(ticks * den - num) < den:
+                raise Hold("cadence unverified: possible independent rounding at video end")
+        if high - low >= den and first is None:
+            first = dict(frame=index, start_s=float((previous - start) * base), duration_ticks=ticks)
+        previous = end
+    return dict(state="mismatch" if first else "compatible", expected_fps=str(target),
+                time_base=str(base), frames_checked=frames, min_ticks=shortest, max_ticks=longest,
+                last_duration_ticks=last_duration, last_interval_ticks=ticks, first_mismatch=first)
+
+
+def scan_cadence(path, video, frames, target):
+    # Only requested by verify. Keep this separate from orientation and copy checks.
+    cmd = ["ffprobe", "-v", "error", "-select_streams", "v:0", "-of", "compact=p=0:nk=0",
+           "-show_entries", "frame=pts,duration", *source(path)]
+    with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          encoding="utf-8", errors="replace", env=media_environment()) as p:
+        timer = Timer(600, p.kill)
+        timer.start()
+        try:
+            report = cadence_grid(iter(lambda: p.stdout.readline(256), ""), video, frames, target)
+            require(p.wait() == 0, "cadence unverified: frame probe failed")
+            return report
+        finally:
+            timer.cancel()
+            if p.poll() is None:
+                p.kill()
+
+
+def verify(path, filters, *, cadence=None):
+    info, doc = probe(path)
     present = info["audio_present"]
     required = {"blackdetect"} | ({"silencedetect"} if present else set())
     require(required <= filters, "missing FFmpeg filter(s)", missing=sorted(required - filters))
@@ -289,6 +361,11 @@ def verify(path, filters):
     display = checked_display(info, int(frames[-1]))
     if display["state"] != "checked":
         warnings.append("display_transform_unverified")
+    if cadence is not None:
+        video = next(s for s in doc["streams"] if s["codec_type"] == "video")
+        grid = info["cadence"] = scan_cadence(path, video, int(frames[-1]), cadence)
+        if grid["last_duration_ticks"] != grid["last_interval_ticks"]:
+            warnings.append("cadence_tail_rounding")
     return dict(info, frames=int(frames[-1]), display=display, intervals=events, review=warnings,
                 loudness=loudness(p.stderr, present, enabled))
 
@@ -583,7 +660,9 @@ def cli(argv=None):
     parser.add_argument("--expect-size", type=size, metavar="WIDTHxHEIGHT")
     parser.add_argument("--expect-display-size", type=size, metavar="WIDTHxHEIGHT",
                         help="check square-pixel dimensions after a verified stream rotation")
-    parser.add_argument("--expect-fps", type=rate)
+    parser.add_argument("--expect-fps", type=rate, help="compare average fps only (avg_frame_rate)")
+    parser.add_argument("--expect-cadence", type=rate, metavar="RATE",
+                        help="check decoded presentation times against a regular fps grid, e.g. 30000/1001")
     parser.add_argument("--expect-audio", choices=["present", "absent"])
     join = sub.add_parser("concat", help="preview ordered cuts; never overwrite", allow_abbrev=False)
     join.add_argument("inputs", nargs="*", help="ordered clips instead of --manifest")
@@ -609,13 +688,15 @@ def cli(argv=None):
         report, _ = probe(local(args.input))
         report["status"] = "probed"
     elif args.command == "verify":
-        report = verify(local(args.input), capabilities("-filters"))
+        report = verify(local(args.input), capabilities("-filters"), cadence=args.expect_cadence)
         require(not args.expect_display_size or report["display"]["dimensions"],
                 "display size unverified; review matrix, frame geometry and square pixels",
                 display=report["display"])
         expected_audio = {"present": True, "absent": False, None: None}[args.expect_audio]
         failed = compare(report, args.expect_duration, args.expect_size, args.expect_fps, expected_audio,
                          display_size=args.expect_display_size)
+        if args.expect_cadence and report["cadence"]["state"] == "mismatch":
+            failed["cadence"] = str(args.expect_cadence)
         report.update(status="mismatch" if failed else ("review" if report["review"] else "measured"),
                       unmet_expectations=failed)
     else:

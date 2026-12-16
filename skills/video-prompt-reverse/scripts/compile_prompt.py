@@ -263,7 +263,36 @@ def negative_text(negative: dict) -> str:
     return "；".join(blocks)
 
 
-def shot_sentence(shot: dict, mode: str = "t2v", captions: dict[str, list[EvidenceCaption]] | None = None) -> str:
+def motion_composition(shot: dict, shared: set[str], evidence_ids: set[str]) -> str:
+    """Keep authored framing prose only; this field is never a frame/caption slot."""
+    def reference(value: str) -> bool:
+        pin = _unwrap_quotes(value.rstrip("。. "))
+        return pin in evidence_ids or bool(re.fullmatch(r"E\d+", pin, re.I)) or looks_like_file_path(pin)
+
+    def annotation(match: re.Match) -> str:
+        slot = _LABELED_SLOT.fullmatch(match[1].strip())
+        return "" if slot and reference(slot[1]) else match[0]
+
+    # Remove only a labeled reference note. The general frame parser would
+    # silently delete "/II" from the literal title “V  /II” or "/3" from 1 /3.
+    text = re.sub(r"[（(]([^（）()]+)[）)]", annotation, shot.get("composition") or "").strip()
+    if not text or text in shared or "无法从视频可靠判断" in text or "://" in text:
+        return ""
+    label = _LABELED_SLOT.fullmatch(text)
+    value = label[1] if label else text
+    pending = r"[待未](?:确认|定|核[对实]?|复核)|未知|不详|unknown|n/a|tbd"
+    if reference(value) or re.fullmatch(pending, _unwrap_quotes(value.rstrip("。. ")), re.I):
+        return ""
+    for _, _, token in _path_matches(text):
+        if not re.fullmatch(r"/[^/\\]+", token) or re.search(_IMAGE_SUFFIX + "$", token, re.I):
+            return ""  # Never forward an embedded file path or splice the remaining words.
+    return text
+
+
+def shot_sentence(
+    shot: dict, mode: str = "t2v", captions: dict[str, list[EvidenceCaption]] | None = None,
+    *, layout: str = "",
+) -> str:
     time_range = f"{float(shot['start']):.2f}-{float(shot['end']):.2f}秒"
     camera_desc = compact([shot.get("camera_motion"), shot.get("camera_speed")], "，")
     audio_desc = compact([shot.get("speech_function"), shot.get("sound_and_music")], "，")
@@ -277,6 +306,7 @@ def shot_sentence(shot: dict, mode: str = "t2v", captions: dict[str, list[Eviden
             labeled("轨迹", shot.get("motion_trajectory")),
             labeled("表情变化", shot.get("expression_change")),
             labeled("运镜", camera_desc),
+            labeled("构图", layout),
             labeled("光线变化", shot.get("lighting_change")),
             labeled("收尾状态", ending_desc),
             labeled("声音", audio_desc),
@@ -292,6 +322,7 @@ def shot_sentence(shot: dict, mode: str = "t2v", captions: dict[str, list[Eviden
             labeled("运动路径", shot.get("motion_trajectory")),
             labeled("表情过渡", shot.get("expression_change")),
             labeled("运镜轨迹", camera_desc),
+            labeled("构图", layout),
             labeled("光线过渡", shot.get("lighting_change")),
             labeled("落幅目标", ending_desc),
             labeled("声音", audio_desc),
@@ -343,7 +374,20 @@ def compile_chinese_positive(
     duration = float(source["duration_seconds"])
     if captions is None:
         captions = build_evidence_caption_map(data)
-    shots = "\n".join(shot_sentence(shot, mode=mode, captions=captions) for shot in data["shots"])
+    # A first/last frame cannot constrain spacing during a move. Only recreation
+    # carries source composition forward; a transfer needs its own target layout.
+    recreate = (mode in {"i2v", "flf2v"}
+                and data.get("intent", {}).get("task_mode", "recreate") == "recreate")
+    locks = global_data.get("continuity_invariants")
+    if isinstance(locks, str):
+        locks = [locks]
+    shared = {v.strip() for v in locks if isinstance(v, str)} if isinstance(locks, list) else set()
+    evidence_ids = {item.identifier for group in captions.values() for item in group}
+    shots = "\n".join(
+        shot_sentence(shot, mode=mode, captions=captions,
+                      layout=motion_composition(shot, shared, evidence_ids) if recreate else "")
+        for shot in data["shots"]
+    )
 
     if mode == "i2v":
         header = f"基于参考首帧生成约 {duration:.2f} 秒的动态视频，保持首帧的主体外观、服装与场景结构不变，重点驱动以下动作与运镜："

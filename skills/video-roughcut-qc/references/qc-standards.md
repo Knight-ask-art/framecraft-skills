@@ -7,11 +7,15 @@
 ```text
 python scripts/roughcut_qc.py probe A.mp4
 python scripts/roughcut_qc.py verify A.mp4 --expect-duration 4 --expect-size 1920x1080 --expect-fps 25 --expect-audio present
+python scripts/roughcut_qc.py verify A.mp4 --expect-fps 25 --expect-cadence 25
 python scripts/roughcut_qc.py verify phone.mp4 --expect-size 1920x1080 --expect-display-size 1080x1920
 ```
 
 预期条件都可省略。无声片可指定 `--expect-audio absent`。时长以视频轨为先，缺失时标明容器回退；容差一帧加 1 ms。帧率比较精确分数，例如 `30000/1001` 而非四舍五入的 29.97。支持 MP4、M4V、MOV、MKV、WebM、AVI 的单视频、至多单音轨文件。
 
+- **平均帧率与固定节奏分开验**：`--expect-fps` 只比对 [avg_frame_rate](https://ffmpeg.org/doxygen/7.1/structAVStream.html)（`fps` / `fps_fraction`）。例如每帧 40 ms 与 20/60 ms 交替都能平均 25 fps。要核对每一帧的呈现间隔，用 `--expect-cadence 25`；交付同时要求平均值时，两项并用。不能用 `nominal_fps`、包的解码顺序或容器时长代替。
+- **怎么看回执**：只有指定节奏才额外逐帧读 [PTS 与 duration](https://ffmpeg.org/doxygen/7.1/structAVFrame.html)。`cadence` 里的 `time_base` 表示每刻度的秒数；`min_ticks` / `max_ticks` 是最短和最长呈现间隔（含尾帧）。`mismatch` 时按 `first_mismatch` 的帧号（从 1 起）、相对秒和刻度数定位首次无法对齐的间隔。`compatible` 只说明观测时间与目标相容，不证明画面内容无重复、实际播放流畅或可直接拼接。
+- **量化与暂停**：整段帧起点和视频轨终点须能由同一匀速网格按同一相位取整；例如 1 ms 时基的 `30000/1001` 可出现 33、34 ms，不逐帧放宽误差。末帧报告时长与轨末减末帧 PTS 若只因非整数步长存在向下、向上两个相邻取整值且全程合网格，列为 `review`（`cadence_tail_rounding`），同时给出 `last_duration_ticks` 和 `last_interval_ticks`。其余尾部证据冲突、时间戳重复或倒退、时基过粗、缺视频轨起点/时长/帧数、帧记录不全或解码计数不符均 `hold`，不靠估算放行。须完整核对 3–2,304,000 帧；部分封装或旧版 ffprobe 不提供所需字段。
 - **手机竖片**：`--expect-size` 仍核对编码宽高；`--expect-display-size` 独立核对方像素、按已核实方向播放的宽高。例中横向编码、竖向显示可以同时通过。两者都不能判断人物是否站正。`probe` 的 `stream_rotation_ccw` 只读流信息，0 不代表帧内一定没有转向。
 - `verify` 的 `display` 报告逐帧检查、逆时针角度和显示宽高。仅接受无变换或完整的纯 ±90° 矩阵；只报整数角度、镜像、偏斜、平移、重复变换、仅帧内转向或中途变化都需复看。方像素未证实时不报显示宽高。请求核对显示尺寸但无法确认返回 `hold`，明确不符返回 `mismatch`。这不是对所有播放器的兼容承诺。
 
@@ -45,6 +49,6 @@ python scripts/roughcut_qc.py concat left.mp4 right.mp4 -o portrait.mp4 --normal
 
 ## 自检和来源
 
-`python scripts/roughcut_qc.py --self-test` 仅验证标准库逻辑，不会生成素材。另运行 `python scripts/test_roughcut_qc.py` 才会在临时目录中合成短片并验证。缺 FFmpeg/ffprobe 时媒体测试跳过；实测依赖 libx264、AAC、lavfi、blackdetect、silencedetect、ebur128、loudnorm 等组件。未覆盖的系统和编码器版本需另验。
+`python scripts/roughcut_qc.py --self-test` 仅验证标准库逻辑，不会生成素材。另运行 `python scripts/test_roughcut_qc.py` 验证粗剪与方向，`python scripts/test_roughcut_cadence.py` 验证帧节奏（合成片实测版本 7.1.6，另需 setts 位流滤镜）。均在临时目录中合成短片。缺 FFmpeg/ffprobe 时媒体测试跳过；实测依赖 libx264、AAC、lavfi、blackdetect、silencedetect、ebur128、loudnorm 等组件。未覆盖的系统和编码器版本需另验。
 
 上游 [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill/tree/041d3f3a8ef97c76a248ea68db72eff2271f3cf9) 固定提交 `041d3f3a8ef97c76a248ea68db72eff2271f3cf9`，参考其 `scripts/join.py` 和 `scripts/loudness.py` 关于流兼容、时间偏移和编码后复测的处理思路。这里独立实现有限的本地流程，不携带或调用上游程序。[原始 MIT 许可](../LICENSE) SHA-256：`7522b29e4d6e90f2a8fab15f07d224b1064c70692a872be9996ac1a88cf474e9`。

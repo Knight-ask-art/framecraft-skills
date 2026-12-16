@@ -148,6 +148,10 @@ Write fluent, generator-ready natural prose (avoid injecting meta-disclaimers li
 - **T2V order**: (1) duration, aspect ratio, overall visual style; (2) subject and immutable visual anchors; (3) environment, depth layers, time, light, palette, and materials; (4) chronological shot blocks with opening state, action path, expression, camera movement, ending state, and transition; (5) pacing, effects, dialogue/SFX/ambience intent; (6) continuity requirements.
 - **I2V / FLF2V order**: Lead directly with motion trajectory, expression/lighting evolution, camera choreography, audio cues, and transition pacing without repeating static appearance already fixed by the reference keyframe(s).
 
+**首尾对，途中也要对。** 例如创作者说“竖屏慢慢推近，她抬眼时帽檐别切掉，给左上方留口气”，逐镜核对人物的屏位、视线前方和动作最大幅度时的裁边。已经确定人物在画右，就写成“镜头缓缓推近，人物仍在画右；抬眼时左上留空，帽檐始终完整”。按画面左右，不按演员自身左右；有意贴边或反向留白时保留原意。不要让创作者填表。
+
+For `recreate` (default), put only confirmed spatial relations in `shots[].composition`. The synthesized Chinese I2V/FLF2V copy carries them after that shot's camera move, skipping exact repeats of global invariants after trimming. Leave unknowns, evidence IDs, image paths, source identities and style notes out of this field; it is prose, not an attachment slot. For transfer, repair or optimization, write the approved **target** framing directly in the mode-specific prompt. Check authored Chinese, English and target overrides separately; the compiler does not rewrite them or infer safe margins from pixels.
+
 For `--target h3`, the only final copy surface is the six-section `prompt_native.txt`, following the [H3 handoff](model-adapters.md). The following bilingual outputs remain local review aids in that mode.
 
 For other targets, compile the final copy surfaces as exactly two files and two fenced blocks in this exact order:
