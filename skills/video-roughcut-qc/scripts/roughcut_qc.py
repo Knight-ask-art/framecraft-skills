@@ -673,6 +673,23 @@ def color_chain(tags, lut):
             "scale=in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p,")
 
 
+def clip_color_chain(info, index, lut):
+    conversion = color_chain(info["source_color"], lut)
+    w, h = info["width"], info["height"]
+    if info["display"]["rotation_ccw"]:
+        w, h = h, w  # Conversion follows the approved quarter-turn.
+    right, bottom = w % 2, h % 2
+    if not (right or bottom):
+        return conversion
+    # colorspace needs even dimensions; padding subsampled 4:2:0 directly
+    # can overwrite the last column. U/V already cover the rounded-up extent.
+    # Extend just Y, then discard only that extension before fitting the canvas.
+    return (f"extractplanes=y+u+v[y{index}][cb{index}][cr{index}];"
+            f"[y{index}]pad={w+right}:{h+bottom}:0:0,fillborders=right={right}:bottom={bottom}:mode=smear[ext{index}];"
+            f"[ext{index}][cb{index}][cr{index}]mergeplanes=format=yuv420p:map1s=1:map2s=2,"
+            f"{conversion}crop={w}:{h}:0:0:exact=1,")
+
+
 def normalized_inputs(clips, canvas, fps, audio, lufs, *, bt709=False, lut=False):
     w, h = canvas
     graph, inputs, labels, total = [], [], [], 0
@@ -687,7 +704,7 @@ def normalized_inputs(clips, canvas, fps, audio, lufs, *, bt709=False, lut=False
         count = int(Fraction(str(info["duration_s"])) * fps + Fraction(1, 2))
         require(count, "clip shorter than the requested output frame")
         total += count
-        conversion = color_chain(info["source_color"], lut) if bt709 else ""
+        conversion = clip_color_chain(info, i, lut) if bt709 else ""
         graph.append(f"[{i}:v:0]{transform}setpts=PTS-STARTPTS,fps={fps},{conversion}"
                      f"scale={w}:{h}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
                      f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p[v{i}]")
@@ -725,6 +742,8 @@ def plan(args, clips, filters, *, apply_lut=False):
     required = {"blackdetect"} | ({"silencedetect"} if audio else set())
     if args.bt709:
         required |= {"colorspace", "scale", "format"}
+        if any(i["width"] % 2 or i["height"] % 2 for i in infos):
+            required |= {"extractplanes", "pad", "fillborders", "mergeplanes", "crop"}
     if apply_lut:
         required.add("lut3d")
     if args.bake_rotation:

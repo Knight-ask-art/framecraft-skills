@@ -90,9 +90,9 @@ class Video(unittest.TestCase):
         return [[[raw[i*6144 + start + y*n*n//4 + x*n//4] for start, n in ((0, 64), (4096, 32), (5120, 32))]
                  for y in (1, 3) for x in (1, 3)] for i in (1, 6, 11)]
 
-    def invoke(self, name, *extra, code=0):
+    def invoke(self, name, *extra, code=0, canvas="64x64"):
         p = subprocess.run([sys.executable, "-B", "-S", qc.__file__, "concat", *self.clips, "-o", name,
-                            "--normalize", "--canvas", "64x64", "--fps", "5", *extra], cwd=self.root,
+                            "--normalize", "--canvas", canvas, "--fps", "5", *extra], cwd=self.root,
                            capture_output=True, encoding="utf-8", timeout=60)
         self.assertEqual(p.returncode, code, p.stdout + p.stderr)
         data = json.loads(p.stdout)
@@ -134,6 +134,38 @@ class Video(unittest.TestCase):
         self.assertEqual(normal["argv"], zero["argv"])
         self.assertEqual(actual, self.samples("zero.mp4"))
         self.assertEqual([p.read_bytes() for p in self.clips], originals)
+
+    def test_odd_source_preserves_last_column_and_row_before_fit(self):
+        # One bright column on the right, one dark row on the bottom. A direct
+        # 4:2:0 pad can paint over that last column even before the LUT runs.
+        source = self.root / "edges.mp4"
+        y = bytes(198 if x == 64 else 52 if row == 40 else 120 for row in range(41) for x in range(65))
+        frame = y + bytes([106]) * (33 * 21) + bytes([154]) * (33 * 21)
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "rawvideo", "-pixel_format", "yuv420p", "-video_size",
+                        "65x41", "-framerate", "5", "-i", "pipe:0", "-vf",
+                        "setsar=1,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv",
+                        "-c:v", "mpeg4",
+                        "-q:v", "1", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709",
+                        "-color_trc", "bt709", source], input=frame * 5, check=True, timeout=30)
+        self.clips = [source, source]
+        pinned = ["--lut", self.look, "--lut-sha256", sha256(self.look.read_bytes()).hexdigest()]
+        for name, options, expected_uv in [("gray.mp4", pinned, (128, 128)), ("base.mp4", [], (106, 154))]:
+            with self.subTest(name=name):
+                plan = self.invoke(name, "--bt709", *options, canvas="130x82")
+                result = self.invoke(name, "--bt709", *options, "--execute", canvas="130x82")
+                self.assertEqual(plan["argv"], result["argv"])
+                self.assertEqual(result["postcheck"]["color"], qc.BT709)
+                raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", self.root / name,
+                                               "-f", "rawvideo", "pipe:1"], timeout=30)
+                area = 130 * 82
+                stride = 3 * area // 2
+                self.assertEqual(len(raw), 10 * stride)
+                for start in range(0, len(raw), stride):
+                    self.assertGreater(raw[start + 40 * 130 + 129], 174)
+                    self.assertLess(raw[start + 81 * 130 + 65], 75)
+                    self.assertAlmostEqual(raw[start + 40 * 130 + 65], 120, delta=4)
+                    for plane, value in enumerate(expected_uv):
+                        self.assertAlmostEqual(raw[start + area + plane * area // 4 + 20 * 65 + 32], value, delta=4)
 
     def test_hold_no_publish_and_reprobe_after_encode(self):
         self.invoke("x.mp4", "--execute", code=2)

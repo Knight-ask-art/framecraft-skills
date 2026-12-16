@@ -65,13 +65,14 @@ python scripts/roughcut_qc.py concat H3.mp4 Seedance.mp4 Kling.mp4 -o styled.mp4
 ```
 
 1. **先核对源片。** `--bt709` 对照 ffprobe 流标签与每一帧。要求 8 位逐行 SDR yuv420p，范围为 tv 或 pc（pc 也接收 yuvj420p）。矩阵、原色、传递三者均为 bt709、均为 smpte170m、均为 bt470bg，或矩阵与原色为 bt709 而传递为 iec61966-2-1。信息缺失、中途变化、其他组合、PQ/HLG 或范围冲突则暂停。标签可能误写；已知是 Log、HDR 或与回片规格相冲突时，即使探测显示 SDR 也先核实，不能猜测或直接改标。
+   如果源片宽或高是奇数，按获准播放方向，在色彩转换前只把亮度平面的最右列或最下行临时延展一格，沿用原有色度采样。转换和可选套卡完成后只移除临时边，再按原构图缩放补边。输出画布仍须为偶数。此路径另需 `extractplanes`、`pad`、`fillborders`、`mergeplanes` 与 `crop`，缺滤镜时预演即暂停。
 2. **再核对风格。** `--lut` 只接受 `$visual-style-library` 导出的 Framecraft v1 17³/33³、红最快、全范围 BT.709 RGB 单表，文件路径相对当前目录，最多 1,300,000 字节。检查声明、端点、精确样本数、范围及逐轴单调性；不代验来源。全片只用一份，不支持遮罩或分镜强度。需保护商品、肤色或局部不变时，只做第一条或交给分区调色。
 3. **确认后导出。** 先比对 `inputs[].source_color` 和 `color.target`，有 LUT 时比对 `color.lut.sha256` 与制卡回执。复用同一条命令，附 `--lut-sha256` 加预演回执的 64 位小写摘要，再加 `--execute`。带 LUT 预演可省略摘要，实际执行必须提供，缺失或内容变更一律停止；需要换卡就重新预演。仅转换不套卡时只加 `--execute`。FFmpeg 只读临时目录内已核验的同一份字节，固定文件名 `look.cube`，不是直接拼接原路径。
 4. **看实片。** `colorspace` 按源矩阵、原色、传递、范围实际转换，非快速改标。套卡时先转 10 位 BT.709 限幅 YUV，再以 709 矩阵展开为全范围 16 位编码 RGB，经 `lut3d` 四面体插值一次后转回限幅 YUV；这一步在各镜缩放、补边之前。强度 0 必须是恒等网格，校验后旁路 RGB 往返。仅转换时直接输出 8 位 YUV。两条路径均为 BT.709、tv、yuv420p 的 H.264；写出前复核流和逐帧证据，见 `postcheck.color`。有损编码可能引入量化、溢出或色带，限幅标签不保证每个采样都在播出范围。对照切点两侧的中性物、肤色和暗部；同 LUT 不能修复源片曝光、白平衡、场景光向或模型风格差异。
 
 ## 自检和来源
 
-`python scripts/test_roughcut_color.py -v` 使用本地合成片核对混标、实际解码色块、灰阶、LUT 摘要与错误成片拒绝发布；另需 FFmpeg 的 colorspace、scale、format、lut3d、setparams 和 libx264。色彩流程参考 [kajisho5/color-grading-skill 固定版本的 FFmpeg 接口说明](https://github.com/kajisho5/color-grading-skill/blob/07e40a42ea7ae62d25174fd83cbd732a4f40ff5a/docs/ffmpeg-skill.md) 中的 LUT、单独改标和成片复查；本地独立实现，不调用上游程序。[MIT 原文](../LICENSE) 与下方同作者许可逐字节相同。
+`python scripts/test_roughcut_color.py -v` 使用本地合成片核对混标、实际解码色块、灰阶、奇数源片的边缘标记、LUT 摘要与错误成片拒绝发布；另需 FFmpeg 的 colorspace、scale、format、lut3d、setparams、libx264 和奇数源片夹具用的 mpeg4 编码器。色彩流程参考 [kajisho5/color-grading-skill 固定版本的 FFmpeg 接口说明](https://github.com/kajisho5/color-grading-skill/blob/07e40a42ea7ae62d25174fd83cbd732a4f40ff5a/docs/ffmpeg-skill.md) 中的 LUT、单独改标和成片复查；本地独立实现，不调用上游程序。[MIT 原文](../LICENSE) 与下方同作者许可逐字节相同。
 
 `python scripts/roughcut_qc.py --self-test` 仅验证标准库逻辑，不会生成素材。另运行 `python scripts/test_roughcut_qc.py` 验证粗剪与方向，`python scripts/test_roughcut_cadence.py` 验证帧节奏（合成片实测版本 7.1.6，另需 setts 位流滤镜）。均在临时目录中合成短片。缺 FFmpeg/ffprobe 时媒体测试跳过；实测依赖 libx264、AAC、lavfi、blackdetect、silencedetect、ebur128、loudnorm 等组件。未覆盖的系统和编码器版本需另验。
 

@@ -287,6 +287,43 @@ class SunburstSceneCompensation(unittest.TestCase):
             self.assertEqual(p['status'], 'unchanged')
             self.assertNotIn('candidate_text', p)
 
+    def test_same_value_lock_protects_face_and_location_without_hiding_evidence_errors(self):
+        self.packet['task']['context'][2]['text'] += '右颊和颈部深暗，右耳因窗面反射独自亮到中间调。'
+        env = self.location('车站大厅占画面60%。桌板挡住桌底的光。')
+        cases = {'occluded_fill': self.shadow(),
+                 'flat_cavity_fill': {'lighting': 'blocked', 'cavity': self.cite('place', '桌板挡住桌底的光')}}
+        for target in ('light_field', 'shadow_geometry', 'value'):
+            self.packet['scope']['protected'] = [dict(target=target, strength='required')]
+            self.save('brief.json', seal(self.packet, 'handoff_id'))
+            result = self.compare(cases, environment=env)
+            proposal = result.pop('scene_compensation')
+            self.assertEqual(result, self.cli('brief.json'))
+            self.assertEqual(proposal['decisions'], {key: {'status': 'preserved'} for key in cases}, target)
+            self.assertEqual(proposal['status'], 'unchanged')
+            self.assertNotIn('candidate_text', proposal)
+        color = {'warm_cast': {'intent': 'localized_warmth'}}
+        result = self.compare({**cases, **color}, environment=env)
+        self.assertEqual(result['scene_compensation']['candidate_text'],
+                         self.compare(color)['scene_compensation']['candidate_text'])
+        cases['occluded_fill']['eye_detail'] = 'unknown'
+        p = self.compare({**cases, **color}, environment=env)['scene_compensation']
+        self.assertEqual(p['status'], 'needs_review')
+        self.assertNotIn('candidate_text', p)
+        cases['occluded_fill']['blocker'] = self.cite('light', '新遮挡物')
+        self.assertEqual(self.compare(cases, environment=env, expect=2)['status'], 'blocked')
+
+    def test_expression_and_color_locks_do_not_stand_for_identity_or_intrinsic_color(self):
+        cases = {'two_person_sync': {'timing': 'independent', 'people': self.people()},
+                 'warm_cast': {'intent': 'localized_warmth'}}
+        for target, preserved in (('expression', 'two_person_sync'), ('color', 'warm_cast'),
+                                  ('identity', None), ('intrinsic_color', None)):
+            self.packet['scope']['protected'] = [dict(target=target, strength='required')]
+            self.save('brief.json', seal(self.packet, 'handoff_id'))
+            p = self.compare(cases)['scene_compensation']
+            for key in cases:
+                self.assertEqual(p['decisions'][key]['status'], 'preserved' if key == preserved else 'applied',
+                                 (target, key))
+
     def test_environment_threshold_cannot_be_established_by_trimming_a_limit_or_range(self):
         route = '座椅沿内墙避开检票通道'
         cases = {'stage_set_layout': {'layout': 'working_path', 'route': self.cite('place', route)}}

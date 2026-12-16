@@ -6,10 +6,16 @@ from handoff_contract import need
 
 
 VERSION = 'framecraft-sunburst-scene-compensation/1'
+OCCLUSION_LOCKS = {'light_field', 'shadow_geometry', 'value'}
+SUBJECT_LOCKS = {
+    'warm_cast': {'color'},
+    'two_person_sync': {'expression'},
+    'occluded_fill': OCCLUSION_LOCKS,
+}
 ENVIRONMENT_LOCKS = {
     'stage_set_layout': {'geometry', 'framing', 'camera'},
     'uniform_roughness': {'material', 'light_field', 'value'},
-    'flat_cavity_fill': {'light_field', 'shadow_geometry', 'value'},
+    'flat_cavity_fill': OCCLUSION_LOCKS,
     'cutout_depth_and_gibberish': {'camera', 'value', 'output'},
 }
 
@@ -262,7 +268,12 @@ def propose(packet, original, notes):
         if case not in cases:
             continue
         decision, phrase = _RULES[case](cases[case], context)
-        if case in selected and (not visible or protected & ENVIRONMENT_LOCKS[case]):
+        if case in selected:
+            preserve = not visible or not protected.isdisjoint(ENVIRONMENT_LOCKS[case])
+        else:
+            # Suppress only new wording: unresolved subject evidence still holds the entire candidate.
+            preserve = decision == 'applied' and not protected.isdisjoint(SUBJECT_LOCKS[case])
+        if preserve:
             decision, phrase = 'preserved', None
         decisions[case] = {'status': decision}
         if decision == 'applied':
