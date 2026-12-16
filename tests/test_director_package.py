@@ -135,6 +135,17 @@ class DirectorPackage(unittest.TestCase):
         asset = (self.skills / "asset-bible/SKILL.md").read_text(encoding="utf-8")
         self.assertLessEqual(len(asset.splitlines()), 140)
 
+    def test_same_scene_view_reference_is_reachable_in_runtime(self):
+        name = "same-scene-views.md"
+        lead = self.skills / DIRECTOR
+        guide = lead / "references" / name
+        for doc, local in ((lead / "SKILL.md", "references/" + name),
+                           (lead / "references/routing-matrix.md", name)):
+            self.assertIn(f"]({local})", doc.read_text(encoding="utf-8"))
+            self.assertEqual((doc.parent / local).resolve(), guide.resolve())
+        self.assertTrue(guide.is_file())
+        self.assertEqual(guide.read_bytes(), (ROOT / guide.relative_to(self.root)).read_bytes())
+
     def test_seedance_acting_reference_is_reachable_in_runtime(self):
         module = self.skills / "seedance-director"
         entry = (module / "SKILL.md").read_text(encoding="utf-8")

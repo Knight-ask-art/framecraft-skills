@@ -90,3 +90,7 @@
 
 参考 Foyege 弗曳哥的[原视频](https://www.bilibili.com/video/BV1jLug6LEgp/)，方法用自己的文字转述，示例为本项目另写。
 [Seedance 导演来源说明](skills/seedance-director/SOURCES.md)分列原片节点与作者后续课程；不随包再分发视频、字幕、录音或画面，也不把来源声明为开源代码或平台规格。
+
+### 同一场景换机位
+
+参考老唐[《全能版场景 Skill》3.1 原文预览](https://pan.quark.cn/s/3f6d9ff9c3ee#/share/richtext/c44296f0915b44ae9d8cadd8d8dcafd4)（文件内标 2026-11-19）。取其画风与细节跨视点一致、按实际站位重新推导的思路；帧造自行写成小型参考和不同案例。未复制或再分发对方的 Skill 文件、图像、模板、程序或付费素材；可见预览不等于开放授权。
