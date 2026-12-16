@@ -1,6 +1,7 @@
 """Opt-in local synthetic fixtures for the tagged SDR path; no other skill needed."""
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -56,9 +57,17 @@ class Logic(unittest.TestCase):
                 qc.checked_color(None, dict(tags, **fields), 2)
 
 
-@unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires local FFmpeg and ffprobe")
+def require_media_tools(reason="requires local FFmpeg and ffprobe"):
+    if shutil.which("ffmpeg") and shutil.which("ffprobe"):
+        return
+    if os.environ.get("FRAMECRAFT_REQUIRE_MEDIA") == "1":
+        raise AssertionError(f"FRAMECRAFT_REQUIRE_MEDIA=1 but {reason}")
+    raise unittest.SkipTest(reason)
+
+
 class Video(unittest.TestCase):
     def setUp(self):
+        require_media_tools()
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name) / "粗剪 [01], it's local"

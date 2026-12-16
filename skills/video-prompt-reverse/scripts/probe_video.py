@@ -71,19 +71,72 @@ def parse_rate(value: str | None) -> float | None:
     return float(value)
 
 
-def display_geometry(source: dict, sar: str) -> tuple[dict, tuple[int, int]]:
-    """Exact, unrotated non-square samples only. A checksum catches stale copies, not forgery."""
+QUARTER_TURNS = {
+    90: "00000000: 0 -65536 0 00000001: 65536 0 0 00000002: 0 0 1073741824".split(),
+    -90: "00000000: 0 65536 0 00000001: -65536 0 0 00000002: 0 0 1073741824".split(),
+    180: "00000000: -65536 0 0 00000001: 0 -65536 0 00000002: 0 0 1073741824".split(),
+    -180: "00000000: -65536 0 0 00000001: 0 -65536 0 00000002: 0 0 1073741824".split(),
+}
+
+
+def stream_rotation_ccw(video: dict, fmt: dict) -> int | None:
+    """Verify one exact quarter-turn display matrix, rejecting tags or another transform."""
+    if any(key.lower() in ("rotate", "rotation")
+           for item in (video, fmt) for key in (item.get("tags") or {})):
+        return None
+    sides = video.get("side_data_list") or []
+    matrices = [side for side in sides if side.get("side_data_type") == "Display Matrix"]
+    if not matrices:
+        return 0
+    if len(matrices) != 1 or len(sides) != 1:
+        return None
+    side = matrices[0]
+    angle = side.get("rotation")
+    if (type(angle) in (int, float) and not isinstance(angle, bool)
+            and angle in QUARTER_TURNS
+            and str(side.get("displaymatrix", "")).replace("\\n", " ").split() == QUARTER_TURNS[angle]):
+        return int(angle)
+    return None
+
+
+def display_geometry(
+    source: dict, sar: str, rotation_ccw: int = 0,
+) -> tuple[dict, tuple[int, int]]:
+    """Exact display geometry for unrotated anamorphic or verified quarter-turn sources."""
     width, height = source.get("width"), source.get("height")
     if (not isinstance(sar, str) or not re.fullmatch(r"[1-9][0-9]{0,9}:[1-9][0-9]{0,9}", sar)
             or any(type(v) is not int or v <= 0 for v in (width, height))
             or "video_start_seconds" not in source):
         raise ValueError("incomplete display geometry; re-probe the source")
+    if type(rotation_ccw) is not int or rotation_ccw not in (0, 90, -90, 180, -180):
+        raise ValueError("unsupported display rotation geometry; re-probe the source")
     sample = Fraction(*map(int, sar.split(":")))
+    if sample == 1:
+        if rotation_ccw == 0:
+            raise ValueError("cannot confirm display geometry without a verified rotation")
+        display_width, display_height = (
+            (height, width) if rotation_ccw in (90, -90) else (width, height)
+        )
+        divisor = math.gcd(display_width, display_height)
+        x, y = display_width // divisor, display_height // divisor
+        factor = min(1280 // x, 2560 // y) // 2 * 2
+        if not factor:
+            raise ValueError("cannot confirm rotated geometry at this preview size")
+        basis = [source["sha256"], width, height, source["video_start_seconds"],
+                 source["duration_seconds"], sar, rotation_ccw]
+        record = {
+            "sample_aspect_ratio": sar, "rotation_ccw": rotation_ccw,
+            "display_aspect_ratio": f"{x}:{y}",
+            "basis_sha256": hashlib.sha256(json.dumps(basis).encode()).hexdigest(),
+        }
+        return record, (x * factor, y * factor)
+    if rotation_ccw != 0:
+        raise ValueError("cannot verify anamorphic geometry with a display transform")
     ratio = Fraction(width, height) * sample
     x, y = ratio.numerator, ratio.denominator
     # Fit even JPEG dimensions without clipping the edges or rounding the aspect.
     factor = min(1280 // x, 2560 // y) // 2 * 2
-    if not factor or sample == 1:
+    if not factor:
         raise ValueError("cannot confirm anamorphic geometry at this preview size")
     basis = [source["sha256"], width, height, source["video_start_seconds"], source["duration_seconds"], sar]
     record = {"sample_aspect_ratio": sar, "display_aspect_ratio": f"{x}:{y}",
@@ -91,34 +144,77 @@ def display_geometry(source: dict, sar: str) -> tuple[dict, tuple[int, int]]:
     return record, (x * factor, y * factor)
 
 
-def verify_frame_geometry(ffprobe: str, video: Path, stream: dict, frame_count: int) -> None:
+def _frame_display_matrices(side: list[str]) -> list[tuple[list[str], int]] | None:
+    matrices = []
+    index = 0
+    while index < len(side):
+        item = side[index]
+        if item.lower() in {"display matrix", "3x3 displaymatrix"}:
+            if index + 2 >= len(side):
+                return None
+            matrix = side[index + 1].replace("\\n", " ").split()
+            try:
+                angle = int(side[index + 2])
+            except ValueError:
+                return None
+            matrices.append((matrix, angle))
+            index += 3
+        else:
+            index += 1
+    return matrices
+
+
+def frame_rotation_matches(side: list[str], expected_rotation: int) -> bool:
+    matrices = _frame_display_matrices(side)
+    if matrices is None:
+        return False
+    if expected_rotation == 0:
+        return not matrices
+    if len(matrices) != 1:
+        return False
+    matrix, angle = matrices[0]
+    if matrix != QUARTER_TURNS[expected_rotation]:
+        return False
+    return angle == expected_rotation or (
+        angle in (180, -180) and expected_rotation in (180, -180)
+    )
+
+
+def verify_frame_geometry(
+    ffprobe: str, video: Path, stream: dict, frame_count: int, expected_rotation: int = 0,
+) -> None:
     """A filter graph can pin SAR to its first input. Check every decoded frame independently."""
-    fields = ("width", "height", "sample_aspect_ratio")
-    expected = {f"{key}={stream[key]}" for key in fields}
-    command = [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_frames", "-show_entries",
-               "frame=" + ",".join(fields) + ":frame_side_data=side_data_type", "-of", "default", str(video)]
-    count, remaining = 0, None
+    geometry = [str(stream["width"]), str(stream["height"]), stream["sample_aspect_ratio"]]
+    anamorphic = stream["sample_aspect_ratio"] != "1:1"
+    fields = "frame=width,height,sample_aspect_ratio:frame_side_data=side_data_type,displaymatrix,rotation"
+    command = [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", fields,
+               "-of", "compact=p=0:nk=1", str(video)]
+    count = 0
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           text=True, encoding="utf-8", errors="replace") as process:
         assert process.stdout is not None
         try:
             for raw in process.stdout:
-                line = raw.strip()
-                if not line or line in ("[SIDE_DATA]", "[/SIDE_DATA]"):
+                line = raw.rstrip("\r\n")
+                if not line:
                     continue
-                if line.startswith("side_data_type="):
-                    if stream["sample_aspect_ratio"] != "1:1" and "displaymatrix" in line.lower().replace(" ", ""):
+                parts = line.split("|")
+                if parts[:3] != geometry:
+                    raise ValueError(
+                        f"unknown or changing frame geometry at decoded frame {count + 1}; "
+                        "check or split the clip"
+                    )
+                side = [item for item in parts[3:]
+                        if item != "H.26[45] User Data Unregistered SEI message"]
+                if not frame_rotation_matches(side, expected_rotation):
+                    if anamorphic and side:
                         raise ValueError("cannot verify anamorphic frame geometry with a display transform")
-                elif line == "[FRAME]" and remaining is None:
-                    remaining = expected.copy()
-                elif line == "[/FRAME]" and remaining == set():
-                    count += 1
-                    remaining = None
-                elif remaining and line in remaining:
-                    remaining.remove(line)
-                else:
-                    raise ValueError(f"unknown or changing geometry at decoded frame {count + 1}; check or split the clip")
-            if process.wait() or remaining is not None or count != frame_count:
+                    raise ValueError(
+                        f"changing or unverified frame geometry at decoded frame {count + 1}; "
+                        "check or split the clip"
+                    )
+                count += 1
+            if process.wait() or count != frame_count:
                 raise ValueError("incomplete frame geometry scan; check the whole clip")
         finally:
             if process.poll() is None:
@@ -1042,9 +1138,10 @@ def main() -> int:
     sar = video_stream.get("sample_aspect_ratio")
     if not sar or sar in ("N/A", "0:1"):
         parser.error("cannot verify display geometry; confirm pixel aspect before framing")
-    if sar != "1:1" and ("rotate" in video_stream.get("tags", {}) or any(
-            "displaymatrix" in side or "rotation" in side or side.get("side_data_type") == "Display Matrix"
-            for side in video_stream.get("side_data_list", []))):
+    rotation_ccw = stream_rotation_ccw(video_stream, container)
+    if rotation_ccw is None:
+        parser.error("cannot verify display rotation geometry; check display matrix, reflection or rotation tags first")
+    if sar != "1:1" and rotation_ccw != 0:
         parser.error("cannot verify anamorphic geometry with a display transform; check orientation first")
 
     fps = parse_rate(video_stream.get("avg_frame_rate") or video_stream.get("r_frame_rate"))
@@ -1056,7 +1153,9 @@ def main() -> int:
             ffmpeg, video, raw_candidates, thumbnails, retain_context=args.flash_corr_threshold < 1.0,
             stream=video_stream,
         )
-        verify_frame_geometry(ffprobe, video, video_stream, len(frame_times))
+        verify_frame_geometry(
+            ffprobe, video, video_stream, len(frame_times), expected_rotation=rotation_ccw,
+        )
         video_start = frame_times[0]
         verify_video_start(video_stream, container, video_start)
         duration, duration_basis = video_end(
@@ -1077,9 +1176,9 @@ def main() -> int:
         "audio_codecs": [item.get("codec_name") for item in audio_streams],
     }
     display_size = None
-    if sar != "1:1":
-        geometry, display_size = display_geometry(source, sar)
-        if geometry["display_aspect_ratio"] != video_stream.get("display_aspect_ratio"):
+    if sar != "1:1" or rotation_ccw != 0:
+        geometry, display_size = display_geometry(source, sar, rotation_ccw=rotation_ccw)
+        if sar != "1:1" and geometry["display_aspect_ratio"] != video_stream.get("display_aspect_ratio"):
             raise ValueError("conflicting stream geometry; check display and sample aspect ratios")
         source["verified_geometry"] = geometry
     indices = select_analysis_frames(frame_times, scene_times, duration, flashes, args.interval, args.max_frames)

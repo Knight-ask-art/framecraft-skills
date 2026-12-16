@@ -11,16 +11,18 @@ if hasattr(sys.stderr, 'reconfigure'):
 import argparse
 import hashlib
 import json
+import os
 import posixpath
 import re
 import shutil
+import tempfile
 from dataclasses import dataclass
 from decimal import Decimal
 from math import gcd
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
-from validate_spec import GENERATION_MODES, validate
+from validate_spec import GENERATION_MODES, is_safe_id, validate
 
 
 TARGETS = ("generic", "seedance", "minimax", "h3", "veo", "kling", "wan", "sora")
@@ -243,11 +245,14 @@ def aspect_ratio(source: dict) -> str:
         from probe_video import display_geometry
 
         record = source["verified_geometry"]
-        conflicting = {"rotation", "rotate", "displaymatrix", "side_data_list", "tags",
+        conflicting = {"rotation", "rotate", "rotation_ccw", "displaymatrix", "side_data_list", "tags",
                        "sample_aspect_ratio", "display_aspect_ratio"}
         if not isinstance(record, dict) or conflicting.intersection(source):
             raise ValueError("ambiguous source geometry; use the complete unmodified probe source")
-        expected, _ = display_geometry(source, record.get("sample_aspect_ratio"))
+        rotation = record.get("rotation_ccw", 0)
+        if type(rotation) is not int:
+            raise ValueError("invalid source geometry rotation; re-probe before framing")
+        expected, _ = display_geometry(source, record.get("sample_aspect_ratio"), rotation_ccw=rotation)
         if record != expected:
             raise ValueError("stale or inconsistent source geometry; re-probe before framing")
         return record["display_aspect_ratio"]
@@ -905,20 +910,192 @@ def timeline_markdown(data: dict, *, captions: dict[str, list[EvidenceCaption]] 
     return "\n".join(rows) + "\n"
 
 
+def _output_root(output_dir: Path, *, create: bool = False) -> Path:
+    path = Path(output_dir)
+    if path.is_symlink():
+        raise ValueError(f"refusing symbolic link output directory: {path}")
+    if path.exists():
+        if not path.is_dir():
+            raise ValueError(f"output path is not a directory: {path}")
+    elif create:
+        path.mkdir(parents=True, exist_ok=True)
+        if path.is_symlink():
+            raise ValueError(f"refusing symbolic link output directory: {path}")
+    return path.resolve()
+
+
+def _ensure_child_dir(parent: Path, name: str, *, create: bool = False) -> Path:
+    raw = parent / name
+    if raw.is_symlink():
+        raise ValueError(f"refusing symbolic link output folder: {raw}")
+    if raw.exists() and not raw.is_dir():
+        raise ValueError(f"output folder is not a directory: {raw}")
+    if create and not raw.exists():
+        raw.mkdir(parents=True, exist_ok=True)
+    if raw.is_symlink():
+        raise ValueError(f"refusing symbolic link output folder: {raw}")
+    resolved = raw.resolve()
+    if resolved != parent.resolve() / name or resolved.parent != parent.resolve():
+        raise ValueError(f"output folder escapes output directory: {raw}")
+    return resolved
+
+
+def _checked_output_target(target: Path, expected_dir: Path, *, overwrite: bool) -> Path:
+    expected = expected_dir.resolve()
+    if target.is_symlink():
+        raise ValueError(f"refusing symbolic link output target: {target}")
+    if target.parent != expected:
+        raise ValueError(f"output target escapes authorized directory: {target}")
+    resolved = target.resolve()
+    if not resolved.is_relative_to(expected) or resolved.parent != expected:
+        raise ValueError(f"output target escapes authorized directory: {target}")
+    if target.exists() and not target.is_file():
+        raise ValueError(f"output target is not a regular file: {target}")
+    if not overwrite and os.path.lexists(target):
+        raise ValueError(f"refusing to overwrite existing output: {target}")
+    return resolved
+
+
+def _write_output_bytes(
+    target: Path, payload: bytes, *, expected_dir: Path, overwrite: bool,
+) -> Path:
+    resolved = _checked_output_target(target, expected_dir, overwrite=overwrite)
+    if overwrite:
+        # Never truncate an existing inode in place: replacing the directory entry
+        # leaves any external hard link to the previous inode untouched.
+        expected = expected_dir.resolve()
+        fd, staged_name = tempfile.mkstemp(prefix=".tmp-", dir=expected)
+        staged = Path(staged_name)
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(payload)
+            if target.is_symlink() or resolved.is_symlink():
+                raise ValueError(f"refusing symbolic link output target: {target}")
+            os.replace(staged, resolved)
+        except BaseException:
+            try:
+                staged.unlink()
+            except OSError:
+                pass
+            raise
+        return resolved
+    flags = (os.O_WRONLY | os.O_CREAT | os.O_EXCL
+             | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0))
+    try:
+        fd = os.open(resolved, flags, 0o644)
+    except FileExistsError as exc:
+        raise ValueError(f"refusing to overwrite existing output: {resolved}") from exc
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(payload)
+    except BaseException:
+        try:
+            os.unlink(resolved)
+        except OSError:
+            pass
+        raise
+    return resolved
+
+
+def _write_output_text(
+    target: Path, text: str, *, expected_dir: Path, overwrite: bool,
+) -> Path:
+    return _write_output_bytes(target, text.encode("utf-8"), expected_dir=expected_dir, overwrite=overwrite)
+
+
+def _copy_output_file(
+    source: Path, target: Path, *, expected_dir: Path, overwrite: bool,
+) -> Path:
+    resolved = _checked_output_target(target, expected_dir, overwrite=overwrite)
+    if source.resolve() == resolved and resolved.is_file() and not resolved.is_symlink():
+        return resolved
+    payload = source.read_bytes()
+    return _write_output_bytes(target, payload, expected_dir=expected_dir, overwrite=overwrite)
+
+
+def check_output_tree(
+    output_dir: Path, planned: dict[str, tuple[Path, str]],
+    keyframes: list[dict], root_names: tuple[str, ...], *, overwrite: bool,
+) -> None:
+    """Reject escaping, symlinked or occupied outputs before any file is written."""
+    root = Path(output_dir)
+    if root.is_symlink():
+        raise ValueError(f"refusing symbolic link output directory: {root}")
+    if root.exists() and not root.is_dir():
+        raise ValueError(f"output path is not a directory: {root}")
+    root_resolved = root.resolve()
+    folders = {}
+    for folder in ("evidence_frames", "keyframes"):
+        raw = root / folder
+        if raw.is_symlink():
+            raise ValueError(f"refusing symbolic link output folder: {raw}")
+        if raw.exists() and not raw.is_dir():
+            raise ValueError(f"output folder is not a directory: {raw}")
+        resolved = raw.resolve()
+        if resolved != root_resolved / folder or resolved.parent != root_resolved:
+            raise ValueError(f"output folder escapes output directory: {raw}")
+        folders[folder] = resolved
+    targets = [(folders["evidence_frames"] / filename, folders["evidence_frames"])
+               for _, filename in planned.values()]
+    targets += [(folders["keyframes"] / entry["filename"], folders["keyframes"]) for entry in keyframes]
+    targets += [(root_resolved / name, root_resolved) for name in root_names]
+    for target, expected in targets:
+        _checked_output_target(target, expected, overwrite=overwrite)
+
+
 def plan_evidence(data: dict) -> dict[str, tuple[Path, str]]:
     """Check every source before replacing any part of an existing package."""
     planned = {}
     allowed_suffixes = {".jpg", ".jpeg", ".png", ".webp"}
+    seen_ids, seen_names = set(), set()
     for item in data["visual_evidence"]:
+        evidence_id, shot_id = item.get("id"), item.get("shot_id")
+        if not is_safe_id(evidence_id):
+            raise ValueError(f"unsafe visual evidence id: {evidence_id!r}")
+        if not is_safe_id(shot_id):
+            raise ValueError(f"unsafe shot id: {shot_id!r}")
+        if evidence_id.casefold() in seen_ids:
+            raise ValueError(f"duplicate visual evidence id: {evidence_id!r}")
+        seen_ids.add(evidence_id.casefold())
         source = Path(item["path"]).expanduser().resolve()
         if not source.is_file():
             raise OSError(f"visual evidence image not found: {source}")
         suffix = source.suffix.lower()
         if suffix not in allowed_suffixes:
             raise ValueError(f"unsupported visual evidence image type: {source}")
-        filename = f"{item['id']}_{float(item['timestamp']):010.3f}s{suffix}"
-        planned[item["id"]] = (source, filename)
+        filename = f"{evidence_id}_{float(item['timestamp']):010.3f}s{suffix}"
+        if Path(filename).name != filename or "\\" in filename or ":" in filename:
+            raise ValueError(f"unsafe visual evidence filename: {filename!r}")
+        if filename.casefold() in seen_names:
+            raise ValueError(f"duplicate visual evidence filename: {filename}")
+        seen_names.add(filename.casefold())
+        planned[evidence_id] = (source, filename)
     return planned
+
+
+def plan_keyframes(
+    planned: dict[str, tuple[Path, str]],
+    choices: dict[str, tuple[str, str | None]],
+) -> list[dict]:
+    entries, seen = [], set()
+    for shot_id, (first_id, last_id) in choices.items():
+        if not is_safe_id(shot_id):
+            raise ValueError(f"unsafe shot id: {shot_id!r}")
+        for role, identifier in (("first", first_id), ("last", last_id)):
+            if identifier is None:
+                continue
+            if not is_safe_id(identifier):
+                raise ValueError(f"unsafe visual evidence id: {identifier!r}")
+            if identifier not in planned:
+                raise ValueError(f"unknown visual evidence id for keyframe: {identifier}")
+            filename = f"{shot_id}_{role}{Path(planned[identifier][1]).suffix}"
+            if Path(filename).name != filename or "\\" in filename or ":" in filename:
+                raise ValueError(f"unsafe keyframe filename: {filename!r}")
+            if filename.casefold() in seen:
+                raise ValueError(f"duplicate keyframe filename: {filename}")
+            seen.add(filename.casefold())
+            entries.append(dict(shot_id=shot_id, role=role, identifier=identifier, filename=filename))
+    return entries
 
 
 def check_overwrite_layout(
@@ -938,26 +1115,40 @@ def check_overwrite_layout(
         ("evidence_frames", expected, r"_\d+\.\d{3}s\.(?:jpe?g|png|webp)$"),
         ("keyframes", slots, r"_(?:first|last)\.(?:jpe?g|png|webp)$"),
     ):
-        for item in (output_dir / folder).glob("*"):
-            if item.name not in names and re.search(pattern, item.name, re.I):
+        directory = output_dir / folder
+        if directory.is_symlink():
+            raise ValueError(f"refusing symbolic link output folder: {directory}")
+        if not directory.exists():
+            continue
+        folded = {name.casefold() for name in names}
+        for item in directory.glob("*"):
+            if item.name.casefold() not in folded and re.search(pattern, item.name, re.I):
                 raise ValueError(f"--overwrite would leave stale {folder}; use a new output directory")
 
 
 def compile_visual_evidence(
     data: dict, output_dir: Path, planned: dict[str, tuple[Path, str]] | None = None,
+    *, overwrite: bool = False,
 ) -> list[dict]:
     if planned is None:
         planned = plan_evidence(data)
-    evidence_dir = output_dir / "evidence_frames"
-    evidence_dir.mkdir(exist_ok=True)
+    root = _output_root(output_dir, create=True)
+    evidence_dir = _ensure_child_dir(root, "evidence_frames", create=True)
+    for name in ("evidence_gallery.md", "visual_evidence.json"):
+        _checked_output_target(root / name, root, overwrite=overwrite)
+    targets = {}
+    for item in data["visual_evidence"]:
+        source, filename = planned[item["id"]]
+        raw = root / "evidence_frames" / filename
+        targets[item["id"]] = (source, raw)
+        _checked_output_target(raw, evidence_dir, overwrite=overwrite)
     records = []
     gallery = ["# Visual evidence frames", ""]
     places = max(3, time_precision(data))
     for item in data["visual_evidence"]:
-        source, filename = planned[item["id"]]
-        target = (evidence_dir / filename).resolve()
-        if source != target:
-            shutil.copy2(source, target)
+        source, raw = targets[item["id"]]
+        filename = raw.name
+        target = _copy_output_file(source, raw, expected_dir=evidence_dir, overwrite=overwrite)
         digest = sha256_file(target)
         record = {
             "id": item["id"],
@@ -973,8 +1164,11 @@ def compile_visual_evidence(
         title = f"{item['id']} | {item['shot_id']} | {time_text(item['timestamp'], places)}s | {item['role']}"
         alt = f"{item['caption_zh']} / {item['caption_en']}"
         gallery.extend([f"## {title}", "", f"![{alt}](evidence_frames/{quote(filename, safe='')})", ""])
-    (output_dir / "evidence_gallery.md").write_text("\n".join(gallery).rstrip() + "\n", encoding="utf-8")
-    (output_dir / "visual_evidence.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _write_output_text(root / "evidence_gallery.md", "\n".join(gallery).rstrip() + "\n",
+                       expected_dir=root, overwrite=overwrite)
+    _write_output_text(root / "visual_evidence.json",
+                       json.dumps(records, ensure_ascii=False, indent=2) + "\n",
+                       expected_dir=root, overwrite=overwrite)
     return records
 
 
@@ -1072,19 +1266,29 @@ def check_conditioning_files(
 
 def export_keyframes(
     visual_evidence: list[dict], output_dir: Path, choices: dict[str, tuple[str, str | None]],
+    planned: dict[str, tuple[Path, str]] | None = None, *, overwrite: bool = False,
 ) -> list[dict]:
     """Copy the preflighted evidence to per-shot conditioning assets."""
     if not choices:
         return []
-    keyframes_dir = output_dir / "keyframes"
-    keyframes_dir.mkdir(exist_ok=True)
+    if planned is None:
+        planned = {item["id"]: (Path(item["path"]), Path(item["path"]).name)
+                   for item in visual_evidence}
+    entries = plan_keyframes(planned, choices)
+    root = _output_root(output_dir, create=True)
+    keyframes_dir = _ensure_child_dir(root, "keyframes", create=True)
+    targets = {}
+    for entry in entries:
+        raw = root / "keyframes" / entry["filename"]
+        targets[(entry["shot_id"], entry["role"])] = raw
+        _checked_output_target(raw, keyframes_dir, overwrite=overwrite)
     by_id = {item["id"]: item for item in visual_evidence}
     exported: list[dict] = []
     for shot_id, (first_id, last_id) in choices.items():
         first = by_id[first_id]
         first_src = Path(first["path"])
-        first_dst = (keyframes_dir / f"{shot_id}_first{first_src.suffix}").resolve()
-        shutil.copy2(first_src, first_dst)
+        first_dst = _copy_output_file(first_src, targets[(shot_id, "first")],
+                                      expected_dir=keyframes_dir, overwrite=overwrite)
         entry: dict = {
             "shot_id": shot_id,
             "first_frame": str(first_dst),
@@ -1094,8 +1298,8 @@ def export_keyframes(
         if last_id is not None:
             last = by_id[last_id]
             last_src = Path(last["path"])
-            last_dst = (keyframes_dir / f"{shot_id}_last{last_src.suffix}").resolve()
-            shutil.copy2(last_src, last_dst)
+            last_dst = _copy_output_file(last_src, targets[(shot_id, "last")],
+                                         expected_dir=keyframes_dir, overwrite=overwrite)
             entry.update({
                 "last_frame": str(last_dst),
                 "last_timestamp": last["timestamp"],
@@ -1126,7 +1330,11 @@ def main() -> int:
     mode = args.mode or data.get("intent", {}).get("generation_mode") or "t2v"
     ratio = (h3_text_ratio(data["source"]) if args.target == "h3" and mode == "t2v"
              else aspect_ratio(data["source"]))
+    if args.output_dir.is_symlink():
+        raise ValueError(f"refusing symbolic link output directory: {args.output_dir}")
     output_dir = args.output_dir.resolve()
+    if output_dir.exists() and not output_dir.is_dir():
+        parser.error(f"output path is not a directory: {output_dir}")
     if output_dir.exists() and any(output_dir.iterdir()) and not args.overwrite:
         parser.error(f"output directory is not empty: {output_dir}; use --overwrite deliberately")
     if args.target != "h3" and mode in {"i2v", "flf2v"}:
@@ -1134,6 +1342,7 @@ def main() -> int:
     captions = build_evidence_caption_map(data)
     choices = select_keyframes(data, mode, captions)
     planned = plan_evidence(data)
+    keyframe_entries = plan_keyframes(planned, choices)
     check_conditioning_files(data, planned, choices)
 
     profile_path = Path(__file__).resolve().parent.parent / "references" / "model_profiles.json"
@@ -1161,19 +1370,32 @@ def main() -> int:
 
     if args.overwrite:
         check_overwrite_layout(output_dir, planned, choices, bool(chinese_negative))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    visual_evidence = compile_visual_evidence(data, output_dir, planned)
-    keyframes = export_keyframes(visual_evidence, output_dir, choices)
-    (output_dir / "prompt_zh.txt").write_text(chinese_bundle, encoding="utf-8")
-    (output_dir / "prompt_en.txt").write_text(english_bundle, encoding="utf-8")
-    (output_dir / "prompt_native.txt").write_text(native, encoding="utf-8")
+    root_names = ["prompt_zh.txt", "prompt_en.txt", "prompt_native.txt", "timeline.md",
+                  "evidence_gallery.md", "visual_evidence.json", "generation_spec.json",
+                  "generation_plan.json", "reproducibility.json"]
     if chinese_negative:
-        (output_dir / "negative_prompt.txt").write_text(chinese_negative, encoding="utf-8")
-    (output_dir / "timeline.md").write_text(timeline_markdown(data, captions=captions), encoding="utf-8")
+        root_names.append("negative_prompt.txt")
+    check_output_tree(output_dir, planned, keyframe_entries, tuple(root_names),
+                      overwrite=args.overwrite)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    root = _output_root(output_dir, create=True)
+    visual_evidence = compile_visual_evidence(data, root, planned, overwrite=args.overwrite)
+    keyframes = export_keyframes(visual_evidence, root, choices, planned, overwrite=args.overwrite)
+    _write_output_text(root / "prompt_zh.txt", chinese_bundle,
+                       expected_dir=root, overwrite=args.overwrite)
+    _write_output_text(root / "prompt_en.txt", english_bundle,
+                       expected_dir=root, overwrite=args.overwrite)
+    _write_output_text(root / "prompt_native.txt", native,
+                       expected_dir=root, overwrite=args.overwrite)
+    if chinese_negative:
+        _write_output_text(root / "negative_prompt.txt", chinese_negative,
+                           expected_dir=root, overwrite=args.overwrite)
+    _write_output_text(root / "timeline.md", timeline_markdown(data, captions=captions),
+                       expected_dir=root, overwrite=args.overwrite)
 
-    spec_copy = (output_dir / "generation_spec.json").resolve()
-    if spec_copy != spec_path:
-        shutil.copy2(spec_path, spec_copy)
+    spec_copy = root / "generation_spec.json"
+    if spec_copy.resolve() != spec_path:
+        _copy_output_file(spec_path, spec_copy, expected_dir=root, overwrite=args.overwrite)
 
     plan = {
         "target": args.target,
@@ -1194,7 +1416,9 @@ def main() -> int:
         "native_prompt_warning": native_warning,
         "execution_parameters": data.get("execution_parameters", {}).get(args.target, {}),
     }
-    (output_dir / "generation_plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _write_output_text(root / "generation_plan.json",
+                       json.dumps(plan, ensure_ascii=False, indent=2) + "\n",
+                       expected_dir=root, overwrite=args.overwrite)
 
     manifest = {
         "manifest_version": "1.1",
@@ -1220,8 +1444,10 @@ def main() -> int:
         "profile_version": profiles["profile_version"],
         "uncertainties": data["uncertainties"],
     }
-    (output_dir / "reproducibility.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(output_dir)
+    _write_output_text(root / "reproducibility.json",
+                       json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+                       expected_dir=root, overwrite=args.overwrite)
+    print(root)
     return 0
 
 

@@ -6,6 +6,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 HANDOFF = ("lighting-design", "gpt-image-26-sunburst")
+REQUIRED_ASSETS = ("handoff.schema.json", "record.schema.json")
 
 
 def mirror_pairs(assets):
@@ -21,10 +22,27 @@ def mirror_pairs(assets):
             yield f"shared/{name}", f"skills/{module}/references/{name}"
 
 
+def handoff_assets():
+    names = set(REQUIRED_ASSETS)
+    for folder in (ROOT / "shared/handoff-v2",
+                   *(ROOT / f"skills/{module}/assets/handoff-v2" for module in HANDOFF)):
+        if folder.is_dir():
+            names.update(path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_file())
+    return sorted(names)
+
+
 def sync(check=False):
-    folder = ROOT / "shared/handoff-v2"
-    assets = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file())
-    for source, copy in mirror_pairs(assets):
+    pairs = list(mirror_pairs(handoff_assets()))
+    missing = []
+    for source, copy in pairs:
+        original, target = ROOT / source, ROOT / copy
+        if not original.is_file():
+            if target.exists() or target.is_symlink():
+                raise ValueError("orphan shared copy: " + str(target))
+            missing.append(original)
+    if missing:
+        raise ValueError("missing shared source: " + str(missing[0]))
+    for source, copy in pairs:
         original, target = ROOT / source, ROOT / copy
         if check:
             if not target.is_file() or original.read_bytes() != target.read_bytes():

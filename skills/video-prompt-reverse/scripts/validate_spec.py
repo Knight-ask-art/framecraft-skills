@@ -27,6 +27,26 @@ NEGATIVE_GROUPS = [
 GENERATION_MODES = {"t2v", "i2v", "flf2v"}
 TASK_MODES = {"recreate", "transfer", "repair", "optimize"}
 HEX64_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+WINDOWS_RESERVED_NAMES = frozenset(
+    ["CON", "PRN", "AUX", "NUL",
+     *(f"COM{index}" for index in range(1, 10)), *(f"LPT{index}" for index in range(1, 10))]
+)
+WINDOWS_ILLEGAL_CHARS = frozenset('/\\:<>"|?*')
+
+
+def is_safe_id(value: object) -> bool:
+    """Portable file-name ID check shared with the compiler's defense in depth."""
+    if not isinstance(value, str) or not value.strip():
+        return False
+    stripped = value.strip()
+    if stripped in {".", ".."} or stripped.endswith("."):
+        return False
+    if any(ord(char) < 32 for char in value):
+        return False
+    if any(char in WINDOWS_ILLEGAL_CHARS for char in value):
+        return False
+    stem = stripped.split(".", 1)[0].rstrip(" ").upper()
+    return stem not in WINDOWS_RESERVED_NAMES
 
 
 def is_timestamp(value: object) -> bool:
@@ -91,6 +111,7 @@ def validate(data: object) -> list[str]:
         errors.append("shots must be a non-empty array")
         shots = []
     seen_ids: set[str] = set()
+    seen_folded_ids: set[str] = set()
     shot_ranges: dict[str, tuple[float, float]] = {}
     previous_end = 0.0
     for index, shot in enumerate(shots):
@@ -101,9 +122,12 @@ def validate(data: object) -> list[str]:
         shot_id = shot.get("id")
         if not isinstance(shot_id, str) or not shot_id:
             errors.append(f"{prefix}.id must be a non-empty string")
-        elif shot_id in seen_ids:
+        elif not is_safe_id(shot_id):
+            errors.append(f"{prefix}.id is not a safe filename ID: {shot_id!r}")
+        elif shot_id.casefold() in seen_folded_ids:
             errors.append(f"{prefix}.id is duplicated: {shot_id}")
         else:
+            seen_folded_ids.add(shot_id.casefold())
             seen_ids.add(shot_id)
         start, end = shot.get("start"), shot.get("end")
         if not is_timestamp(start) or not is_timestamp(end):
@@ -146,10 +170,12 @@ def validate(data: object) -> list[str]:
         evidence_id = item.get("id")
         if not isinstance(evidence_id, str) or not evidence_id.strip():
             errors.append(f"{prefix}.id must be a non-empty string")
-        elif evidence_id in seen_evidence_ids:
+        elif not is_safe_id(evidence_id):
+            errors.append(f"{prefix}.id is not a safe filename ID: {evidence_id!r}")
+        elif evidence_id.casefold() in seen_evidence_ids:
             errors.append(f"{prefix}.id is duplicated: {evidence_id}")
         else:
-            seen_evidence_ids.add(evidence_id)
+            seen_evidence_ids.add(evidence_id.casefold())
         shot_id = item.get("shot_id")
         if not isinstance(shot_id, str) or shot_id not in seen_ids:
             errors.append(f"{prefix}.shot_id must reference an existing shot")

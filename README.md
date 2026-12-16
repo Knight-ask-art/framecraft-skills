@@ -23,7 +23,7 @@
 ## 快速开始
 
 1. 要试总导演、资产圣经、电影声音和粗剪色彩交接，请取[候选源码 #1](https://github.com/Knight-ask-art/framecraft-skills/pull/1) 对应的分支。只需旧版专业模块可[下载 v0.1.2 预览包](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.2) 并解压。
-2. 用能读取项目指令的助手打开仓库，先读 [AGENTS.md](AGENTS.md)。也可以把 [skills](skills) 下选中的完整子目录复制到宿主的技能目录，保留 SKILL.md、references、scripts 和 assets 的相对位置。已有同名模块时先备份。
+2. 用能读取项目指令的助手打开仓库，先读 [AGENTS.md](AGENTS.md)。也可以把 [skills](skills) 下选中的完整子目录复制到宿主的技能目录，保留 SKILL.md、references、scripts 和 assets 的相对位置。单独复制选中的技能子目录时，须一并保留仓库根目录的 [LICENSE](LICENSE)（GPLv3）与 [NOTICES.md](NOTICES.md)，以保留帧造新增内容的许可与来源上下文。已有同名模块时先备份。
 3. 第一次可说“先只给提示词，别出图”。整包按需分工；只装总导演不会自动装齐专业模块。允许隐式调用不保证宿主先选它，必要时直接点名 `$framecraft`。明确点名的专业技能优先。
 
 技能包提供创作方法和辅助脚本。实际生成需要宿主具备对应的图像或视频能力。没有图像输入功能时只能给出文字近似方案。仓库不带 API 密钥，不配置付费渠道，也不会在安装时发出生成请求。

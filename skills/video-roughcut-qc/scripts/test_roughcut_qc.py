@@ -57,6 +57,38 @@ class Logic(unittest.TestCase):
             with self.assertRaises(qc.Hold):
                 qc.stereo_frames([timed(0, 800), last], 2048, hashlib.sha256())
 
+    def test_parse_capabilities_accepts_ffmpeg_7_and_8_flag_widths(self):
+        spec = importlib.util.spec_from_file_location("roughcut_qc", CLI)
+        qc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(qc)
+        legend = ("Filters:\n  T.. = Timeline support\n  .S. = Slice threading\n"
+                  "  A = Audio input/output\n  V = Video input/output\n"
+                  "  N = Dynamic number and/or type of input/output\n"
+                  "  | = Source or sink filter\n  ------\n")
+        ffmpeg7 = legend + (
+            " TSC acompressor       A->A       Compress.\n"
+            " ..S blackdetect        V->V       Detect.\n"
+            " ... lut3d              V->V       Apply LUT.\n"
+        )
+        ffmpeg8 = legend + (
+            " TS aap               AA->A      Apply affine projection.\n"
+            " .. blackdetect       V->V       Detect black.\n"
+            " .. colorspace        V->V       Convert colorspace.\n"
+        )
+        self.assertEqual(qc.parse_capabilities("-filters", ffmpeg7),
+                         {"acompressor", "blackdetect", "lut3d"})
+        self.assertEqual(qc.parse_capabilities("-filters", ffmpeg8),
+                         {"aap", "blackdetect", "colorspace"})
+        encoders = ("Encoders:\n  V..... = Video\n  A..... = Audio\n  S..... = Subtitle\n"
+                    " .F.... = Frame-level multithreading\n  ------\n"
+                    " V....D libx264              H.264\n"
+                    " A....D aac                  AAC\n"
+                    " V..... rawvideo             raw video\n")
+        self.assertEqual(qc.parse_capabilities("-encoders", encoders),
+                         {"libx264", "aac", "rawvideo"})
+        with self.assertRaises(ValueError):
+            qc.parse_capabilities("-formats", "Formats:\n")
+
     def test_self_test_and_missing_binary(self):
         empty = dict(os.environ, PATH="")
         result = call("--self-test", env=empty)
@@ -68,8 +100,29 @@ class Logic(unittest.TestCase):
             self.assertEqual(p.returncode, 2)
             self.assertIn("missing ffprobe", json.loads(p.stdout)["reason"])
 
+    def test_require_media_env_fails_when_tools_missing(self):
+        required = dict(os.environ, PATH="", FRAMECRAFT_REQUIRE_MEDIA="1")
+        for script, cls_name in (
+            ("test_roughcut_qc.py", "Media"),
+            ("test_roughcut_color.py", "Video"),
+            ("test_roughcut_cadence.py", "Media"),
+        ):
+            with self.subTest(script=script):
+                suite = Path(__file__).with_name(script)
+                p = subprocess.run([sys.executable, "-B", str(suite), cls_name], capture_output=True,
+                                   encoding="utf-8", env=required, timeout=60)
+                self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
+                self.assertIn("FRAMECRAFT_REQUIRE_MEDIA=1", p.stdout + p.stderr)
 
-@unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "media tools unavailable")
+
+def require_media_tools(reason="media tools unavailable"):
+    if shutil.which("ffmpeg") and shutil.which("ffprobe"):
+        return
+    if os.environ.get("FRAMECRAFT_REQUIRE_MEDIA") == "1":
+        raise AssertionError(f"FRAMECRAFT_REQUIRE_MEDIA=1 but {reason}")
+    raise unittest.SkipTest(reason)
+
+
 class Media(unittest.TestCase):
     @classmethod
     def ff(cls, *args):
@@ -79,6 +132,7 @@ class Media(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        require_media_tools()
         temp = tempfile.TemporaryDirectory(prefix="roughcut-test-")
         cls.addClassCleanup(temp.cleanup)
         cls.root = Path(temp.name).resolve()

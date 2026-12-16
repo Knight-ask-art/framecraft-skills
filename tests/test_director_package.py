@@ -5,6 +5,7 @@ No model, external program adapter, or media provider is called.
 """
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -165,6 +166,15 @@ class DirectorPackage(unittest.TestCase):
                       (module / "SOURCES.md").read_text(encoding="utf-8"))
         self.assertFalse((self.skills / "seedance-acting-direction").exists())
 
+    def test_single_skill_copy_keeps_root_license_and_notices(self):
+        readme = (self.root / "README.md").read_text(encoding="utf-8")
+        notices = (self.root / "NOTICES.md").read_text(encoding="utf-8")
+        for text in (readme, notices):
+            self.assertIn("单独复制", text)
+            self.assertIn("LICENSE", text)
+            self.assertIn("NOTICES.md", text)
+            self.assertIn("GPLv3", text)
+
     def test_video_entry_points_in_runtime(self):
         entry = (self.skills / DIRECTOR / "SKILL.md").read_text(encoding="utf-8")
         reverse = (self.skills / "video-prompt-reverse/SKILL.md").read_text(encoding="utf-8")
@@ -183,6 +193,17 @@ class DirectorPackage(unittest.TestCase):
         self.assertGreaterEqual(result["logic_checks"], 10)
         self.assertIn(result["media"].split(":")[0], ("not_run", "unavailable"))
 
+    def test_color_lut_export_from_unpacked_runtime(self):
+        with tempfile.TemporaryDirectory(prefix="look-") as path:
+            work = Path(path)
+            cube = work / "my look.cube"
+            receipt = json.loads(self.cli("visual-style-library", "export_lut.py",
+                                          "--card", "sequence", "--size", "17",
+                                          "--strength", "0.6", "-o", str(cube)).stdout)
+            self.assertEqual(receipt["sha256"], sha256(cube.read_bytes()).hexdigest())
+            self.assertEqual(receipt["domain"], "BT709 RGB full")
+            self.assertEqual(receipt["samples"], 17 ** 3)
+
     def test_color_lut_round_trip_from_unpacked_runtime(self):
         with tempfile.TemporaryDirectory(prefix="look-") as path:
             work = Path(path)
@@ -193,15 +214,21 @@ class DirectorPackage(unittest.TestCase):
             self.assertEqual(receipt["sha256"], sha256(cube.read_bytes()).hexdigest())
             self.assertEqual(receipt["domain"], "BT709 RGB full")
             self.assertEqual(receipt["samples"], 17 ** 3)
+            message = "ffmpeg and ffprobe are required for the LUT render round trip"
             if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
-                return  # LUT export always runs; actual render needs media tools.
+                if os.environ.get("FRAMECRAFT_REQUIRE_MEDIA") == "1":
+                    self.fail(message)
+                self.skipTest(message)
             filters = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], check=True,
                                      capture_output=True, text=True, encoding="utf-8").stdout
             encoders = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], check=True,
                                       capture_output=True, text=True, encoding="utf-8").stdout
             if not all(name in filters for name in ("colorspace", "lut3d", "blackdetect",
                                                      "silencedetect", "ebur128")) or "libx264" not in encoders:
-                return  # Do not imply that every supplied FFmpeg has this capability.
+                message = "FFmpeg lacks required filters or libx264 for the LUT render round trip"
+                if os.environ.get("FRAMECRAFT_REQUIRE_MEDIA") == "1":
+                    self.fail(message)
+                self.skipTest(message)
             files = []
             for index, profile in enumerate(("bt709", "smpte170m")):
                 clip = work / f"clip {index}.mp4"

@@ -75,6 +75,35 @@ def cube(card, size, strength):
         return ("\n".join(rows) + "\n").encode("utf-8")
 
 
+def publish_new_file(staged, dest, payload):
+    """Create-only publication; never replace an existing file or symlink."""
+    try:
+        os.link(staged, dest)
+        return
+    except FileExistsError as exc:
+        raise ValueError("destination already exists; no overwrite") from exc
+    except OSError as exc:
+        if os.path.lexists(dest):
+            raise ValueError("destination already exists; no overwrite") from exc
+        # Some restricted sandboxes and filesystems deny hard links (EPERM/EACCES
+        # or Windows winerror 1/5/50/1142). Fall back only to create-only open.
+    flags = (os.O_WRONLY | os.O_CREAT | os.O_EXCL
+             | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0))
+    try:
+        fd = os.open(dest, flags, 0o644)
+    except FileExistsError as exc:
+        raise ValueError("destination already exists; no overwrite") from exc
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(payload)
+    except BaseException:
+        try:
+            os.unlink(dest)
+        except OSError:
+            pass
+        raise
+
+
 def publish(name, payload):
     path = Path(name)
     if (path.suffix.lower() != ".cube" or any(c in name for c in "\x00\r\n")
@@ -86,7 +115,7 @@ def publish(name, payload):
     with tempfile.TemporaryDirectory(prefix="lut-", dir=dest.parent) as work:
         staged = Path(work) / "look.cube"
         staged.write_bytes(payload)
-        os.link(staged, dest)  # create-only, even if another writer wins the race
+        publish_new_file(staged, dest, payload)
 
 
 def main():

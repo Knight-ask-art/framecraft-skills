@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import export_lut as lut
 
@@ -75,6 +76,28 @@ class Export(unittest.TestCase):
                 export("new.cube", "sequence", "--strength", bad, code=2)
             self.assertEqual((Path(temp) / "色卡.cube").read_bytes(), raw)
             self.assertEqual(len(list(Path(temp).iterdir())), 2)
+
+    def test_hardlink_permission_falls_back_to_create_only_publish(self):
+        payload = lut.cube(lut.palette("sequence"), 17, D("0.6"))
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            new = folder / "fallback.cube"
+            with patch("export_lut.os.link", side_effect=PermissionError("hard links denied")):
+                lut.publish(str(new), payload)
+            self.assertEqual(new.read_bytes(), payload)
+            self.assertEqual(hashlib.sha256(new.read_bytes()).hexdigest(),
+                             hashlib.sha256(payload).hexdigest())
+            existing = folder / "existing.cube"
+            existing.write_bytes(b"keep me")
+            with patch("export_lut.os.link", side_effect=PermissionError("hard links denied")):
+                with self.assertRaises(ValueError):
+                    lut.publish(str(existing), payload)
+            self.assertEqual(existing.read_bytes(), b"keep me")
+            raced = folder / "raced.cube"
+            with patch("export_lut.os.link", side_effect=FileExistsError("exists")):
+                with self.assertRaises(ValueError):
+                    lut.publish(str(raced), payload)
+            self.assertFalse(raced.exists())
 
 
 if __name__ == "__main__":

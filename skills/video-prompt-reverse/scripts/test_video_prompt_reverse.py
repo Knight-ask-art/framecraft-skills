@@ -11,6 +11,7 @@ if hasattr(sys.stderr, 'reconfigure'):
 import base64
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -28,13 +29,44 @@ import probe_video
 import validate_spec
 
 
-HAS_FFMPEG = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+def require_media_tools(reason: str = "ffmpeg/ffprobe required") -> None:
+    if shutil.which("ffmpeg") and shutil.which("ffprobe"):
+        return
+    if os.environ.get("FRAMECRAFT_REQUIRE_MEDIA") == "1":
+        raise AssertionError(f"FRAMECRAFT_REQUIRE_MEDIA=1 but {reason}")
+    raise unittest.SkipTest(reason)
 
 
 def make_dummy_jpg(path: Path) -> Path:
     # Minimal valid JPEG SOI/EOI payload sufficient for file-copy & hashing tests.
     path.write_bytes(b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xd9")
     return path
+
+
+def jpeg_dimensions(path: Path) -> tuple[int, int]:
+    data = path.read_bytes()
+    index = 2
+    while index + 4 <= len(data):
+        if data[index] != 0xFF:
+            raise AssertionError("invalid JPEG marker stream")
+        index += 1
+        while index < len(data) and data[index] == 0xFF:
+            index += 1
+        if index >= len(data):
+            break
+        code = data[index]
+        index += 1
+        if code in (0x01, 0xD8, 0xD9) or 0xD0 <= code <= 0xD7:
+            continue
+        if index + 2 > len(data):
+            break
+        length = int.from_bytes(data[index:index + 2], "big")
+        if code in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            height = int.from_bytes(data[index + 3:index + 5], "big")
+            width = int.from_bytes(data[index + 5:index + 7], "big")
+            return width, height
+        index += length
+    raise AssertionError("JPEG dimensions not found")
 
 
 def make_valid_spec(frame_a: Path, frame_b: Path | None = None) -> dict:
@@ -146,6 +178,34 @@ def make_valid_spec(frame_a: Path, frame_b: Path | None = None) -> dict:
             "negative": "face drift, raincoat color change, sliding feet, sudden zoom, subtitles or watermarks",
         },
         "uncertainties": ["无法可靠判断原始镜头焦距"],
+    }
+
+
+def spec_from_manifest(manifest: dict) -> dict:
+    frames = manifest["frames"]
+    first, last = frames[0], frames[-1]
+    shot = {
+        "id": "S01", "start": 0.0, "end": manifest["source"]["duration_seconds"],
+        "shot_size": "全景", "camera_angle": "平视", "composition": "居中构图",
+        "opening_frame": "E01", "ending_frame": "E02", "subject_action": "静置",
+        "motion_trajectory": "", "expression_change": "", "camera_motion": "固定",
+        "camera_speed": "", "transition_in": "cut", "transition_out": "cut",
+        "sound_and_music": "", "confidence": 1.0,
+        "evidence_timestamps": [first["timestamp"], last["timestamp"]],
+    }
+    evidence = [
+        {"id": "E01", "shot_id": "S01", "timestamp": first["timestamp"], "path": first["path"],
+         "role": "opening", "caption_zh": "测试起始画面", "caption_en": "Test opening frame"},
+        {"id": "E02", "shot_id": "S01", "timestamp": last["timestamp"], "path": last["path"],
+         "role": "ending", "caption_zh": "测试结束画面", "caption_en": "Test ending frame"},
+    ]
+    return {
+        "schema_version": "1.3", "source": manifest["source"], "intent": {"task_mode": "recreate"},
+        "global": {}, "shots": [shot], "visual_evidence": evidence, "uncertainties": [],
+        "english_prompt": {"positive": "Preserve the source composition.", "negative": ""},
+        "negative_constraints": {key: [] for key in (
+            "identity", "anatomy", "wardrobe_props", "environment",
+            "motion_physics", "camera_editing", "rendering")},
     }
 
 
@@ -1482,8 +1542,8 @@ class ProbeVideoTests(unittest.TestCase):
         self.assertEqual(intervals[1]["opening_timestamp"], 2.0)
         self.assertIsNone(probe_video.build_shot_intervals([2.0, 3.0], 5.0, frames[:2])[1]["opening_frame"])
 
-    @unittest.skipUnless(HAS_FFMPEG, "ffmpeg/ffprobe required for real video probing test")
     def test_probe_synthetic_video_with_contact_sheet(self) -> None:
+        require_media_tools("ffmpeg/ffprobe required for real video probing test")
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             video_path = tmp_path / "测试视频.mp4"
@@ -1558,8 +1618,8 @@ class ProbeVideoTests(unittest.TestCase):
         merged = probe_video.build_shot_intervals([0.43, 0.50, 2.0, 2.08, 2.16], 5.0, frames, min_shot_duration=0.30)
         self.assertEqual([(s["start"], s["end"]) for s in merged], [(0.0, 0.43), (0.43, 2.0), (2.0, 5.0)])
 
-    @unittest.skipUnless(HAS_FFMPEG, "ffmpeg/ffprobe required for flash-rejection integration test")
     def test_probe_rejects_exposure_flash_strobe_and_preserves_flash_to_cut(self) -> None:
+        require_media_tools("ffmpeg/ffprobe required for flash-rejection integration test")
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             # 1) Issue #2 exact strobe repro: 1 continuous shot with white flash every 0.5s
@@ -1606,8 +1666,8 @@ class ProbeVideoTests(unittest.TestCase):
             self.assertAlmostEqual(m2["shot_intervals"][0]["ending_timestamp"], 53 / 30)
             self.assertAlmostEqual(m2["shot_intervals"][1]["opening_timestamp"], 57 / 30)
 
-    @unittest.skipUnless(HAS_FFMPEG, "ffmpeg/ffprobe required for fast-cut & pan+flash integration test")
     def test_fast_insert_cut_toggle_bypass_and_camera_pan_with_flashes(self) -> None:
+        require_media_tools("ffmpeg/ffprobe required for fast-cut & pan+flash integration test")
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
 
@@ -1703,8 +1763,8 @@ class ProbeVideoTests(unittest.TestCase):
             self.assertGreaterEqual(len(manifest["sampling"]["scene_candidates"]), 4)
             self.assertEqual(manifest["sampling"]["scene_timestamps"], [])
 
-    @unittest.skipUnless(HAS_FFMPEG, "ffmpeg/ffprobe required for boundary frame integration test")
     def test_short_cut_and_exact_export_with_variable_frame_spacing(self) -> None:
+        require_media_tools("ffmpeg/ffprobe required for boundary frame integration test")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "vfr.mp4"
@@ -1744,8 +1804,8 @@ class ProbeVideoTests(unittest.TestCase):
             self.assertEqual([shot["start"] for shot in limited["shot_intervals"]], [0.0, 1.2])
             self.assertEqual(limited["sampling"]["scene_candidates"][1]["reason"], "below_min_shot_duration")
 
-    @unittest.skipUnless(HAS_FFMPEG, "ffmpeg/ffprobe required for fast-cut integration test")
     def test_preserves_short_textured_and_bright_inserts_and_similar_hard_cut(self) -> None:
+        require_media_tools("ffmpeg/ffprobe required for fast-cut integration test")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name, rate, outer, insert, expected in (
@@ -1782,6 +1842,274 @@ class ProbeVideoTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stderr)
                     manifest = json.loads((out / "video_manifest.json").read_text(encoding="utf-8"))
                     self.assertEqual(manifest["sampling"]["scene_timestamps"], expected)
+
+
+class GeometryRotationTests(unittest.TestCase):
+    def source(self, width: int = 160, height: int = 90) -> dict:
+        return {
+            "sha256": "a" * 64, "duration_seconds": 2.0, "video_start_seconds": 0.0,
+            "width": width, "height": height,
+        }
+
+    def test_display_geometry_quarter_turns_and_legacy_anamorphic(self) -> None:
+        source = self.source()
+        for rotation in (90, -90):
+            with self.subTest(rotation=rotation):
+                record, size = probe_video.display_geometry(source, "1:1", rotation_ccw=rotation)
+                self.assertEqual(record["sample_aspect_ratio"], "1:1")
+                self.assertEqual(record["rotation_ccw"], rotation)
+                self.assertEqual(record["display_aspect_ratio"], "9:16")
+                self.assertEqual(len(record["basis_sha256"]), 64)
+                self.assertLessEqual(size[0], 1280)
+                self.assertLessEqual(size[1], 2560)
+                self.assertEqual(size[0] % 2, 0)
+                self.assertEqual(size[1] % 2, 0)
+                self.assertEqual(size[0] * 16, size[1] * 9)
+        for rotation in (180, -180):
+            with self.subTest(rotation=rotation):
+                record, size = probe_video.display_geometry(source, "1:1", rotation_ccw=rotation)
+                self.assertEqual(record["rotation_ccw"], rotation)
+                self.assertEqual(record["display_aspect_ratio"], "16:9")
+                self.assertEqual(size, (1280, 720))
+        anamorphic = self.source(720, 576)
+        record, size = probe_video.display_geometry(anamorphic, "64:45", rotation_ccw=0)
+        self.assertEqual(set(record), {"sample_aspect_ratio", "display_aspect_ratio", "basis_sha256"})
+        self.assertEqual(record["display_aspect_ratio"], "16:9")
+        self.assertEqual(size, (1280, 720))
+        basis = [anamorphic["sha256"], 720, 576, 0.0, 2.0, "64:45"]
+        self.assertEqual(record["basis_sha256"], hashlib.sha256(json.dumps(basis).encode()).hexdigest())
+
+    def test_display_geometry_rejects_missing_or_invalid_rotation(self) -> None:
+        source = self.source()
+        for sar, rotation in (("1:1", 0), ("1:1", 45), ("1:1", 30), ("1:1", "90"),
+                              ("1:1", True), ("64:45", 90), ("64:45", 180)):
+            with self.subTest(sar=sar, rotation=rotation):
+                with self.assertRaises(ValueError):
+                    probe_video.display_geometry(source, sar, rotation_ccw=rotation)
+
+    def test_aspect_ratio_uses_verified_rotation_and_rejects_tampering(self) -> None:
+        source = self.source()
+        for rotation, ratio in ((90, "9:16"), (-90, "9:16"), (180, "16:9"), (-180, "16:9")):
+            with self.subTest(rotation=rotation):
+                record, _ = probe_video.display_geometry(source, "1:1", rotation_ccw=rotation)
+                candidate = dict(source, verified_geometry=record)
+                self.assertEqual(compile_prompt.aspect_ratio(candidate), ratio)
+                self.assertEqual(compile_prompt.h3_text_ratio(candidate), ratio)
+        record, _ = probe_video.display_geometry(source, "1:1", rotation_ccw=90)
+        for patch_record in ({"rotation_ccw": -90}, {"rotation_ccw": 45}, {"rotation_ccw": 0},
+                             {"rotation_ccw": "90"}, {"rotation_ccw": True},
+                             {"display_aspect_ratio": "16:9"}, {"sample_aspect_ratio": "2:1"}):
+            with self.subTest(patch_record=patch_record):
+                tampered = {**record, **patch_record}
+                with self.assertRaises(ValueError):
+                    compile_prompt.aspect_ratio(dict(source, verified_geometry=tampered))
+        without_rotation = {key: value for key, value in record.items() if key != "rotation_ccw"}
+        with self.assertRaises(ValueError):
+            compile_prompt.aspect_ratio(dict(source, verified_geometry=without_rotation))
+
+    def test_probe_and_compile_quarter_turned_video(self) -> None:
+        require_media_tools("ffmpeg/ffprobe required for rotated video test")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            help_text = subprocess.run(
+                ["ffmpeg", "-hide_banner", "-h", "full"], capture_output=True,
+                text=True, encoding="utf-8", errors="replace",
+            )
+            if "-display_rotation" not in help_text.stdout + help_text.stderr:
+                if os.environ.get("FRAMECRAFT_REQUIRE_MEDIA") == "1":
+                    self.fail("FRAMECRAFT_REQUIRE_MEDIA=1 but FFmpeg lacks -display_rotation support")
+                self.skipTest("need FFmpeg display_rotation fixture support")
+            base = tmp_path / "base.mp4"
+            gen = subprocess.run([
+                "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                "-f", "lavfi", "-i", "testsrc2=size=160x90:rate=10:duration=2",
+                "-vf", "setsar=1", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                "-threads:v", "1", str(base),
+            ], text=True, encoding="utf-8", errors="replace", capture_output=True)
+            self.assertEqual(gen.returncode, 0, gen.stderr)
+            for angle in (90, -90):
+                with self.subTest(angle=angle):
+                    video = tmp_path / f"rotated_{angle}.mp4"
+                    remux = subprocess.run([
+                        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                        "-display_rotation", str(angle), "-i", str(base), "-c", "copy", str(video),
+                    ], text=True, encoding="utf-8", errors="replace", capture_output=True)
+                    self.assertEqual(remux.returncode, 0, remux.stderr)
+                    out = tmp_path / f"probe_{angle}"
+                    result = run_script(
+                        "probe_video.py", str(video), "--output-dir", str(out),
+                        "--interval", "1", "--max-frames", "2",
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    manifest = json.loads((out / "video_manifest.json").read_text(encoding="utf-8"))
+                    source = manifest["source"]
+                    self.assertEqual((source["width"], source["height"]), (160, 90))
+                    geometry = source["verified_geometry"]
+                    self.assertEqual(geometry["sample_aspect_ratio"], "1:1")
+                    self.assertEqual(geometry["rotation_ccw"], angle)
+                    self.assertEqual(geometry["display_aspect_ratio"], "9:16")
+                    self.assertGreaterEqual(len(manifest["frames"]), 2)
+                    for frame in manifest["frames"]:
+                        width, height = jpeg_dimensions(Path(frame["path"]))
+                        self.assertLess(width, height)
+                        self.assertEqual(width * 16, height * 9)
+                    spec = spec_from_manifest(manifest)
+                    spec_path = tmp_path / f"spec_{angle}.json"
+                    spec_path.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+                    compiled = tmp_path / f"compiled_{angle}"
+                    result = run_script(
+                        "compile_prompt.py", str(spec_path), "--target", "kling",
+                        "--mode", "t2v", "--output-dir", str(compiled),
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    plan = json.loads((compiled / "generation_plan.json").read_text(encoding="utf-8"))
+                    self.assertEqual(plan["aspect_ratio"], "9:16")
+                    self.assertEqual(compile_prompt.h3_text_ratio(source), "9:16")
+            for name, extra in (
+                ("reflection", ["-display_rotation", "90", "-display_hflip"]),
+                ("oblique", ["-display_rotation", "45"]),
+            ):
+                with self.subTest(name=name):
+                    bad = tmp_path / f"{name}.mp4"
+                    remux = subprocess.run([
+                        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                        *extra, "-i", str(base), "-c", "copy", str(bad),
+                    ], text=True, encoding="utf-8", errors="replace", capture_output=True)
+                    self.assertEqual(remux.returncode, 0, remux.stderr)
+                    out = tmp_path / f"out_{name}"
+                    result = run_script("probe_video.py", str(bad), "--output-dir", str(out), "--interval", "1")
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("rotation", result.stderr)
+                    self.assertFalse(out.exists())
+
+
+class PreflightSafetyTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.frame = make_dummy_jpg(self.root / "frame.jpg")
+
+    def write_spec(self, spec: dict, name: str = "spec.json") -> Path:
+        path = self.root / name
+        path.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        return path
+
+    def test_unsafe_evidence_and_shot_ids_cannot_escape_output_dir(self) -> None:
+        sentinel = self.root / "victim"
+        sentinel.write_bytes(b"sentinel")
+        for field in ("evidence", "shot"):
+            with self.subTest(field=field):
+                spec = make_valid_spec(self.frame)
+                if field == "evidence":
+                    spec["visual_evidence"][0]["id"] = "../../victim"
+                else:
+                    spec["shots"][0]["id"] = "../../victim"
+                path = self.write_spec(spec, f"{field}.json")
+                out = self.root / f"out_{field}"
+                result = run_script("compile_prompt.py", str(path), "--output-dir", str(out))
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("safe filename ID", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertFalse(out.exists())
+                self.assertEqual(sentinel.read_bytes(), b"sentinel")
+
+    def test_case_colliding_ids_are_rejected(self) -> None:
+        spec = make_valid_spec(self.frame)
+        spec["visual_evidence"].append(dict(spec["visual_evidence"][0], id="e01"))
+        path = self.write_spec(spec, "evidence_case.json")
+        out = self.root / "out_evidence_case"
+        result = run_script("compile_prompt.py", str(path), "--output-dir", str(out))
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("duplicated", result.stderr)
+        self.assertFalse(out.exists())
+
+        spec = make_valid_spec(self.frame)
+        first = spec["shots"][0]
+        first["end"] = 2.0
+        spec["shots"].append(dict(first, id="s01", start=2.0, end=4.0, evidence_timestamps=[2.0]))
+        path = self.write_spec(spec, "shot_case.json")
+        out = self.root / "out_shot_case"
+        result = run_script("compile_prompt.py", str(path), "--output-dir", str(out))
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("duplicated", result.stderr)
+        self.assertFalse(out.exists())
+
+    def test_symlink_output_directory_is_rejected(self) -> None:
+        spec = make_valid_spec(self.frame)
+        path = self.write_spec(spec)
+        outside = self.root / "outside"
+        outside.mkdir()
+        sentinel = outside / "sentinel.txt"
+        sentinel.write_bytes(b"keep")
+        out = self.root / "out"
+        out.mkdir()
+        link = out / "evidence_frames"
+        try:
+            link.symlink_to(outside, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(f"symlinks unavailable: {exc}")
+        result = run_script("compile_prompt.py", str(path), "--output-dir", str(out), "--overwrite")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("symbolic link", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(sentinel.read_bytes(), b"keep")
+        self.assertTrue(link.is_symlink())
+
+    def test_symlink_output_file_is_rejected(self) -> None:
+        spec = make_valid_spec(self.frame)
+        path = self.write_spec(spec)
+        target = self.root / "outside.txt"
+        target.write_bytes(b"keep")
+        out = self.root / "out"
+        out.mkdir()
+        link = out / "prompt_native.txt"
+        try:
+            link.symlink_to(target)
+        except OSError as exc:
+            self.skipTest(f"symlinks unavailable: {exc}")
+        result = run_script("compile_prompt.py", str(path), "--output-dir", str(out), "--overwrite")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("symbolic link", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(target.read_bytes(), b"keep")
+        self.assertTrue(link.is_symlink())
+
+    def test_overwrite_replaces_hardlinks_without_mutating_outside_files(self) -> None:
+        spec = make_valid_spec(self.frame)
+        path = self.write_spec(spec)
+        out = self.root / "out_hardlink"
+        first_run = run_script("compile_prompt.py", str(path), "--mode", "i2v", "--output-dir", str(out))
+        self.assertEqual(first_run.returncode, 0, first_run.stderr)
+
+        victims = {}
+        targets = {
+            "root": out / "prompt_native.txt",
+            "evidence": next((out / "evidence_frames").glob("E01_*.jpg")),
+            "keyframe": out / "keyframes" / "S01_first.jpg",
+        }
+        for label, dest in targets.items():
+            victim = self.root / f"victim_{label}.bin"
+            payload = f"KEEP ORIGINAL {label}".encode("utf-8")
+            victim.write_bytes(payload)
+            dest.unlink()
+            try:
+                os.link(victim, dest)
+            except OSError as exc:
+                self.skipTest(f"hard links unavailable: {exc}")
+            victims[label] = (victim, payload, dest)
+
+        rerun = run_script("compile_prompt.py", str(path), "--mode", "i2v", "--output-dir", str(out), "--overwrite")
+        self.assertEqual(rerun.returncode, 0, rerun.stderr)
+        for label, (victim, payload, dest) in victims.items():
+            with self.subTest(label=label):
+                self.assertEqual(victim.read_bytes(), payload)
+                self.assertNotEqual(dest.read_bytes(), payload)
+
+    def test_require_media_env_fails_when_tools_missing(self) -> None:
+        with patch.dict(os.environ, {"FRAMECRAFT_REQUIRE_MEDIA": "1"}), patch("shutil.which", return_value=None):
+            with self.assertRaises(AssertionError):
+                require_media_tools("ffmpeg/ffprobe missing")
 
 
 class ClosedLoopTests(unittest.TestCase):

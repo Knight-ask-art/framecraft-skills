@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -78,9 +79,17 @@ class Grid(unittest.TestCase):
             self.assertIn("1..120 fps", result.stderr)
 
 
-@unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "media tools unavailable")
+def require_media_tools(reason="media tools unavailable"):
+    if shutil.which("ffmpeg") and shutil.which("ffprobe"):
+        return
+    if os.environ.get("FRAMECRAFT_REQUIRE_MEDIA") == "1":
+        raise AssertionError(f"FRAMECRAFT_REQUIRE_MEDIA=1 but {reason}")
+    raise unittest.SkipTest(reason)
+
+
 class Media(unittest.TestCase):
     def setUp(self):
+        require_media_tools()
         temp = tempfile.TemporaryDirectory(prefix="cadence-")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)

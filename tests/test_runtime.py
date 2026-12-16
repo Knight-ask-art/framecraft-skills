@@ -1,5 +1,5 @@
 """Release regressions exercised against the installed runtime."""
-import importlib.util,json,subprocess,sys,tempfile,unittest
+import importlib.util,json,shutil,subprocess,sys,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def load(file,name):
@@ -40,6 +40,20 @@ class Runtime(unittest.TestCase):
                 self.command(mod,f,'--help');self.command(mod,f,code=2)
     def test_shared_sync(self):
         load(ROOT/'tools/sync_shared.py','sync').sync(True)
+    def test_shared_sync_orphan_copy(self):
+        m=load(ROOT/'tools/sync_shared.py','sync_orphan')
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            shutil.copytree(ROOT/'shared',root/'shared',ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
+            m.ROOT=root
+            for source,copy in m.mirror_pairs(m.handoff_assets()):
+                target=root/copy
+                target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(root/source,target)
+            orphan=root/'skills/lighting-design/assets/handoff-v2/orphan.json'
+            orphan.write_text('{}\n',encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'orphan'):
+                m.sync(True)
     def test_source_hash_lf(self):
         m=load(ROOT/'shared/release_suite.py','release_hash')
         with tempfile.TemporaryDirectory() as temp:

@@ -95,9 +95,19 @@ def preflight():
     return versions
 
 
+def parse_capabilities(option, listing):
+    if option == "-filters":
+        # FFmpeg 7.x prints 3 flag columns; 8.1+ prints 2. Both precede a name
+        # and pad types such as A->A or V->V. Legend rows ("T.. = ...") lack pads.
+        return set(re.findall(r"(?m)^\s*[A-Z.]{2,3}\s+(\w+)\s+[AVN|]+->[AVN|]+\s", listing))
+    if option == "-encoders":
+        return set(re.findall(r"(?m)^\s*[VAS][A-Z.]{5}\s+(\w+)\s", listing))
+    raise ValueError(f"unsupported FFmpeg capability option: {option}")
+
+
 def capabilities(option):
     listing = run(["ffmpeg", "-hide_banner", option]).stdout
-    return set(re.findall(r"(?m)^\s*[A-Z.]{3,}\s+(\w+)\s+", listing))
+    return parse_capabilities(option, listing)
 
 
 def local(name, *, output=False, listing=False, lut=False, base=None):
@@ -826,6 +836,35 @@ def plan(args, clips, filters, *, apply_lut=False):
                 loudness_target="single-pass loudnorm, -14 LUFS (rough cut only)" if args.lufs else None)
 
 
+def publish_new_file(staged, dest):
+    """Create-only publication; never replace an existing file or symlink."""
+    try:
+        os.link(staged, dest)
+        return
+    except FileExistsError as exc:
+        raise Hold("destination occupied; no overwrite", detail=str(exc))
+    except OSError as exc:
+        if os.path.lexists(dest):
+            raise Hold("destination occupied; no overwrite", detail=str(exc))
+        # Some restricted sandboxes and filesystems deny hard links (EPERM/EACCES
+        # or Windows winerror 1/5/50/1142). Fall back only to create-only open.
+    flags = (os.O_WRONLY | os.O_CREAT | os.O_EXCL
+             | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0))
+    try:
+        fd = os.open(dest, flags, 0o644)
+    except FileExistsError as exc:
+        raise Hold("destination occupied; no overwrite", detail=str(exc))
+    try:
+        with os.fdopen(fd, "wb") as output, staged.open("rb") as source:
+            shutil.copyfileobj(source, output, 1024 * 1024)
+    except BaseException:
+        try:
+            os.unlink(dest)
+        except OSError:
+            pass
+        raise
+
+
 def concat(args, filters):
     dest = local(args.output, output=True)
     require(not args.bt709 or args.normalize, "--bt709 requires --normalize, --canvas and --fps")
@@ -887,11 +926,7 @@ def concat(args, filters):
             if value is None or abs(value + 14) > 1 or peak is None or peak > -1:
                 failed["loudness"] = "-14 ±1 LUFS and <= -1 dBTP after encoding"
         require(not failed, "postcheck failed; output not published", expected=failed, measured=checked)
-        # Create-only publication. Never replace a destination that appeared after planning.
-        try:
-            os.link(staged, dest)
-        except OSError as exc:
-            raise Hold("destination occupied or filesystem lacks hard links; no overwrite", detail=str(exc))
+        publish_new_file(staged, dest)
         return dict(result, status="written", postcheck=checked)
 
 
@@ -913,12 +948,25 @@ def self_test():
         not compare(info, 1, (320, 180), 25, True, 25),
         len(compare(info, 2, (180, 320), 24, False, 24)) == 5,
         "a'\\''b.mp4" in manifest([Path("a'b.mp4")]),
+        parse_capabilities("-filters", "Filters:\n  T.. = Timeline support\n  A = Audio input/output\n"
+                           "  ------\n TSC acompressor       A->A       Compress\n"
+                           " ..S blackdetect        V->V       Detect\n") == {"acompressor", "blackdetect"},
+        parse_capabilities("-filters", "Filters:\n  .S. = Slice threading\n  | = Source or sink filter\n"
+                           "  ------\n TS aap               AA->A      Projection\n"
+                           " .. blackdetect       V->V       Detect\n") == {"aap", "blackdetect"},
+        parse_capabilities("-encoders", "Encoders:\n  V..... = Video\n  A..... = Audio\n  ------\n"
+                           " V....D libx264              H.264\n A....D aac                  AAC\n")
+        == {"libx264", "aac"},
     ]
     try:
         manifest([Path("a\nb.mp4")])
     except Hold:
         checks.append(True)
-    require(len(checks) == 10 and all(checks), "standard-library self-test failed")
+    try:
+        parse_capabilities("-formats", "Formats:\n")
+    except ValueError:
+        checks.append(True)
+    require(len(checks) == 14 and all(checks), "standard-library self-test failed")
     missing = [t for t in ("ffmpeg", "ffprobe") if not shutil.which(t)]
     return dict(status="pass", logic_checks=len(checks), missing=missing,
                 media="unavailable" if missing else "not_run: use scripts/test_roughcut_qc.py")
