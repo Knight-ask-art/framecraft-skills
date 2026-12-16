@@ -42,10 +42,13 @@ class DirectorPackage(unittest.TestCase):
         shutil.copyfile(ROOT / "tools/build_runtime.py", script)
         (checkout / "benchmarks").mkdir()
         (checkout / "benchmarks/private-test.txt").touch()
-        for args in (["init", "-q"], ["add", "."],
+        # Pin the fixture's config through the builder's later git archive,
+        # not just the commands that write the index and commit.
+        for args in (["init", "-q"], ["config", "--local", "core.autocrlf", "false"],
+                     ["add", "."],
                      ["-c", "user.name=Test", "-c", "user.email=test@example.invalid",
                       "commit", "-q", "--no-gpg-sign", "-m", "fixture"]):
-            subprocess.run(["git", "-c", "core.autocrlf=false", *args], cwd=checkout, check=True)
+            subprocess.run(["git", *args], cwd=checkout, check=True)
         subprocess.run([sys.executable, "-B", str(script), "runtime.zip"], cwd=base,
                        capture_output=True, check=True)
         with ZipFile(base / "runtime.zip") as package:
