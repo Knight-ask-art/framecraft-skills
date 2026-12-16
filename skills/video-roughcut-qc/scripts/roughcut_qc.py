@@ -479,7 +479,7 @@ def verify(path, filters, *, cadence=None, expect_stereo=False, mono_windows=Non
     if measure_stereo:
         required |= {"aformat", "astats"}
     require(required <= filters, "missing FFmpeg filter(s)", missing=sorted(required - filters))
-    cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-xerror", *source(path),
+    cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-xerror", "-noautorotate", *source(path),
            "-map", "0:v:0", "-vf", "setpts=PTS-STARTPTS,blackdetect=d=0.12:pix_th=0.10:pic_th=0.98"]
     enabled = "ebur128" in filters
     if present:
