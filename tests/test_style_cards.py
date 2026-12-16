@@ -220,6 +220,37 @@ class StyleCards(unittest.TestCase):
         self.assertIsNone(ambiguous["recommendation"])
         self.assertTrue({"sequence", "match-cut"} <= {card["id"] for card in ambiguous["matches"]})
 
+    def test_plot_turns_do_not_establish_a_change_in_mood(self):
+        # A courier departs, reroutes and delivers. The route changes, not necessarily the mood.
+        facts = ["story-beats", "fixed-series-identity", "match-anchor"]
+        locks = ["anchor", "fashion", "time", "lighting", "geometry"]
+        for without, status, reason in ((["changing-mood"], "no_safe_match", "explicitly_absent_fact"),
+                                        ([], "needs_evidence", "unconfirmed_fact")):
+            with self.subTest(without=without):
+                result = self.select("sequence", "animation", "narrative-stage-progression",
+                                     facts=facts, locks=locks, without=without)
+                self.assertEqual(result["status"], status)
+                self.assertIsNone(result["recommendation"])
+                self.assertEqual(result["matches"], [])
+                excluded = {item["id"]: item["reasons"] for item in result["excluded"]}
+                self.assertEqual(excluded["narrative-arc"], [{"code": reason, "values": ["changing-mood"]}])
+                self.assertEqual(excluded["sequence"], [{"code": "wrong_visual_job", "values": ["same-anchor"]}])
+        stable = self.select("sequence", "animation", "same-anchor", facts=facts, locks=locks,
+                             without=["changing-mood"])
+        self.assertEqual(stable["recommendation"], "sequence")
+
+    def test_marked_emotional_arc_respects_a_veto_on_staged_color_changes(self):
+        facts = ["story-beats", "changing-mood", "fixed-series-identity"]
+        brief = dict(facts=facts, locks=["anchor", "fashion", "time", "lighting", "geometry"])
+        arc = self.select("sequence", "film", "narrative-stage-progression", **brief)
+        self.assertEqual(arc["recommendation"], "narrative-arc")
+        self.assertCountEqual(arc["matches"][0]["decisive_evidence"]["confirmed_facts"], facts)
+        veto = self.select("sequence", "film", "narrative-stage-progression", reject=["stage-progression"], **brief)
+        self.assertEqual(veto["status"], "no_safe_match")
+        self.assertIsNone(veto["recommendation"])
+        reasons = next(item["reasons"] for item in veto["excluded"] if item["id"] == "narrative-arc")
+        self.assertEqual(reasons, [{"code": "excluded_effect", "values": ["stage-progression"]}])
+
     def test_translucent_pack_does_not_get_opaque_gloss_card(self):
         result = self.select("commercial", "design", "product-color-control",
                              facts=["brand-approved", "colored-glass"], without=["specular-pack"],

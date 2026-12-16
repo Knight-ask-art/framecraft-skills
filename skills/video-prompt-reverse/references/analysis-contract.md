@@ -121,6 +121,8 @@ Use: `镜号 | 时间/时长 | 景别 | 机位/角度 | 焦段/景深 | 构图 |
 
 If a field is not observable, write `无法从视频可靠判断` rather than filling it from convention.
 
+**短镜与切点。** 原始秒数以 `generation_spec.json` 为准。自动写出的中文稿、逐镜表通常保留两位小数，图集标题保留三位。切点、间隙或证据帧太近，或已知帧率提示原精度不足时，整包提高显示精度；此时表中时长用显示的起止相减。例如 240 fps 里插一帧，可能写成 `0.500000-0.504167s / 0.004167s`。这不改变剪辑点，也不保证生成模型能复现单帧。文件名仍是毫秒级索引，不用它判断同毫秒内的先后。手写稿另核时序，H3 的单镜和对白限制不变。
+
 ## Visual evidence & keyframe handoff contract
 
 `visual_evidence` is the curated display set, not every frame used during analysis. Each item must identify an existing unedited source-extracted image, its exact timestamp, the shot it supports, its evidence role, and concise Chinese and English captions. Use stable IDs such as `E01`, `E02`, and keep chronological order.

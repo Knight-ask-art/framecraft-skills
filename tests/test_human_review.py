@@ -143,6 +143,63 @@ class HumanReview(unittest.TestCase):
         (self.folder / 'original.png').unlink()
         self.check('hold')
 
+    def local_skin_edit(self, dimensions=STATIC):
+        r = self.record
+        media = r['media_evidence']
+        media['baseline'] = self.tile('baseline', 'yellow')
+        media['edit_source'] = dict(self.tile('edit_source', 'purple'),
+                                    identity_anchor_id=media['identity_anchor']['id'])
+        r.update(case_id='H08', user_feedback='accepted', comparisons=observations(dimensions),
+                 original_comparisons=observations(STATIC),
+                 real_references=[dict(url='https://example.invalid/fixture', viewed=True,
+                                       scope='fixture', observation='fixture', limitations='fixture')])
+        r['original_comparisons']['highlight_distribution']['state'] = 'improved'
+        r['execution'].update(track='strict_edit', capability='A', source_id='edit_source',
+                              edit_scope_evidence='fixture: local skin only')
+        return r
+
+    def test_h08_lighting_gain_and_better_skin_than_original_do_not_beat_baseline(self):
+        r = self.local_skin_edit()
+        files = {p: p.read_bytes() for p in self.folder.glob('*.png')}
+        self.assertIn('H08', self.check('keep_baseline')['reason'])
+        r['user_feedback'] = 'pending'
+        self.check('keep_baseline')
+        for dimension in STATIC:
+            with self.subTest(dimension=dimension):
+                r['comparisons'][dimension]['state'] = 'improved'
+                self.check('candidate')
+                r['comparisons'][dimension]['state'] = 'same'
+        self.assertEqual(files, {p: p.read_bytes() for p in self.folder.glob('*.png')})
+        r['media_evidence']['edit_source']['sha256'] = '0' * 64
+        self.check('hold')
+
+    def test_h08_exact_skin_target_not_interchangeable_with_other_gains(self):
+        r = self.local_skin_edit()
+        r['comparisons']['regional_texture']['state'] = 'improved'
+        r['target_dimension'] = 'highlight_distribution'
+        self.check('keep_baseline')
+        r['comparisons']['highlight_distribution']['state'] = 'improved'
+        self.check('promote')
+        for invalid in ('overall', 'lighting', 'S1', 'unknown', None, []):
+            with self.subTest(target=invalid):
+                r['target_dimension'] = invalid
+                self.check('hold')
+        r['target_dimension'] = 'highlight_distribution'
+        r['comparisons']['highlight_distribution']['state'] = 'unknown'
+        self.check('hold')
+        r['original_comparisons']['identity']['state'] = 'regressed'
+        self.check('reject')
+
+    def test_h08_historical_skin_set_and_binding_still_apply(self):
+        r = self.local_skin_edit(('S1', 'S2', 'S3', 'S4'))
+        self.check('keep_baseline')
+        r['comparisons']['S2']['state'] = 'improved'
+        self.check('promote')
+        r['target_dimension'] = 'S2'
+        self.check('promote')
+        r['execution']['source_id'] = 'baseline'
+        self.check('hold')
+
     def test_still_only_bound_reference_and_explicit_rejection(self):
         self.record['comparisons'] = observations(STATIC)
         initial = deepcopy(self.record)

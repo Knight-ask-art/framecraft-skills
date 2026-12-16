@@ -33,6 +33,16 @@ python scripts/catalog.py pick --task commercial --medium photo --intent product
 
 旧 `list` 仍只做任务/媒介浏览，`show` 仍可按已选 ID 取资产。图册每卡可展开核对所需事实和近邻，不替你下结论。
 
+### 信使改道：情节转折不等于情绪转折
+
+信使出站、遇到封路改道、到北门交件。这是三个剧情节点（`story-beats`）。如果信使一路平静，只是路段要分色，保留原有分区，不为最后一镜加上“松口气”的暖色。
+
+```sh
+python scripts/catalog.py pick --task sequence --medium animation --intent narrative-stage-progression --fact story-beats --fact fixed-series-identity --without changing-mood --lock anchor --lock fashion --lock time --lock lighting --lock geometry
+```
+
+明确没有情绪节点时，结果为 `no_safe_match`；仅未说明时去掉 `--without changing-mood`，结果为 `needs_evidence`。两种情况都不套「三幕色阶」。若剧本写明“担心误点、发现近路、准时送达后放松”，改用 `--fact changing-mood`。脚本只核对已声明的事实，仍要核对情绪方向是否符合这张卡的先紧后松；若明确禁止逐段变色，`--reject stage-progression` 仍优先。只需维持邮包与制服的共同色阶时，确认跨镜锚点后另查 `same-anchor`，不自动换卡。
+
 ### 放映室切到观众席：同一个红点不一定还在画内
 
 “全片只留放映机刻度上的一点红。”先锁灯位、时相与构图。近景里刻度可见且获准承色，选「暗场朱红」。切到观众席，刻度已出画，椅背只保暗部层次，不另染一点红来维持连续。

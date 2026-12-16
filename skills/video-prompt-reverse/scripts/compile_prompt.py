@@ -15,6 +15,7 @@ import posixpath
 import re
 import shutil
 from dataclasses import dataclass
+from decimal import Decimal
 from math import gcd
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
@@ -289,11 +290,50 @@ def motion_composition(shot: dict, shared: set[str], evidence_ids: set[str]) -> 
     return text
 
 
+def time_precision(data: dict) -> int:
+    """One clock for all cuts, including gaps, delayed starts and the source end."""
+    source = data.get("source", {})
+    marks = {0, source.get("duration_seconds", 0)}
+    marks.update(shot[key] for shot in data.get("shots", []) for key in ("start", "end"))
+    evidence = {item["timestamp"] for item in data.get("visual_evidence", [])}
+    fps = source.get("fps")
+
+    def needed(points: set, usual: int) -> int:
+        ordered = sorted(Decimal(str(t)) for t in points)
+        if all(t == Decimal(f"{t:.{usual}f}") for t in ordered):
+            return 2
+        spacing = min(b - a for a, b in zip(ordered, ordered[1:]))
+        # A high nominal rate can make even a long shot's cut move by a frame.
+        # It can request more digits, never supply or resnap a timestamp.
+        if type(fps) in (int, float) and 10**usual < fps < float("inf"):
+            spacing = min(spacing, 1 / Decimal(str(fps)))
+        if spacing > Decimal(1).scaleb(-usual):
+            return 2
+        # Microseconds, or at least three significant digits for a finer gap.
+        return max(6, 2 - spacing.adjusted())
+
+    return max(needed(marks, 2), needed(marks | evidence, 3))
+
+
+def time_text(value: int | float | Decimal, places: int) -> str:
+    # For exceptional sub-nanosecond inputs use the short round-trip form
+    # instead of padding every row with hundreds of zeros.
+    if value == 0:
+        value = 0  # Normalize signed zero at a shared cut.
+    if places > 12:
+        return str(int(value)) if value == int(value) else str(value).lower()
+    if isinstance(value, int):
+        value = Decimal(value)  # int.__format__ with 'f' passes through float.
+    return f"{value:.{places}f}"
+
+
 def shot_sentence(
     shot: dict, mode: str = "t2v", captions: dict[str, list[EvidenceCaption]] | None = None,
-    *, layout: str = "",
+    *, layout: str = "", places: int | None = None,
 ) -> str:
-    time_range = f"{float(shot['start']):.2f}-{float(shot['end']):.2f}秒"
+    if places is None:
+        places = time_precision({"shots": [shot]})
+    time_range = f"{time_text(shot['start'], places)}-{time_text(shot['end'], places)}秒"
     camera_desc = compact([shot.get("camera_motion"), shot.get("camera_speed")], "，")
     audio_desc = compact([shot.get("speech_function"), shot.get("sound_and_music")], "，")
     opening_desc = resolve_frame_description(shot.get("opening_frame"), captions, shot_id=shot.get("id"))
@@ -371,7 +411,8 @@ def compile_chinese_positive(
 
     source = data["source"]
     global_data = data["global"]
-    duration = float(source["duration_seconds"])
+    places = time_precision(data)
+    duration = time_text(source["duration_seconds"], places)
     if captions is None:
         captions = build_evidence_caption_map(data)
     # A first/last frame cannot constrain spacing during a move. Only recreation
@@ -384,13 +425,13 @@ def compile_chinese_positive(
     shared = {v.strip() for v in locks if isinstance(v, str)} if isinstance(locks, list) else set()
     evidence_ids = {item.identifier for group in captions.values() for item in group}
     shots = "\n".join(
-        shot_sentence(shot, mode=mode, captions=captions,
+        shot_sentence(shot, mode=mode, captions=captions, places=places,
                       layout=motion_composition(shot, shared, evidence_ids) if recreate else "")
         for shot in data["shots"]
     )
 
     if mode == "i2v":
-        header = f"基于参考首帧生成约 {duration:.2f} 秒的动态视频，保持首帧的主体外观、服装与场景结构不变，重点驱动以下动作与运镜："
+        header = f"基于参考首帧生成约 {duration} 秒的动态视频，保持首帧的主体外观、服装与场景结构不变，重点驱动以下动作与运镜："
         motion_notes = compact([
             labeled("节奏控制", global_data.get("pacing_logic")),
             labeled("连续性约束", global_data.get("continuity_invariants", []), "、"),
@@ -401,7 +442,7 @@ def compile_chinese_positive(
         return "\n".join(parts).strip() + "\n"
 
     if mode == "flf2v":
-        header = f"在参考首帧与尾帧之间生成约 {duration:.2f} 秒的平滑过渡视频，自然衔接两帧间的主体动作、镜头运动与光线变化："
+        header = f"在参考首帧与尾帧之间生成约 {duration} 秒的平滑过渡视频，自然衔接两帧间的主体动作、镜头运动与光线变化："
         motion_notes = compact([
             labeled("节奏控制", global_data.get("pacing_logic")),
             labeled("连续性约束", global_data.get("continuity_invariants", []), "、"),
@@ -412,7 +453,7 @@ def compile_chinese_positive(
         return "\n".join(parts).strip() + "\n"
 
     # Default: t2v
-    header = f"约 {duration:.2f} 秒、{aspect_ratio(source)} 画幅视频。"
+    header = f"约 {duration} 秒、{aspect_ratio(source)} 画幅视频。"
     scene_parts = compact([
         global_data.get("visual_style"),
         global_data.get("subject_archetype"),
@@ -659,10 +700,17 @@ def timeline_markdown(data: dict, *, captions: dict[str, list[EvidenceCaption]] 
         captions = build_evidence_caption_map(data)
     scene = data["global"]
     lighting = lighting_text(scene.get("lighting", {}))
+    places = time_precision(data)
     for shot in data["shots"]:
-        duration = float(shot["end"]) - float(shot["start"])
+        start, end = time_text(shot["start"], places), time_text(shot["end"], places)
+        # Keep ordinary exports byte-stable. On the finer clock compute the
+        # displayed length from the same endpoints, not a third rounded value.
+        if places == 2 and shot["end"] < 2**53:
+            duration = shot["end"] - shot["start"]
+        else:
+            duration = Decimal(end) - Decimal(start)
         cells = [
-            shot["id"], f"{shot['start']:.2f}-{shot['end']:.2f}s / {duration:.2f}s",
+            shot["id"], f"{start}-{end}s / {time_text(duration, places)}s",
             shot["shot_size"], shot["camera_angle"], compact([shot.get("focal_length"), shot.get("depth_of_field")], "/"),
             shot["composition"], resolve_frame_description(shot["opening_frame"], captions, shot_id=shot["id"]),
             compact([shot["subject_action"], shot["expression_change"]]),
@@ -726,6 +774,7 @@ def compile_visual_evidence(
     evidence_dir.mkdir(exist_ok=True)
     records = []
     gallery = ["# Visual evidence frames", ""]
+    places = max(3, time_precision(data))
     for item in data["visual_evidence"]:
         source, filename = planned[item["id"]]
         target = (evidence_dir / filename).resolve()
@@ -743,7 +792,7 @@ def compile_visual_evidence(
             "sha256": digest,
         }
         records.append(record)
-        title = f"{item['id']} | {item['shot_id']} | {float(item['timestamp']):.3f}s | {item['role']}"
+        title = f"{item['id']} | {item['shot_id']} | {time_text(item['timestamp'], places)}s | {item['role']}"
         alt = f"{item['caption_zh']} / {item['caption_en']}"
         gallery.extend([f"## {title}", "", f"![{alt}](evidence_frames/{quote(filename, safe='')})", ""])
     (output_dir / "evidence_gallery.md").write_text("\n".join(gallery).rstrip() + "\n", encoding="utf-8")

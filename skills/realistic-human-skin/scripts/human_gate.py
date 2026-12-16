@@ -97,7 +97,19 @@ def review(r,root):
     protected_sources={'original','baseline','identity_anchor'}
     if track=='strict_edit' and 'edit_source' in imgs: protected_sources.add('edit_source')
     if decoded['candidate']['pixel_sha256'] in {decoded[k]['pixel_sha256'] for k in protected_sources}: return out('hold','reused image is not a new still')
-    if not any(v['state']=='improved' for v in r['comparisons'].values()): return out('keep_baseline','no evidenced improvement')
+    # H08 is a local skin repair. Evaluate C against B, not the last table
+    # visited (possibly O). Neither better lighting nor a better pose suffices.
+    baseline = r['comparisons']
+    if case == 'H08':
+        skin = baseline.keys() - COMMON_DIMS  # one complete current or historical quartet
+        if 'target_dimension' in r:
+            target = r['target_dimension']
+            if not text(target) or target not in skin:
+                return out('hold', 'H08 target_dimension must name a skin dimension in comparisons')
+            skin = {target}
+        if not any(baseline[k]['state'] == 'improved' for k in skin):
+            return out('keep_baseline', 'H08: no evidenced skin target improvement over baseline')
+    elif not any(v['state']=='improved' for v in baseline.values()): return out('keep_baseline','no evidenced improvement')
     return out('candidate' if r['user_feedback']=='pending' else 'promote','record and decoded files checked; visual judgment remains reviewer-supplied',True)
 
 class Tests(unittest.TestCase):
@@ -132,6 +144,7 @@ class Tests(unittest.TestCase):
     def edit_fixture(self):
         self.add_image('edit_source','green',identity_anchor_id=self.r['media_evidence']['identity_anchor']['id'])
         self.r['case_id']='H08'
+        self.r['comparisons']['S2']['state']='improved'
         self.r['execution'].update(track='strict_edit',source_id='edit_source',capability='A',edit_scope_evidence='fixture')
     def test_reference_anchor_separate_from_baseline(self):
         self.add_image('identity_anchor','green')
@@ -152,6 +165,8 @@ class Tests(unittest.TestCase):
     def test_legacy_edit_source_falls_back_to_baseline(self):
         self.r['case_id']='H08'
         self.r['execution'].update(track='strict_edit',source_id='baseline',capability='A',edit_scope_evidence='fixture')
+        self.check('keep_baseline')  # lighting alone does not repair skin
+        self.r['comparisons']['S2']['state']='improved'
         self.check('candidate')
     def test_explicit_edit_requires_matching_identity_link(self):
         self.edit_fixture()

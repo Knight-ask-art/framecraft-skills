@@ -101,7 +101,7 @@
   "arc": {
     "brief": "一镜一拍：独奏家上台前紧张，听见同伴轻敲节拍，终于推门。三个节点从收紧到放松，全程同一下午、同一件深灰外套，别靠日落煽情。",
     "medium": "film",
-    "look": {"task": "sequence", "intent": "narrative-stage-progression", "facts": ["story-beats", "fixed-series-identity"]},
+    "look": {"task": "sequence", "intent": "narrative-stage-progression", "facts": ["story-beats", "changing-mood", "fixed-series-identity"]},
     "query": "镜头颜色跳", "review": "perception.concept.shot-color-continuity",
     "locks": {"anchor": "同把灰色琴盒，提手一直在右手", "fashion": "同一深灰外套", "time": "同一下午，不改变窗外时相"},
     "carriers": {"corridor": "走廊背墙", "panel": "候场门板", "floor": "门内木地板"},
