@@ -273,6 +273,34 @@ class DirectorPackage(unittest.TestCase):
             self.assertIn("不因超过 3 种就机械删减", text)
             self.assertNotIn("单镜技法总数 ≤3", text)
             self.assertNotIn("单镜 ≤3", text)
+        acting = (self.skills / "performance-and-acting/SKILL.md").read_text(encoding="utf-8")
+        director = (self.skills / DIRECTOR / "SKILL.md").read_text(encoding="utf-8")
+        # Round 9: micro-expression framing, single-shot module slimming, and
+        # anti-flat-light/depth rules are wired without platform syntax or color templates.
+        expected_rules = (
+            (acting, "景别服从核心叙事"),
+            (acting, "清晰可读的距离"),
+            (acting, "以用户意图为准"),
+            (acting, "避免多模块合并成平淡均质画面"),
+            (acting, "不预设任何固定色温或色调"),
+            (composition, "景别服从核心叙事"),
+            (composition, "清晰可读的距离"),
+            (composition, "避免多模块合并成平淡均质画面"),
+            (selection, "微表情与手部细节的可读距离"),
+            (selection, "按实际动作灵活调整"),
+            (director, "单镜按缺口瘦身"),
+            (director, "不受模块数量限制"),
+            (routing, "单镜按缺口瘦身"),
+            (routing, "不受数量限制"),
+        )
+        for text, phrase in expected_rules:
+            self.assertIn(phrase, text)
+        for doc in (acting, composition, selection, director, routing):
+            self.assertIsNone(flag.search(doc))
+            self.assertIsNone(placeholders.search(doc))
+            self.assertIsNone(template_fields.search(doc))
+            for banned_tone in ("暖橙冷蓝", "青橙色调", "必须暖橙", "固定暖橙"):
+                self.assertNotIn(banned_tone, doc)
 
     def test_original_framing_links_to_a_unique_bundled_section(self):
         # Check navigation only, not the quality of a composition or host routing.
