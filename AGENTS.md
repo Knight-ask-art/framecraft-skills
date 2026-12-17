@@ -10,6 +10,9 @@
 | 剧本拆镜或规划多镜头 | [分镜导演](skills/storyboard-director/SKILL.md) 先定构图与切点，批准后另交关键帧计划 |
 | 开机前拆剧本、盘点角色服装或准备试镜 | [资产圣经](skills/asset-bible/SKILL.md) 拆四张清单，分别交出图与表演需求，不混填 |
 | 无服装参考图做造型、丰富素衣、古今版型层叠、门襟闭合或面料质感增强 | [服化道造型师](skills/costume-design/SKILL.md) 定剪影、层叠、门襟与织物微物理，不擅改已锁定服装 |
+| 无场景参考图怕空/假、已有场景局部置景做旧、同空间反打与多机位核对 | [场景美术与置景设计](skills/set-and-environment-design/SKILL.md) 按剧本因果做四层置景与共用场所记录，不改光向、服装、机位轴线或锁定画风 |
+| 多人走位、权力距离、改画幅或构图诊断 | [构图与场面调度](skills/composition-and-blocking/SKILL.md) 先排走位与人际距离再定机位，保护反常构图，不接管镜头光学与光色 |
+| 文戏情绪空泛、微表情与克制表演 | [文戏表演与微表情导演](skills/performance-and-acting/SKILL.md) 把情绪标签拆成可见因果与微动作，可作纯表演区块嵌入，不写平台格式 |
 | 只借画风、反推原图或选配色 | [图片反推](skills/image-prompt-reverse/SKILL.md) 提取获准关系，[风格库](skills/visual-style-library/SKILL.md) 核对承色物 |
 | 2D 动画、水彩油画、水墨、风格化 3D、定格黏土、概念美术或版画漫画 | [风格化美术](skills/stylized-art-direction/SKILL.md) 锁四行风格基因与媒介纯正度，防写实串味 |
 | 电影/品牌海报、杂志版式、精确中英文排字或信息图 | [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) 先定文案再构图，锁一主视觉一净区、零虚构字 |
@@ -17,7 +20,7 @@
 | 明确要环境或人物站位线稿 | [线稿](skills/clean-concept-lineart/SKILL.md)，普通构图不转线稿 |
 | 指定图像平台 | [Sunburst](skills/gpt-image-26-sunburst/SKILL.md) 或 [MJ](skills/midjourney-v9/SKILL.md) 最后合并一次 |
 | 借原片运镜、剪辑节奏或对照原片找偏差 | [视频反推](skills/video-prompt-reverse/SKILL.md) 只提取有证据的部分，不虚构时间码 |
-| 文戏、潜台词、微表情与对白 | [H3 单片段](skills/tudou-single-h3/SKILL.md) 按说话人与节拍编排；只有明确指定 H3 才用其格式 |
+| 明确指定 H3 的文戏、潜台词、微表情与对白 | [H3 单片段](skills/tudou-single-h3/SKILL.md) 按说话人与节拍编排；只有明确指定 H3 才用其格式 |
 | 虚构武戏、追逐、双人错身 | [动作编排](skills/action-choreography/SKILL.md) 写屏位、可见后果与反应，制作说明另列 |
 | 即梦 Seedance 正向写词、分镜板转视频或排障 | [Seedance 导演](skills/seedance-director/SKILL.md) 分清六格是六镜还是一镜中的六个时刻 |
 | 可灵 Kling 3.0 短镜、声画剧情或图生视频 | [可灵视频](skills/kling-video/SKILL.md) 有首帧先写运动，不照抄外观 |

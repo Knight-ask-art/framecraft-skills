@@ -2,7 +2,7 @@
 
 说一句想拍什么，或者交来一段反复改过的长稿、几张参考图。帧造先分清哪些不能动，再给一份能直接用的提示词或分镜，不需要你挑模块、填表或手动拼词。
 
-**当前正式版（v0.2.0）包含 22 个技能**：帧造总导演和 21 个专业模块，覆盖写实影视、服化道造型设计、多画风风格化美术、平面海报版式字体、角色设定与商业视觉、前期资产圣经、分镜导演、电影声音与视频粗剪。
+**主分支当前包含 25 个技能**：帧造总导演和 24 个专业模块，覆盖写实影视、服化道造型设计、场景美术与置景、构图与场面调度、文戏表演与微表情、多画风风格化美术、平面海报版式字体、角色设定与商业视觉、前期资产圣经、分镜导演、电影声音与视频粗剪。Releases 最新打包版 `v0.2.0` 为 22 技能，克隆 `main` 可直接使用全部 25 个技能。
 
 ## 真实生图：原始简报 vs 按帧造整理
 
@@ -22,7 +22,7 @@
 
 ## 快速开始
 
-1. 直接克隆本仓库 `main` 分支，或在 [Releases](https://github.com/Knight-ask-art/framecraft-skills/releases/latest) 下载最新版运行包压缩包并解压（旧版 10 技能预览包保留在 [v0.1.2](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.2)）。
+1. 直接克隆本仓库 `main` 分支使用全部 25 个技能，或在 [Releases](https://github.com/Knight-ask-art/framecraft-skills/releases/latest) 下载最新版运行包压缩包并解压（最新 Release `v0.2.0` 为 22 技能；旧版 10 技能预览包保留在 [v0.1.2](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.2)）。
 2. 用能读取项目指令的助手打开仓库，先读 [AGENTS.md](AGENTS.md)。也可以把 [skills](skills) 下选中的完整子目录复制到宿主的技能目录，保留 SKILL.md、references、scripts 和 assets 的相对位置。单独复制选中的技能子目录时，须一并保留仓库根目录的 [LICENSE](LICENSE)（GPLv3）与 [NOTICES.md](NOTICES.md)，以保留帧造新增内容的许可与来源上下文。已有同名模块时先备份。
 3. 第一次可说“先只给提示词，别出图”。整包按需分工；只装总导演不会自动装齐专业模块。允许隐式调用不保证宿主先选它，必要时直接点名 `$framecraft`。明确点名的专业技能优先。
 
@@ -53,9 +53,12 @@
 | [分镜导演](skills/storyboard-director/SKILL.md) | 先确认分镜骨架，获准后独立规划成片关键帧 |
 | [资产圣经](skills/asset-bible/SKILL.md) | 把剧本拆成场景、角色服装、道具特效和表演声线四份清单，给三视图与试镜各自留出边界 |
 | [服化道造型师](skills/costume-design/SKILL.md) | 无服装参考图时的古今日常/工装/礼服/古装与甲胄造型设计、门襟闭合铁律、织物微物理与弧光穿戴痕迹 |
+| [场景美术与置景设计](skills/set-and-environment-design/SKILL.md) | 无场景参考图时的剧本因果、四层置景、场景主图与空间核对图分工、同空间多机位与年代防穿帮 |
 | [人物真人化](skills/realistic-human-skin/SKILL.md) | 选角、去塑料感、参考图分工、局部修脸与身份保护 |
 | [写实摄影](skills/realistic-photography/SKILL.md) | 机位、曝光、焦点、生活照与胶片质感 |
 | [光影设计](skills/lighting-design/SKILL.md) | 布光、色调、材质响应和重照明边界 |
+| [构图与场面调度](skills/composition-and-blocking/SKILL.md) | 走位、人际距离与权力几何、单镜构图选型、改画幅重心、多镜轴线与构图诊断 |
+| [文戏表演与微表情导演](skills/performance-and-acting/SKILL.md) | 情绪标签转可见微表情、呼吸停顿与手部反应，静态瞬间与单镜表演弧线 |
 | [风格化美术](skills/stylized-art-direction/SKILL.md) | 2D 动画赛璐璐、水彩水粉、厚涂油画、国风水墨、风格化 3D、定格黏土、概念美术与版画漫画的四行风格基因与拒收红线 |
 | [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) | 电影/品牌海报、杂志版式、精确中英文排字、结构化信息图与多格拼版 |
 | [角色设定与商业模板](skills/character-and-commercial-sheets/SKILL.md) | 角色三视图、表情表、换装网格、潮玩设定卡，以及电商器物、美食饮品、时尚大片垂直模板 |

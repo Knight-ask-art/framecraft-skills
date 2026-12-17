@@ -1,0 +1,9 @@
+interface:
+  display_name: "场景美术与置景设计"
+  short_description: "无场景参考图也能定建筑体块、功能陈设、生活杂物与局部做旧，告别空壳样板间与塑料仿古街"
+  default_prompt: "用 $set-and-environment-design 按剧本因果与年代设计或细化这处场景，定建筑体块与尺度、功能主陈设、生活杂物与动线、局部做旧，区分场景主图与空间核对图，保留已有方案与锁定参考。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true

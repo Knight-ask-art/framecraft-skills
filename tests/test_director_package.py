@@ -28,7 +28,9 @@ EXPECTED = VIDEO | {DIRECTOR, "realistic-human-skin", "realistic-photography",
                     "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9",
                     "asset-bible", "cinematic-sound", "storyboard-director",
                     "stylized-art-direction", "graphic-poster-and-typography",
-                    "character-and-commercial-sheets", "costume-design"}
+                    "character-and-commercial-sheets", "costume-design",
+                    "set-and-environment-design", "composition-and-blocking",
+                    "performance-and-acting"}
 
 
 class DirectorPackage(unittest.TestCase):
@@ -80,7 +82,7 @@ class DirectorPackage(unittest.TestCase):
     def test_readme_and_matrix_reach_every_bundled_skill(self):
         self.assertEqual({p.name for p in self.root.iterdir()}, self.expected)
         modules = {p.parent.name for p in self.skills.glob("*/SKILL.md")}
-        self.assertEqual(len(modules), 22)
+        self.assertEqual(len(modules), 25)
         self.assertEqual(modules, EXPECTED)
         self.assertCountEqual(self.entries, [f"framecraft-skills/skills/{m}/SKILL.md" for m in modules])
         for filename in ("README.md", "AGENTS.md"):
@@ -121,7 +123,9 @@ class DirectorPackage(unittest.TestCase):
     def test_new_production_skills_keep_reference_links_local(self):
         for module in ("asset-bible", "cinematic-sound", "storyboard-director",
                        "stylized-art-direction", "graphic-poster-and-typography",
-                       "character-and-commercial-sheets", "costume-design"):
+                       "character-and-commercial-sheets", "costume-design",
+                       "set-and-environment-design", "composition-and-blocking",
+                       "performance-and-acting"):
             folder = self.skills / module
             home = folder.resolve()
             for doc in folder.rglob("*.md"):
@@ -142,6 +146,57 @@ class DirectorPackage(unittest.TestCase):
             self.assertTrue((folder / "assets/icon.svg").is_file(), module)
         asset = (self.skills / "asset-bible/SKILL.md").read_text(encoding="utf-8")
         self.assertLessEqual(len(asset.splitlines()), 140)
+
+    def test_creative_direction_trio_wired_and_platform_neutral(self):
+        trio = ("set-and-environment-design", "composition-and-blocking",
+                "performance-and-acting")
+        notices = (self.root / "NOTICES.md").read_text(encoding="utf-8")
+        method_refs = notices.split("## 方法参考", 1)[1].split("\n## ", 1)[0]
+        flag = re.compile(r"(?<![\w-])--(?:ar|v|sref|cref|stylize|chaos|seed|iw|sw|no|q|tile|turbo|niji|raw|video)\b")
+        sources_repos = {
+            "set-and-environment-design": (
+                "https://github.com/62656456/ai-film-skills/tree/5fda5740853969c3dcb690b5b386dd1acc4c5f02",
+                "https://github.com/apekshik/anyscene/tree/88c1daf0b47b122359c357eb502cfc1b960609a5",
+                "https://github.com/jijiutong/ai-visual-director/tree/b47f664ca00c50539c5365109e9360f82170972d",
+            ),
+            "composition-and-blocking": (
+                "https://github.com/wuwangzhang1216/DirectorSKILL/tree/c65ae0d14457053efb1e354c7e7f7e120d97fad1",
+                "https://github.com/TimTsung/cinematic-composition-skill/tree/b80f6e25f8ea32f153a10981ca782045137122df",
+            ),
+            "performance-and-acting": (
+                "https://github.com/zhouwei713/facial-expression-prompting/tree/a3236cc9b8972ce3dab998c438bfbb51542a411b",
+                "https://github.com/jijiutong/ai-visual-director/tree/b47f664ca00c50539c5365109e9360f82170972d",
+            ),
+        }
+        routing = (self.skills / DIRECTOR / "references/routing-matrix.md").read_text(encoding="utf-8")
+        readme = (self.root / "README.md").read_text(encoding="utf-8")
+        agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("25 个技能", readme)
+        self.assertIn("v0.2.0", readme)
+        self.assertIn("22 技能", readme)
+        for module in trio:
+            folder = self.skills / module
+            for rel in ("SKILL.md", "SOURCES.md", "agents/openai.yaml", "assets/icon.svg"):
+                self.assertTrue((folder / rel).is_file(), (module, rel))
+            self.assertGreaterEqual(len(list((folder / "references").glob("*.md"))), 2, module)
+            sources = (folder / "SOURCES.md").read_text(encoding="utf-8")
+            self.assertIn("不绑定任何生成平台语法与参数", sources)
+            for url in sources_repos[module]:
+                self.assertIn(url, sources, module)
+                self.assertIn(url, method_refs, module)
+            for key in ("SKILL.md", "SOURCES.md"):
+                self.assertIn(f"(skills/{module}/{key})", method_refs, (module, key))
+            self.assertIn(f"`skills/{module}/SKILL.md`", routing)
+            self.assertIn(f"](skills/{module}/SKILL.md)", readme)
+            self.assertIn(f"](skills/{module}/SKILL.md)", agents)
+            for doc in folder.rglob("*"):
+                if not doc.is_file():
+                    continue
+                raw = doc.read_bytes()
+                self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), doc)
+                self.assertNotIn(b"\r", raw, doc)
+                if doc.suffix in (".md", ".yaml", ".svg"):
+                    self.assertIsNone(flag.search(raw.decode("utf-8")), doc)
 
     def test_original_framing_links_to_a_unique_bundled_section(self):
         # Check navigation only, not the quality of a composition or host routing.
