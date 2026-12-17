@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="场景美术与置景设计：房间立面、门洞与置景箱">
+  <rect width="64" height="64" rx="14" fill="#2B2438"/>
+  <path d="M11 25 32 12l21 13v27H11z" fill="#F2E7D5"/>
+  <path d="M11 25h42" fill="none" stroke="#8E3F32" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M23 52V32a9 9 0 0 1 18 0v20z" fill="#8E3F32"/>
+  <path d="M27 52V33a5 5 0 0 1 10 0v19z" fill="#2B2438"/>
+  <path d="M44 45h7v7h-7z" fill="#D97757"/>
+  <path d="M44 48.5h7" stroke="#8E3F32" stroke-width="1.5"/>
+  <path d="M15 45h5M15 40h3" stroke="#8E3F32" stroke-width="2" stroke-linecap="round"/>
+</svg>

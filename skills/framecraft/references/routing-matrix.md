@@ -81,9 +81,11 @@
 | --- | --- | --- |
 | 开机前从剧本拆资产或准备用于三视图、试镜的两份稿 | `skills/asset-bible/SKILL.md` | 四份资产／表演记录、引用顺序和待核项；出图不带声线，试镜不带造型 |
 | 无服装参考图做造型、丰富笼统穿着、古今各类衣服版型层叠、门襟闭合或面料微质感 | `skills/costume-design/SKILL.md` | 轮廓与八工具箱设计、六层部件一次定义、门襟闭合铁律、织物微物理与穿戴痕迹；尊重已锁定素净方案 |
+| 无场景参考图怕空壳样板间/塑料仿古街/发光假科幻、已有场景局部置景做旧、同空间反打与多机位核对 | `skills/set-and-environment-design/SKILL.md` | 剧本因果、四层置景、场景主图与空间核对图分工、共用场所记录；不改光向、服装、机位轴线或锁定画风 |
 | 照片或插画借风格、借构图、参考图反推 | `skills/image-prompt-reverse/SKILL.md` | 与授权用途相符的可见关系；纯构图不等于线稿 |
 | 锁人物、去胶感、换场保身份 | `skills/realistic-human-skin/SKILL.md` | 角色锚点、表演与表面状态，换景按 `references/scene-transfer.md` |
 | 要求摄影成像，机位、景深或运动观感不成立 | `skills/realistic-photography/SKILL.md` | 能拍到这一刻的取景、焦点和成像关系 |
+| 多人走位、人际距离与权力几何、单镜构图选型、改画幅重心、轴线与构图诊断 | `skills/composition-and-blocking/SKILL.md` | 站位/朝向/距离/遮挡与机位关系、轴线与强度曲线；保护反常构图，不接管镜头光学、光色或整场拆镜 |
 | 换光、改材质响应、定位偏色或选滤镜 | `skills/lighting-design/SKILL.md` | 光从哪里来、哪里可改。问滤镜先判断是否需要；需要时只写作用区、轻重和保护区，不默认套色 |
 | 选卡、借色、同系列继承 | `skills/visual-style-library/SKILL.md` | 可用配色和落色区域；没有合适的就保留原色 |
 | 非写实多画风（2D 动画、水彩油画、水墨、风格化 3D、定格黏土、概念美术、版画漫画） | `skills/stylized-art-direction/SKILL.md` | 四行风格基因、纯正媒介材料语言与拒收红线，防止摄影语汇与贴图滤镜串入 |
@@ -92,6 +94,7 @@
 | 明确要结构线稿、图转线稿 | `skills/clean-concept-lineart/SKILL.md` | 所需模式的结构与遮挡，不接管一般构图 |
 | 借视频运镜、按片反推或复查片段 | `skills/video-prompt-reverse/SKILL.md` | 有证据的镜头、动作和声音；不造时间码，不把新设计当观察 |
 | 明确指定 MiniMax H3 的单片段、文戏或微表情 | `skills/tudou-single-h3/SKILL.md` | 说话人、逐字对白、动作和停顿；仅说 MiniMax 不推定为 H3 |
+| 文戏情绪标签空泛、微表情、呼吸停顿、手部与听者反应 | `skills/performance-and-acting/SKILL.md` | 由内而外的可见表演与可嵌入纯表演区块；不改面容、机位与光色，不写平台格式 |
 | 原创剧本拆镜或多镜头分镜 | `skills/storyboard-director/SKILL.md` | 先锁构图与连续性，批准且要求后再拟成片关键帧；素材编号不等于绑定 |
 | 虚构武戏、追逐、双人交错 | `skills/action-choreography/SKILL.md` | 起始屏位、运动轨迹、借位剪接与错拍回应 |
 | 明确指定 Seedance 的创作、表演、分镜板转视频或返片排障 | `skills/seedance-director/SKILL.md` | 轻量单镜或多镜时间线；六格可以是一镜六拍；有对白表演时并入原句、触发、话轮和切镜连续 |
@@ -102,6 +105,14 @@
 | 指定 Midjourney V9 | `skills/midjourney-v9/SKILL.md` | 按目标模式整理提示词、参考用途与参数，保留原字 |
 
 用户只要某一单项就到此为止。跨专业时，先把决定写成同一画面内的可见关系，再交唯一目标平台。其他平台不能冒用以上专属语法。
+
+**单镜按缺口瘦身。** 单镜或单图通常聚焦 1 个核心主责，按实际缺口配少数必要辅助模块（指定平台时再交给对应编译模块）；复杂长稿或用户明确提出多专业要求时不受数量限制，重点是避免机械叠加过多模块把焦点平均稀释。例如：文戏微表情单人剧照可主责 `$performance-and-acting` 并只补关键景别与现场塑形光，环境保留少数定身份线索即可；双人对峙或空间调度镜头可主责 `$composition-and-blocking`，辅以 `$performance-and-acting` 定眼神与手部焦点，让空间与光影服务核心张力而非平均分配注意力。
+
+**场景、构图与表演的分工边界。**
+
+- **场景美术与置景（`$set-and-environment-design`）**：触发于无场景参考图、笼统地点、空壳样板间、塑料仿古街、无依据发光科幻、已有场景的局部置景/做旧/陈设返工、同空间反打与多机位核对、年代建筑与器物防穿帮。主责空间为何此时此地长这样、四层置景、场景主图与空间核对图分工、共用场所记录；常见配合 `$asset-bible`（跨场资产总账）、`$costume-design`（人物服装）、`$lighting-design`（现场光源与受光）、`$composition-and-blocking`（机位与轴线）、`$stylized-art-direction`（画风媒介）。不适用于跨场道具状态总账、人物服装造型、灯光重设、纯镜头调度与明确要求的中性结构线稿；用户锁定干净极简、毛坯、空房或只换窗外天气时不加杂物、管线与污渍。
+- **构图与场面调度（`$composition-and-blocking`）**：触发于多人走位、人际距离与权力高低、单镜构图选型、横竖屏改画幅、轴线与多镜节奏、构图崩坏诊断。主责先排身体与距离再定机位、单镜主构图唯一、保护对称/失衡/拥挤/留白等反常意图；常见配合 `$set-and-environment-design`（空间体块与陈设）、`$realistic-photography`（镜头光学、曝光与景深）、`$lighting-design`（光向与明暗区域）、`$storyboard-director`（整场拆镜与切点）、`$action-choreography`（武戏动作路线）、`$clean-concept-lineart`（仅在明确要线稿时）。不适用于镜头光学与真实相机选择、光色重照明、人物身份肤质、服装造型、纯环境设计或海报版式文字；普通构图不转线稿，也不凭空加道具或改画风。
+- **文戏表演与微表情（`$performance-and-acting`）**：触发于情绪标签空泛、面瘫僵笑、用力过猛、只有大头贴、说台词像读稿、听者像木头人、图生视频大幅转头漂移，以及已有场景/机位/布光/首帧上的纯表演补充。主责由内而外的表演因果链、解剖微动作、呼吸停顿、手部与听者反应、静态高张力瞬间与单镜表演弧线；常见配合 `$realistic-human-skin`（身份、肤质与去胶感）、`$composition-and-blocking`（站位机位与景别）、`$lighting-design`（光色）、`$tudou-single-h3` / `$seedance-director` / `$kling-video`（平台时间线与格式）、`$cinematic-sound`（对白避让与听点）、`$action-choreography`（武戏肢体接触）。不适用于人物长相与身份锁定、武戏追逐跌撞、站位构图、平台参数与时长语法；不给现实人物做情绪诊断，不套固定眨眼频率或哭戏流程。
 
 **写实环境筛选。** 只在上表的 ChatGPT 生图或 Sunburst 摄影任务中，若简报明示可辨环境占画面 **>30%**，或获准使用的画面证据能清楚看出环境占较大篇幅，再读 `skills/gpt-image-26-sunburst/references/scene-compensation.md` 的「环境实感」。不从地名推算面积，不要求填比例。环境不明、全虚化、受控棚拍、只修人像或单件道具都跳过。真实室内也可以有可读纵深；空镜不补人物和动作。
 

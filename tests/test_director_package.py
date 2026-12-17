@@ -28,7 +28,9 @@ EXPECTED = VIDEO | {DIRECTOR, "realistic-human-skin", "realistic-photography",
                     "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9",
                     "asset-bible", "cinematic-sound", "storyboard-director",
                     "stylized-art-direction", "graphic-poster-and-typography",
-                    "character-and-commercial-sheets", "costume-design"}
+                    "character-and-commercial-sheets", "costume-design",
+                    "set-and-environment-design", "composition-and-blocking",
+                    "performance-and-acting"}
 
 
 class DirectorPackage(unittest.TestCase):
@@ -80,7 +82,7 @@ class DirectorPackage(unittest.TestCase):
     def test_readme_and_matrix_reach_every_bundled_skill(self):
         self.assertEqual({p.name for p in self.root.iterdir()}, self.expected)
         modules = {p.parent.name for p in self.skills.glob("*/SKILL.md")}
-        self.assertEqual(len(modules), 22)
+        self.assertEqual(len(modules), 25)
         self.assertEqual(modules, EXPECTED)
         self.assertCountEqual(self.entries, [f"framecraft-skills/skills/{m}/SKILL.md" for m in modules])
         for filename in ("README.md", "AGENTS.md"):
@@ -121,7 +123,9 @@ class DirectorPackage(unittest.TestCase):
     def test_new_production_skills_keep_reference_links_local(self):
         for module in ("asset-bible", "cinematic-sound", "storyboard-director",
                        "stylized-art-direction", "graphic-poster-and-typography",
-                       "character-and-commercial-sheets", "costume-design"):
+                       "character-and-commercial-sheets", "costume-design",
+                       "set-and-environment-design", "composition-and-blocking",
+                       "performance-and-acting"):
             folder = self.skills / module
             home = folder.resolve()
             for doc in folder.rglob("*.md"):
@@ -142,6 +146,161 @@ class DirectorPackage(unittest.TestCase):
             self.assertTrue((folder / "assets/icon.svg").is_file(), module)
         asset = (self.skills / "asset-bible/SKILL.md").read_text(encoding="utf-8")
         self.assertLessEqual(len(asset.splitlines()), 140)
+
+    def test_creative_direction_trio_wired_and_platform_neutral(self):
+        trio = ("set-and-environment-design", "composition-and-blocking",
+                "performance-and-acting")
+        notices = (self.root / "NOTICES.md").read_text(encoding="utf-8")
+        method_refs = notices.split("## 方法参考", 1)[1].split("\n## ", 1)[0]
+        flag = re.compile(r"(?<![\w-])--(?:ar|v|sref|cref|stylize|chaos|seed|iw|sw|no|q|tile|turbo|niji|raw|video)\b")
+        placeholders = re.compile(r"@(?:图|图片|视频|图像|Image|Video)\s*\d+", re.IGNORECASE)
+        template_fields = re.compile(
+            r"(?m)^\s*(?:subject_definitions|retention_analysis|detailed_description|"
+            r"overall_soundscape|non_diegetic_music)\s*:"
+            r"|\[\s*Shot\s+\d+\s*\]"
+            r"|<(?:Subject|Image|Video|Audio)\s+\d+>"
+            r"|\"?(?:handoff_id|protocol|design_revision|aspect_ratio|negative_prompt|"
+            r"reference_images|first_frame|last_frame|multi_shot|base_video)\"?\s*:"
+            r"|light-color-handoff/2\.0"
+            r"|\b(?:duration|audio|multi_shot)\s*:\s*(?:\"?\d|true|false|\"off\"|\"on\")"
+        )
+        key_references = {
+            "set-and-environment-design": (
+                "spatial-layering-and-dressing.md",
+                "era-architecture-and-props.md",
+                "multiview-and-continuity.md",
+            ),
+            "composition-and-blocking": (
+                "blocking-and-proxemics.md",
+                "composition-selection-and-reframe.md",
+                "multishot-rhythm-and-diagnostics.md",
+            ),
+            "performance-and-acting": (
+                "acting-causal-chain.md",
+                "dialogue-and-i2v-continuity.md",
+                "facial-and-body-language.md",
+            ),
+        }
+        copyrights = {
+            "set-and-environment-design": (
+                "Copyright (c) 2026 Apekshik Panigrahi",
+                "Copyright (c) 2026 AI Visual Director Contributors",
+            ),
+            "composition-and-blocking": (
+                "Copyright (c) 2026 wangzhang-wu",
+                "Copyright (c) 2026 TimTsung",
+            ),
+            "performance-and-acting": (
+                "Copyright (c) 2026 zhouwei713",
+                "Copyright (c) 2026 AI Visual Director Contributors",
+            ),
+        }
+        sources_repos = {
+            "set-and-environment-design": (
+                "https://github.com/62656456/ai-film-skills/tree/5fda5740853969c3dcb690b5b386dd1acc4c5f02",
+                "https://github.com/apekshik/anyscene/tree/88c1daf0b47b122359c357eb502cfc1b960609a5",
+                "https://github.com/jijiutong/ai-visual-director/tree/b47f664ca00c50539c5365109e9360f82170972d",
+            ),
+            "composition-and-blocking": (
+                "https://github.com/wuwangzhang1216/DirectorSKILL/tree/c65ae0d14457053efb1e354c7e7f7e120d97fad1",
+                "https://github.com/TimTsung/cinematic-composition-skill/tree/b80f6e25f8ea32f153a10981ca782045137122df",
+            ),
+            "performance-and-acting": (
+                "https://github.com/zhouwei713/facial-expression-prompting/tree/a3236cc9b8972ce3dab998c438bfbb51542a411b",
+                "https://github.com/jijiutong/ai-visual-director/tree/b47f664ca00c50539c5365109e9360f82170972d",
+            ),
+        }
+        routing = (self.skills / DIRECTOR / "references/routing-matrix.md").read_text(encoding="utf-8")
+        readme = (self.root / "README.md").read_text(encoding="utf-8")
+        agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("25 个技能", readme)
+        self.assertIn("v0.2.0", readme)
+        self.assertIn("22 技能", readme)
+        for module in trio:
+            folder = self.skills / module
+            for rel in ("SKILL.md", "SOURCES.md", "agents/openai.yaml", "assets/icon.svg"):
+                self.assertTrue((folder / rel).is_file(), (module, rel))
+            self.assertGreaterEqual(len(list((folder / "references").glob("*.md"))), 3, module)
+            sources = (folder / "SOURCES.md").read_text(encoding="utf-8")
+            entry = (folder / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("不绑定任何生成平台语法与参数", sources)
+            for ref in key_references[module]:
+                self.assertTrue((folder / "references" / ref).is_file(), (module, ref))
+                self.assertIn(f"references/{ref}", entry, (module, ref))
+            for copyright_line in copyrights[module]:
+                self.assertIn(copyright_line, sources, (module, copyright_line))
+                self.assertIn(copyright_line, method_refs, (module, copyright_line))
+            for url in sources_repos[module]:
+                self.assertIn(url, sources, module)
+                self.assertIn(url, method_refs, module)
+            for key in ("SKILL.md", "SOURCES.md"):
+                self.assertIn(f"(skills/{module}/{key})", method_refs, (module, key))
+            self.assertIn(f"`skills/{module}/SKILL.md`", routing)
+            self.assertIn(f"](skills/{module}/SKILL.md)", readme)
+            self.assertIn(f"](skills/{module}/SKILL.md)", agents)
+            for doc in folder.rglob("*"):
+                if not doc.is_file():
+                    continue
+                raw = doc.read_bytes()
+                self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), doc)
+                self.assertNotIn(b"\r", raw, doc)
+                if doc.suffix in (".md", ".yaml", ".svg"):
+                    text = raw.decode("utf-8")
+                    self.assertIsNone(flag.search(text), doc)
+                    self.assertIsNone(placeholders.search(text), doc)
+                    self.assertIsNone(template_fields.search(text), doc)
+        # Collaboration notes may name platform modules normally; only syntax is banned.
+        self.assertIn("$gpt-image-26-sunburst", (self.skills / "composition-and-blocking/SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("$tudou-single-h3", (self.skills / "performance-and-acting/SKILL.md").read_text(encoding="utf-8"))
+        blocking = (self.skills / "composition-and-blocking/references/blocking-and-proxemics.md").read_text(encoding="utf-8")
+        for banned in ("必须改为 90° 侧拍", "一场戏至多一次", "必然都很小，这是几何事实",
+                       "没有中性版本，靠视线与节奏决定是哪种", "正面双人必遮",
+                       "想看清表情需靠单人反打", "靠近一个区域＝升级",
+                       "仍然面向对方后退是拒绝，转身后退是逃离", "同时选与移动方向成直角的机位"):
+            self.assertNotIn(banned, blocking)
+        self.assertIn("用户锁定的机位、首帧、走位、反常意图与风格高于本文件一切经验参考", blocking)
+        self.assertIn("可随文化、关系、环境（如拥挤电梯／地铁）与媒介调整的经验参考", blocking)
+        self.assertIn("若用户要求肩并肩正面贴近并保留双人正脸，必须保留正面构图", blocking)
+        self.assertIn("一步跨过两个区域", blocking)
+        self.assertIn("顺轴机位同样成立", blocking)
+        multishot = (self.skills / "composition-and-blocking/references/multishot-rhythm-and-diagnostics.md").read_text(encoding="utf-8")
+        self.assertGreaterEqual(multishot.count("跳切、固定重复机位、监控视角与实验性剪辑"), 2)
+        self.assertNotIn("单镜技法上限仍然有效（≤3）", multishot)
+        composition = (self.skills / "composition-and-blocking/SKILL.md").read_text(encoding="utf-8")
+        selection = (self.skills / "composition-and-blocking/references/composition-selection-and-reframe.md").read_text(encoding="utf-8")
+        for text in (composition, selection):
+            self.assertIn("从零设计", text)
+            self.assertIn("不因超过 3 种就机械删减", text)
+            self.assertNotIn("单镜技法总数 ≤3", text)
+            self.assertNotIn("单镜 ≤3", text)
+        acting = (self.skills / "performance-and-acting/SKILL.md").read_text(encoding="utf-8")
+        director = (self.skills / DIRECTOR / "SKILL.md").read_text(encoding="utf-8")
+        # Round 9: micro-expression framing, single-shot module slimming, and
+        # anti-flat-light/depth rules are wired without platform syntax or color templates.
+        expected_rules = (
+            (acting, "景别服从核心叙事"),
+            (acting, "清晰可读的距离"),
+            (acting, "以用户意图为准"),
+            (acting, "避免多模块合并成平淡均质画面"),
+            (acting, "不预设任何固定色温或色调"),
+            (composition, "景别服从核心叙事"),
+            (composition, "清晰可读的距离"),
+            (composition, "避免多模块合并成平淡均质画面"),
+            (selection, "微表情与手部细节的可读距离"),
+            (selection, "按实际动作灵活调整"),
+            (director, "单镜按缺口瘦身"),
+            (director, "不受模块数量限制"),
+            (routing, "单镜按缺口瘦身"),
+            (routing, "不受数量限制"),
+        )
+        for text, phrase in expected_rules:
+            self.assertIn(phrase, text)
+        for doc in (acting, composition, selection, director, routing):
+            self.assertIsNone(flag.search(doc))
+            self.assertIsNone(placeholders.search(doc))
+            self.assertIsNone(template_fields.search(doc))
+            for banned_tone in ("暖橙冷蓝", "青橙色调", "必须暖橙", "固定暖橙"):
+                self.assertNotIn(banned_tone, doc)
 
     def test_original_framing_links_to_a_unique_bundled_section(self):
         # Check navigation only, not the quality of a composition or host routing.

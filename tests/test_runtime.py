@@ -75,4 +75,13 @@ class Runtime(unittest.TestCase):
     def test_no_debug_blocker(self):
         for p in (ROOT/'skills').glob('*/SKILL.md'):
             self.assertNotIn('Do not retry here',p.read_text(encoding='utf-8'))
+    def test_text_sources_utf8_lf_without_bom(self):
+        files = [ROOT / name for name in ('README.md', 'AGENTS.md', 'NOTICES.md')]
+        files += [p for p in (ROOT / 'skills').rglob('*')
+                  if p.is_file() and p.suffix.lower() in ('.md', '.yaml', '.yml', '.svg', '.py', '.json', '.txt')]
+        for p in files:
+            raw = p.read_bytes()
+            self.assertFalse(raw.startswith(b'\xef\xbb\xbf'), str(p))
+            self.assertNotIn(b'\r', raw, str(p))
+            raw.decode('utf-8', errors='strict')
 if __name__=='__main__':unittest.main()

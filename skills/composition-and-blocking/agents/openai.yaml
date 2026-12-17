@@ -1,0 +1,9 @@
+interface:
+  display_name: "构图与场面调度"
+  short_description: "先排走位与人际距离再定机位，管单镜选型、改画幅与多镜轴线，保护反常构图意图"
+  default_prompt: "用 $composition-and-blocking 先定人物走位、距离与权力关系，再做单镜构图选型、改画幅或多镜构图诊断，保留用户的反常意图而不改画风、人脸与光色。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true

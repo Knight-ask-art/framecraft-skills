@@ -1,0 +1,9 @@
+interface:
+  display_name: "文戏表演与微表情导演"
+  short_description: "把情绪词拆成微表情、呼吸、手部与潜台词，告别假笑僵脸与用力过猛"
+  default_prompt: "用 $performance-and-acting 设计这段文戏的表演与微表情，写清诱因、克制、情绪泄漏与余韵，保留已有场景、机位、布光和首帧。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true
