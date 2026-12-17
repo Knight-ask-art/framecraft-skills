@@ -1,0 +1,9 @@
+interface:
+  display_name: "分镜导演"
+  short_description: "先定镜头关系，再规划独立关键帧"
+  default_prompt: "用 $storyboard-director 整理剧本的可拍分镜，先交机位、遮挡、轴线和剪接，等确认后再规划所需关键帧。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true

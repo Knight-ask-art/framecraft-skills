@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="角色设定与商业视觉">
+  <rect width="64" height="64" rx="14" fill="#22313F"/>
+  <rect x="10" y="10" width="44" height="44" rx="6" fill="#F3ECDD"/>
+  <circle cx="21" cy="23" r="5" fill="#E9794E"/>
+  <path d="M13.5 37c1.2-6 13.8-6 15 0v4h-15Z" fill="#22313F"/>
+  <circle cx="43" cy="23" r="5" fill="#2E8C7F"/>
+  <path d="M35.5 37c1.2-6 13.8-6 15 0v4h-15Z" fill="#22313F"/>
+  <path d="M15 46h34" stroke="#C9A24B" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

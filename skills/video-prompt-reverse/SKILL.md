@@ -11,7 +11,14 @@ description: "Reverse-engineer a supplied video into a shot-by-shot generation s
 
 长稿对照源片逐镜核验，分别记录看见的事实、听见的声音和用户想改的部分。不能访问音轨时不得猜台词。未提供必要源片时索取素材，不编造时间戳。抽帧、生成接触表前检查本地 Python、FFmpeg 和 ffprobe。只有静帧时仅分析静态内容。回片修词按动作事件对齐时间，不把整体延迟误判成每镜动作错误。
 
-如另行安装 Seedance 分镜模块，可传镜头关系与节奏，给 H3 传所选片段的表演和声音。图像反推模块可选，未安装时直接给首帧要求，不假称已调用。外部生成、自动循环和上传素材须有用户授权，示例配置不直接执行。
+**整包交接**：下面的相对链接只适用于完整技能包。只传所选镜头的依据、获准借用的部分和明确要改的内容。只要反推就停在本模块，不多交一份正向稿。
+
+- 文戏、微表情和对白交 [H3 单片段](../tudou-single-h3/SKILL.md) 对齐节拍与说话人。仅指定 H3 时套用 H3 格式。
+- 虚构武戏、追逐和高速位移交 [动作编排](../action-choreography/SKILL.md) 对齐起始屏位、轨迹、借位和非接触反应。
+- 明确指定即梦 Seedance，交 [Seedance 导演](../seedance-director/SKILL.md) 整理镜头顺序、分镜板时序或排障；明确指定 Kling，交 [可灵视频](../kling-video/SKILL.md) 整理运动变化与声画关系。只按指定平台合并一次。
+- 本地实片的多段合成、规格、黑场、静音或响度检查交 [粗剪质检](../video-roughcut-qc/SKILL.md)，按已确认顺序先预演，不把技术检测当作表演复核。
+
+单独安装时只用宿主可用的同名模块。缺少协作模块就按已有证据交本模块能做的反推稿或首帧要求，说明缺口，不假称已调用、生成或测量。外部生成、自动循环和上传素材须有用户授权，示例配置不直接执行。
 
 本地适配基于 [LunarXuan 原版](https://github.com/LunarXuan/video-prompt-reverse/tree/bec3e4474f95f3995ed2ec720ad9cb9d3073a812)，保留 [MIT 许可](LICENSE)。
 
@@ -19,7 +26,7 @@ Turn a reference video into an executable, evidence-linked generation package. D
 
 ## Invocation cues
 
-Treat “视频反推提示词” and equivalents (“视频转提示词”, “从视频生成提示词”, “视频逆向提示词”, “逐镜头反推”, “分镜拆解并生成提示词”, “借运镜/节奏”, “对照生成视频修词”, “video-to-prompt”) as direct requests to use this skill. The user may specify a target model (`seedance`/即梦, `minimax`/海螺, `veo`, `kling`/可灵, `wan`/万相, `sora`, or `generic`) and a generation mode (`t2v`, `i2v`, or `flf2v`).
+Treat “视频反推提示词” and equivalents (“视频转提示词”, “从视频生成提示词”, “视频逆向提示词”, “逐镜头反推”, “分镜拆解并生成提示词”, “借运镜/节奏”, “对照生成视频修词”, “video-to-prompt”) as direct requests to use this skill. The user may specify a target model (`seedance`/即梦, `minimax`/通用海螺, `h3`/中文单镜, `veo`, `kling`/可灵, `wan`/万相, `sora`, or `generic`) and a generation mode (`t2v`, `i2v`, or `flf2v`).
 
 ## Choose the intent & generation mode
 
@@ -55,9 +62,19 @@ When the user wants to **swap subjects or restyle a video while keeping high vis
 
 The probe follows decoded frame timestamps, including for variable-frame-rate sources. Use the opening and ending timestamps from each shot interval as the first choices for keyframe evidence. The sampler prioritizes those frames within `--max-frames`. For a densely edited clip, raise the limit or probe shorter sections if you need more evidence. For an ambiguous flash, inspect `sampling.scene_candidates` and rerun with `--flash-corr-threshold 1` to review the raw FFmpeg cuts. `--min-shot-duration` is opt-in and defaults to zero.
 
+**多轨先确认要听哪一轨。** 原声、译配和解说可能在同一刀前后给出不同提示。用 `ffprobe -v error -select_streams a -show_streams -of json VIDEO.mov` 查每条音轨的全局 `index`，核对用途后用 `--extract-audio --audio-stream-index 2` 指定索引为 2 的轨（不是第二条音轨），清单记入 `audio.source_stream_index`。逐轨复核用不同输出目录。不指定时仍由 FFmpeg 自动选一轨，不会混合各轨，也不能把自动结果当指定原声；归属不清先问。
+
+**先对齐声音再判切点。** `--extract-audio` 不补静音，WAV 自身不保留原片时间码。按 `video_manifest.json` 的 `audio.timeline_start_seconds + WAV 内秒数` 对照 `shot_intervals`，不再加容器起点或画面起点。例如偏移 0.60 秒时，WAV 的 0.10 秒对应片内 0.70 秒。这里对齐的是样本，不代表首个响声或台词。多音轨未指定、所选轨时间戳断裂或无法核实时偏移为 `null`；旧清单缺字段也不能当 0，先对照原片确认。
+
+**先分清查阅图与条件帧。** 接触表（`contact_sheet`）留作查阅，构图样例（`extraction_only`）只借布局，不用作首尾帧。图生视频逐镜核对干净首帧，标作 `opening`；首尾帧模式再标出稍后的 `ending`。同一职责有多张候选时，按已确认用途指定同镜证据 ID，不按图库顺序猜。旧记录只写了 `keyframe` 时先核对实际画面；未能确认就暂停交接。
+
+**宽银幕先核显示比例。** 720×576 不一定是 5:4。像素宽高比为 64:45 时，应按 16:9 看主体占幅、对称轴与两侧保护区，别用居中裁切补救。探测脚本对已核实的恒定非方像素输出方像素查阅帧，保留整个画面；接触表只供查阅。把 `video_manifest.json` 的 `source` 整段沿用到逐镜记录，原宽高仍是存储尺寸。编译时复核其中的 `verified_geometry` 与源摘要、时间和尺寸是否一致，不会重新读取原片。旧记录没有此字段仍按存储尺寸，已知或疑似变形宽银幕先重新探测。像素比不明、非方像素叠加旋转或显示几何冲突时，先核原片，不猜比例或改动用户原稿。
+
+探测会额外逐帧核对一次尺寸与像素比，`--max-frames` 只限制导出的帧数，不减少核对时间。几何中途变化时先确认分段再分别分析，不按首帧套全片。
+
 ## Compile the deliverables
 
-Read [references/model-adapters.md](references/model-adapters.md) only for requested target models (`generic`, `seedance`, `minimax`, `veo`, `kling`, `wan`, `sora`). Run:
+Read [references/model-adapters.md](references/model-adapters.md) only for requested target models (`generic`, `seedance`, `minimax`, `h3`, `veo`, `kling`, `wan`, `sora`). Run:
 
 ```text
 python scripts/compile_prompt.py SPEC.json --target generic --mode t2v --output-dir OUTPUT
@@ -65,9 +82,11 @@ python scripts/compile_prompt.py SPEC.json --target generic --mode t2v --output-
 
 Check `supports_negative_prompt` in `references/model_profiles.json`:
 - For targets that support dedicated negative prompts (`kling`, `wan`, `generic` when tool supports it), populate targeted `negative_constraints` grouped by failure risk (`identity`, `anatomy`, `wardrobe_props`, `environment`, `motion_physics`, `camera_editing`, `rendering`) plus aligned `english_prompt.negative`.
-- For targets without a dedicated negative prompt input (`seedance`, `minimax`, `veo`, `sora`), fold critical stability guards into positive visible descriptions and leave `negative_constraints` empty unless the user explicitly asks for negative prompts.
+- Where this bundle folds stability into positive prose (`seedance`, `minimax`, `h3`, `veo`, `sora`), fold critical stability guards into positive visible descriptions and leave `negative_constraints` empty unless the user explicitly asks for negative prompts.
 
-For every request, return:
+**指定 H3**：按[动作预算与单镜交接](references/model-adapters.md)核对角色、起落、声画、画幅和时长。日常直接交给 `tudou-single-h3` 编排；已有单镜记录可选 `--target h3`，只交 `prompt_native.txt` 的六段正文。无法核对就停在所缺事实，不补造对白，也不用通用 `--target minimax` 的英文草稿顶替。
+
+For other reverse-engineering packages, return:
 
 - a chronological shot table (exact interval, size, angle, composition, camera motion, action/expression, lighting, audio cue, transition, confidence);
 - narrative and pacing logic, visual invariants, and shot-to-shot continuity anchors;
@@ -82,5 +101,3 @@ Do not claim that a prompt is the source video's original prompt. Call it a reve
 
 - **Web-UI / Interactive Repair**: Compare frames from the reference and generated `.mp4` at aligned timestamps, diagnose 1–2 concrete gaps (e.g., reversed pan direction, cut-off subject, slow pacing), keep working clauses intact, and return the patched prompt.
 - **Automated Bounded Loop**: Read [references/optimization-loop.md](references/optimization-loop.md) before running `scripts/closed_loop.py`. Lock one target model/version and explicit generator/evaluator command adapters. Preserve every candidate and score. Stop on target score, max iterations, plateau, or adapter failure; escalate to keyframes or control workflows when text-only optimization plateaus.
-
-指定 H3 时，反推只交镜头事实、动作、表演和声音，最终由 tudou-single-h3 按用户语言输出六段。CLI --target minimax 是通用 Hailuo 草稿，不是 H3 成品。

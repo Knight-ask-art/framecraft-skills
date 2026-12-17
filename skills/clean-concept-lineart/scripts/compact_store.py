@@ -7,7 +7,7 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
-import argparse, hashlib, json, struct, sys, zipfile
+import argparse, hashlib, json, struct, zipfile
 from pathlib import Path
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
@@ -116,7 +116,7 @@ def restore(archive,root=ROOT,*,ids=(),case=None,workspace=None,all_assets=False
     return {'status':'restored-exact-originals','files':written,'count':len(written),'archive_sha256':m['archive_sha256'],'visual_acceptance':False}
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,default=ROOT);sp=p.add_subparsers(dest='cmd',required=True);sp.add_parser('status');q=sp.add_parser('restore');q.add_argument('--archive',type=Path,required=True);q.add_argument('--asset',action='append',default=[]);q.add_argument('--case');q.add_argument('--workspace',type=Path);q.add_argument('--all',action='store_true',help='research sandbox only; restores full bulky assets')
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,default=ROOT);sp=p.add_subparsers(dest='cmd',required=True);sp.add_parser('status');q=sp.add_parser('restore', help='requires the exact separately held research archive; not included in the public package');q.add_argument('--archive',type=Path,required=True);q.add_argument('--asset',action='append',default=[]);q.add_argument('--case');q.add_argument('--workspace',type=Path);q.add_argument('--all',action='store_true',help='research sandbox only; restores full bulky assets')
     a=p.parse_args()
     try:
         m=store(a.root)

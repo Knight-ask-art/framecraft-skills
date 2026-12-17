@@ -6,16 +6,35 @@ if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
 import argparse
 import json
-import sys
 import unittest
 from pathlib import Path
-DATA = Path(__file__).resolve().parent.parent / 'assets' / 'probes.json'
 
-def load():
-    data = json.loads(DATA.read_text(encoding='utf-8'))
+HERE = Path(__file__).resolve().parent
+# Only the repository entry point spans both packages. An installed script
+# must never fall back to its neighbours or the caller's working directory.
+if HERE.name == 'shared':
+    CATALOGS = tuple(HERE.parent / 'skills' / name / 'assets/probes.json'
+                     for name in ('realistic-human-skin', 'realistic-photography'))
+else:
+    CATALOGS = (HERE.parent / 'assets/probes.json',)
+
+
+def read_catalog(path):
+    data = json.loads(path.read_text(encoding='utf-8'))
     if not isinstance(data, dict) or not data or not all(isinstance(k, str) and isinstance(v, str) and v.strip() for k,v in data.items()):
         raise ValueError('invalid probe catalog')
     return data
+
+
+def load():
+    cases = {}
+    for path in CATALOGS:
+        catalog = read_catalog(path)
+        if not cases.keys().isdisjoint(catalog):
+            raise ValueError('duplicate case ID across probe catalogs')
+        cases.update(catalog)
+    return cases
+
 
 def select(case_id):
     cases = load()
@@ -37,7 +56,10 @@ class Tests(unittest.TestCase):
             self.assertNotIn('Skill',result)
             self.assertNotIn('拼图',result)
     def test_independent_case(self):
-        values=list(load().values());self.assertEqual(len(values),len(set(values)))
+        # H12 and P12 deliberately share some prompts, but not case IDs.
+        for path in CATALOGS:
+            values = list(read_catalog(path).values())
+            self.assertEqual(len(values), len(set(values)))
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--self-test']:
@@ -48,7 +70,7 @@ if __name__ == '__main__':
         parser.add_argument('--list',action='store_true',help='case IDs only; planning, not image prompt')
         args=parser.parse_args()
         if args.list and args.case_id: parser.error('choose --list or a single case ID')
-        if args.list: print('\n'.join(sorted(load())))
-        else:
-            try: print(select(args.case_id))
-            except ValueError as exc: parser.error(str(exc))
+        try:
+            print('\n'.join(sorted(load())) if args.list else select(args.case_id))
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))

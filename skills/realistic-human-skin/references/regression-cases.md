@@ -88,10 +88,12 @@
 第三轮：原始 O 与历史最佳 B 不同时必须分别检查 C 对 O 和 C 对 B 的保护项、结构、肤质、光影、表演、成像及风格，无任一重要退步才可内部通过。每次核对实际素材 ID 和文件 SHA-256，不能用新的较差图覆盖锚点。组合验证已补充身份锚点与当前编辑源分离、实际输入隔离及零额外费用的逻辑夹具，仍未生成任何 H01–H09 新媒体。
 
 ## 第四轮：静态证据门禁（可执行）
-对已完成的 H01–H08/H10 静态用例，运行 `python scripts/human_gate.py record.json`（需要 Pillow；缺依赖或证据文件时保持 hold）。H09 视频单独按视频流程审阅，程序不发出视频通过结论。初次锚点只建立基准，未完成真实对照不算候选通过。记录格式：
+对已完成的 H01–H08/H10 静态用例，运行 `python scripts/human_gate.py record.json`（需要 Pillow；记录为 UTF-8，可带 BOM）。文件无法读取或 JSON 无法解析时退出码为 2；能解析时看输出的 `status`，不以退出码判断验收。核验时缺依赖或证据文件则 hold；即使没有改善，也要先核对文件。H09 视频单独按视频流程审阅，程序不发出视频通过结论。初次锚点只建立基准，未完成真实对照不算候选通过。记录格式：
 - `case_id`, `user_feedback`（pending/accepted/rejected），`autonomous_test`；`gates` 键 H0–H8，各项含 `state` 和 `evidence`，静态 H6 必须是 not_applicable，其他应有真实观察依据且 pass。
 - `media_evidence` 含 original、baseline、candidate、identity_anchor，各项 `id, path, sha256, observation`；path 为记录所在目录下授权静态图相对路径。当前候选不可与任何基准或实际绑定源的解码像素完全相同。可选 `edit_source`、`reference_source` 同样需要上述四字段及真实文件核验；人物参考仍绑定 identity_anchor，明确编辑源必须有对应的 identity_anchor_id，未提供时兼容旧baseline。
-- `comparisons` 键 identity、anatomy、expression、S1、S2、S3、S4、environment、lighting、capture_style、overall，各含 `state`（same/improved/regressed/unknown）和 `evidence`。B 文件不同于 O 时另填同结构 `original_comparisons`。细节不可见须在对应尺度评价其分配是否合理，不得强加纹理或省略必要证据。至少一项实际改善，任何退步不得晋级。
+- `comparisons` 包含 identity、anatomy、expression、environment、lighting、capture_style、overall 和[静态四项](static-calibration.md)：physical_state、regional_texture、restrained_imperfections、highlight_distribution。历史记录可用完整的 S1、S2、S3、S4；同一张比较表不混填两套名称。各项含 `state`（same/improved/regressed/unknown）和 `evidence`。B 文件不同于 O 时另填同结构 `original_comparisons`；两者相同时可省略，若提供仍核对。细节不可见须在对应尺度评价其分配是否合理，不得强加纹理或省略必要证据。
+- 比较表中有观察依据的退步优先于其他项的未知，不因字段顺序改变。并存时 `reject` 另列 `unknown_comparisons` 或 `unknown_gates`，不把未知当退步。只有未知则 `hold`。通过证据核对后，对 B 没有改善才是 `keep_baseline`；不能只因优于 O 就晋级。
+- H08 只看相对 B 的局部肤质改善，灯光或整体观感更好不能替代。创作者说「只修脸颊蜡亮」时，审阅者在记录顶层用 `"target_dimension": "highlight_distribution"` 标出目标；若反光没变，纹理更好也保留 B。该可选字段须与 `comparisons` 中的某一肤质项同名（旧表用本表 S1–S4），不匹配则 `hold`。未指定单项时至少一项肤质须有改善，具体部位和保护项仍须看图复核。
 - `execution`：tool、track（text_generate/reference_generate/strict_edit）、postprocessed=false、output_evidence；参考/编辑还需 source_id、binding_evidence、capability，编辑另需 edit_scope_evidence。跨场景同角色用例必须有明确源图条件及 identity_continuity_evidence；H08 必须走严格编辑，H10 另有 composition_evidence。自主测试还需组合协议的 test_isolation。
 - `real_references`：实际看过的实拍链接、scope、observation、limitations、viewed=true；H06 风格化图改以 style_preservation_evidence 评价，不能硬套照片微纹理。
 - `technical_still_pass` 只表示记录及文件核对符合门禁、审阅者提供了通过证据；它不是算法测得真实性。user_accepted 与 update_baseline 必须有真实用户接受。`--self-test` 用程序色块做逻辑验证，不能作为人像图像回归。

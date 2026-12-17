@@ -16,7 +16,7 @@ When official pages disagree, do not silently pick a convenient answer. Separate
 
 | Item | Confirmed | Unresolved / workflow response |
 | --- | --- | --- |
-| V9 Draft | Current Version, GPU Speed and Style Reference pages confirm support | Draft detail page still covers old models. V9 counts, sizes, Discord coverage and combinations require review |
+| V9 Draft | [Resolution](https://docs.midjourney.com/hc/en-us/articles/35577175650957-Resolution) (rechecked 2026-12-16): Web only; Discord supports SD/HD, not Draft | Confirm an unspecified interface. Draft Upscale regenerates in HD; it is not the 4K upscale for SD/HD. Do not infer Edit support. |
 | `--exp` | Current Version table marks support | 0–100 range comes from 2025-04-30 announcement; no actual V9 endpoint test in this release |
 | `--sv` | Official style-version descriptions exist for V6/V7 | No established V9 defaults or implicit downgrade behavior; omit unless verified |
 | Bare `--p` | Official syntax uses default profile | Account profile existence and cross-version equivalence are not established by a text check |
@@ -37,7 +37,7 @@ When official pages disagree, do not silently pick a convenient answer. Separate
 - [Moodboards](https://docs.midjourney.com/hc/en-us/articles/39193335040013-Moodboards): Styles entry, shared `--p` spelling and incompatible controls.
 - [Repeat](https://docs.midjourney.com/hc/en-us/articles/32757107922061-Repeat), [Permutations](https://docs.midjourney.com/hc/en-us/articles/32761322355597-Permutations): expansion, plan-dependent bounds and speed limitations; no undocumented combined cap.
 - [Stealth](https://docs.midjourney.com/hc/en-us/articles/32019750070669-Stealth-Mode), [Editor](https://docs.midjourney.com/hc/en-us/articles/32764383466893-Editor): actual visibility and the distinction between current edits and older external-editor behavior.
-- [GPU Speed](https://docs.midjourney.com/hc/en-us/articles/32016412137741-GPU-Speed-Fast-Relax-Turbo), [Draft](https://docs.midjourney.com/hc/en-us/articles/35577175650957-Draft-Conversational-Modes), [Upscalers](https://docs.midjourney.com/hc/en-us/articles/32804058614669-Upscalers): workflow and output behavior; do not promise exact costs or waiting time.
+- [GPU Speed](https://docs.midjourney.com/hc/en-us/articles/32016412137741-GPU-Speed-Fast-Relax-Turbo), [Resolution](https://docs.midjourney.com/hc/en-us/articles/35577175650957-Resolution), [Upscalers](https://docs.midjourney.com/hc/en-us/articles/32804058614669-Upscalers): workflow and output behavior; do not promise exact costs or waiting time.
 - [Community Guidelines](https://docs.midjourney.com/hc/en-us/articles/32013696484109-Community-Guidelines): ordinarily no public API; explicitly authorized exceptions only. Treat an actual integration according to its verified permissions and capabilities, not its name.
 - Parameter-specific references and per-record source URLs are kept in `v9-parameters.md` and `parameter-manifest.json`.
 

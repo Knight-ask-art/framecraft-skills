@@ -1,0 +1,130 @@
+{
+  "product": {
+    "brief": "按已批样瓶拍两张白底图，窗边和暖棚都要像同一瓶青釉茶，别把包装烤黄了。",
+    "medium": "photo",
+    "look": {"task": "commercial", "intent": "product-color-control", "facts": ["brand-approved", "specular-pack"], "reject": ["dark-background"]},
+    "query": "商品本色", "review": "perception.concept.product-color-fidelity",
+    "locks": {"product": "青釉瓶以核准样瓶为准", "brand": "银色标签不染黄", "text": "瓶贴原字「白舟  03」", "white-bg": "保留白底"},
+    "carriers": {"base": "瓶底接触阴影", "edge": "台面前缘"},
+    "shots": [
+      {"id": "P1", "scene": "日间北窗白幕", "beat": "先读瓶贴，再见釉面反射", "framing": "平视正面，瓶盖与瓶底都留边", "light": "左窗漫射，窄亮带停在标签外侧", "paint": "base", "direction": "中性浅灰只压接触处，比较釉面时避开镜面亮斑"},
+      {"id": "P2", "scene": "暖棚白幕", "beat": "让瓶肩在转面处显出厚度", "framing": "微转侧面，标签仍正读，保持前镜瓶高", "light": "原暖灯落在右后方，正面沿用中性大面光", "paint": "edge", "direction": "以浅灰收台口，棚内暖意不跨入瓶贴或白幕"}
+    ]
+  },
+  "actor": {
+    "brief": "同一位成年演员从街边进便利店，别一进门就换了肤色。",
+    "medium": "film",
+    "look": {"task": "night", "intent": "mixed-night", "facts": ["two-practicals"]},
+    "query": "跨灯肤色", "review": "perception.concept.skin-cross-illuminants",
+    "locks": {"skin": "保留该演员本肤、左颧雀斑与原妆", "lighting": "冷街灯和店内暖吊灯位置不变"},
+    "carriers": {"street": "街侧墙面", "counter": "收银台侧板"},
+    "shots": [
+      {"id": "A1", "scene": "店外门前", "beat": "她放慢脚步，向右望进门", "framing": "半身跟到门框外侧，让亮门口落在视线末端", "light": "街灯照左颊，门内暖光只到下颌边；以左颊保留细节为准", "paint": "street", "direction": "钢蓝压低远墙，不给脸铺蓝"},
+      {"id": "A2", "scene": "走进店内", "beat": "她停在台前，神色放松", "framing": "同侧收近，街面留在后肩之外", "light": "转由暖吊灯照前额，街灯退到发缘；按新受光面复核亮部，不把两镜脸压成同一亮度", "paint": "counter", "direction": "琥珀留在灯下木纹，皮肤只接受现场光变化"}
+    ]
+  },
+  "reverse": {
+    "brief": "分镜 21–23：阿岑在西，岚在东，机位全在桌南。双人建立→阿岑反应→岚接话。蓝灰窗框和黄铜钥匙是剪辑锚点；钥匙一直在岚手边。",
+    "medium": "film",
+    "look": {"task": "sequence", "intent": "same-anchor", "facts": ["match-anchor"]},
+    "query": "镜头颜色跳", "review": "perception.concept.shot-color-continuity",
+    "locks": {"anchor": "黄铜钥匙归岚；窗框蓝灰", "geometry": "南侧轴线；阿岑左看右，岚右看左", "lighting": "西窗为唯一主光"},
+    "carriers": {"wall": "窗下墙面", "table": "桌面暗部"},
+    "shots": [
+      {"id": "21", "scene": "候车室长桌", "beat": "岚把钥匙按在桌东端", "framing": "南侧双人中景，手和窗框同时入画", "light": "西窗斜过桌面，先定钥匙边光", "paint": "wall", "direction": "窗下留一层暗蓝灰托亮侧"},
+      {"id": "22", "scene": "从岚肩后看阿岑", "beat": "阿岑视线从钥匙抬向画右", "framing": "东南过肩，岚肩在右前，钥匙可出框", "light": "阿岑靠西窗，保留发缘亮度", "paint": "wall", "direction": "以同一窗框核对暗面，不另补黄铜道具"},
+      {"id": "23", "scene": "从阿岑肩后看岚", "beat": "岚看向画左，手没离开钥匙", "framing": "西南反打，阿岑肩在左前，钥匙落右下", "light": "岚转向窗光，亮面相对增大", "paint": "table", "direction": "以石暖灰承接铜边，允许人脸受光差"}
+    ]
+  },
+  "location": {
+    "brief": "同一座桥从白天等到夜里，空镜要能叠准，别多一座山或一盏灯。",
+    "medium": "film",
+    "look": {"task": "sequence", "intent": "sequence-day-night", "facts": ["day-night-pair", "fixed-series-identity"]},
+    "query": "受光区重新绑定", "review": "transfer.rule.receiver-rebinding",
+    "locks": {"anchor": "中性石桥的拱券接缝", "geometry": "桥拱、远坡缺口、前景栏杆和地平线对齐", "time": "白昼入夜，不能整段变黄昏"},
+    "carriers": {"slope": "远坡", "bank": "桥下河岸"},
+    "shots": [
+      {"id": "L1", "scene": "午后河岸", "beat": "视线穿过左拱到远坡", "framing": "平视锁机，桥墩卡住右三分线", "light": "日光落在桥面，拱底收暗", "paint": "slope", "direction": "降低远坡局部对比，让拱形先读出来"},
+      {"id": "L2", "scene": "夜间原机位", "beat": "等同一桥墩下方先暗下来", "framing": "复用桥墩和栏杆交点，不移动机位", "light": "只剩夜空散射，午后桥面亮带随日光消失", "paint": "bank", "direction": "深灰保留河岸剪影与拱底的微弱分层，不靠加雾提亮"}
+    ]
+  },
+  "poster": {
+    "brief": "帮我收一下这段长提示词：史诗、耀眼、大片、冲击、浓郁烟雾、满屏放射光、极限特写、巨幅文字和极简留白；交付 16:9 横图和 9:16 手机海报。最终以此为准：不加烟雾，人物和手中的旧车票要看清。标题「回声  A」与副标「周五首映」各占独立浅底文字区，不改字、别让光穿过字。竖版重排，不裁横版。",
+    "medium": "design",
+    "look": {"task": "graphic", "intent": "basic-type", "facts": ["stable-type-zone"]},
+    "query": "不加烟雾，海报标题可读性", "review": "perception.concept.graphic-text-readability",
+    "exclude": ["medium.relation.smoke"],
+    "locks": {"text": "标题「回声  A」、副标「周五首映」分区排版，不加烟雾", "geometry": "脸和票边完整，文字区避开人手"},
+    "carriers": {"title": "横版字底", "mobile": "竖版信息底"},
+    "shots": [
+      {"id": "H", "scene": "16:9 横版", "beat": "从脸到手里的车票，再落到标题", "framing": "人物偏右，左侧留独立上下两块字区", "light": "亮束止于肩线，字后留稳定浅底", "paint": "title", "direction": "保留近黑字，浅米底压低杂纹"},
+      {"id": "V", "scene": "9:16 手机竖版", "beat": "先读标题，再顺手臂认出票根", "framing": "标题移上，脸居中，票在胸前；下部副标避开界面遮挡", "light": "保留肩侧亮边，亮束不进入上下字区", "paint": "mobile", "direction": "浅底分成上下两区，按手机实显尺寸检查最差字边", "variant": {"intent": "vertical-multi-copy", "facts": ["vertical-frame"]}}
+    ]
+  },
+  "animation": {
+    "brief": "二维纸偶短片，从清晨远景切到同一位信使翻过山脊；不渲染真人，红披风始终两档色。",
+    "medium": "animation", "inspect": "角色换场色板",
+    "look": {"task": "landscape", "intent": "animated-dawn"},
+    "query": "媒介抽象迁移", "review": "transfer.rule.medium-abstraction",
+    "locks": {"fashion": "信使红披风仅两块固有色", "geometry": "纸偶切边与双峰缺口不变，不增写实纹理"},
+    "carriers": {"sky": "天际剪纸层", "hill": "远山纸层"},
+    "shots": [
+      {"id": "W", "scene": "黎明山口远景", "beat": "信使从左侧入画，披风先出现", "framing": "双峰之间留出头部通道，人物小于山口", "light": "用横向窄亮纸层表示天光，不画镜头炫光", "paint": "sky", "direction": "蓝紫大面中只留一道薄粉"},
+      {"id": "M", "scene": "信使翻越缺口", "beat": "迈步朝右，露出晨光", "framing": "切侧面中景，双峰仍在左后", "light": "晨光仍从右后方来，亮边用单块剪纸概括", "paint": "hill", "direction": "远坡抬一档蓝紫来分离红披风，不重画衣料"}
+    ]
+  },
+  "reference": {
+    "brief": "只借附件 B 的配色，给海港做两张插画。先见栈桥，后到船舱，不要把色样的条纹构图画进去。",
+    "medium": "illustration",
+    "reference": {"id": "B", "role": "style", "sha256": "7ad49ea347d24dc5cd2bb3adad4ccd05441dd825efdc48fcdae54b53f48cf4c7"},
+    "look": {"task": "graphic", "intent": "graphic-fresh"},
+    "query": "局部与全局", "review": "perception.concept.local-vs-global",
+    "locks": {"geometry": "既定栈桥和舷窗形状不变；B 不管构图"},
+    "carriers": {"sea": "海面", "cabin": "舱板"},
+    "shots": [
+      {"id": "B1", "scene": "栈桥尽头", "beat": "从斜向木板看到出航的小船", "framing": "斜线引向右上，不排成均宽条带", "light": "晴天以大块亮面表示天光", "paint": "sea", "direction": "海面青蓝占大面，留出米白浪尖"},
+      {"id": "B2", "scene": "船舱内部", "beat": "从舷窗再认出栈桥", "framing": "圆窗压左，右下舱板留呼吸", "light": "窗口只在舱板切出短亮形", "paint": "cabin", "direction": "米白撑开暗舱，小块青蓝压边，不按色样比例填满画面"}
+    ]
+  },
+  "ceramic": {
+    "brief": "一组白瓷器皿棚拍：白底不发灰，白碗还得看得见厚度，旁边有中性灰台阶作参照。",
+    "medium": "photo", "inspect": "白瓷没层次",
+    "look": {"task": "value", "intent": "studio-high-edge", "facts": ["neutral-in-scene"]},
+    "query": "高光肩部", "review": "perception.concept.highlight-rolloff-principle",
+    "locks": {"product": "白釉和碗沿厚度按样品保留", "white-bg": "白底不染色", "neutral": "保留中性台阶原有阶差"},
+    "carriers": {"foot": "碗足阴影", "lip": "碗沿外侧已有暗反射"},
+    "shots": [
+      {"id": "C1", "scene": "白棚全器", "beat": "先看轮廓，再看落地感", "framing": "略俯视，椭圆口和碗足不相切", "light": "大面柔光落在外壁，留住釉面渐变", "paint": "foot", "direction": "只在接触点留最深中性灰"},
+      {"id": "C2", "scene": "碗沿局部", "beat": "辨认外翻弧度和釉层", "framing": "放大同侧边缘，亮沿不贴画框", "light": "保留原有软箱亮带和下沿暗反射，不整体抬曝光", "paint": "lip", "direction": "把中灰留在窄暗带；源亮部若已剪切则标待补拍"}
+    ]
+  },
+  "arc": {
+    "brief": "一镜一拍：独奏家上台前紧张，听见同伴轻敲节拍，终于推门。三个节点从收紧到放松。只调背景：走廊背墙冷灰、候场门板中性、门内地板一角暖土色。全程同一下午、同一件深灰外套，保留肤色、窗光和机位，别靠日落煽情。",
+    "medium": "film",
+    "look": {
+      "task": "sequence", "intent": "narrative-stage-progression",
+      "facts": ["story-beats", "changing-mood", "fixed-series-identity", "tension-to-release", "cool-neutral-local-warm", "arc-background-approved"],
+      "arc_approval": [{"id": "I", "paint": "corridor"}, {"id": "II", "paint": "panel"}, {"id": "III", "paint": "floor"}]
+    },
+    "query": "镜头颜色跳", "review": "perception.concept.shot-color-continuity",
+    "locks": {"anchor": "同把灰色琴盒，提手一直在右手", "fashion": "同一深灰外套", "skin": "保留演员肤色与脸部受光", "lighting": "不改窗光方向", "geometry": "保留各镜机位和构图", "time": "同一下午，不改变窗外时相"},
+    "carriers": {"corridor": "走廊背墙", "panel": "候场门板", "floor": "门内木地板"},
+    "shots": [
+      {"id": "I", "scene": "空走廊尽头", "beat": "他把琴盒抓得更紧", "framing": "从门缝看中近景，前景挤住两侧", "light": "高窗侧光留在袖口外沿", "paint": "corridor", "direction": "冷灰收暗背景，保住灰琴盒边缘"},
+      {"id": "II", "scene": "同伴在门边敲节拍", "beat": "他抬眼，右手慢慢放松", "framing": "切双人侧面，敲击的手在他视线前方", "light": "同一扇窗照亮门边，不提亮整条走廊", "paint": "panel", "direction": "门板转为中性灰，给抬眼动作留对比"},
+      {"id": "III", "scene": "跨入排练厅", "beat": "他用左手推门，琴盒仍在右手", "framing": "从背后放宽画幅内的空间，沿开门方向留空", "light": "窗光随门开启落在地板一角", "paint": "floor", "direction": "暖土色只落在已有木纹，不移动太阳或重染演员"}
+    ]
+  },
+  "match": {
+    "brief": "同一块旧铜表从父亲的修表台切到女儿的办公室。用表盘形状匹配剪辑，场景从怀念变成决断，别全片套怀旧黄。",
+    "medium": "film",
+    "look": {"task": "sequence", "intent": "match-cut-anchor", "facts": ["match-anchor"]},
+    "query": "镜头颜色跳", "review": "perception.concept.shot-color-continuity",
+    "locks": {"anchor": "同一旧铜表，三点位缺口朝右", "product": "铜壳本色不改", "geometry": "切点表盘圆心、大小、朝向对齐"},
+    "carriers": {"wood": "木台暗部", "desk": "桌垫"},
+    "shots": [
+      {"id": "F", "scene": "修表台", "beat": "父亲的手退出画外，表盘静住后切", "framing": "正俯，圆心居中，表径占画宽一半", "light": "台灯从左上照到铜圈", "paint": "wood", "direction": "灰暖压低木台，不与铜圈争亮"},
+      {"id": "D", "scene": "办公室", "beat": "先对齐表盘，女儿再抓表离开", "framing": "首帧沿用正俯圆心与半幅表径，之后不追手", "light": "窗光从右侧照入，铜圈亮点允许换边", "paint": "desk", "direction": "转向冷灰，让决定显得干脆；不延续上镜台灯色"}
+    ]
+  }
+}

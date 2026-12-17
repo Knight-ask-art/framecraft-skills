@@ -1,0 +1,9 @@
+{
+  "version": "framecraft-sunburst-scene-compensation/1",
+  "handoff_id": "sha256:8e96798c3a72102e05d2ad7fb54225492d2a2f52ba8a4d59c80f035ccbe81296",
+  "cases": {
+    "warm_cast": {
+      "intent": "neutral_base"
+    }
+  }
+}

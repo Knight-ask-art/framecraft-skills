@@ -1,7 +1,104 @@
 # 许可与来源
 
+单独复制或分发单个技能目录时，须随附仓库根目录的 [LICENSE](LICENSE)（GPLv3）与本文件 [NOTICES.md](NOTICES.md)，以保留帧造新增内容的许可与来源说明。
+
 本项目自研代码、提示流程与文档按 GNU GPL version 3 发布，见 [LICENSE](LICENSE)。保留第三方文件中的版权与来源；不授予第三方商标、远程作品或服务的权利。
 
-图片反推基于 LunarXuan/image-prompt-reverse，保留其 GPLv3 许可。视频反推基于 LunarXuan/video-prompt-reverse，保留原 MIT 版权与许可。修改后的源码随包提供。此次工程整改日期为 2026-12-16，早期创作适配日期与此次日期分别记录。
+## 随包保留的上游作品
+
+- [图片反推](skills/image-prompt-reverse/SKILL.md)基于 [LunarXuan/image-prompt-reverse](https://github.com/LunarXuan/image-prompt-reverse)，保留其 [GPLv3 许可](skills/image-prompt-reverse/LICENSE)。2026-12-15 修改交付、验收与模块协作方式。
+- [视频反推](skills/video-prompt-reverse/SKILL.md)基于 [LunarXuan/video-prompt-reverse](https://github.com/LunarXuan/video-prompt-reverse/tree/bec3e4474f95f3995ed2ec720ad9cb9d3073a812)，保留上游 Copyright (c) 2026 LunarXuan 及完整 [MIT 许可](skills/video-prompt-reverse/LICENSE)。2026-12-16 本地工程适配包括单镜 H3、分镜编排、目标平台和粗剪质检的交接、校验与测试。许可文件仅统一为 LF 换行。上游 MIT 声明不为后续新增内容或其他模块另行授予许可。
+
+修改后的源码随包提供。上述适配日期不替代各文件已有的历史记录。
+
+## 新增视频模块 · 2026-12-16
+
+下列七个项目的链接分别指向采用的提交和该提交的许可原文。四个目录各自保留对应的完整 MIT 声明；同一上游用于两个模块时，两处均附全文。MIT 适用于相应上游部分，帧造新增的内容遵循根目录 GPLv3。未随包分发 FFmpeg、ffprobe、远程模型或上游网站。
+
+### 动作编排
+
+[技能入口](skills/action-choreography/SKILL.md) · [本目录两份 MIT 全文](skills/action-choreography/LICENSE)
+
+- [irenerachel/fight-prompt-director](https://github.com/irenerachel/fight-prompt-director/tree/fee4387b4c53a4b282efa67e143ac9b54d964150) · [MIT](https://github.com/irenerachel/fight-prompt-director/blob/fee4387b4c53a4b282efa67e143ac9b54d964150/LICENSE) · Copyright (c) 2026 fight-prompt-director contributors
+  - 将角色差异、动作因果和三档切镜改编为非接触银幕表演，分别交给 Seedance 连续整秒稿与 H3 单片段时间线。
+- [ZzzAloong/fight-scene-director](https://github.com/ZzzAloong/fight-scene-director/tree/6265df37ae701449ef672f46db65ab15c4af9fc2) · [MIT](https://github.com/ZzzAloong/fight-scene-director/blob/6265df37ae701449ef672f46db65ab15c4af9fc2/LICENSE.txt) · Copyright (c) 2026 AIZAO Aloong
+  - 将起幅与轨迹分开，按需接入人景线稿。标注副本用于读出屏幕位移，不混入干净首帧。
+
+### Seedance 导演
+
+[技能入口](skills/seedance-director/SKILL.md) · [改编范围](skills/seedance-director/SOURCES.md) · [本目录四份 MIT 全文](skills/seedance-director/LICENSE)
+
+- [Emily2040/seedance-2.0](https://github.com/Emily2040/seedance-2.0/tree/4668457e560eee06e95d7fcfdf441c8c0bba802e) · [MIT](https://github.com/Emily2040/seedance-2.0/blob/4668457e560eee06e95d7fcfdf441c8c0bba802e/LICENSE) · Copyright (c) 2026 Iamemily2050 (@iamemily2050)
+  - 将短镜与复杂方案分流，重写意外因果、切点连续、配角表演和参考分工，接收总导演锁定的条件。
+- [cclank/lanshu-awesome-ai-video-kit](https://github.com/cclank/lanshu-awesome-ai-video-kit/tree/f4c1bbd09800a0002a169465d14060e3b6a88f1e) · [MIT](https://github.com/cclank/lanshu-awesome-ai-video-kit/blob/f4c1bbd09800a0002a169465d14060e3b6a88f1e/LICENSE) · Copyright (c) 2026 lanshu
+  - 将分镜与十二类排障重写为时序、现象和单项修订，对接视频反推的实片证据。
+- [LearnPrompt/awesome-seedance](https://github.com/LearnPrompt/awesome-seedance/tree/5b9115f8c2bcac856a3a1b24b82999cce9f1652f) · [MIT](https://github.com/LearnPrompt/awesome-seedance/blob/5b9115f8c2bcac856a3a1b24b82999cce9f1652f/LICENSE) · Copyright (c) 2026 LearnPrompt
+  - 改写单页分镜转视频的两步流程，区分角色卡和分镜板的职责，时间码留在图外，新增六格样稿。
+- [alchaincyf/seedance-skill](https://github.com/alchaincyf/seedance-skill/tree/a4ff7d8900c465e430d327456bdb0cb39af56330) · [MIT](https://github.com/alchaincyf/seedance-skill/blob/a4ff7d8900c465e430d327456bdb0cb39af56330/LICENSE) · Copyright (c) 2026 alchaincyf (花叔)
+  - 将机位跟随和白模方法改写为空间预检，核对轨迹、遮挡与视点，不附渲染程序。
+
+### 可灵视频
+
+[技能入口](skills/kling-video/SKILL.md) · [本目录 MIT 全文](skills/kling-video/LICENSE)
+
+- [cclank/lanshu-awesome-ai-video-kit](https://github.com/cclank/lanshu-awesome-ai-video-kit/tree/f4c1bbd09800a0002a169465d14060e3b6a88f1e) · [MIT](https://github.com/cclank/lanshu-awesome-ai-video-kit/blob/f4c1bbd09800a0002a169465d14060e3b6a88f1e/LICENSE) · Copyright (c) 2026 lanshu
+  - 将可灵提示与情绪外化方法改编为短镜、多人声画和图生视频三条路线，按需接入人物、光影和视频反推；示例与图标本地新作。
+
+### 粗剪质检
+
+[技能入口](skills/video-roughcut-qc/SKILL.md) · [本目录 MIT 全文](skills/video-roughcut-qc/LICENSE)
+
+- [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill/tree/041d3f3a8ef97c76a248ea68db72eff2271f3cf9) · [MIT](https://github.com/kajisho5/ffmpeg-skill/blob/041d3f3a8ef97c76a248ea68db72eff2271f3cf9/LICENSE) · Copyright (c) 2026 kajisho5
+  - 参考拼接兼容性与响度复测流程，独立编写本地 Python 工具，只处理回片检查、清单预演和获准的新片导出，不携带或调用上游脚本。
+
+## 方法参考
+
+以下仅参考工作方法，不随包复制这些项目的代码、提示词、示例或媒体。链接指向核对过的版本。
+
+- [DirectorSKILL](https://github.com/wuwangzhang1216/DirectorSKILL/tree/c65ae0d14457053efb1e354c7e7f7e120d97fad1)（wangzhang-wu，[MIT](https://github.com/wuwangzhang1216/DirectorSKILL/blob/c65ae0d14457053efb1e354c7e7f7e120d97fad1/LICENSE)）：先看人物走位、受力与遮挡，再决定镜头取景和交付范围。
+- [superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195)（Jesse Vincent，[MIT](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/LICENSE)）：用具体反例和修订前后的复核检验工作规则，而不是只检查说明文件是否存在。
+- [ARIS-Movie-Director](https://github.com/wanshuiyin/ARIS-Movie-Director/tree/fe285ef410141f616d42f57f016746c70d21c1c9)（Ruofeng Yang，[MIT](https://github.com/wanshuiyin/ARIS-Movie-Director/blob/fe285ef410141f616d42f57f016746c70d21c1c9/LICENSE)）：先固定角色与场景依据，将生成和独立复核分开。不表示随包提供多模型渲染服务。
+- [smixs/visual-skills](https://github.com/smixs/visual-skills/tree/df65a20f68f46ec36314a0b77fbf446da86b1f23)（Serge Shima，[CC BY 4.0](https://github.com/smixs/visual-skills/blob/df65a20f68f46ec36314a0b77fbf446da86b1f23/LICENSE)）：[风格化美术](skills/stylized-art-direction/SKILL.md)、[平面海报与字体](skills/graphic-poster-and-typography/SKILL.md)与[角色设定与商业模板](skills/character-and-commercial-sheets/SKILL.md)参考其“四行风格基因＋拒收清单”、先定文案再构图以及设定图/海报/商业模板结构思路，以中文重新编写并按帧造规则调整，未原样复制上游源文件、英文提示词模板、脚本或媒体。
+- [服化道造型师](skills/costume-design/SKILL.md)（[来源与改编范围](skills/costume-design/SOURCES.md)）参考下列五处开源项目的方法与结构思路，以中文按帧造自然语言规范重新编写与调整（九项清单、部件核对格式等由所列上游改编；未整份复制上游源文件，未复制英文／日文成品提示模板、标签库、脚本或图片素材，也不含任何非商用或 AGPL 仓库内容）：[Miint-Sunny/nai5-prompting](https://github.com/Miint-Sunny/nai5-prompting/tree/a5f3df8eaafe0f4563f64d6165e34c9aa112abb7)（GPL-3.0-only，八工具箱、六层上身架构、九项清单、部件核对格式与版型校准）、[jijiutong/ai-visual-director](https://github.com/jijiutong/ai-visual-director/tree/b47f664ca00c50539c5365109e9360f82170972d)（MIT，服装弧光、轮廓与面料动态）、[dlazy-ai/ecommerce-skills](https://github.com/dlazy-ai/ecommerce-skills/tree/1425a534f0fba7a880de9fc2e27ea9a233f16467)（MIT，缝制交接、纱线起绒与掠射受光）、[tandpfun/wardrobe](https://github.com/tandpfun/wardrobe/tree/75352bb1bb930642246e997b2f0204eb20a13699)（MIT，门襟闭合铁律 Closure Fidelity）、[hongye007/open-pose-costume-skill](https://github.com/hongye007/open-pose-costume-skill/tree/5004fbdb42487cdfe95351b6a41ee11938b33a23)（MIT，身份＋姿势＋服饰三图解耦）。中国历代冠服与甲胄形制基于公开历史与文物常识独立编写。
 
 人物方法参考 Foyege 教程，由本项目独立整理。各模块所列教育资料属于方法来源，并未随包再分发课程、照片或原视频。
+
+## 三件套升级 · 未发布候选
+
+### 资产圣经
+
+[技能入口](skills/asset-bible/SKILL.md) · [本目录 MIT 全文](skills/asset-bible/LICENSE)
+
+- [EVZheng-Lab/ad-asset-bible · SKILL.md](https://github.com/EVZheng-Lab/ad-asset-bible/blob/8ed3496c880b9a3d51a859352c14e87d8952623a/SKILL.md) · [MIT](https://github.com/EVZheng-Lab/ad-asset-bible/blob/8ed3496c880b9a3d51a859352c14e87d8952623a/LICENSE) · Copyright (c) 2026 EV
+  - 改编独立场景、角色服装、跨场道具／特效与表演的资产盘点方法。帧造自编双向隔离、三视图、试镜和虚构例子；未纳入外部表演引文、媒体或素材模板。
+
+### 电影声音
+
+[技能入口](skills/cinematic-sound/SKILL.md) · [本地改编范围](skills/cinematic-sound/SOURCES.md) · [本目录三份许可全文](skills/cinematic-sound/LICENSE)
+
+- [bitwize-music-studio/claude-ai-music-skills](https://github.com/bitwize-music-studio/claude-ai-music-skills/tree/f43666fb5885981e3a6bda3f40c59d3295124cea) · [CC0 1.0 Universal](https://github.com/bitwize-music-studio/claude-ai-music-skills/blob/f43666fb5885981e3a6bda3f40c59d3295124cea/LICENSE)
+  - 将分轨区分、串音复核与局部回退改写为对白、配乐、环境音和拟音的听审过程。没有拷入配方库、艺人资料或媒体。
+- [elevenlabs/skills](https://github.com/elevenlabs/skills/tree/0b96c4747da23706eb3dcd1a305f3424417d3c10) · [MIT](https://github.com/elevenlabs/skills/blob/0b96c4747da23706eb3dcd1a305f3424417d3c10/LICENSE) · Copyright (c) 2024 ElevenLabs
+  - 改编配乐分段、声效时长及单发／循环的文字委托，不附服务集成、模型、账号或录音许可。
+- [wuwangzhang1216/DirectorSKILL](https://github.com/wuwangzhang1216/DirectorSKILL/tree/c65ae0d14457053efb1e354c7e7f7e120d97fad1) · [MIT](https://github.com/wuwangzhang1216/DirectorSKILL/blob/c65ae0d14457053efb1e354c7e7f7e120d97fad1/LICENSE) · Copyright (c) 2026 wangzhang-wu
+  - 将连续环境底、听点、声音提前或延后以及可用素材余量改写为本地声音设计核对。未搬用固定响度、模板或剥离原声的默认做法。
+
+### 色卡与粗剪协作
+
+- [kajisho5/color-grading-skill](https://github.com/kajisho5/color-grading-skill/tree/07e40a42ea7ae62d25174fd83cbd732a4f40ff5a) · [MIT](https://github.com/kajisho5/color-grading-skill/blob/07e40a42ea7ae62d25174fd83cbd732a4f40ff5a/LICENSE) · Copyright (c) 2026 kajisho5
+  - 参考 `docs/ffmpeg-skill.md` 里变换与标记分离、LUT 插值和成片复测。色卡采样算法、LUT 校验、粗剪命令和测试自研，未引入上游 LUT、示范成片、FFmpeg 二进制或额外 Python 依赖。分别在[视觉风格库](skills/visual-style-library/LICENSE)和[粗剪质检](skills/video-roughcut-qc/LICENSE)保留适用许可；旧粗剪的同作者 MIT 声明文本同时适用于此处引用部分。
+
+本次额外核对了 O-Side Media、Sogni-AI、Terry Jia 和 Yuanzhen Pictures 的指定仓库；没有将这些项目的文件、撤回内容或媒体并入此版本。上游 SPDX 标签或根许可不等于单独引用、原录音、图片或第三方素材的可用许可。
+
+### Seedance 表演与对白专项
+
+参考 Foyege 弗曳哥的[原视频](https://www.bilibili.com/video/BV1jLug6LEgp/)，方法用自己的文字转述，示例为本项目另写。
+[Seedance 导演来源说明](skills/seedance-director/SOURCES.md)分列原片节点与作者后续课程；不随包再分发视频、字幕、录音或画面，也不把来源声明为开源代码或平台规格。
+
+### 同一场景换机位
+
+参考老唐[《全能版场景 Skill》3.1 原文预览](https://pan.quark.cn/s/3f6d9ff9c3ee#/share/richtext/c44296f0915b44ae9d8cadd8d8dcafd4)（文件内标 2026-11-19）。取其画风与细节跨视点一致、按实际站位重新推导的思路；帧造自行写成小型参考和不同案例。未复制或再分发对方的 Skill 文件、图像、模板、程序或付费素材；可见预览不等于开放授权。
+
+### 分镜导演
+
+[来源说明](skills/storyboard-director/SOURCES.md)列明查阅的三个固定 MIT 仓库版本。仅参考工作流方法；不再分发上游文本、代码、图像或其他素材。银幕动作范例另写。

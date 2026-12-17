@@ -17,7 +17,6 @@ import argparse
 import json
 import math
 import re
-import sys
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, localcontext
@@ -39,7 +38,7 @@ HOST_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z", re.IGNORECASE
 KINDS = {"flag", "number", "ratio", "choice", "text", "references", "optional_text"}
 ROLES = {"inspiration", "style", "edit"}
 PLATFORMS = {"web", "discord"}
-RESOLUTIONS = {"sd", "hd"}
+RESOLUTIONS = {"draft", "sd", "hd"}
 SPEEDS = {"fast", "relax", "turbo"}
 PROFILE_KINDS = {"personalization", "moodboard", "mixed"}
 WRAPPED_PLACEHOLDER = re.compile(
@@ -96,7 +95,8 @@ class Report:
             self.issues.append(issue)
 
     def result(self):
-        errors = [i["message"] for i in self.issues if i["level"] == "error"]
+        # Keep one readable summary per message, but keep every issue/span for edits.
+        errors = list(dict.fromkeys(i["message"] for i in self.issues if i["level"] == "error"))
         reviews = [i["message"] for i in self.issues if i["level"] == "review"]
         warnings = [i["message"] for i in self.issues if i["level"] == "warning"]
         status = "blocked" if errors else "review" if reviews else "pass"
@@ -488,7 +488,7 @@ def _check_ratio_bounds(values, spec, key, mode, params, resolution, trusted, re
         if bounds and exceeds(min(bounds)):
             report.add("error" if trusted else "review", "ratio_out_of_range", f"Aspect ratio exceeds {min(bounds)}:1 for the known route/settings.", category="compatibility", token=value, parameter=key)
         elif any(exceeds(bound) for bound in unresolved):
-            report.add("review", "resolution_required_for_ratio", "This aspect ratio depends on the resolution setting; confirm SD/HD rather than assuming a default.", category="compatibility", token=value, parameter=key)
+            report.add("review", "resolution_required_for_ratio", "This aspect ratio depends on the resolution setting; confirm the resolution rather than assuming a default.", category="compatibility", token=value, parameter=key)
         elif not bounds:
             report.add("review", "ratio_range_unverified", f"No verified aspect-ratio bound applies to the known settings for route {mode}.", category="compatibility", token=value, parameter=key)
 
@@ -534,6 +534,7 @@ def lint(prompt: str, mode="v9", inspiration=False, style_reference=False, ui=Fa
     a Discord reference or substitute one reference role for another.
     """
     report = Report()
+    platform_declared = platform is not None or ui
     platform = platform if platform is not None else "web" if ui else "discord"
     report.details.update({"mode": mode, "platform": platform})
     if not isinstance(prompt, str):
@@ -698,7 +699,11 @@ def lint(prompt: str, mode="v9", inspiration=False, style_reference=False, ui=Fa
             level = severity if excluded and key not in conflicted_parameters else "review"
             report.add(level, "parameter_route", f"--{key} is {'excluded by this compatibility profile' if excluded else 'not yet verified'} for route {mode}. {spec.get('note', '')}".strip(), category="compatibility", token=token, parameter=key)
         if platform not in spec["platforms"]:
-            report.add(severity, "parameter_platform", f"--{key} is not a documented {platform} text parameter in this manifest.", category="compatibility", token=token, parameter=key)
+            # The legacy Discord syntax default is not a user-selected interface.
+            if not platform_declared and key in RESOLUTIONS and spec["platforms"]:
+                report.add("review", "resolution_platform_unknown", f"Confirm the platform for --{key}; documented on: {', '.join(spec['platforms'])}.", category="compatibility", token=token, parameter=key)
+            else:
+                report.add(severity, "parameter_platform", f"--{key} is not a documented {platform} text parameter in this manifest. {spec.get('note', '')}".strip(), category="compatibility", token=token, parameter=key)
         kind = spec["kind"]
         minimum = spec.get("min_values", 0 if kind in {"flag", "optional_text"} else 1)
         maximum = spec.get("max_values", 0 if kind == "flag" else 1 if kind in {"number", "ratio", "choice"} else None)
@@ -790,16 +795,16 @@ class LintArgumentParser(argparse.ArgumentParser):
         self.exit(1, f"{self.prog}: error: {message}\n")
 
 
-def main(argv=None):
-    parser = LintArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def prompt_parser(description=__doc__):
+    parser = LintArgumentParser(description=description, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("prompt", nargs="?", help="Prompt argument; prefer --file or --stdin for arbitrary text")
     parser.add_argument("--file", type=Path, help="UTF-8 prompt file; - means stdin")
     parser.add_argument("--stdin", action="store_true", help="Read UTF-8 prompt text from stdin")
     parser.add_argument("--manifest", type=Path, help="Explicit schema_version 1 compatibility manifest")
     parser.add_argument("--mode", default="v9", help="Manifest route (bundled: v9, edit)")
-    parser.add_argument("--platform", choices=sorted(PLATFORMS), help="Interface; defaults to discord")
+    parser.add_argument("--platform", choices=sorted(PLATFORMS), help="Interface; defaults to Discord syntax. State the platform for V9 Draft.")
     parser.add_argument("--selected-version", help="Assert the version actually selected in Web UI")
-    parser.add_argument("--selected-resolution", choices=sorted(RESOLUTIONS), help="Actual Web SD/HD setting; omit when unknown")
+    parser.add_argument("--selected-resolution", choices=sorted(RESOLUTIONS), help="Actual Web Draft/SD/HD setting; omit when unknown")
     parser.add_argument("--selected-speed", choices=sorted(SPEEDS), help="Actual Web speed setting; omit when unknown")
     parser.add_argument("--inspiration-count", type=int, default=0, help="Actual Web inspiration attachments")
     parser.add_argument("--style-count", type=int, default=0, help="Actual Web style attachments")
@@ -809,6 +814,11 @@ def main(argv=None):
     parser.add_argument("--ui", action="store_true", help="Legacy --platform web; does not assert images/version")
     parser.add_argument("--inspiration", action="store_true", help="Legacy assertion of one actual Web inspiration image")
     parser.add_argument("--style-reference", action="store_true", help="Legacy assertion of one actual Web style image")
+    return parser
+
+
+def run_cli(parser, operation, argv=None):
+    """Use the same bounded reader, settings and exit codes for offline tools."""
     args = parser.parse_args(argv)
     if sum((args.prompt is not None, args.file is not None, args.stdin)) != 1:
         parser.error("Supply exactly one of a prompt argument, --file PATH, or --stdin.")
@@ -827,14 +837,14 @@ def main(argv=None):
         report.add("error", "input_read_error", f"Could not read prompt input: {exc}", category="input")
         result = report.result()
     else:
-        result = lint(prompt, args.mode, args.inspiration, args.style_reference, args.ui,
-                      platform=args.platform, inspiration_count=args.inspiration_count,
-                      style_count=args.style_count, edit_count=args.edit_count,
-                      selected_version=args.selected_version, manifest=args.manifest,
-                      selected_resolution=args.selected_resolution, selected_speed=args.selected_speed,
-                      p_kind=args.p_kind, moodboard_count=args.moodboard_count)
+        options = {k: v for k, v in vars(args).items() if k not in ("prompt", "file", "stdin")}
+        result = operation(prompt, **options)
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return {"pass": 0, "blocked": 1, "review": 2}[result["status"]]
+
+
+def main(argv=None):
+    return run_cli(prompt_parser(), lint, argv)
 
 
 if __name__ == "__main__":

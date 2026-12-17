@@ -1,0 +1,9 @@
+interface:
+  display_name: "电影声音设计"
+  short_description: "按听点编排对白、配乐让位、环境底与同步拟音，标清跨镜声画切点"
+  default_prompt: "用 $cinematic-sound 给这场戏做声音设计，保留原台词和指定静默，写清谁听见了什么、配乐何时退让，以及声音怎样接过切点。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true

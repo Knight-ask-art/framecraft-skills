@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Seedance 导演">
+  <rect width="64" height="64" rx="14" fill="#113638"/>
+  <path d="M12 12h10v5H12zm15 0h10v5H27zm15 0h10v5H42zM12 47h10v5H12zm15 0h10v5H27zm15 0h10v5H42z" fill="#B9E9DE"/>
+  <path d="M25 21v22l19-11z" fill="#FFB675" stroke="#FFB675" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M10 32h7m31 0h6" stroke="#64B6AB" stroke-width="3" stroke-linecap="round"/>
+</svg>

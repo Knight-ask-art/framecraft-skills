@@ -11,6 +11,12 @@ description: Use when a creator needs one ready-to-paste MiniMax H3 prompt for a
 
 长提示先在内部对齐时长、切点、说话人、逐字台词、禁音项和每张素材的职责。把对白和必要动作排进时间线后再分配停顿与余波。若慢速台词超时，先删可选动作；硬要求仍冲突时只问可改时长还是演法。构图图若同时是指定人物来源，保留其身份职责。排除纯分析图以后重新编号。接收光色或表演建议时融入同一时间线。返工只改指定节拍，核对前后的视线、声音与动作接续，交付仍用下方六段。
 
+**反推交接**：只接收选定片段和授权编辑要求。把起幅、动作轨迹、机位、落幅与时间窗核对到同镜证据；听不清的原声不补词。反推模块的 `--target h3` 只编译已核对的中文连续单镜，六段见 `prompt_native.txt`。通用 `--target minimax` 不是 H3。不要把双语分析稿、素材路径或证据图集当成最终输入。多切点、跨语言或多参考由本技能另行编排，不把两条片段合并成一条。
+
+**动作预算**：每镜默认至多一个主体核心动作、一个镜头运动、一个环境附属运动，允许留空。逐条交代“从哪儿 → 怎么动 → 最后在哪里或沿何方向继续”。细节从属同一原因；指定的复杂调度分拍复核而不强删。两人分别绑定身份依据、位置、动作与声音；视线和节拍按剧情分开，明确要求同步的表演照办。回片重点查遮挡前后、交接物和尾段，不宣称超过某秒必然衰减。
+
+**版本核对**：[MiniMax-H3 基础版 V2](https://platform.minimax.io/docs/api-reference/video-generation-v2-create) 为 4–15 整秒；纯文本指定画幅，首尾帧模式按图自适应且不能混用参考模式。不要默认上传；版本未知或创作时长不合时，区分创作要求和可提交范围，先确认，不自动改时长。未指定时长时按动作与对白自然所需在支持范围内选合理值（六段和标签是写作约定）。
+
 Turn the user's scene request and any supplied references into one ready-to-paste MiniMax H3 prompt for a single video clip. With reference images, use the reference-based workflow below; with text only, define subjects from the user's description without inventing uploaded references. Do not ask the user to pre-classify references; infer each image's role and preserve the intended identity, wardrobe, location, and visual style.
 
 ## Scope and defaults
@@ -18,7 +24,7 @@ Turn the user's scene request and any supplied references into one ready-to-past
 - Deliver one clip prompt per request, not a full-film production package or multiple alternative clips unless requested. This skill writes prompts; it does not upload assets or spend generation credits.
 - A single clip may contain cuts when the user requests them. Otherwise prefer one continuous shot with a clear action progression; do not impose a three-shot structure.
 - Follow the requested genre, visual style, performance, and audio. Do not default to Japanese settings, winter, romance, prayer, photorealism, or music-video treatment.
-- If timing is unspecified, use a six-second creative planning default and identify it as the assumed duration in `summary`, not as a claimed H3 platform limit. Do not invent supported resolutions, durations, or API parameters. Leave aspect ratio unspecified unless supplied or reasonably inferable.
+- If timing is unspecified, pick a natural planning duration within the supported range (for example 4–15 seconds) that fits the requested action and dialogue pace, using 6 seconds only as a fallback when there are no other timing cues, and identify it as the assumed duration in `summary` rather than a claimed H3 platform limit. Do not invent supported resolutions, durations, or API parameters. Leave aspect ratio unspecified unless supplied or reasonably inferable.
 - Ask only when essential missing input prevents a faithful result. If an explicitly required image is unavailable, request it rather than inventing its contents.
 
 ## Output contract
@@ -68,18 +74,18 @@ For each subject, write an exact, visible description. Include identity-defining
 
 ## Style-reference control
 
-When an image is a style-only reference, define it exactly as an attribute transfer, never as source content:
+When an image is a style-only reference, define it strictly as an attribute transfer matching the reference's actual medium, never as source content. List only attributes that genuinely belong to that medium (for live-action: cinematography, lens character, lighting, grading, bokeh/grain when present; for 2D animation, ink wash, or stylized art: linework, brushwork, shading method, palette, texture — never inject `bokeh`, `grain`, or `skin tone` into non-photographic or people-free media). The block below is a live-action example — adapt or drop photographic terms for other media:
 
 ```text
-<Subject N> is reference image N used solely as a visual-style reference. Transfer only its artistic direction, cinematography, lens character, color palette, saturation, color-temperature relationship, exposure, contrast, lighting logic, material rendering, depth of field, bokeh texture, grain, highlight roll-off, shadow density, atmospheric perspective, and overall mood. Do not transfer any recognizable people, faces, hairstyle, wardrobe, objects, architecture, text, composition, camera angle, pose, or action from <Subject N>.
+<Subject N> is reference image N used solely as a visual-style reference. Transfer only its medium-appropriate visual language (for example, artistic direction, color palette, color-temperature relationship, contrast, lighting logic, material rendering, and — if live-action — lens character, depth of field, grain, and highlight roll-off). Do not transfer any recognizable people, faces, hairstyle, wardrobe, objects, architecture, text, composition, camera angle, pose, or action from <Subject N>.
 ```
 
 In `retention_analysis`, label that subject `attribute_transfer`; label characters and locations `fully_preserved`.
 
-In `detailed_description`, begin with a direct separation between content and style. State that the style reference controls **how the video is photographed and graded**, while character, wardrobe, scene, blocking, and action come only from the fully preserved subjects. Then use this adaptable continuity lock. Keep weather or particles only when the requested scene needs them:
+In `detailed_description`, begin with a direct separation between content and style. State that the style reference controls **how the video is rendered/photographed and graded**, while character, wardrobe, scene, blocking, and action come only from the fully preserved subjects. Then use an adaptable continuity lock tailored to the actual medium (the example below shows live-action terms; replace with linework/shading/brushwork continuity for 2D or stylized media, and keep weather, particles, or bokeh only when the requested scene and medium actually use them):
 
 ```text
-All shots must continuously retain <Subject N>'s overall color system, color-temperature relationship, luminance distribution, contrast, key-light direction, light softness, environmental bounce logic, material detail, focal-length feel, depth-of-field relationship, bokeh behavior, grain scale, highlight roll-off, shadow density, atmospheric perspective, and artistic mood. Cuts must not cause a jump in grading, lighting ratio, skin tone, sharpness, grain, bokeh, or lens texture. Preserve only scene-appropriate weather and particles; when they are absent, maintain depth through natural foreground layers, atmosphere, spatial perspective, and out-of-focus highlights.
+All shots must continuously retain <Subject N>'s overall color system, color-temperature relationship, luminance distribution, contrast, lighting logic, material rendering, and artistic medium. Cuts must not cause a jump in palette, lighting ratio, rendering texture, or (when applicable) focal feel and skin rendering. Preserve only scene-appropriate weather and environmental depth cues fitting the chosen medium.
 ```
 
 A visual-style reference is optional. If none is supplied, follow the user's written style instructions and derive restrained continuity constraints from available content references. If neither provides a style, use neutral visual language without inventing a genre-specific direction. Apply style-reference separation only when such a reference exists.
@@ -87,11 +93,11 @@ A visual-style reference is optional. If none is supplied, follow the user's wri
 ## Scene and performance workflow
 
 1. Convert the user's story into a timed, shot-by-shot sequence. Respect all stated durations, hard cuts, camera distance, screen positions, and audio constraints. Use `00:00.000` timing and `[Shot N]` labels. State the total duration and aspect ratio when either is specified or inferable.
-2. Use unambiguous framing language. Describe both shot size and crop, for example: `two-person medium-close shot, framed from mid-thigh upward`. For a two-person close shot, specify which face is sharp and which figure is recognizably soft.
+2. Use unambiguous framing language. Describe both shot size and crop, for example: `two-person medium-close shot, framed from mid-thigh upward`. For a two-person close shot, state focus ownership according to the staging and medium: when foreground/background separation is wanted, specify which face is sharp and which is soft; for same-plane blocking, deep focus, or flat 2D media, both figures may stay sharp.
 3. Preserve continuity across cuts: character identity, outfit, accessories, time of day, location, props, weather direction, and screen-left/screen-right placement remain stable unless the user requests a change.
-4. Describe micro-expression acting as a sequence of isolated, small changes, each with its own time window. Specify eye state, gaze destination, eyelid tension, breathing pause when useful, head movement, mouth-corner movement, and the emotional result. Let pupils move before the head, and let softened eyelids precede the smile when the action calls for restrained affection.
+4. For delicate emotional beats, select only the 1–2 visible facial or postural changes that genuinely fit the framing, character, and emotion, and order them chronologically with clear cause and outcome (do not run every scene through the same fixed pupils → head → eyelid → mouth checklist).
 5. Restrict a delicate emotional beat to one clear change at a time. Choose the actual movement from the user's scene and intended performance, not a default smile or eye-opening routine. Limit exaggerated movement only when it conflicts with the requested acting; preserve explicitly requested broad smiles, abrupt turns, or heightened performance.
-6. For a resolved emotional beat, end with a stable, readable pose for the final 0.8–1.0 seconds when timing permits. Respect requested ongoing motion or other endings.
+6. Let the ending rhythm match the scene: hold a brief resting beat when quiet emotional aftermath calls for it, or end cleanly on ongoing motion or an abrupt cut when the story wants momentum. Do not tack a mandatory static tail pose onto every clip.
 
 ## Professional emotion-performance planning
 
@@ -180,7 +186,7 @@ Check that:
 - the timeline covers exactly the user's duration or the clearly stated planning default;
 - every cut has a clear pre-cut and post-cut framing;
 - when a style-only reference exists, it controls visual treatment, never source content;
-- every delicate micro-expression is broken into chronologically ordered, isolated beats;
+- when a scene genuinely calls for delicate micro-expression acting, the selected visible changes are ordered chronologically with clear cause and outcome;
 - for emotional acting, each change has a causal trigger or an explicitly established inner realization; the emotional quality, intensity, visible/aural evidence, and carryover from the previous beat agree;
 - the performance uses only the expression channels the user permits, fits the framing and character situation, and ends in the requested residual state rather than a default reset;
 - style-only references contribute attributes only, never content;

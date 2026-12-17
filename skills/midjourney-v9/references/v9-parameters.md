@@ -8,7 +8,7 @@ V9 is the current default, released 2026-12-09. V9 images use the updated **V8.2
 
 ### Documented support with unresolved details
 
-- **Draft is supported in V9.** The current Version table, [GPU Speed](https://docs.midjourney.com/hc/en-us/articles/32016412137741-GPU-Speed-Fast-Relax-Turbo) table and new Style Reference page agree. The [Draft page](https://docs.midjourney.com/hc/en-us/articles/35577175650957-Draft-Conversational-Modes) still describes older versions. V9-specific batch size, resolution, Discord availability and combinations are not all established. Keep `--draft` as `review`, not “unsupported”; prefer ordinary generation unless draft behavior is needed and verified.
+- **V9 Draft is Web-only.** [Resolution](https://docs.midjourney.com/hc/en-us/articles/35577175650957-Resolution) (rechecked 2026-12-16) documents a batch of 24 small images; Upscale regenerates in HD rather than enlarging to 4K. Check the new composition. With no declared platform, review Draft instead of assuming Discord. For Discord, offer Web or an explicit SD/HD alternative; do not silently change the request.
 - **`--exp` support is confirmed**, but the 0–100 bounds in the manifest originate in the [2025-04-30 announcement](https://updates.midjourney.com/v7-update-editor-and-exp/). Keep its V9 bounds as `review` until a current source or actual service feedback establishes them. Do not call it nonexistent.
 - **`--sv` is documented in V6/V7 sections.** Do not assume those style-version defaults, old codes or implicit model switches behave identically in V9.
 - **Personalization exists in V9**, including valid bare `--p` syntax; exact profile availability and cross-version equivalence are account-specific and not established offline.
@@ -28,14 +28,14 @@ Use aliases consistently and write one suffix after the visual description. Para
 | `--w` / `--weird` | 0–3000, default 0 | Intentional unusual aesthetics; experimental |
 | `--seed` | Integer 0–4294967295 | Controlled comparisons; cannot lock identity or style |
 | `--thinking` | No argument | More involved V9 generation; do not treat as an Edit Model flag |
-| `--sd` or `--hd` | Mutually exclusive | Standard or high definition; actual dimensions depend on ratio |
+| `--draft`, `--sd` or `--hd` | Choose one; Draft only on Web | Exploratory, standard or high definition; dimensions depend on ratio |
 | `--tile`, `--tile x`, `--tile y` | Both axes, horizontal, vertical | Inspect periodic seams; unsupported for Edit Model |
 | `--no` | Short concepts, optionally comma-separated | Avoid accidental word-by-word negation of essential content |
 | `--fast` or `--relax` | Mutually exclusive | Plan/queue dependent; omit when not requested |
 
 Usually emit integer aesthetic-control values for clarity; only seed and aspect-ratio integers are explicitly essential in this profile. Do not invent precision restrictions absent from official documentation.
 
-The 14:1 and HD 4:1 bounds are scoped to **V9 generation**, not automatically to Edit Model. For generation wider/taller than 4:1, record whether SD or HD is actually selected; an unknown resolution requires review, not an assumption of SD. A known Web HD setting matters even when the text has no `--hd`. If a UI setting and a text flag disagree, preserve both declared intentions and resolve the conflict instead of guessing which one takes precedence.
+The 14:1 and HD 4:1 bounds are scoped to **V9 generation**, not automatically to Edit Model. For generation wider/taller than 4:1, record the actual resolution; an unknown resolution requires review, not an assumption of SD. A known Web HD setting matters even when the text has no `--hd`. If a UI setting and a text flag disagree, preserve both declared intentions and resolve the conflict instead of guessing which one takes precedence.
 
 Sources for bounds and behavior: [Stylize](https://docs.midjourney.com/hc/en-us/articles/32196176868109-Stylize), [Chaos](https://docs.midjourney.com/hc/en-us/articles/32099348346765-Chaos-Variety), [Weird](https://docs.midjourney.com/hc/en-us/articles/32390120435085-Weird), [Seeds](https://docs.midjourney.com/hc/en-us/articles/32604356340877-Seeds), [No](https://docs.midjourney.com/hc/en-us/articles/32173351982093-No), [Aspect Ratio](https://docs.midjourney.com/hc/en-us/articles/31894244298125-Aspect-Ratio).
 
@@ -106,7 +106,7 @@ python3 scripts/lint_prompt.py --file prompt.txt --mode v9 --platform web --sele
 python3 scripts/lint_prompt.py --file edit.txt --mode edit --platform web --edit-count 1
 ```
 
-Use `--inspiration-count N`, `--style-count N`, `--edit-count N` and `--moodboard-count N` only for actual Web attachments/selections; count style images separately from Moodboards. For settings actually selected in Web, declare `--selected-version 9`, `--selected-resolution sd|hd` and `--selected-speed fast|relax|turbo` as applicable. Their defaults are unknown, not an asserted account state. The `--ui` switch alone invents neither model nor references. An entirely blank Web text field can be valid with two actual Inspiration images and a selected V9 model. One image still needs text; a Style Reference also needs text.
+Use `--inspiration-count N`, `--style-count N`, `--edit-count N` and `--moodboard-count N` only for actual Web attachments/selections; count style images separately from Moodboards. For settings actually selected in Web, declare `--selected-version 9`, `--selected-resolution draft|sd|hd` and `--selected-speed fast|relax|turbo` as applicable. Their defaults are unknown, not an asserted account state. The `--ui` switch alone invents neither model nor references. An entirely blank Web text field can be valid with two actual Inspiration images and a selected V9 model. One image still needs text; a Style Reference also needs text.
 
 Use `--p-kind personalization|moodboard|mixed` only when explicit `--p` values are present and their actual type is known. `mixed` includes a Moodboard; it is not a way to declare uncertainty. Otherwise leave the type unspecified. These inputs are caller declarations, not observations made by the checker. Discord must use real URLs/codes in the prompt instead of declaring Web attachments. Use `--stdin` to read arbitrary prompt text safely, without interpolating user text into shell commands.
 

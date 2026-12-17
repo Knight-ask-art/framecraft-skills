@@ -15,10 +15,11 @@ import math
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
+import wave
 from bisect import bisect_left
 from collections import deque
+from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 from queue import SimpleQueue
@@ -29,6 +30,8 @@ from typing import BinaryIO, Iterable, Iterator
 
 PTS_RE = re.compile(r"\bpts:\s*(-?\d+)\s+pts_time:\s*(-?[\d.]+(?:e[+-]?\d+)?)", re.I)
 TIME_BASE_RE = re.compile(r"config in time_base:\s*(\d+)/(\d+)")
+FRAME_DURATION_RE = re.compile(r"\bduration:\s*(\d+)\s+duration_time:")
+FRAME_GEOMETRY_RE = re.compile(r"\bsar:\s*(\d+)/(\d+)\s+s:\s*(\d+)x(\d+)\b")
 MAX_FLASH_SECONDS = 0.28
 MOTION_WINDOW_SECONDS = 0.14
 SCENE_SCORE_RE = re.compile(r"lavfi\.scene_score=([0-9]+(?:\.[0-9]+)?)")
@@ -66,6 +69,156 @@ def parse_rate(value: str | None) -> float | None:
             return None
         return float(numerator) / float(denominator)
     return float(value)
+
+
+QUARTER_TURNS = {
+    90: "00000000: 0 -65536 0 00000001: 65536 0 0 00000002: 0 0 1073741824".split(),
+    -90: "00000000: 0 65536 0 00000001: -65536 0 0 00000002: 0 0 1073741824".split(),
+    180: "00000000: -65536 0 0 00000001: 0 -65536 0 00000002: 0 0 1073741824".split(),
+    -180: "00000000: -65536 0 0 00000001: 0 -65536 0 00000002: 0 0 1073741824".split(),
+}
+
+
+def stream_rotation_ccw(video: dict, fmt: dict) -> int | None:
+    """Verify one exact quarter-turn display matrix, rejecting tags or another transform."""
+    if any(key.lower() in ("rotate", "rotation")
+           for item in (video, fmt) for key in (item.get("tags") or {})):
+        return None
+    sides = video.get("side_data_list") or []
+    matrices = [side for side in sides if side.get("side_data_type") == "Display Matrix"]
+    if not matrices:
+        return 0
+    if len(matrices) != 1 or len(sides) != 1:
+        return None
+    side = matrices[0]
+    angle = side.get("rotation")
+    if (type(angle) in (int, float) and not isinstance(angle, bool)
+            and angle in QUARTER_TURNS
+            and str(side.get("displaymatrix", "")).replace("\\n", " ").split() == QUARTER_TURNS[angle]):
+        return int(angle)
+    return None
+
+
+def display_geometry(
+    source: dict, sar: str, rotation_ccw: int = 0,
+) -> tuple[dict, tuple[int, int]]:
+    """Exact display geometry for unrotated anamorphic or verified quarter-turn sources."""
+    width, height = source.get("width"), source.get("height")
+    if (not isinstance(sar, str) or not re.fullmatch(r"[1-9][0-9]{0,9}:[1-9][0-9]{0,9}", sar)
+            or any(type(v) is not int or v <= 0 for v in (width, height))
+            or "video_start_seconds" not in source):
+        raise ValueError("incomplete display geometry; re-probe the source")
+    if type(rotation_ccw) is not int or rotation_ccw not in (0, 90, -90, 180, -180):
+        raise ValueError("unsupported display rotation geometry; re-probe the source")
+    sample = Fraction(*map(int, sar.split(":")))
+    if sample == 1:
+        if rotation_ccw == 0:
+            raise ValueError("cannot confirm display geometry without a verified rotation")
+        display_width, display_height = (
+            (height, width) if rotation_ccw in (90, -90) else (width, height)
+        )
+        divisor = math.gcd(display_width, display_height)
+        x, y = display_width // divisor, display_height // divisor
+        factor = min(1280 // x, 2560 // y) // 2 * 2
+        if not factor:
+            raise ValueError("cannot confirm rotated geometry at this preview size")
+        basis = [source["sha256"], width, height, source["video_start_seconds"],
+                 source["duration_seconds"], sar, rotation_ccw]
+        record = {
+            "sample_aspect_ratio": sar, "rotation_ccw": rotation_ccw,
+            "display_aspect_ratio": f"{x}:{y}",
+            "basis_sha256": hashlib.sha256(json.dumps(basis).encode()).hexdigest(),
+        }
+        return record, (x * factor, y * factor)
+    if rotation_ccw != 0:
+        raise ValueError("cannot verify anamorphic geometry with a display transform")
+    ratio = Fraction(width, height) * sample
+    x, y = ratio.numerator, ratio.denominator
+    # Fit even JPEG dimensions without clipping the edges or rounding the aspect.
+    factor = min(1280 // x, 2560 // y) // 2 * 2
+    if not factor:
+        raise ValueError("cannot confirm anamorphic geometry at this preview size")
+    basis = [source["sha256"], width, height, source["video_start_seconds"], source["duration_seconds"], sar]
+    record = {"sample_aspect_ratio": sar, "display_aspect_ratio": f"{x}:{y}",
+              "basis_sha256": hashlib.sha256(json.dumps(basis).encode()).hexdigest()}
+    return record, (x * factor, y * factor)
+
+
+def _frame_display_matrices(side: list[str]) -> list[tuple[list[str], int]] | None:
+    matrices = []
+    index = 0
+    while index < len(side):
+        item = side[index]
+        if item.lower() in {"display matrix", "3x3 displaymatrix"}:
+            if index + 2 >= len(side):
+                return None
+            matrix = side[index + 1].replace("\\n", " ").split()
+            try:
+                angle = int(side[index + 2])
+            except ValueError:
+                return None
+            matrices.append((matrix, angle))
+            index += 3
+        else:
+            index += 1
+    return matrices
+
+
+def frame_rotation_matches(side: list[str], expected_rotation: int) -> bool:
+    matrices = _frame_display_matrices(side)
+    if matrices is None:
+        return False
+    if expected_rotation == 0:
+        return not matrices
+    if len(matrices) != 1:
+        return False
+    matrix, angle = matrices[0]
+    if matrix != QUARTER_TURNS[expected_rotation]:
+        return False
+    return angle == expected_rotation or (
+        angle in (180, -180) and expected_rotation in (180, -180)
+    )
+
+
+def verify_frame_geometry(
+    ffprobe: str, video: Path, stream: dict, frame_count: int, expected_rotation: int = 0,
+) -> None:
+    """A filter graph can pin SAR to its first input. Check every decoded frame independently."""
+    geometry = [str(stream["width"]), str(stream["height"]), stream["sample_aspect_ratio"]]
+    anamorphic = stream["sample_aspect_ratio"] != "1:1"
+    fields = "frame=width,height,sample_aspect_ratio:frame_side_data=side_data_type,displaymatrix,rotation"
+    command = [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", fields,
+               "-of", "compact=p=0:nk=1", str(video)]
+    count = 0
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True, encoding="utf-8", errors="replace") as process:
+        assert process.stdout is not None
+        try:
+            for raw in process.stdout:
+                line = raw.rstrip("\r\n")
+                if not line:
+                    continue
+                parts = line.split("|")
+                if parts[:3] != geometry:
+                    raise ValueError(
+                        f"unknown or changing frame geometry at decoded frame {count + 1}; "
+                        "check or split the clip"
+                    )
+                side = [item for item in parts[3:]
+                        if item != "H.26[45] User Data Unregistered SEI message"]
+                if not frame_rotation_matches(side, expected_rotation):
+                    if anamorphic and side:
+                        raise ValueError("cannot verify anamorphic frame geometry with a display transform")
+                    raise ValueError(
+                        f"changing or unverified frame geometry at decoded frame {count + 1}; "
+                        "check or split the clip"
+                    )
+                count += 1
+            if process.wait() or count != frame_count:
+                raise ValueError("incomplete frame geometry scan; check the whole clip")
+        finally:
+            if process.poll() is None:
+                process.kill()
 
 
 def iter_scene_metadata(lines: Iterable[str]) -> Iterator[dict]:
@@ -140,12 +293,18 @@ def detect_scene_candidates(
 
 def scan_video_frames(
     ffmpeg: str, video: Path, candidates: list[dict], thumbnail_file: BinaryIO,
-    *, retain_context: bool,
-) -> tuple[list[float], dict[int, int], dict[int, int]]:
-    """Pair each decoded thumbnail with its PTS and retain candidate context on disk."""
+    *, retain_context: bool, stream: dict,
+) -> tuple[list[float], dict[int, int], dict[int, int], float | None]:
+    """Pair thumbnails with PTS and return the last decoded frame's end if exposed."""
+    sar = stream["sample_aspect_ratio"]
+    anamorphic = sar != "1:1"
+    expected = (*sar.split(":"), str(stream["width"]), str(stream["height"]))
+    conflict = False
+    # Observe decoded samples before the thumbnail scale rewrites their SAR.
+    rotate_flags = ["-noautorotate"] if anamorphic else []
     command = [
-        ffmpeg, "-hide_banner", "-nostdin", "-nostats", "-i", str(video), "-map", "0:v:0", "-an",
-        "-vf", f"scale={THUMB_W}:{THUMB_H}:flags=area,format=rgb24,showinfo=checksum=0",
+        ffmpeg, "-hide_banner", "-nostdin", "-nostats", *rotate_flags, "-i", str(video), "-map", "0:v:0", "-an",
+        "-vf", f"showinfo=checksum=0,scale={THUMB_W}:{THUMB_H}:flags=area,format=rgb24",
         "-fps_mode", "passthrough", "-threads:v", "1", "-f", "rawvideo", "-",
     ]
     candidate_times = sorted(item["timestamp"] for item in candidates) if retain_context else []
@@ -156,19 +315,30 @@ def scan_video_frames(
     timestamps: list[float] = []
     candidate_frames: dict[int, int] = {}
     offsets: dict[int, int] = {}
+    terminal_end = None
 
     def read_pts(stderr: BinaryIO) -> None:
+        nonlocal conflict
         numerator, denominator = 0, 1
         try:
             for raw_line in stderr:
                 line = raw_line.decode("utf-8", errors="replace")
                 if "Parsed_showinfo" in line:
+                    if anamorphic and "displaymatrix" in line.lower().replace(" ", ""):
+                        conflict = True
                     if base := TIME_BASE_RE.search(line):
                         numerator, denominator = int(base.group(1)), int(base.group(2))
                     elif match := PTS_RE.search(line):
+                        geometry = FRAME_GEOMETRY_RE.search(line)
+                        if not geometry or geometry.groups()[:2] != expected[:2] or (
+                                anamorphic and geometry.groups() != expected):
+                            conflict = True
                         pts = int(match.group(1))
                         timestamp = pts * numerator / denominator if numerator else float(match.group(2))
-                        stamps.put((pts, timestamp))
+                        duration = FRAME_DURATION_RE.search(line)
+                        ticks = int(duration.group(1)) if duration is not None else 0
+                        end = (pts + ticks) * numerator / denominator if numerator and ticks > 0 else None
+                        stamps.put((pts, timestamp, end))
                 elif line.strip():
                     diagnostics.append(line.strip())
         finally:
@@ -183,7 +353,7 @@ def scan_video_frames(
                 stamp = stamps.get()
                 if len(rgb) != THUMB_BYTES or stamp is None:
                     raise RuntimeError("FFmpeg returned a thumbnail without a matching frame timestamp")
-                pts, timestamp = stamp
+                pts, timestamp, terminal_end = stamp
                 index = len(timestamps)
                 timestamps.append(timestamp)
                 if pts in candidate_pts:
@@ -200,9 +370,11 @@ def scan_video_frames(
             if process.poll() is None:
                 process.kill()
             reader.join()
+    if conflict:
+        raise ValueError("cannot verify constant sample geometry; check rotation, pixel aspect or mixed sources")
     if not timestamps or any(right < left for left, right in zip(timestamps, timestamps[1:])):
         raise RuntimeError("Video has no usable display-order frame timeline")
-    return timestamps, candidate_frames, offsets
+    return timestamps, candidate_frames, offsets, terminal_end
 
 
 def frame_luma_stats(rgb: bytes) -> dict | None:
@@ -436,10 +608,128 @@ def compare_frames(
     return score, metric
 
 
-def cut_decisions(timestamps: list[float], duration: float, min_shot_duration: float):
-    last = 0.0
+def timing_seconds(value: str | None) -> float | None:
+    if value in (None, "", "N/A"):
+        return None
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError("non-finite video timing metadata")
+    return result
+
+
+def video_end(
+    start: float, last_pts: float, track_length: float | None, terminal_end: float | None,
+    container_length: float | None, time_base: str | None, *, single_stream: bool,
+) -> tuple[float, str]:
+    if track_length is not None:
+        end, basis = start + track_length, "video_start_plus_duration"
+    elif terminal_end is not None:
+        # Metadata is quoted to microseconds and a muxer may round a display
+        # interval to a track tick. Reject larger contradictions, not rounding.
+        tolerance = 0.000002 + (parse_rate(time_base) or 0)
+        if container_length is not None and terminal_end > container_length + tolerance:
+            raise ValueError("decoded final frame exceeds container duration; check video endpoint")
+        end, basis = terminal_end, "decoded_final_frame"
+    elif start == 0 and single_stream and container_length is not None:
+        # Legacy FFmpeg may not expose frame duration. Only a single
+        # undelayed video can use the container as a labeled fallback.
+        end, basis = container_length, "container_fallback"
+    else:
+        raise ValueError("cannot verify video end from the track or final frame; container may include audio or subtitle tails")
+    if end <= last_pts:
+        raise ValueError("cannot verify a video timeline covering the final decoded frame")
+    return end, basis
+
+
+def verify_video_start(stream: dict, container: dict, start: float) -> None:
+    """Check the first decoded picture against FFmpeg's input-relative clock."""
+    # FFmpeg usually subtracts format.start_time, but some demuxers rebase the
+    # selected stream alone. Don't silently shift picture against the audio.
+    stream_start = timing_seconds(stream.get("start_time"))
+    origin = timing_seconds(container.get("start_time"))
+    if stream_start is None or origin is None:
+        if start != 0:
+            raise ValueError("cannot verify delayed video start on the source timeline")
+    else:
+        # ffprobe prints microseconds; FFmpeg rounds the origin to a stream tick.
+        tolerance = 0.000002 + (parse_rate(stream.get("time_base")) or 0) / 2
+        if start < 0 or abs(start - (stream_start - origin)) > tolerance:
+            raise ValueError("decoded video start conflicts with the source timeline; check A/V offsets")
+
+
+AUDIO_FRAME = re.compile(
+    r"^\[ashowinfo@(src|wav) [^]]+\]\s+n:\s*(\d+)\s+pts:\s*(-?\d+)\s+.*?"
+    r"\brate:\s*(\d+)\s+nb_samples:\s*(\d+)\b"
+)
+
+
+def extract_audio(ffmpeg: str, video: Path, wav: Path, streams: list[dict], container: dict,
+                  video_stream: dict, *, selected: dict | None = None) -> dict:
+    """WAV has no input PTS. Map sample zero to the shot clock only on a continuous decode."""
+    # Preserve automatic extraction unless the caller has identified an exact
+    # input stream. Only that stream can then supply our timing evidence.
+    mapping = []
+    if selected is not None:
+        mapping = ["-map", f"0:{selected['index']}"]
+        streams = [selected]
+    # Observe both sides of the normal mono conversion, in their own sample ticks.
+    filters = ("asettb=1/sr,ashowinfo@src,aformat=sample_fmts=s16:sample_rates=16000:"
+               "channel_layouts=mono,asettb=1/16000,ashowinfo@wav")
+    command = [ffmpeg, "-hide_banner", "-loglevel", "info", "-nostats", "-nostdin", "-y",
+               "-i", str(video), "-vn", *mapping, "-af", filters, "-ac", "1", "-ar", "16000", str(wav)]
+    continuous = len(streams) == 1 and timing_seconds(video_stream.get("start_time")) is not None
+    # Track counts as we drain stderr; do not keep an entire clip's worth of logs.
+    first = {}
+    counts = {"src": 0, "wav": 0}
+    blocks = {"src": 0, "wav": 0}
+    tail = deque(maxlen=8)
+    with subprocess.Popen(command, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace") as proc:
+        assert proc.stderr is not None
+        for line in proc.stderr:
+            if not line.startswith("[ashowinfo@"):
+                tail.append(line)
+                continue
+            match = AUDIO_FRAME.match(line)
+            if not match:
+                continuous = False
+                continue
+            side = match[1]
+            index, pts, rate, size = map(int, match.groups()[1:])
+            start, hz = first.setdefault(side, (pts, rate))
+            if (index != blocks[side] or pts != start + counts[side] or hz != rate
+                    or size <= 0 or rate <= 0 or start < 0):
+                continuous = False
+            counts[side] += size
+            blocks[side] += 1
+        if proc.wait():
+            raise RuntimeError(f"audio extraction failed: {''.join(tail).strip()}")
+    offset = None
+    if continuous and len(first) == 2:
+        origin = timing_seconds(container.get("start_time"))
+        track = timing_seconds(streams[0].get("start_time"))
+        pts, hz = first["src"]
+        sample, out_hz = first["wav"]
+        try:
+            with wave.open(str(wav), "rb") as handle:
+                if (origin is not None and track is not None and track >= origin
+                        and abs(pts / hz - (track - origin)) <= 0.000002 + 0.5 / hz
+                        and abs(sample / out_hz - pts / hz) <= 0.5 / out_hz + 1e-9
+                        and handle.getframerate() == out_hz == 16000 and handle.getnchannels() == 1
+                        and handle.getnframes() == counts["wav"]
+                        and abs(counts["src"] * out_hz - counts["wav"] * hz) <= hz):
+                    offset = sample / out_hz
+        except (EOFError, wave.Error):
+            pass  # Keep the audio artifact, not a speculative time mapping.
+    record = {"path": str(wav), "sha256": sha256_file(wav), "timeline_start_seconds": offset}
+    if selected is not None:
+        record["source_stream_index"] = selected["index"]
+    return record
+
+
+def cut_decisions(timestamps: list[float], duration: float, min_shot_duration: float, video_start: float = 0.0):
+    last = video_start
     for timestamp in timestamps:
-        if not 0 < timestamp < duration:
+        if not video_start < timestamp < duration:
             yield timestamp, "at_video_boundary"
         elif min(timestamp - last, duration - timestamp) + 1e-9 < min_shot_duration:
             yield timestamp, "below_min_shot_duration"
@@ -458,6 +748,7 @@ def filter_scene_candidates(
     *,
     flash_corr_threshold: float,
     min_shot_duration: float,
+    video_start: float = 0.0,
 ) -> tuple[list[float], list[dict], list[tuple[int, int]]]:
     bypass = flash_corr_threshold >= 1.0
     frames = [candidate_frames.get(item["pts"]) for item in candidates]
@@ -570,7 +861,7 @@ def filter_scene_candidates(
 
     kept = [item for item in records if item["kept"]]
     for record, (_, reason) in zip(kept, cut_decisions(
-        [item["timestamp"] for item in kept], duration, min_shot_duration
+        [item["timestamp"] for item in kept], duration, min_shot_duration, video_start
     )):
         if reason:
             discard(record, reason)
@@ -626,14 +917,15 @@ def select_analysis_frames(
 
 def extract_analysis_frames(
     ffmpeg: str, video: Path, frames_dir: Path, timestamps: list[float], indices: list[int],
+    display_size: tuple[int, int] | None = None,
 ) -> list[dict]:
     with tempfile.TemporaryDirectory(dir=frames_dir) as temporary:
         stage = Path(temporary)
         expression = "+".join(f"eq(n\\,{index})" for index in indices)
         filter_file = stage / "frames.filter"
-        filter_file.write_text(
-            f"select={expression},scale=1280:-2:force_original_aspect_ratio=decrease", encoding="ascii",
-        )
+        scale = (f"scale={display_size[0]}:{display_size[1]},setsar=1" if display_size else
+                 "scale=1280:-2:force_original_aspect_ratio=decrease")
+        filter_file.write_text(f"select={expression},{scale}", encoding="ascii")
         run([
             ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", str(video),
             "-map", "0:v:0", "-an", "-filter_script:v", str(filter_file), "-fps_mode", "passthrough",
@@ -659,11 +951,12 @@ def build_shot_intervals(
     extracted_frames: list[dict],
     *,
     min_shot_duration: float = 0.0,
+    video_start: float = 0.0,
 ) -> list[dict]:
     """Partition the timeline into half-open intervals and attach only in-shot frames."""
-    cuts = [ts for ts, reason in cut_decisions(sorted(set(scene_timestamps)), duration, min_shot_duration)
+    cuts = [ts for ts, reason in cut_decisions(sorted(set(scene_timestamps)), duration, min_shot_duration, video_start)
             if reason is None]
-    boundaries = [0.0, *cuts, duration]
+    boundaries = [video_start, *cuts, duration]
     frames = sorted(extracted_frames, key=lambda item: item["timestamp"])
     timestamps = [frame["timestamp"] for frame in frames]
     intervals = []
@@ -772,7 +1065,12 @@ def build_contact_sheets(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog=("A positive video-track or container duration is required. With only container duration, "
+                "use the decoded last frame's duration when available. "
+                "Only an undelayed single-stream video can fall back to container duration."),
+    )
     parser.add_argument("video", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--interval", type=float, default=1.0, help="Regular sampling interval in seconds")
@@ -791,6 +1089,8 @@ def main() -> int:
     )
     parser.add_argument("--max-frames", type=int, default=48)
     parser.add_argument("--extract-audio", action="store_true", help="Extract 16 kHz mono WAV when audio exists")
+    parser.add_argument("--audio-stream-index", type=int, metavar="N", action="append",
+                        help="With --extract-audio, select ffprobe's absolute audio stream index (not audio order)")
     parser.add_argument("--contact-sheet", action="store_true", help="Generate timestamped grid contact sheet(s)")
     parser.add_argument("--sheet-cols", type=int, default=4, help="Columns per contact sheet")
     parser.add_argument("--sheet-rows", type=int, default=3, help="Max rows per contact sheet")
@@ -802,6 +1102,11 @@ def main() -> int:
     output_dir = args.output_dir.resolve()
     manifest_path = output_dir / "video_manifest.json"
 
+    if args.audio_stream_index is not None:
+        if not args.extract_audio:
+            parser.error("--audio-stream-index requires --extract-audio")
+        if len(args.audio_stream_index) != 1:
+            parser.error("select only one --audio-stream-index per extraction")
     if not video.is_file():
         parser.error(f"video not found: {video}")
     if not math.isfinite(args.interval) or args.interval <= 0 or args.max_frames < 2 or not 0 <= args.scene_threshold <= 1:
@@ -819,10 +1124,6 @@ def main() -> int:
     if not ffprobe or not ffmpeg:
         parser.error("ffprobe and ffmpeg must both be available on PATH")
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    frames_dir = output_dir / "frames"
-    frames_dir.mkdir(exist_ok=True)
-
     probe = run([
         ffprobe,
         "-v", "error",
@@ -832,39 +1133,85 @@ def main() -> int:
         str(video),
     ])
     metadata = json.loads(probe.stdout)
-    video_stream = next((item for item in metadata.get("streams", []) if item.get("codec_type") == "video"), None)
+    streams = metadata.get("streams", [])
+    video_stream = next((item for item in streams if item.get("codec_type") == "video"), None)
     if video_stream is None:
         parser.error("input contains no video stream")
-    audio_streams = [item for item in metadata.get("streams", []) if item.get("codec_type") == "audio"]
-    duration = float(video_stream.get("duration") or metadata.get("format", {}).get("duration") or 0)
-    if duration <= 0:
+    audio_streams = [item for item in streams if item.get("codec_type") == "audio"]
+    selected_audio = None
+    if args.audio_stream_index is not None:
+        index = args.audio_stream_index[0]
+        selected_audio = next((item for item in audio_streams if item.get("index") == index), None)
+        if selected_audio is None:
+            parser.error("--audio-stream-index must match an audio stream's absolute ffprobe index")
+    container = metadata.get("format", {})
+    try:
+        video_length = timing_seconds(video_stream.get("duration"))
+        container_length = timing_seconds(container.get("duration"))
+    except ValueError as exc:
+        parser.error(str(exc))
+    reported_length = video_length if video_length is not None else container_length
+    # Raw demuxers can synthesize plausible frame timestamps and durations
+    # from an assumed rate. Keep the original duration-evidence gate.
+    if reported_length is None or reported_length <= 0:
         parser.error("could not determine a positive duration")
+
+    sar = video_stream.get("sample_aspect_ratio")
+    if not sar or sar in ("N/A", "0:1"):
+        parser.error("cannot verify display geometry; confirm pixel aspect before framing")
+    rotation_ccw = stream_rotation_ccw(video_stream, container)
+    if rotation_ccw is None:
+        parser.error("cannot verify display rotation geometry; check display matrix, reflection or rotation tags first")
+    if sar != "1:1" and rotation_ccw != 0:
+        parser.error("cannot verify anamorphic geometry with a display transform; check orientation first")
 
     fps = parse_rate(video_stream.get("avg_frame_rate") or video_stream.get("r_frame_rate"))
     raw_candidates = detect_scene_candidates(
         ffmpeg, video, args.scene_threshold, raw_only=args.flash_corr_threshold >= 1.0,
     )
     with tempfile.TemporaryFile() as thumbnails:
-        frame_times, candidate_frames, offsets = scan_video_frames(
+        frame_times, candidate_frames, offsets, terminal_end = scan_video_frames(
             ffmpeg, video, raw_candidates, thumbnails, retain_context=args.flash_corr_threshold < 1.0,
+            stream=video_stream,
+        )
+        verify_frame_geometry(
+            ffprobe, video, video_stream, len(frame_times), expected_rotation=rotation_ccw,
+        )
+        video_start = frame_times[0]
+        verify_video_start(video_stream, container, video_start)
+        duration, duration_basis = video_end(
+            video_start, frame_times[-1], video_length, terminal_end, container_length,
+            video_stream.get("time_base"), single_stream=len(streams) == 1,
         )
         scene_times, scene_candidates, flashes = filter_scene_candidates(
             raw_candidates, frame_times, candidate_frames, thumbnails, offsets, duration,
             flash_corr_threshold=args.flash_corr_threshold, min_shot_duration=args.min_shot_duration,
+            video_start=video_start,
         )
+    source = {
+        "path": str(video), "sha256": sha256_file(video), "duration_seconds": duration,
+        "video_start_seconds": video_start, "video_duration_seconds": video_length,
+        "duration_basis": duration_basis, "fps": fps,
+        "width": video_stream.get("width"), "height": video_stream.get("height"),
+        "video_codec": video_stream.get("codec_name"), "has_audio": bool(audio_streams),
+        "audio_codecs": [item.get("codec_name") for item in audio_streams],
+    }
+    display_size = None
+    if sar != "1:1" or rotation_ccw != 0:
+        geometry, display_size = display_geometry(source, sar, rotation_ccw=rotation_ccw)
+        if sar != "1:1" and geometry["display_aspect_ratio"] != video_stream.get("display_aspect_ratio"):
+            raise ValueError("conflicting stream geometry; check display and sample aspect ratios")
+        source["verified_geometry"] = geometry
     indices = select_analysis_frames(frame_times, scene_times, duration, flashes, args.interval, args.max_frames)
-    extracted = extract_analysis_frames(ffmpeg, video, frames_dir, frame_times, indices)
+    frames_dir = output_dir / "frames"
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    extracted = extract_analysis_frames(ffmpeg, video, frames_dir, frame_times, indices, display_size)
 
     audio_path = None
     if args.extract_audio and audio_streams:
         audio_file = output_dir / "audio_16khz_mono.wav"
-        audio_run = run([
-            ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-            "-i", str(video), "-vn", "-ac", "1", "-ar", "16000", str(audio_file),
-        ], check=False)
-        if audio_run.returncode != 0:
-            raise RuntimeError(f"audio extraction failed: {audio_run.stderr.strip()}")
-        audio_path = {"path": str(audio_file), "sha256": sha256_file(audio_file)}
+        audio_path = extract_audio(ffmpeg, video, audio_file, audio_streams, container, video_stream,
+                                   selected=selected_audio)
 
     contact_sheets = []
     if args.contact_sheet:
@@ -877,21 +1224,11 @@ def main() -> int:
             tile_width=args.sheet_tile_width,
         )
 
-    shot_intervals = build_shot_intervals(scene_times, duration, extracted)
+    shot_intervals = build_shot_intervals(scene_times, duration, extracted, video_start=video_start)
 
     manifest = {
         "manifest_version": "1.2",
-        "source": {
-            "path": str(video),
-            "sha256": sha256_file(video),
-            "duration_seconds": round(duration, 6),
-            "fps": fps,
-            "width": video_stream.get("width"),
-            "height": video_stream.get("height"),
-            "video_codec": video_stream.get("codec_name"),
-            "has_audio": bool(audio_streams),
-            "audio_codecs": [item.get("codec_name") for item in audio_streams],
-        },
+        "source": source,
         "sampling": {
             "interval_seconds": args.interval,
             "scene_threshold": args.scene_threshold,

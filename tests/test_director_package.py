@@ -1,0 +1,321 @@
+"""Check real entry documents and commands in an unpacked local build.
+
+These are explicit, hand-selected routes, not a host's skill-selection test.
+No model, external program adapter, or media provider is called.
+"""
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from zipfile import ZipFile
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DIRECTOR = "framecraft"
+PIN = "f5d5be7c3b865c60b527f03d02595d871234dd5f"
+VIDEO = {"video-prompt-reverse", "tudou-single-h3", "action-choreography",
+         "seedance-director", "kling-video", "video-roughcut-qc"}
+EXPECTED = VIDEO | {DIRECTOR, "realistic-human-skin", "realistic-photography",
+                    "clean-concept-lineart", "image-prompt-reverse", "lighting-design",
+                    "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9",
+                    "asset-bible", "cinematic-sound", "storyboard-director",
+                    "stylized-art-direction", "graphic-poster-and-typography",
+                    "character-and-commercial-sheets", "costume-design"}
+
+
+class DirectorPackage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Test the candidate files even in a source snapshot with no local HEAD.
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        base = Path(temp.name)
+        checkout = base / "src"
+        checkout.mkdir()
+        docs = ("README.md", "AGENTS.md", "CHANGELOG.md", "NOTICES.md",
+                "LICENSE", "requirements.txt")
+        for name in docs:
+            shutil.copyfile(ROOT / name, checkout / name)
+        shutil.copytree(ROOT / "skills", checkout / "skills",
+                        ignore=shutil.ignore_patterns(".*", "__pycache__", "*.pyc"))
+        shutil.copytree(ROOT / "shared", checkout / "shared",
+                        ignore=shutil.ignore_patterns(".*", "__pycache__", "*.pyc"))
+        script = checkout / "tools/build_runtime.py"
+        script.parent.mkdir()
+        shutil.copyfile(ROOT / "tools/build_runtime.py", script)
+        shutil.copyfile(ROOT / "tools/sync_shared.py", script.with_name("sync_shared.py"))
+        (checkout / "benchmarks").mkdir()
+        (checkout / "benchmarks/private-test.txt").touch()
+        # Pin the fixture's config through the builder's later git archive,
+        # not just the commands that write the index and commit.
+        for args in (["init", "-q"], ["config", "--local", "core.autocrlf", "false"],
+                     ["add", "."],
+                     ["-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                      "commit", "-q", "--no-gpg-sign", "-m", "fixture"]):
+            subprocess.run(["git", *args], cwd=checkout, check=True)
+        subprocess.run([sys.executable, "-B", str(script), "runtime.zip"], cwd=base,
+                       capture_output=True, check=True)
+        with ZipFile(base / "runtime.zip") as package:
+            cls.entries = [n for n in package.namelist() if n.endswith("/SKILL.md")]
+            package.extractall(base)
+        cls.root = base / "framecraft-skills"
+        cls.expected = {*docs, "skills"}
+        cls.skills = cls.root / "skills"
+
+    def cli(self, module, script, *args, code=0):
+        p = subprocess.run([sys.executable, "-B", str(self.skills / module / "scripts" / script), *args],
+                           cwd=self.root, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, code, p.stdout + p.stderr)
+        self.assertNotIn("Traceback", p.stderr)
+        return p
+
+    def test_readme_and_matrix_reach_every_bundled_skill(self):
+        self.assertEqual({p.name for p in self.root.iterdir()}, self.expected)
+        modules = {p.parent.name for p in self.skills.glob("*/SKILL.md")}
+        self.assertEqual(len(modules), 22)
+        self.assertEqual(modules, EXPECTED)
+        self.assertCountEqual(self.entries, [f"framecraft-skills/skills/{m}/SKILL.md" for m in modules])
+        for filename in ("README.md", "AGENTS.md"):
+            doc = (self.root / filename).read_text(encoding="utf-8")
+            self.assertEqual(set(re.findall(r"\(skills/([\w-]+)/SKILL\.md\)", doc)), modules, filename)
+        table = (self.skills / DIRECTOR / "references/routing-matrix.md").read_text(encoding="utf-8")
+        self.assertCountEqual(re.findall(r"`skills/([\w-]+)/SKILL\.md`", table), modules - {DIRECTOR})
+        for module in modules:
+            folder = self.skills / module
+            header = (folder / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
+            self.assertEqual(yaml.safe_load(header)["name"], module)
+            meta = yaml.safe_load((folder / "agents/openai.yaml").read_bytes())
+            self.assertIs(meta["policy"]["allow_implicit_invocation"], True)
+            self.assertCountEqual(meta["policy"]["products"], ["CHAT", "CODEX"])
+            self.assertIn("$" + module, meta["interface"]["default_prompt"])
+            for key in ("icon_small", "icon_large"):
+                self.assertTrue((folder / meta["interface"][key]).is_file())
+
+    def test_entry_links_survive_missing_dev_tree(self):
+        for doc in [*self.root.glob("*.md"), *(self.skills / DIRECTOR).rglob("*.md")]:
+            for url in re.findall(r"\]\(([^)\n]+)\)", doc.read_text(encoding="utf-8")):
+                path = url.split("#")[0]
+                if path and not path.startswith(("https:", "http:", "mailto:")):
+                    target = (doc.parent / path).resolve()
+                    self.assertIn(self.root.resolve(), target.parents)
+                    self.assertTrue(target.exists(), (doc, url))
+        readme = (self.root / "README.md").read_text(encoding="utf-8")
+        linked = re.findall(PIN + r"/docs/visual-evidence/([\w.-]+)", readme)
+        self.assertCountEqual(linked, ["README.md"] + [
+            f"{scene}-{arm}.webp" for scene in ("shop", "ferry", "blue") for arm in ("before", "after")
+        ])
+        for name in linked:
+            self.assertTrue((ROOT / "docs/visual-evidence" / name).is_file())
+        for module in (VIDEO - {"tudou-single-h3"}) | {"image-prompt-reverse", "asset-bible", "cinematic-sound"}:
+            notice = Path("skills", module, "LICENSE")
+            self.assertEqual((self.root / notice).read_bytes(), (ROOT / notice).read_bytes())
+
+    def test_new_production_skills_keep_reference_links_local(self):
+        for module in ("asset-bible", "cinematic-sound", "storyboard-director",
+                       "stylized-art-direction", "graphic-poster-and-typography",
+                       "character-and-commercial-sheets", "costume-design"):
+            folder = self.skills / module
+            home = folder.resolve()
+            for doc in folder.rglob("*.md"):
+                raw = doc.read_bytes()
+                self.assertNotIn(b"\r", raw, doc)
+                text = raw.decode("utf-8")
+                for url in re.findall(r"\]\(([^)\n]+)\)", text):
+                    rel = url.strip().split("#", 1)[0]
+                    if not rel or rel.startswith(("https:", "http:", "mailto:")):
+                        continue
+                    target = (doc.parent / rel).resolve()
+                    self.assertTrue(target.is_relative_to(home), (doc, rel))
+                    self.assertTrue(target.exists(), (doc, rel))
+            if module in ("asset-bible", "cinematic-sound"):
+                self.assertTrue((folder / "LICENSE").is_file(), module)
+            else:
+                self.assertTrue((folder / "SOURCES.md").is_file(), module)
+            self.assertTrue((folder / "assets/icon.svg").is_file(), module)
+        asset = (self.skills / "asset-bible/SKILL.md").read_text(encoding="utf-8")
+        self.assertLessEqual(len(asset.splitlines()), 140)
+
+    def test_original_framing_links_to_a_unique_bundled_section(self):
+        # Check navigation only, not the quality of a composition or host routing.
+        lead = self.skills / DIRECTOR
+        entry = (lead / "SKILL.md").read_text(encoding="utf-8")
+        matrix = lead / "references/routing-matrix.md"
+        route = "原创单镜构图"
+        self.assertIn(f"]({matrix.relative_to(lead).as_posix()}#{route})", entry)
+        guide = matrix.read_text(encoding="utf-8")
+        self.assertEqual(guide.splitlines().count(f"## {route}"), 1)
+        section = guide.partition(f"## {route}\n")[2].partition("\n## ")[0]
+        self.assertTrue(section.strip())
+        self.assertIn("$storyboard-director", entry)
+
+    def test_same_scene_view_reference_is_reachable_in_runtime(self):
+        name = "same-scene-views.md"
+        lead = self.skills / DIRECTOR
+        guide = lead / "references" / name
+        for doc, local in ((lead / "SKILL.md", "references/" + name),
+                           (lead / "references/routing-matrix.md", name)):
+            self.assertIn(f"]({local})", doc.read_text(encoding="utf-8"))
+            self.assertEqual((doc.parent / local).resolve(), guide.resolve())
+        self.assertTrue(guide.is_file())
+        self.assertEqual(guide.read_bytes(), (ROOT / guide.relative_to(self.root)).read_bytes())
+
+    def test_seedance_acting_reference_is_reachable_in_runtime(self):
+        module = self.skills / "seedance-director"
+        entry = (module / "SKILL.md").read_text(encoding="utf-8")
+        links = re.findall(r"\]\((references/acting-and-dialogue\.md)\)", entry)
+        self.assertEqual(links, ["references/acting-and-dialogue.md"])
+        guide = module / links[0]
+        self.assertTrue(guide.is_file())
+        self.assertEqual(guide.read_bytes(), (ROOT / guide.relative_to(self.root)).read_bytes())
+        for doc in (guide, module / "SOURCES.md"):
+            for url in re.findall(r"\]\(([^)\n]+)\)", doc.read_text(encoding="utf-8")):
+                rel = url.split("#", 1)[0]
+                if rel and not rel.startswith(("https:", "http:", "mailto:")):
+                    target = (doc.parent / rel).resolve()
+                    self.assertTrue(target.is_relative_to(module.resolve()), (doc, rel))
+                    self.assertTrue(target.is_file(), (doc, rel))
+        self.assertIn("https://www.bilibili.com/video/BV1jLug6LEgp/",
+                      (module / "SOURCES.md").read_text(encoding="utf-8"))
+        self.assertFalse((self.skills / "seedance-acting-direction").exists())
+
+    def test_single_skill_copy_keeps_root_license_and_notices(self):
+        readme = (self.root / "README.md").read_text(encoding="utf-8")
+        notices = (self.root / "NOTICES.md").read_text(encoding="utf-8")
+        for text in (readme, notices):
+            self.assertIn("单独复制", text)
+            self.assertIn("LICENSE", text)
+            self.assertIn("NOTICES.md", text)
+            self.assertIn("GPLv3", text)
+
+    def test_video_entry_points_in_runtime(self):
+        entry = (self.skills / DIRECTOR / "SKILL.md").read_text(encoding="utf-8")
+        reverse = (self.skills / "video-prompt-reverse/SKILL.md").read_text(encoding="utf-8")
+        for module in VIDEO:
+            self.assertIn("$" + module, entry)
+            if module != "video-prompt-reverse":
+                self.assertIn(f"(../{module}/SKILL.md)", reverse)
+        self.assertNotIn("如另行安装 Seedance", reverse)
+        self.assertIn("单独安装", reverse)
+        qc = "video-roughcut-qc"
+        help_text = self.cli(qc, "roughcut_qc.py", "--help").stdout
+        for option in ("probe", "verify", "concat", "--self-test"):
+            self.assertIn(option, help_text)
+        result = json.loads(self.cli(qc, "roughcut_qc.py", "--self-test").stdout)
+        self.assertEqual(result["status"], "pass")
+        self.assertGreaterEqual(result["logic_checks"], 10)
+        self.assertIn(result["media"].split(":")[0], ("not_run", "unavailable"))
+
+    def test_color_lut_export_from_unpacked_runtime(self):
+        with tempfile.TemporaryDirectory(prefix="look-") as path:
+            work = Path(path)
+            cube = work / "my look.cube"
+            receipt = json.loads(self.cli("visual-style-library", "export_lut.py",
+                                          "--card", "sequence", "--size", "17",
+                                          "--strength", "0.6", "-o", str(cube)).stdout)
+            self.assertEqual(receipt["sha256"], sha256(cube.read_bytes()).hexdigest())
+            self.assertEqual(receipt["domain"], "BT709 RGB full")
+            self.assertEqual(receipt["samples"], 17 ** 3)
+
+    def test_color_lut_round_trip_from_unpacked_runtime(self):
+        with tempfile.TemporaryDirectory(prefix="look-") as path:
+            work = Path(path)
+            cube = work / "my look.cube"
+            receipt = json.loads(self.cli("visual-style-library", "export_lut.py",
+                                          "--card", "sequence", "--size", "17",
+                                          "--strength", "0.6", "-o", str(cube)).stdout)
+            self.assertEqual(receipt["sha256"], sha256(cube.read_bytes()).hexdigest())
+            self.assertEqual(receipt["domain"], "BT709 RGB full")
+            self.assertEqual(receipt["samples"], 17 ** 3)
+            message = "ffmpeg and ffprobe are required for the LUT render round trip"
+            if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
+                if os.environ.get("FRAMECRAFT_REQUIRE_MEDIA") == "1":
+                    self.fail(message)
+                self.skipTest(message)
+            filters = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], check=True,
+                                     capture_output=True, text=True, encoding="utf-8").stdout
+            encoders = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], check=True,
+                                      capture_output=True, text=True, encoding="utf-8").stdout
+            if not all(name in filters for name in ("colorspace", "lut3d", "blackdetect",
+                                                     "silencedetect", "ebur128")) or "libx264" not in encoders:
+                message = "FFmpeg lacks required filters or libx264 for the LUT render round trip"
+                if os.environ.get("FRAMECRAFT_REQUIRE_MEDIA") == "1":
+                    self.fail(message)
+                self.skipTest(message)
+            files = []
+            for index, profile in enumerate(("bt709", "smpte170m")):
+                clip = work / f"clip {index}.mp4"
+                subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error",
+                                "-f", "lavfi", "-i", "color=c=0x907060:s=48x32:r=25:d=0.48",
+                                "-vf", f"setsar=1,setparams=colorspace={profile}:color_primaries={profile}:color_trc={profile}:range=limited",
+                                "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                                "-color_range", "tv", "-colorspace", profile,
+                                "-color_primaries", profile, "-color_trc", profile, str(clip)],
+                               capture_output=True, check=True)
+                files.append(str(clip))
+            output = work / "approved look.mp4"
+            args = ("concat", *files, "-o", str(output), "--normalize", "--canvas", "48x32",
+                    "--fps", "25", "--bt709", "--lut", str(cube), "--lut-sha256", receipt["sha256"])
+            preview = json.loads(self.cli("video-roughcut-qc", "roughcut_qc.py", *args).stdout)
+            self.assertEqual(preview["status"], "dry_run")
+            self.assertFalse(output.exists())
+            result = json.loads(self.cli("video-roughcut-qc", "roughcut_qc.py", *args, "--execute").stdout)
+            self.assertEqual(result["status"], "written")
+            self.assertTrue(output.is_file())
+            self.assertEqual(result["color"]["lut"]["sha256"], receipt["sha256"])
+            self.assertEqual(result["postcheck"]["color"], {
+                "pix_fmt": "yuv420p", "color_range": "tv", "color_space": "bt709",
+                "color_primaries": "bt709", "color_transfer": "bt709",
+            })
+
+    def test_empty_stage_is_environment_only(self):
+        x = self.cli("clean-concept-lineart", "layout_kb.py", "retrieve", "--mode", "environment",
+                     "--setting", "architecture", "--case", "stage", "--family", "stage",
+                     "--tags", "stairs", "support")
+        data = json.loads(x.stdout)
+        self.assertEqual(set(data["rules_by_mode"]), {"environment"})
+        self.assertIn("E25-04", [rule["id"] for rule in data["rules_by_mode"]["environment"]])
+        self.assertEqual(data["generation_inputs"], [])
+        self.assertFalse(data["visual_acceptance"])
+
+    def test_long_draft_web_settings_do_not_transfer_to_discord(self):
+        # L01 explicit controls only, not an answer to the creative brief.
+        prompt = 'Rehearsal notice "排练  07" --ar 3:2 --seed 256 --v 9 --draft'
+        for args, code, status in ((["--platform", "web"], 0, "pass"),
+                                   (["--platform", "discord"], 1, "blocked"), ([], 2, "review")):
+            x = self.cli("midjourney-v9", "lint_prompt.py", *args, prompt, code=code)
+            data = json.loads(x.stdout)
+            self.assertEqual(data["status"], status)
+            self.assertEqual(data["settings"]["resolution"]["effective"], "draft")
+            self.assertFalse(data["runtime_verified"])
+
+    def test_unbound_reference_never_becomes_a_generation_draft(self):
+        module = "gpt-image-26-sunburst"
+        src = self.skills / module / "assets/handoff-v2/examples/handoff.json"
+        packet = json.loads(src.read_bytes())
+        packet["references"] = [dict(id="base", role="style", asset_id=None,
+                                     locator="unbound", use="keep exact pose",
+                                     required=True, requires_native_role=False)]
+        packet.pop("handoff_id")
+        encoded = json.dumps(packet, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        packet["handoff_id"] = "sha256:" + sha256(encoded.encode()).hexdigest()
+        upload = self.root.parent / "unbound.json"
+        upload.write_text(json.dumps(packet), encoding="utf-8")
+        result = json.loads(self.cli(module, "sunburst_handoff.py", str(upload), code=2).stdout)
+        self.assertEqual(result["status"], "blocked")
+        self.assertIn("reference binding", result["reason"])
+        self.assertFalse({"text", "receipt"}.intersection(result))
+
+    def test_h3_and_generic_outputs_after_unpacking(self):
+        # Run only the bundled synthetic handoff checks in the isolated ZIP.
+        result = self.cli("video-prompt-reverse", "test_video_prompt_reverse.py", "H3HandoffTests")
+        self.assertIn("test_h3_text_exact_ratios_match_native_plan_and_receipt", result.stderr)
+        self.assertIn("test_professional_speakers_bound_in_order_without_editing_script", result.stderr)
+        self.assertNotIn("skipped", result.stderr)

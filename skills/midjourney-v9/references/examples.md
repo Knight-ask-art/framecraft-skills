@@ -149,4 +149,9 @@ Keep the actual model, prompt, references, personalization code, seed and releva
 
 ## Unsupported input is a migration task
 
-For an old prompt containing body `::` weights, `--q`, `--cref` or `--oref`, recover the intended visual emphasis and reference role before writing the replacement. Do not silently discard identity references. `--draft` is a separate documented-but-partly-unresolved case; review its V9 interface instead of treating it as the same legacy error.
+For an old prompt containing body `::` weights, `--q`, `--cref` or `--oref`, recover the intended visual emphasis and reference role before writing the replacement. Do not silently discard identity references. V9 Draft is a Web resolution, not a legacy parameter. The same text on Discord is blocked; when the interface is unspecified, confirm it first.
+
+<!-- lint: {"mode": "v9", "platform": "web"} -->
+```text
+Moonlit quay, a single ferry under a pale sky, quiet blue reflections --v 9 --draft
+```

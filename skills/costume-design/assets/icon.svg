@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="服化道造型师：交领袍服与腰带">
+  <rect width="64" height="64" rx="14" fill="#2B2438"/>
+  <path d="M25 13h14l11 10 5 20-8 3-5-13v19H22V33l-5 13-8-3 5-20z" fill="#F2E7D5"/>
+  <path d="M27 13l9 14" fill="none" stroke="#8E3F32" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M37 13L27 29" fill="none" stroke="#D97757" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="22" y="34" width="20" height="5" fill="#D97757"/>
+  <circle cx="32" cy="36.5" r="2.2" fill="#F2E7D5"/>
+  <circle cx="32" cy="45" r="1.8" fill="#2B2438"/>
+</svg>

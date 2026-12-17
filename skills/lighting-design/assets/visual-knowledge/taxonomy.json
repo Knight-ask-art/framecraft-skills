@@ -37,6 +37,7 @@
     ],
     "perception": [
       "adaptation",
+      "diagnosis",
       "management",
       "perception",
       "spectral",

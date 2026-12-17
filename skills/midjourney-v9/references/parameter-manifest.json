@@ -19,7 +19,7 @@
       "https://docs.midjourney.com/hc/en-us/articles/32196176868109-Stylize",
       "https://docs.midjourney.com/hc/en-us/articles/32099348346765-Chaos-Variety",
       "https://docs.midjourney.com/hc/en-us/articles/32390120435085-Weird",
-      "https://docs.midjourney.com/hc/en-us/articles/35577175650957-Draft-Conversational-Modes",
+      "https://docs.midjourney.com/hc/en-us/articles/35577175650957-Resolution",
       "https://updates.midjourney.com/v7-update-editor-and-exp/",
       "https://docs.midjourney.com/hc/en-us/articles/32859204029709-Parameter-List",
       "https://docs.midjourney.com/hc/en-us/articles/39193335040013-Moodboards"
@@ -470,17 +470,18 @@
         "v9"
       ],
       "platforms": [
-        "web",
-        "discord"
+        "web"
       ],
-      "verified": false,
+      "verified": true,
       "sources": [
         "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
-        "https://docs.midjourney.com/hc/en-us/articles/32016412137741-GPU-Speed-Fast-Relax-Turbo",
-        "https://docs.midjourney.com/hc/en-us/articles/32180011136653-Style-Reference",
-        "https://docs.midjourney.com/hc/en-us/articles/35577175650957-Draft-Conversational-Modes"
+        "https://docs.midjourney.com/hc/en-us/articles/35577175650957-Resolution"
       ],
-      "note": "V9 feature support is confirmed. V9-specific interface/Discord coverage, batch count and combinations are unresolved in conflicting detail pages. Review, not unsupported."
+      "note": "V9 generation: Draft is a Web-only resolution. On Discord, use SD or HD only if the user agrees.",
+      "conflicts": [
+        "sd",
+        "hd"
+      ]
     },
     "exp": {
       "aliases": [],

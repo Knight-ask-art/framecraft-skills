@@ -89,8 +89,9 @@ def monochrome_target(st):
     return any(has(text,k) for k in ('monochrome','grayscale','greyscale','black and white','black-and-white','achromatic','黑白','灰阶','单色水墨')) and not re.search(r'\b(?:not|no|without)\s+(?:monochrome|gr[ae]yscale|black.and.white)\b',text)
 
 # Conservative lexical negation, not a natural-language parser. Never turn a negated phrase into a positive hit.
-NEG=re.compile(r'(?i)(?<!\w)(?:no|not|without|avoid|exclude|remove|do not add|don\'t add)\b\s*|不要(?:加|有)?|不(?:要|加|含|使用)|避免|去掉|无(?=[雾烟尘光])')
-BOUNDARY=re.compile(r'[;,，；。.!?\n]|\b(?:but|with|instead|however|except)\b|但是|但要|改用|同时要|而是|保留')
+NEG=re.compile(r'(?i)(?<!\w)(?:no|not|without|avoid|exclude|remove|do not add|don\'t add)\b\s*|不要(?:加|有)?|不(?:需(?:要)?|想要|要|加|含|使用)|没有|避免|去掉|无(?=[雾烟尘光])')
+# Keep dotted catalog IDs intact in a negative clause, e.g. "without filter.post.bloom".
+BOUNDARY=re.compile(r'[;,，；。!?\n]|(?<![a-z0-9_-])\.|\.(?![a-z0-9_-])|\b(?:but|with|instead|however|except)\b|但是|但要|改用|同时要|而是|保留')
 def query_parts(query):
     text=fold(query);positives=[];negatives=[];cursor=0
     while True:
@@ -193,7 +194,7 @@ def state_matches(region,entry,substrate,entries,mat):
 
 EXPLICIT_EXCLUSIONS={
  'medium.relation.fog':('fog','mist','雾'), 'medium.relation.haze':('haze','薄霭'),
- 'medium.relation.smoke':('smoke','烟'), 'medium.relation.dust-in-air':('airborne dust','dust in air','空气尘埃'),
+ 'medium.relation.smoke':('smoke','烟','烟雾'), 'medium.relation.dust-in-air':('airborne dust','dust in air','空气尘埃'),
  'filter.imaging.film-grain':('film grain','grain','颗粒'), 'filter.post.bloom':('bloom','泛光'),
  'filter.imaging.flare':('lens flare','flare','眩光'), 'filter.imaging.halation':('halation','胶片光晕'),
 }

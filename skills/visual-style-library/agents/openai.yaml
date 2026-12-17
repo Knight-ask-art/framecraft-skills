@@ -4,3 +4,6 @@ interface:
   display_name: 视觉风格库
   short_description: 按需求选择和复用配色参考
   default_prompt: "使用 $visual-style-library 为我的场景选择配色，保留主体与媒介。"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true

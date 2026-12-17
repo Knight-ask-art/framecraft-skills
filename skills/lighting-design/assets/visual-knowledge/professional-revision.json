@@ -2465,6 +2465,51 @@
       "current_basis_sha": "e6b76fcf10b76a453ac5a1fc2362e094e4668d97bae9faccde8e64d4b28ef277",
       "gates": [],
       "knowledge_role": "relation"
+    },
+    "perception.concept.skin-cross-illuminants": {
+      "action": "new-authored-diagnostic",
+      "domain": "perception",
+      "previous_basis_sha": "",
+      "review_scope": "Official mechanism references and original workflow; structural/retrieval tests only, no visual verification.",
+      "current_basis_sha": "080a24c895e442a3144920e1142563eb503e6ea157bc60aa243a3416cb9c6364",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "perception.concept.shot-color-continuity": {
+      "action": "new-authored-diagnostic",
+      "domain": "perception",
+      "previous_basis_sha": "",
+      "review_scope": "Official mechanism references and original workflow; structural/retrieval tests only, no visual verification.",
+      "current_basis_sha": "7a13850cc310e7e28c53f8d832017c18f98c516834d292750d9e53c33a61c68f",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "perception.concept.product-color-fidelity": {
+      "action": "new-authored-diagnostic",
+      "domain": "perception",
+      "previous_basis_sha": "",
+      "review_scope": "Official mechanism references and original workflow; structural/retrieval tests only, no visual verification.",
+      "current_basis_sha": "e8a1c96a7a56cb430c30487ca5e81eadc8d19697c5ef86fc6d707fdb1576b4ce",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "perception.concept.monitor-export-discrepancy": {
+      "action": "new-authored-diagnostic",
+      "domain": "perception",
+      "previous_basis_sha": "",
+      "review_scope": "Official mechanism references and original workflow; structural/retrieval tests only, no visual verification.",
+      "current_basis_sha": "c64c7d07e8ba4e0721dea65e281081c2653668ca6f815db620787e97c2acf129",
+      "gates": [],
+      "knowledge_role": "diagnostic"
+    },
+    "perception.concept.graphic-text-readability": {
+      "action": "new-authored-diagnostic",
+      "domain": "perception",
+      "previous_basis_sha": "",
+      "review_scope": "Official mechanism references and original workflow; structural/retrieval tests only, no visual verification.",
+      "current_basis_sha": "bcb89f242af3c5873f77b0d35ddc96d99efdd56eac6902ab1ba5a77146bc96b6",
+      "gates": [],
+      "knowledge_role": "diagnostic"
     }
   },
   "limits": [

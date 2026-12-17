@@ -1,0 +1,9 @@
+interface:
+  display_name: "帧造 · 粗剪与质检"
+  short_description: "核对本地回片参数、片头片尾黑场与静音，按清单预演粗剪"
+  default_prompt: "用 $video-roughcut-qc 核对我的本地回片，按给定顺序预演粗剪，标出值得复看和需要我决定的地方。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true

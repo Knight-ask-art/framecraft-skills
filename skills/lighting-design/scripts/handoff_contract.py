@@ -10,7 +10,9 @@ import hashlib
 import json
 from pathlib import Path
 
-SCHEMAS = Path(__file__).resolve().parent.parent / 'assets' / 'handoff-v2'
+HERE = Path(__file__).resolve().parent
+# The repository source and its standalone copies have different layouts.
+SCHEMAS = (HERE if HERE.name == 'shared' else HERE.parent / 'assets') / 'handoff-v2'
 PROTOCOL = 'light-color-handoff/2.0'
 RECORD = 'light-color-handoff-record/2.0'
 SAFE = 9007199254740991
@@ -125,6 +127,7 @@ def validate_handoff(h):
     allowed=set(h['scope']['allowed_changes'])
     need(not protected&allowed,'E_SCOPE_CONFLICT: protected and allowed')
     need(not set(rel)&set(ctx) and not (set(rel)|set(ctx))&set(obs),'E_DUPLICATE_ID: relation/context/observation')
+    obligations(h)  # Reserve generated lock IDs before accepting this design.
     sources=[r for r in refs.values() if r['role']=='source']
     need((h['task']['operation']!='edit' or (len(sources)==1 and sources[0]['required'])) and (h['task']['operation']!='generate' or not sources),'E_EDIT_SOURCE: one required source for edit, none for generate')
     for r in rel.values():
@@ -294,10 +297,17 @@ def check_execution(h,offer,comp,execution,text=None,asset_paths=None):
     if execution['status']=='returned': need(execution['output_asset_id'] is not None,'E_OUTPUT_MISSING')
     else: need(execution['output_asset_id'] is None,'E_FALSE_OUTPUT')
     if execution['status']=='not_submitted': need(not actual and execution['submitted_text_digest'] is None and execution['request_trace']=='unverifiable','E_NOT_SUBMITTED_CLAIM')
-    if execution['request_trace']=='full':
-        need(execution['request_evidence'] and execution['submitted_text_digest']==comp['compiled_text_digest'] and actual==expected,'E_EXECUTION_INPUT_MISMATCH')
-    elif execution['request_trace']=='partial': need(execution['request_evidence'],'E_TRACE_EVIDENCE_MISSING')
-    else: need(execution['submitted_text_digest'] is None and not actual,'E_UNVERIFIABLE_INPUT_CLAIM')
+    trace = execution['request_trace']
+    submitted = execution['submitted_text_digest']
+    if trace in ('partial', 'full'):
+        need((execution['request_evidence'] or '').strip(), 'E_TRACE_EVIDENCE_MISSING')
+        # A partial trace can omit data, but what is known must match the plan.
+        if trace == 'full' or submitted is not None:
+            need(submitted == comp['compiled_text_digest'], 'E_EXECUTION_INPUT_MISMATCH')
+        if trace == 'full':
+            need(actual == expected, 'E_EXECUTION_INPUT_MISMATCH')
+    else:
+        need(submitted is None and not actual, 'E_UNVERIFIABLE_INPUT_CLAIM')
     return {'status':'execution_declaration_checked','trace':execution['request_trace'],'controlled_candidate':execution['status']=='returned' and execution['request_trace']=='full','provider_receipt_verified':False,'visual_validation':'not_performed'}
 
 
@@ -344,7 +354,11 @@ def main():
             q.add_argument('--output',type=Path);q.add_argument('--baseline-id');q.add_argument('--baseline',type=Path)
     try:
         a=p.parse_args();vals=[read(f) for f in a.files];t=a.text.read_bytes().decode('utf-8') if getattr(a,'text',None) else None
-        paths=read(a.assets) if getattr(a,'assets',None) else None
+        paths=None
+        if getattr(a, 'assets', None) is not None:
+            paths=read(a.assets)
+            need(isinstance(paths, dict) and all(isinstance(v, str) and v.strip() for v in paths.values()),
+                 'E_ASSET_MAP: expected an object mapping reference IDs to local file paths')
         if a.cmd=='validate':result=validate_handoff(*vals)
         elif a.cmd=='check-compile':result=check_compile(*vals,text=t,asset_paths=paths)
         elif a.cmd=='check-execution':result=check_execution(*vals,text=t,asset_paths=paths)

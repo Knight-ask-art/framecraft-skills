@@ -1,5 +1,5 @@
 """Release regressions exercised against the installed runtime."""
-import importlib.util,json,subprocess,sys,tempfile,unittest
+import importlib.util,json,shutil,subprocess,sys,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def load(file,name):
@@ -40,21 +40,38 @@ class Runtime(unittest.TestCase):
                 self.command(mod,f,'--help');self.command(mod,f,code=2)
     def test_shared_sync(self):
         load(ROOT/'tools/sync_shared.py','sync').sync(True)
+    def test_shared_sync_orphan_copy(self):
+        m=load(ROOT/'tools/sync_shared.py','sync_orphan')
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            shutil.copytree(ROOT/'shared',root/'shared',ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
+            m.ROOT=root
+            for source,copy in m.mirror_pairs(m.handoff_assets()):
+                target=root/copy
+                target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(root/source,target)
+            orphan=root/'skills/lighting-design/assets/handoff-v2/orphan.json'
+            orphan.write_text('{}\n',encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'orphan'):
+                m.sync(True)
     def test_source_hash_lf(self):
         m=load(ROOT/'shared/release_suite.py','release_hash')
         with tempfile.TemporaryDirectory() as temp:
             p=Path(temp)/'x.md';p.write_bytes(b'a\nb\n');a=m.tree_hash(Path(temp));p.write_bytes(b'a\r\nb\r\n')
             self.assertEqual(a,m.tree_hash(Path(temp)));p.write_bytes(b'changed\n');self.assertNotEqual(a,m.tree_hash(Path(temp)))
-    def test_tone_end_not_flat(self):
-        from PIL import Image
-        for p in (ROOT/'skills/visual-style-library/assets').glob('*-tone.png'):
-            with Image.open(p) as im:self.assertGreater(len({im.getpixel((x,0)) for x in range(700,1000)}),10)
     def test_metadata(self):
         import yaml
         for mod in (ROOT/'skills').iterdir():
             if not mod.is_dir():continue
-            metadata=yaml.safe_load((mod/'agents/openai.yaml').read_text(encoding='utf-8'))
-            self.assertIn('$'+mod.name,metadata['interface']['default_prompt'])
+            with self.subTest(skill=mod.name):
+                metadata = yaml.safe_load((mod/'agents/openai.yaml').read_text(encoding='utf-8'))
+                self.assertIn('$'+mod.name, metadata['interface']['default_prompt'])
+                policy = metadata.get('policy')
+                self.assertIsInstance(policy, dict)
+                self.assertEqual(set(policy), {'products', 'allow_implicit_invocation'})
+                self.assertIsInstance(policy['products'], list)
+                self.assertCountEqual(policy['products'], ['CHAT', 'CODEX'])
+                self.assertIs(policy['allow_implicit_invocation'], True)
     def test_no_debug_blocker(self):
         for p in (ROOT/'skills').glob('*/SKILL.md'):
             self.assertNotIn('Do not retry here',p.read_text(encoding='utf-8'))

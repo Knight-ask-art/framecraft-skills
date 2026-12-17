@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="粗剪与质检">
+  <rect width="64" height="64" rx="14" fill="#142738"/>
+  <path d="M11 16h18v20H11zm24 0h18v20H35z" fill="#F3ECDD"/>
+  <path d="M14 45h5m5-4v9m6-12v15m6-11v7m6-4h8" fill="none" stroke="#FF995D" stroke-width="3" stroke-linecap="round"/>
+  <path d="M39 26l4 4 7-9" fill="none" stroke="#142738" stroke-width="3" stroke-linejoin="round"/>
+</svg>

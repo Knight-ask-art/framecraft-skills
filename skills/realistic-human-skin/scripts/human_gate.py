@@ -4,13 +4,15 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
-import hashlib,json,re,sys,tempfile,unittest
+import hashlib,json,re,tempfile,unittest
 from pathlib import Path
 from media_check import inspect_image
 
 CASES={f'H{i:02d}' for i in range(1,9)}|{'H10'}
 GATES={f'H{i}' for i in range(9)}
-DIMS={'identity','anatomy','expression','S1','S2','S3','S4','environment','lighting','capture_style','overall'}
+COMMON_DIMS={'identity','anatomy','expression','environment','lighting','capture_style','overall'}
+DIMS=COMMON_DIMS | {'S1','S2','S3','S4'}  # complete historical records
+CURRENT_DIMS=COMMON_DIMS | {'physical_state','regional_texture','restrained_imperfections','highlight_distribution'}
 SAME_ROLE={'H02','H03','H04','H05','H06','H08','H10'}
 
 def text(v): return isinstance(v,str) and bool(v.strip())
@@ -19,14 +21,18 @@ def evidence(v): return isinstance(v,dict) and text(v.get('observation')) and te
 def review(r,root):
     def out(state,why,passed=False):
         return {'status':state,'reason':why,'technical_still_pass':passed,'user_accepted':passed and r.get('user_feedback')=='accepted','update_baseline':passed and r.get('user_feedback')=='accepted','video_pass':False}
+    if not isinstance(r,dict): return out('hold','expected a still review JSON object')
     if r.get('user_feedback')=='rejected': return out('reject','user rejection')
     case=r.get('case_id')
-    if case not in CASES or r.get('user_feedback') not in ('pending','accepted'): return out('hold','invalid still case or user feedback')
+    if not text(case) or case not in CASES or r.get('user_feedback') not in ('pending','accepted'): return out('hold','invalid still case or user feedback')
     g=r.get('gates',{})
     if not isinstance(g,dict) or set(g)!=GATES: return out('hold','incomplete H0-H8 record')
     if any(isinstance(v,dict) and v.get('state')=='fail' for v in g.values()): return out('reject','absolute gate failed')
-    for k,v in g.items():
-        if not isinstance(v,dict) or not text(v.get('evidence')) or v.get('state')!=('not_applicable' if k=='H6' else 'pass'):
+    unknown_gates=[]
+    for k,v in sorted(g.items()):
+        if k!='H6' and isinstance(v,dict) and v.get('state')=='unknown':
+            unknown_gates.append(k)
+        elif not isinstance(v,dict) or not text(v.get('evidence')) or v.get('state')!=('not_applicable' if k=='H6' else 'pass'):
             return out('hold','missing or invalid still gate: '+k)
     imgs=r.get('media_evidence',{})
     if not isinstance(imgs,dict) or not all(evidence(imgs.get(k)) for k in ('original','baseline','candidate','identity_anchor')): return out('hold','missing image evidence')
@@ -34,16 +40,32 @@ def review(r,root):
     if not all(evidence(imgs[k]) for k in source_keys): return out('hold','invalid source image evidence')
     if 'edit_source' in imgs and imgs['edit_source'].get('identity_anchor_id')!=imgs['identity_anchor']['id']: return out('hold','edit source not linked to identity anchor')
     if imgs['original']['id']==imgs['baseline']['id'] and imgs['original']['sha256']!=imgs['baseline']['sha256']: return out('hold','original identity conflict')
-    for key in ('comparisons','original_comparisons'):
-        if key=='original_comparisons' and imgs['original']['sha256']==imgs['baseline']['sha256']: continue
-        c=r.get(key,{})
-        if not isinstance(c,dict) or set(c)!=DIMS: return out('hold','incomplete '+key)
-        for d,v in c.items():
-            if not isinstance(v,dict) or not text(v.get('evidence')): return out('hold','missing observation: '+d)
-            if v.get('state')=='regressed': return out('reject',key+': '+d)
-            # Fine texture may not be visible, but a pass requires a reasoned judgment at output scale.
-            if v.get('state') not in ('same','improved'): return out('hold','unknown comparison: '+d)
-    if not any(v['state']=='improved' for v in r['comparisons'].values()): return out('keep_baseline','no evidenced improvement')
+    # Do not let JSON key order, or uncertainty against B, hide a known loss against O.
+    keys=['comparisons']
+    if 'original_comparisons' in r:
+        keys.append('original_comparisons')
+    regressions=[]; unknown=[]; missing=[]
+    for key in keys:
+        c=r.get(key)
+        if not isinstance(c,dict) or set(c) not in (DIMS,CURRENT_DIMS):
+            return out('hold','incomplete or ambiguous '+key)
+        for d,v in sorted(c.items()):
+            if not isinstance(v,dict) or not text(v.get('evidence')):
+                missing.append(key+'.'+d)
+            elif v.get('state')=='regressed':
+                regressions.append(key+': '+d)
+            elif v.get('state') not in ('same','improved'):
+                unknown.append(key+'.'+d)
+    if regressions:
+        result=out('reject','; '.join(regressions))
+        if unknown: result['unknown_comparisons']=unknown
+        if unknown_gates: result['unknown_gates']=unknown_gates
+        return result
+    if imgs['original']['sha256']!=imgs['baseline']['sha256'] and 'original_comparisons' not in r:
+        return out('hold','incomplete original_comparisons')
+    if unknown_gates: return out('hold','unknown still gate: '+', '.join(unknown_gates))
+    if missing: return out('hold','missing observation: '+', '.join(missing))
+    if unknown: return out('hold','unknown comparison: '+', '.join(unknown))
     refs=r.get('real_references',[])
     if case!='H06' and (not isinstance(refs,list) or not refs or any(not isinstance(v,dict) or v.get('viewed') is not True or not all(text(v.get(k)) for k in ('url','scope','observation','limitations')) or not v['url'].startswith(('http://','https://')) for v in refs)):
         return out('hold','missing viewed photo calibration')
@@ -75,6 +97,19 @@ def review(r,root):
     protected_sources={'original','baseline','identity_anchor'}
     if track=='strict_edit' and 'edit_source' in imgs: protected_sources.add('edit_source')
     if decoded['candidate']['pixel_sha256'] in {decoded[k]['pixel_sha256'] for k in protected_sources}: return out('hold','reused image is not a new still')
+    # H08 is a local skin repair. Evaluate C against B, not the last table
+    # visited (possibly O). Neither better lighting nor a better pose suffices.
+    baseline = r['comparisons']
+    if case == 'H08':
+        skin = baseline.keys() - COMMON_DIMS  # one complete current or historical quartet
+        if 'target_dimension' in r:
+            target = r['target_dimension']
+            if not text(target) or target not in skin:
+                return out('hold', 'H08 target_dimension must name a skin dimension in comparisons')
+            skin = {target}
+        if not any(baseline[k]['state'] == 'improved' for k in skin):
+            return out('keep_baseline', 'H08: no evidenced skin target improvement over baseline')
+    elif not any(v['state']=='improved' for v in baseline.values()): return out('keep_baseline','no evidenced improvement')
     return out('candidate' if r['user_feedback']=='pending' else 'promote','record and decoded files checked; visual judgment remains reviewer-supplied',True)
 
 class Tests(unittest.TestCase):
@@ -109,6 +144,7 @@ class Tests(unittest.TestCase):
     def edit_fixture(self):
         self.add_image('edit_source','green',identity_anchor_id=self.r['media_evidence']['identity_anchor']['id'])
         self.r['case_id']='H08'
+        self.r['comparisons']['S2']['state']='improved'
         self.r['execution'].update(track='strict_edit',source_id='edit_source',capability='A',edit_scope_evidence='fixture')
     def test_reference_anchor_separate_from_baseline(self):
         self.add_image('identity_anchor','green')
@@ -129,6 +165,8 @@ class Tests(unittest.TestCase):
     def test_legacy_edit_source_falls_back_to_baseline(self):
         self.r['case_id']='H08'
         self.r['execution'].update(track='strict_edit',source_id='baseline',capability='A',edit_scope_evidence='fixture')
+        self.check('keep_baseline')  # lighting alone does not repair skin
+        self.r['comparisons']['S2']['state']='improved'
         self.check('candidate')
     def test_explicit_edit_requires_matching_identity_link(self):
         self.edit_fixture()
@@ -161,11 +199,15 @@ class Tests(unittest.TestCase):
 
 if __name__=='__main__':
     import argparse
-    if sys.argv[1:] != ['--self-test']:
-        parser=argparse.ArgumentParser(description=__doc__)
-        parser.add_argument('record')
-        parser.parse_args()
-
-    if sys.argv[1:]==['--self-test']: unittest.main(argv=[sys.argv[0]])
+    if sys.argv[1:]==['--self-test']:
+        unittest.main(argv=[sys.argv[0]])
     else:
-        path=Path(sys.argv[1]).resolve();print(json.dumps(review(json.loads(path.read_text(encoding='utf-8')),path.parent),ensure_ascii=False,indent=2))
+        parser=argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('record',type=Path,help='UTF-8 still review JSON (optional BOM)')
+        args=parser.parse_args()
+        try:
+            path=args.record.resolve()
+            record=json.loads(path.read_text(encoding='utf-8-sig'))
+        except (OSError,ValueError,RuntimeError) as exc:
+            parser.error(f'cannot read record {args.record}: {exc}')
+        print(json.dumps(review(record,path.parent),ensure_ascii=False,indent=2))

@@ -8,13 +8,16 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
+import base64
+import hashlib
 import json
+import os
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
@@ -26,13 +29,44 @@ import probe_video
 import validate_spec
 
 
-HAS_FFMPEG = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+def require_media_tools(reason: str = "ffmpeg/ffprobe required") -> None:
+    if shutil.which("ffmpeg") and shutil.which("ffprobe"):
+        return
+    if os.environ.get("FRAMECRAFT_REQUIRE_MEDIA") == "1":
+        raise AssertionError(f"FRAMECRAFT_REQUIRE_MEDIA=1 but {reason}")
+    raise unittest.SkipTest(reason)
 
 
 def make_dummy_jpg(path: Path) -> Path:
     # Minimal valid JPEG SOI/EOI payload sufficient for file-copy & hashing tests.
     path.write_bytes(b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xd9")
     return path
+
+
+def jpeg_dimensions(path: Path) -> tuple[int, int]:
+    data = path.read_bytes()
+    index = 2
+    while index + 4 <= len(data):
+        if data[index] != 0xFF:
+            raise AssertionError("invalid JPEG marker stream")
+        index += 1
+        while index < len(data) and data[index] == 0xFF:
+            index += 1
+        if index >= len(data):
+            break
+        code = data[index]
+        index += 1
+        if code in (0x01, 0xD8, 0xD9) or 0xD0 <= code <= 0xD7:
+            continue
+        if index + 2 > len(data):
+            break
+        length = int.from_bytes(data[index:index + 2], "big")
+        if code in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            height = int.from_bytes(data[index + 3:index + 5], "big")
+            width = int.from_bytes(data[index + 5:index + 7], "big")
+            return width, height
+        index += length
+    raise AssertionError("JPEG dimensions not found")
 
 
 def make_valid_spec(frame_a: Path, frame_b: Path | None = None) -> dict:
@@ -147,6 +181,34 @@ def make_valid_spec(frame_a: Path, frame_b: Path | None = None) -> dict:
     }
 
 
+def spec_from_manifest(manifest: dict) -> dict:
+    frames = manifest["frames"]
+    first, last = frames[0], frames[-1]
+    shot = {
+        "id": "S01", "start": 0.0, "end": manifest["source"]["duration_seconds"],
+        "shot_size": "全景", "camera_angle": "平视", "composition": "居中构图",
+        "opening_frame": "E01", "ending_frame": "E02", "subject_action": "静置",
+        "motion_trajectory": "", "expression_change": "", "camera_motion": "固定",
+        "camera_speed": "", "transition_in": "cut", "transition_out": "cut",
+        "sound_and_music": "", "confidence": 1.0,
+        "evidence_timestamps": [first["timestamp"], last["timestamp"]],
+    }
+    evidence = [
+        {"id": "E01", "shot_id": "S01", "timestamp": first["timestamp"], "path": first["path"],
+         "role": "opening", "caption_zh": "测试起始画面", "caption_en": "Test opening frame"},
+        {"id": "E02", "shot_id": "S01", "timestamp": last["timestamp"], "path": last["path"],
+         "role": "ending", "caption_zh": "测试结束画面", "caption_en": "Test ending frame"},
+    ]
+    return {
+        "schema_version": "1.3", "source": manifest["source"], "intent": {"task_mode": "recreate"},
+        "global": {}, "shots": [shot], "visual_evidence": evidence, "uncertainties": [],
+        "english_prompt": {"positive": "Preserve the source composition.", "negative": ""},
+        "negative_constraints": {key: [] for key in (
+            "identity", "anatomy", "wardrobe_props", "environment",
+            "motion_physics", "camera_editing", "rendering")},
+    }
+
+
 def run_script(script_name: str, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(SCRIPTS_DIR / script_name), *args],
@@ -193,6 +255,796 @@ class ValidateSpecTests(unittest.TestCase):
             spec["english_prompt"]["negative"] = "   "
             errors = validate_spec.validate(spec)
             self.assertTrue(any("english_prompt.negative" in e for e in errors))
+
+
+class H3HandoffTests(unittest.TestCase):
+    """Synthetic edit decisions, not a claim that a video was generated or watched."""
+
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.out = self.root / "out"
+        self.spec = make_valid_spec(make_dummy_jpg(self.root / "a.jpg"), make_dummy_jpg(self.root / "b.jpg"))
+        self.spec["shots"][0].update(opening_frame="E01", ending_frame="E02")
+        self.spec["visual_evidence"][0]["caption_zh"] = "行人低头，衣领遮住下颌。"
+        self.spec["visual_evidence"][1]["caption_zh"] = "行人望向“OPEN  24h”，下颌露出。"
+        self.brief = {
+            "subjects": [{"role": "character", "description": "右侧深蓝雨衣的行人"}],
+            "dialogue": [], "soundscape": "仅保留雨声", "music": "不加配乐",
+        }
+        self.spec["target_prompts"] = {"h3": self.brief}
+
+    def run_cli(self, *args: str, target: str = "h3") -> subprocess.CompletedProcess:
+        path = self.root / "spec.json"
+        path.write_text(json.dumps(self.spec, ensure_ascii=False), encoding="utf-8")
+        return run_script("compile_prompt.py", str(path), "--target", target, "--output-dir", str(self.out), *args)
+
+    def prompt(self, *args: str, target: str = "h3") -> str:
+        result = self.run_cli(*args, target=target)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return (self.out / "prompt_native.txt").read_text(encoding="utf-8")
+
+    def blocked(self, hint: str, *args: str) -> None:
+        result = self.run_cli(*args)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(hint, result.stderr)
+        self.assertEqual(result.stderr.count("ERROR:"), 1)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(self.out.exists())
+
+    def test_one_clip_text_preserves_exact_endpoints_original_hailuo_and_receipt(self) -> None:
+        text = self.prompt()
+        self.assertEqual([line for line in text.splitlines() if line.endswith(":")], [
+            "subject_definitions:", "summary:", "retention_analysis:", "detailed_description:",
+            "overall_soundscape:", "non_diegetic_music:",
+        ])
+        for part in ("<Subject 1>", "纯文本", "16:9", "[Shot 1]", "00:00.000", "00:04.000",
+                     "缓慢抬头望向左上方", "缓慢向前推镜", "仅保留雨声", "不加配乐"):
+            self.assertIn(part, text)
+        for frame in self.spec["visual_evidence"]:
+            self.assertIn(frame["caption_zh"], text)
+            self.assertNotIn(frame["path"], text)
+        retention = text.split("retention_analysis:\n")[1].split("detailed_description:\n")[0]
+        self.assertIn("不附参考图", retention)
+        self.assertNotIn("<d>", text)
+        receipt = json.loads((self.out / "reproducibility.json").read_text(encoding="utf-8"))
+        self.assertEqual(receipt["prompt_native_sha256"], compile_prompt.sha256_text(text))
+        self.assertEqual(receipt["target"], "h3")
+        self.assertEqual(self.prompt("--overwrite", target="minimax"), self.spec["english_prompt"]["positive"] + "\n")
+
+    def test_h3_text_exact_ratios_match_native_plan_and_receipt(self) -> None:
+        self.spec["english_prompt"]["positive"] = "The pedestrian looks up."
+        for width, height, ratio in (
+            (2520, 1080, "21:9"), (2100, 900, "21:9"), (1920, 1080, "16:9"),
+            (1440, 1080, "4:3"), (1080, 1080, "1:1"), (1080, 1440, "3:4"), (1080, 1920, "9:16"),
+        ):
+            with self.subTest(width=width, height=height):
+                self.spec["source"].update(width=width, height=height)
+                text = self.prompt("--mode", "t2v", "--overwrite")
+                self.assertIn(f"纯文本，{ratio}，", text)
+                for name in ("generation_plan.json", "reproducibility.json"):
+                    self.assertEqual(json.loads((self.out / name).read_text(encoding="utf-8"))["aspect_ratio"], ratio)
+
+    def test_h3_ratio_does_not_round_or_change_other_modes(self) -> None:
+        self.spec["english_prompt"]["positive"] = "The pedestrian looks up."
+        self.spec["source"].update(width=2101, height=900)
+        self.blocked("ratio", "--mode", "t2v")
+        self.spec["source"]["width"] = 2100
+        for target, mode in (("minimax", "t2v"), ("h3", "i2v"), ("h3", "flf2v")):
+            with self.subTest(target=target, mode=mode):
+                text = self.prompt("--mode", mode, "--overwrite", target=target)
+                self.assertNotIn("21:9", text)
+                if target == "h3":
+                    self.assertIn("画幅随输入", text)
+                    self.assertNotIn("7:3", text)
+                else:
+                    self.assertEqual(text, self.spec["english_prompt"]["positive"] + "\n")
+                for name in ("generation_plan.json", "reproducibility.json"):
+                    self.assertEqual(json.loads((self.out / name).read_text(encoding="utf-8"))["aspect_ratio"], "7:3")
+
+    def test_professional_speakers_bound_in_order_without_editing_script(self) -> None:
+        self.brief["subjects"].extend([
+            {"role": "scene", "description": "石巷"},
+            {"role": "character", "description": "左侧戴帽的摊主"},
+        ])
+        self.brief["dialogue"] = [
+            {"speaker": 3, "start": 0.5, "end": 1.25, "text": "[English] <softer> I'm  here."},
+            {"speaker": 1, "start": 1.25, "end": 3, "text": " 还没走？ "},
+        ]
+        self.brief["soundscape"] = "雨声低于人声"
+        text = self.prompt()
+        for n in (1, 3):
+            self.assertEqual(text.count(f"<Subject {n}> (S{n})"), 1)
+        self.assertNotIn("(S2)", text)
+        self.assertIn("00:00.500", text)
+        self.assertIn("00:01.250", text)
+        for line in self.brief["dialogue"]:
+            self.assertEqual(text.count(f"S{line['speaker']}：<d>{line['text']}</d>"), 1)
+
+    def test_shot_prop_lock_survives_alongside_global_invariants(self) -> None:
+        self.brief["subjects"].append({"role": "character", "description": "画左戴帽的摊主"})
+        shot = self.spec["shots"][0]
+        for index, anchors in enumerate(("保持左右", [None], [""], ["待确认"], ["</d>"], ["./layout.png"])):
+            with self.subTest(anchors=anchors):
+                self.out = self.root / f"invalid-{index}"
+                shot["continuity_anchors"] = anchors
+                self.blocked("continuity_anchors")
+        self.out = self.root / "out"
+        shared = "地面反光保持在路缘内"
+        local = "雨伞始终由左侧摊主持握"
+        self.spec["global"]["continuity_invariants"] = [shared]
+        shot["continuity_anchors"] = [shared, local]
+        for mode in ("t2v", "i2v", "flf2v"):
+            text = self.prompt("--mode", mode, "--overwrite")
+            visual = text.split("detailed_description:\n")[1].split("overall_soundscape:\n")[0]
+            for lock in (shared, local):
+                self.assertIn(lock, visual)
+                self.assertEqual(text.count(lock), 1)
+        del shot["continuity_anchors"]
+        self.assertNotIn(local, self.prompt("--mode", "flf2v", "--overwrite"))
+
+    def test_numeric_sign_and_margin_separators_are_literal_in_reviewed_locks(self) -> None:
+        sign = "左侧牌面“L1  /20”务必看得清"
+        margin = "左侧边缘留 1 /3 空白"
+        shot = self.spec["shots"][0]
+        shot.update(continuity_anchors=[sign, margin], depth_of_field="画左清晰，画右微虚")
+        for mode in ("t2v", "i2v", "flf2v"):
+            with self.subTest(mode=mode):
+                self.out = self.root / mode
+                text = self.prompt("--mode", mode)
+                locks = text.split("detailed_description:\n")[1].split("[Shot 1]")[0]
+                self.assertIn(f"{sign}；{margin}", locks)
+                self.assertNotIn("景深：", text)
+                receipt = json.loads((self.out / "reproducibility.json").read_text(encoding="utf-8"))
+                self.assertEqual(receipt["prompt_native_sha256"], compile_prompt.sha256_text(text))
+        second = '门牌 "B07  /12" 不变，右侧留出 2 /5空白'
+        self.spec["global"]["continuity_invariants"] = [second, sign]
+        text = self.prompt("--mode", "flf2v", "--overwrite")
+        self.assertIn(f"{second}；{sign}；{margin}", text)
+        self.assertEqual(text.count(sign), 1)
+
+    def test_numeric_lock_does_not_clear_an_asset_or_another_field(self) -> None:
+        sign = "左侧牌面“L1  /20”务必看得清"
+        mode = ("--mode", "flf2v")
+        self.prompt(*mode)
+
+        def snapshot():
+            return {p.relative_to(self.out): p.read_bytes() for p in self.out.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        shot = self.spec["shots"][0]
+        frame = self.spec["visual_evidence"][0]["path"]
+        for value in ("参考图“L1  /20”", "附件名：牌面“L1  /20”", "牌面“L1  /20.png”",
+                      "左侧边缘留 1 /3.png 空白", "参考帧：/3", "分镜编号“L1  /20”",
+                      f"{sign}，参考帧：./layout.jpg", f"{sign}，对照 {frame}", f"{sign}，对照 {self.root}"):
+            with self.subTest(value=value):
+                shot["continuity_anchors"] = [value]
+                result = self.run_cli(*mode, "--overwrite")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("continuity_anchors", result.stderr)
+                self.assertEqual(snapshot(), before)
+        self.out = self.root / "other"
+        shot["continuity_anchors"] = []
+        self.brief["subjects"][0]["description"] = sign
+        self.blocked("subjects[0].description", *mode)
+
+    def stage_layers(self) -> None:
+        self.brief.update(subjects=[{"role": "object", "description": "蓝色方块"},
+                                    {"role": "scene", "description": "白墙"},
+                                    {"role": "object", "description": "黑色立柱"}],
+                          soundscape="全程静音")
+        self.spec["global"] = {"visual_style": "平涂色块", "pacing_logic": "前慢后稳"}
+        self.spec["negative_constraints"] = {key: [] for key in self.spec["negative_constraints"]}
+        self.spec["english_prompt"] = {"positive": "A blue square slides past a black pillar.", "negative": ""}
+        self.spec["visual_evidence"][0]["caption_zh"] = "蓝色方块在左，黑色立柱居中"
+        self.spec["visual_evidence"][1]["caption_zh"] = "蓝色方块在右，黑色立柱居中"
+        self.spec["shots"][0].update(shot_size="全景", composition="黑色立柱居中，上下贯通",
+                                     subject_action="向右滑动", motion_trajectory="沿中线水平移动",
+                                     camera_motion="固定镜头", camera_speed="", continuity_anchors=[])
+
+    def test_text_only_recreation_keeps_named_planes_not_an_invented_occlusion_time(self) -> None:
+        self.stage_layers()
+        scene = self.spec["global"]
+        baseline = self.prompt("--mode", "t2v")
+        for planes in ("前景黑色立柱，中景蓝色方块，背景白墙", "前景是蓝色方块，后景是黑色立柱。",
+                       "背景：白墙；中景：蓝色方块；前景：黑色立柱"):
+            with self.subTest(planes=planes):
+                scene["foreground_midground_background"] = planes
+                text = self.prompt("--mode", "t2v", "--overwrite")
+                self.assertIn(planes, text.split("detailed_description:\n")[1].split("[Shot 1]")[0])
+                self.assertEqual(text.replace("；空间层次：" + planes, "", 1), baseline)
+                self.assertEqual(json.loads((self.out / "reproducibility.json").read_text(
+                    encoding="utf-8"))["prompt_native_sha256"], compile_prompt.sha256_text(text))
+        for target, mode, task in (("h3", "i2v", "recreate"), ("h3", "flf2v", "recreate"),
+                                   ("h3", "t2v", "repair"), ("h3", "t2v", "optimize"),
+                                   ("minimax", "t2v", "recreate")):
+            with self.subTest(target=target, mode=mode, task=task):
+                self.out = self.root / f"{target}-{mode}-{task}"
+                self.spec["intent"]["task_mode"] = task
+                text = self.prompt("--mode", mode, target=target)
+                del scene["foreground_midground_background"]
+                self.assertEqual(text, self.prompt("--mode", mode, "--overwrite", target=target))
+                scene["foreground_midground_background"] = planes
+
+    def test_planes_do_not_reassign_subjects_or_override_composition(self) -> None:
+        self.stage_layers()
+        scene, shot = self.spec["global"], self.spec["shots"][0]
+        planes = "前景黑色立柱，中景蓝色方块，背景白墙"
+        baseline = self.prompt()
+        for value in ("前景蓝色方块，后景红墙", "前景蓝色方块，后景蓝色方块",
+                      "背景蓝色方块，后景白墙", "前景黑色立柱，中景待核", "前景黑色立柱，后景E02",
+                      planes + "，随后交换", planes + "\n切换场景", "无法从视频可靠判断", None, [planes]):
+            with self.subTest(value=value):
+                scene["foreground_midground_background"] = value
+                self.assertEqual(self.prompt("--overwrite"), baseline)
+        first, last = self.spec["visual_evidence"]
+        middle = dict(first, id="E03", timestamp=2, role="composition", caption_zh="无法从视频可靠判断遮挡关系")
+        for obj, field, value in (
+                (shot, "shot_size", "全景，蓝色方块在前景"), (shot, "continuity_anchors", ["不可消失或断开"]),
+                (self.spec, "visual_evidence", [first, middle, last]), (scene, "pacing_logic", "三秒后转场"),
+                (self.spec, "visual_evidence", [first, dict(middle, caption_zh="蓝色方块遮住黑色立柱"), last]),
+                (scene, "continuity_invariants", [planes]), (shot, "composition", "黑色立柱在蓝色方块后方"),
+                (scene, "narrative_logic", "蓝色方块随后来到近处"), (shot, "composition", "蓝色方块在立柱前"),
+                (scene, "narrative_logic", "白墙切成绿地"), (shot, "composition", "黑色立柱被蓝色方块盖住"),
+                (shot, "camera_speed", "横向移机"), (shot, "expression_change", "牌面必须全程可读"),
+                (shot, "continuity_anchors", ["蓝色方块不可隐藏"]), (self.spec, "uncertainties", ["层序不明"]),
+                (shot, "continuity_anchors", ["蓝色方块始终不被遮挡"]), (shot, "camera_motion", "绕到背面"),
+                (shot, "motion_trajectory", "从黑色立柱前方经过"), (shot, "depth_of_field", "前景蓝色方块清晰"),
+                (self.spec, "uncertainties", ["中景物件位置待核"]), (self.spec, "uncertainties", [{"field": "layout"}]),
+                (self.spec, "uncertainties", ["蓝色方块位置未确认"]),
+                (self.brief, "subjects", self.brief["subjects"] + [{"role": "object", "description": "蓝色方块"}])):
+            with self.subTest(value=value):
+                self.out = self.root / field
+                original = obj.get(field)
+                obj[field] = value
+                scene["foreground_midground_background"] = planes
+                text = self.prompt("--overwrite")
+                del scene["foreground_midground_background"]
+                self.assertEqual(text, self.prompt("--overwrite"))
+                if original is None:
+                    del obj[field]
+                else:
+                    obj[field] = original
+        self.spec["negative_constraints"]["environment"] = ["立柱遮住蓝色方块"]
+        self.spec["english_prompt"]["negative"] = "No occlusion"
+        scene["foreground_midground_background"] = planes
+        self.assertEqual(self.prompt("--overwrite"), baseline)
+
+    def test_static_focus_planes_follow_the_reviewed_shot_not_subject_order(self) -> None:
+        self.brief["subjects"].append({"role": "character", "description": "画左戴帽的摊主"})
+        shot = self.spec["shots"][0]
+        shot.update(composition="画左摊主，画右行人", focal_length="推测为八十五毫米")
+        baseline = self.prompt()
+        for conflict in ("画左摊主清晰，画右行人微虚", "画右摊主清晰，画左行人微虚",
+                         "前景行人清晰，后景行人略虚",
+                         "画左摊主清晰，画右陌生人轻微虚化", "前景清晰，画左略虚"):
+            shot["depth_of_field"] = conflict
+            self.assertEqual(self.prompt("--overwrite"), baseline)
+        for mode in ("t2v", "i2v", "flf2v"):
+            self.out = self.root / mode
+            for observation in ("画左清晰，画右微虚但可辨", "画右在焦内；画左轻微虚化。",
+                                "前景略虚但轮廓仍可辨，后景清晰"):
+                with self.subTest(mode=mode, observation=observation):
+                    shot["depth_of_field"] = observation
+                    text = self.prompt("--mode", mode, "--overwrite")
+                    detail = text.split("detailed_description:\n")[1].split("overall_soundscape:\n")[0]
+                    self.assertIn("景深：" + observation, detail)
+                    self.assertEqual(text.count(observation), 1)
+                    self.assertNotIn(shot["focal_length"], text)
+                    self.assertIn("<Subject 1>：缓慢抬头", text)
+                    self.assertIn("仅保留雨声；无对白", text)
+                    self.assertEqual(json.loads((self.out / "reproducibility.json").read_text(
+                        encoding="utf-8"))["prompt_native_sha256"], compile_prompt.sha256_text(text))
+
+    def test_focus_is_not_inferred_from_missing_mixed_or_unreviewed_notes(self) -> None:
+        shot = self.spec["shots"][0]
+        del shot["depth_of_field"]
+        baseline = self.prompt()
+        for note in ("", None, ["前景清晰，后景略虚"], "未知", "无法从视频可靠判断", "浅景深",
+                     "重虚焦", "前景清晰，后景完全虚化", "前景清晰，前景略虚", "前景清晰，后景清晰",
+                     "前景待确认清晰，后景略虚", "先前景清晰，再后景略虚", "前景清晰，后景略虚；随后移焦",
+                     "前景清晰，后景略虚\n切入对白", "前景清晰，后景略虚；./source.jpg",
+                     "前景清晰，后景配乐略虚", "前景清晰，后景<Subject 3>略虚"):
+            with self.subTest(note=note):
+                shot["depth_of_field"] = note
+                self.assertEqual(self.prompt("--overwrite"), baseline)
+        shot["depth_of_field"] = "前景清晰，后景略虚"
+        for task in ("repair", "optimize"):
+            self.spec["intent"]["task_mode"] = task
+            self.assertEqual(self.prompt("--overwrite"), baseline)
+        self.spec["intent"]["task_mode"] = "recreate"
+        self.assertIn(shot["depth_of_field"], self.prompt("--overwrite"))
+        self.assertEqual(self.prompt("--overwrite", target="minimax"),
+                         self.spec["english_prompt"]["positive"] + "\n")
+        for record, key in ((shot, "continuity_anchors"), (self.spec["global"], "continuity_invariants")):
+            for lock in ("后景原字必须可读", "后景始终清晰", shot["depth_of_field"]):
+                with self.subTest(key=key, lock=lock):
+                    record[key].append(lock)
+                    text = self.prompt("--overwrite")
+                    record[key].pop()
+                    self.assertEqual(text.count(lock), 1)
+                    self.assertNotIn("景深：", text)
+                    self.assertEqual(text.count(shot["depth_of_field"]), int(lock == shot["depth_of_field"]))
+
+    def test_focus_cannot_override_review_holds_or_invent_a_named_plane(self) -> None:
+        shot = self.spec["shots"][0]
+        shot["depth_of_field"] = "画左清晰，画右略虚"
+        for hold in ("景深待核", "后景清晰度未知", "机位已确认，焦点未定", "depth of field uncertain",
+                     "depth_of_field: review", {"field": "depth_of_field", "status": "pending"}):
+            with self.subTest(hold=hold):
+                self.spec["uncertainties"] = [hold]
+                self.assertNotIn("景深：", self.prompt("--overwrite"))
+        self.spec["uncertainties"] = ["原片实际焦距不详"]
+        self.assertIn("景深：", self.prompt("--overwrite"))
+        for lock in ("画右不要虚", "画右的编号要看得清", "两边轮廓都不能糊", "保留牌匾原样"):
+            shot["continuity_anchors"] = [lock]
+            self.assertNotIn("景深：", self.prompt("--overwrite"))
+        shot["continuity_anchors"] = []
+        self.brief["subjects"] = [{"role": "object", "description": item} for item in ("蓝杯", "白碟")]
+        shot["continuity_anchors"] = ["左侧蓝杯，右侧白碟"]
+        for note in ("右侧蓝杯清晰，左侧白碟略虚", "左侧蓝杯清晰，右侧白碟略虚"):
+            shot["depth_of_field"] = note
+            self.assertNotIn("景深：", self.prompt("--overwrite"))
+
+    def test_pending_mix_is_not_silence_or_a_license_to_use_source_audio(self) -> None:
+        shot = self.spec["shots"][0]
+        shot.update(sound_and_music="原片手风琴", speech_function="画外解说")
+        for key, value in (("soundscape", "待确认"), ("music", "未核实。")):
+            old, self.brief[key] = self.brief[key], value
+            with self.subTest(key=key):
+                self.out = self.root / key
+                self.blocked(key)
+            self.brief[key] = old
+        self.out = self.root / "out"
+        self.brief.update(soundscape="全程静音", music="无配乐")
+        quiet = self.prompt()
+        self.assertIn("全程静音；无对白", quiet)
+        self.assertNotIn("<d>", quiet)
+        self.brief["subjects"].extend([
+            {"role": "object", "description": "摊边收音机"},
+            {"role": "character", "description": "左侧摊主"},
+        ])
+        self.brief.update(soundscape="只有人声", dialogue=[
+            {"speaker": 3, "start": 2.85, "end": 3.95, "text": "待确认"},
+        ])
+        late = self.prompt("--overwrite")
+        self.assertEqual(late.count("<d>"), 1)
+        self.assertIn("00:02.850–00:03.950 S3：<d>待确认</d>", late)
+        self.assertNotIn("(S1)", late)
+        for text in (quiet, late):
+            self.assertIn("无配乐", text)
+            self.assertNotIn("原片手风琴", text)
+            self.assertNotIn("画外解说", text)
+
+    def test_explicit_silent_mix_cannot_export_timed_dialogue_or_replace_good_copy(self) -> None:
+        line = {"speaker": 1, "start": 1.125, "end": 2.25, "text": "[Chinese] <softer> 下一班，  六点。"}
+        self.brief.update(soundscape="全程静音", music="无配乐", dialogue=[line])
+        for mode in ("t2v", "i2v", "flf2v"):
+            with self.subTest(mode=mode):
+                self.out = self.root / mode
+                self.blocked("dialogue", "--mode", mode)
+
+        self.out = self.root / "approved"
+        self.brief.update(dialogue=[])
+        mode = ("--mode", "flf2v")
+        self.assertIn("全程静音；无对白", self.prompt(*mode))
+
+        def snapshot():
+            return {p.relative_to(self.out): p.read_bytes() for p in self.out.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        self.brief.update(dialogue=[line])
+        for lock in ("全程静音", " 目标声景 ： 全片静音，无配乐。", "整段无声！", "无对白", "全程无人声",
+                     "音轨：全片静音", "全片没有对白", "无对白，只留环境声", "无对白；只保留环境声",
+                     "禁止任何声音", "全程静音，禁止任何声音", "全片没有任何人声；无配乐",
+                     "全程静音！！ 禁止任何声音！", "全程静音！! 禁止任何对白!!",
+                     "目标音轨：全片静音！最终混音：禁止所有声音。", "无任何配乐，禁止一切对白；不加环境声"):
+            with self.subTest(lock=lock):
+                self.brief["soundscape"] = lock
+                result = self.run_cli(*mode, "--overwrite")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("soundscape", result.stderr)
+                self.assertIn("dialogue", result.stderr)
+                self.assertEqual(snapshot(), before)
+                source = json.loads((self.root / "spec.json").read_text(encoding="utf-8"))
+                self.assertEqual(source["target_prompts"]["h3"], self.brief)
+
+    def test_compound_silence_conflict_is_stop_not_an_edit(self) -> None:
+        lock = "全程静音！！ 禁止任何声音！"
+        words = "[Chinese] <softer> “全程静音，禁止任何声音”。"
+        line = {"speaker": 1, "start": 0.937, "end": 3.071, "text": words}
+        for mode in ("t2v", "i2v", "flf2v"):
+            with self.subTest(mode=mode):
+                self.out = self.root / mode
+                self.brief.update(soundscape=lock, dialogue=[line])
+                self.blocked("soundscape forbids dialogue", "--mode", mode)
+                self.brief.update(dialogue=[])
+                quiet = self.prompt("--mode", mode)
+                self.assertIn(f"{lock}；无对白", quiet)
+                self.assertNotIn("<d>", quiet)
+                self.brief.update(soundscape="禁止任何配乐，不要环境声", dialogue=[line])
+                spoken = self.prompt("--mode", mode, "--overwrite")
+                self.assertIn(f"00:00.937–00:03.071 S1：<d>{words}</d>", spoken)
+
+    def test_silence_elsewhere_does_not_ban_a_confirmed_voice(self) -> None:
+        self.spec["shots"][0].update(sound_and_music="全程静音", speech_function="无对白")
+        words = "[Chinese] <softer> 全程静音。"
+        self.brief.update(dialogue=[{"speaker": 1, "start": 1, "end": 3, "text": words}])
+        for mix in ("前半秒静音，随后只有人声", "环境声全程静音", "安静的房间", "无配乐",
+                    "全片静音，除了对白", "不要求全片静音", "读出“全程静音”", "原片：全程静音",
+                    "原片音轨：全片静音", "音轨：前半秒静音，之后有人声", "人声压过配乐《无对白》",
+                    "开头没有对白", "Silent throughout", "只留环境声一秒，随后说话",
+                    "全程静音，禁止任何声音，除了对白", "禁止任何声音；仅在1至3秒允许对白",
+                    "原片音轨：全程静音，禁止任何声音", "“全程静音，禁止任何声音”",
+                    "禁止任何环境声，没有任何配乐", "只留环境声", "全程不要求禁止任何人声",
+                    "全程静音！！ 禁止任何声音？", "“全程静音！！ 禁止任何声音！”",
+                    "全程静音！！ 禁止任何声音！但保留已安排的对白", "全程静音！！ 是否禁止任何声音仍待确认",
+                    "前半秒静音！！ 禁止任何声音；随后说话"):
+            with self.subTest(mix=mix):
+                self.brief["soundscape"] = mix
+                text = self.prompt("--overwrite")
+                self.assertIn(f"{mix}；对白限上述时间窗", text)
+                self.assertEqual(text.count(f"S1：<d>{words}</d>"), 1)
+        self.brief["soundscape"] = "全程静音"
+        self.assertEqual(self.prompt("--overwrite", target="minimax"), self.spec["english_prompt"]["positive"] + "\n")
+
+    def test_labeled_pending_mix_cannot_replace_a_reviewed_package(self) -> None:
+        shot = self.spec["shots"][0]
+        shot.update(sound_and_music="原声待核实", speech_function="录音暂未确认")
+        self.brief.update(soundscape="全程静音", music="无配乐")
+        mode = ("--mode", "flf2v")
+        quiet = self.prompt(*mode)
+        self.assertIn("全程静音；无对白", quiet)
+        self.assertNotIn("原声待核实", quiet)
+
+        def snapshot():
+            return {p.relative_to(self.out): hashlib.sha256(p.read_bytes()).hexdigest()
+                    for p in self.out.rglob("*") if p.is_file()}
+
+        self.brief.update(soundscape="人声比配乐近", music="只用原创曲《待确认》", dialogue=[
+            {"speaker": 1, "start": 2.85, "end": 3.95, "text": "待确认。"},
+        ])
+        approved = self.prompt(*mode, "--overwrite")
+        self.assertIn("只用原创曲《待确认》", approved)
+        self.assertIn("00:02.850–00:03.950 S1：<d>待确认。</d>", approved)
+        self.assertNotIn("录音暂未确认", approved)
+        before = snapshot()
+        self.assertTrue({Path("prompt_native.txt"), Path("generation_plan.json"), Path("reproducibility.json"),
+                         Path("keyframes/S01_first.jpg"), Path("keyframes/S01_last.jpg")} <= set(before))
+        for field, pending in (
+            ("music", "原片配乐：未确认"),
+            ("music", "配乐：待确认。"),
+            ("soundscape", "原声待核实"),
+            ("soundscape", "录音暂未确认"),
+            ("soundscape", "环境声 ： 暂待确认！"),
+        ):
+            old, self.brief[field] = self.brief[field], pending
+            result = self.run_cli(*mode, "--overwrite")
+            after = snapshot()
+            self.brief[field] = old
+            self.prompt(*mode, "--overwrite")
+            with self.subTest(field=field, pending=pending):
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(f"h3: {field}", result.stderr)
+                self.assertEqual(after, before)
+
+    def test_endpoint_alias_cannot_condition_on_an_extraction_only_png(self) -> None:
+        # Three distinct 16x9 grayscale PNGs; only the two inner frames are approved.
+        paths = [self.root / f"{name}.png" for name in ("open", "close", "layout")]
+        for path, encoded in zip(paths, (
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAAAAAAeQfPuAAAAD0lEQVR4nGPwRgMMg0QAAJylKjGHJXzJAAAAAElFTkSuQmCC",
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAAAAAAeQfPuAAAAD0lEQVR4nGM4jAYYBokAAMmRbbG+ruMhAAAAAElFTkSuQmCC",
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAAAAAAeQfPuAAAAD0lEQVR4nGP4jwYYBokAAOAHj3GkYCoYAAAAAElFTkSuQmCC",
+        )):
+            path.write_bytes(base64.b64decode(encoded))
+        first, last = self.spec["visual_evidence"]
+        first.update(path=str(paths[0]), timestamp=0.25)
+        last.update(path=str(paths[1]))
+        layout = {**first, "path": str(paths[2]), "role": "extraction_only", "caption_zh": "仅借构图"}
+        self.spec["visual_evidence"] = [
+            {**layout, "id": "E01", "timestamp": 0}, first, last, {**layout, "id": "E02", "timestamp": 3.75},
+        ]
+        shot = self.spec["shots"][0]
+        first["id"] = shot["opening_frame"] = "OPEN_A"
+        last["id"] = shot["ending_frame"] = "END_B"
+        for mode, field, item, alias in (
+            ("i2v", "opening_frame", first, "E01 "), ("flf2v", "ending_frame", last, "“E02”"),
+        ):
+            canonical = item["id"]
+            with self.subTest(mode=mode):
+                self.out = self.root / mode
+                item["id"] = shot[field] = alias
+                self.blocked(field, "--mode", mode)
+            item["id"] = shot[field] = canonical
+        self.out = self.root / "out"
+        for mode, count in (("i2v", 1), ("flf2v", 2)):
+            text = self.prompt("--mode", mode, "--overwrite")
+            self.assertIn("“OPEN  24h”", text)
+            self.assertNotIn("仅借构图", text)
+            for name in ("generation_plan.json", "reproducibility.json"):
+                record = json.loads((self.out / name).read_text(encoding="utf-8"))["keyframes"][0]
+                for slot, expected in zip(("first", "last"), paths[:count]):
+                    self.assertEqual(Path(record[slot + "_frame"]).read_bytes(), expected.read_bytes())
+                    self.assertEqual(record[slot + "_sha256"], hashlib.sha256(expected.read_bytes()).hexdigest())
+
+    def test_preflight_rejects_missing_or_injected_handoff_before_output(self) -> None:
+        for config, hint in [
+            ({}, "target_prompts.h3"), ({"native_prompt": "raw"}, "target_prompts.h3"),
+            ({**self.brief, "music": ""}, "music"), ({**self.brief, "subjects": []}, "subjects"),
+            ({**self.brief, "references": ["E01"]}, "references"),
+        ]:
+            with self.subTest(config=config):
+                self.spec["target_prompts"]["h3"] = config
+                self.blocked(hint)
+        self.spec["target_prompts"]["h3"] = self.brief
+        self.spec["execution_parameters"] = {"h3": {"unsupported": True}}
+        self.blocked("execution_parameters.h3")
+
+    def test_does_not_invent_unreviewed_lines_or_merge_clips(self) -> None:
+        line = {"speaker": 1, "start": 0.5, "end": 1, "text": "等等。"}
+        for changes in ({"speaker": 2}, {"speaker": True}, {"start": -1}, {"end": 4.1},
+                        {"start": 0.9999}, {"text": "先说</d>再说"}, {"text": " "}):
+            with self.subTest(changes=changes):
+                self.brief["dialogue"] = [{**line, **changes}]
+                self.blocked("dialogue")
+        self.brief["dialogue"] = [line, {**line, "text": "谁？"}]
+        self.blocked("dialogue")
+        self.brief["dialogue"] = [line]
+        self.brief["subjects"][0]["role"] = "scene"
+        self.blocked("speaker")
+        self.brief["dialogue"] = []
+        shot = self.spec["shots"][0]
+        self.spec["shots"].append({**shot, "id": "S02", "start": 2, "evidence_timestamps": [3.5]})
+        shot.update(end=2, evidence_timestamps=[0])
+        self.spec["visual_evidence"][1]["shot_id"] = "S02"
+        self.blocked("single")
+
+    def test_preflight_blocks_unresolved_frames_missing_action_and_unconfirmed_format(self) -> None:
+        shot = self.spec["shots"][0]
+        for field, change in (("opening_frame", "E99"), ("ending_frame", "无法从视频可靠判断"),
+                              ("subject_action", ""), ("camera_motion", ""), ("motion_trajectory", "")):
+            old, shot[field] = shot[field], change
+            with self.subTest(field=field):
+                self.blocked(field)
+            shot[field] = old
+        self.spec["source"]["width"] = 777
+        self.blocked("ratio")
+        self.spec["source"]["width"] = 1280
+        for duration in (4.5, 16):
+            self.spec["source"]["duration_seconds"] = shot["end"] = duration
+            self.blocked("duration")
+
+    def test_requires_each_shot_fact_in_chinese_after_resolving_evidence(self) -> None:
+        shot = self.spec["shots"][0]
+        for field, value in (
+            ("shot_size", "medium"), ("camera_angle", "eye level"), ("composition", "right third"),
+            ("subject_action", "look up"), ("motion_trajectory", "upward"), ("camera_motion", "push in"),
+            ("opening_frame", "head down"), ("ending_frame", "head up"),
+            ("opening_frame", "待确认"), ("ending_frame", "E99；待核"), ("opening_frame", "E01？"),
+        ):
+            old, shot[field] = shot[field], value
+            self.out = self.root / f"{field}-{value}"
+            with self.subTest(field=field, value=value):
+                self.blocked(field)
+            shot[field] = old
+        self.out = self.root / "caption"
+        self.spec["visual_evidence"][1]["caption_zh"] = "looks at OPEN 24h"
+        self.blocked("ending_frame")
+        self.spec["visual_evidence"][1]["caption_zh"] = "看向招牌“OPEN 24h”"
+        self.assertIn("看向招牌“OPEN 24h”", self.prompt())
+
+    def test_offline_hold_preserves_user_choices_without_assuming_reference_roles(self) -> None:
+        self.spec["intent"]["task_mode"] = "transfer"
+        self.blocked("transfer")
+        self.spec["intent"]["task_mode"] = "recreate"
+        self.brief["subjects"].append(dict(self.brief["subjects"][0]))
+        self.blocked("distinguish")
+        self.brief["subjects"][1]["description"] = "同样雨衣的双胞胎，站在左边"
+        first, last = self.spec["visual_evidence"]
+        first["timestamp"] = last["timestamp"]
+        self.blocked("ending_frame")
+        first["timestamp"] = 0
+        self.assertIn("<Subject 1>：缓慢抬头", self.prompt())
+
+    def test_first_last_pins_use_evidence_not_composition_or_arbitrary_assets(self) -> None:
+        frame = self.spec["visual_evidence"][0]
+        frame["role"] = "extraction_only"
+        self.blocked("opening_frame", "--mode", "i2v")
+        frame["role"] = "opening"
+        self.spec["shots"][0]["opening_frame"] = "行人低头"
+        self.blocked("opening_frame", "--mode", "i2v")
+        self.spec["shots"][0]["opening_frame"] = "E01"
+        for mode, slots in (("i2v", ["first"]), ("flf2v", ["first", "last"])):
+            text = self.prompt("--mode", mode, "--overwrite")
+            self.assertIn("首帧", text)
+            self.assertNotIn("16:9", text)
+            self.assertEqual(sorted(p.stem for p in (self.out / "keyframes").iterdir()),
+                             ["S01_" + slot for slot in slots])
+        self.spec["shots"][0]["ending_frame"] = "E01"
+        result = self.run_cli("--mode", "flf2v", "--overwrite")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual((self.out / "prompt_native.txt").read_text(encoding="utf-8"), text)
+
+
+class ConditioningRoleTests(unittest.TestCase):
+    """A display gallery is not an ordered list of inputs to a generator."""
+
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        # Same-size PNGs; the role, not the name, dimensions or gallery order, decides.
+        paths = [self.root / f"{n}.png" for n in range(4)]
+        for path, encoded in zip(paths, (
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAAAAADVHSBLAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAD0lEQVR4nGNQQQMMAyMAAMjEEgH3/p9WAAAAAElFTkSuQmCC",
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAAAAADVHSBLAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAD0lEQVR4nGPQRAMMAyMAAHLTFIE2KmNZAAAAAElFTkSuQmCC",
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAAAAADVHSBLAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAD0lEQVR4nGPQRQMMAyMAAPrTFoHtf0DPAAAAAElFTkSuQmCC",
+            "iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAAAAADVHSBLAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAD0lEQVR4nGMwQgMMAyMAAKTiGQHoij59AAAAAElFTkSuQmCC",
+        )):
+            path.write_bytes(base64.b64decode(encoded))
+        self.spec = make_valid_spec(paths[1], paths[2])
+        self.first, self.last = self.spec["visual_evidence"]
+        self.sheet = dict(self.first, id="E00", path=str(paths[0]), role="contact_sheet", caption_zh="三格节奏表")
+        self.layout = dict(self.last, id="E03", path=str(paths[3]), role="extraction_only",
+                           timestamp=3.75, caption_zh="只借构图")
+        self.spec["visual_evidence"] = [self.sheet, self.first, self.last, self.layout]
+        self.shot = self.spec["shots"][0]
+
+    def compile(self, out: Path, mode: str) -> subprocess.CompletedProcess:
+        path = self.root / "spec.json"
+        path.write_text(json.dumps(self.spec), encoding="utf-8")
+        return run_script("compile_prompt.py", str(path), "--target", "kling", "--mode", mode,
+                          "--output-dir", str(out), "--overwrite")
+
+    def test_descriptions_keep_prose_but_only_clean_endpoints_export(self) -> None:
+        for mode, count in (("i2v", 1), ("flf2v", 2)):
+            with self.subTest(mode=mode):
+                out = self.root / mode
+                result = self.compile(out, mode)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+                def read(name):
+                    return json.loads((out / name).read_text(encoding="utf-8"))
+
+                gallery = read("visual_evidence.json")
+                self.assertEqual([f["role"] for f in gallery], ["contact_sheet", "opening", "ending", "extraction_only"])
+                text = (out / "prompt_native.txt").read_text(encoding="utf-8")
+                self.assertIn(self.shot["ending_frame"], text)
+                self.assertNotIn("三格节奏表", text)
+                plan = read("generation_plan.json")["keyframes"]
+                self.assertEqual(plan, read("reproducibility.json")["keyframes"])
+                self.assertEqual(len(list((out / "keyframes").iterdir())), count)
+                for slot, item in zip(("first", "last"), (self.first, self.last)[:count]):
+                    expected = Path(item["path"]).read_bytes()
+                    self.assertEqual(Path(plan[0][slot + "_frame"]).read_bytes(), expected)
+                    self.assertEqual(plan[0][slot + "_timestamp"], item["timestamp"])
+                    self.assertEqual(plan[0][slot + "_sha256"], hashlib.sha256(expected).hexdigest())
+
+    def test_unknown_multiple_and_conflicting_roles_hold_before_writes(self) -> None:
+        out = self.root / "approved"
+        # Exact approved paths and IDs still disambiguate two openings and two endings.
+        self.sheet["role"], self.layout["role"] = "opening", "ending"
+        opening, ending = self.shot["opening_frame"], self.shot["ending_frame"]
+        self.shot.update(opening_frame=self.first["path"], ending_frame=self.last["id"])
+        result = self.compile(out, "flf2v")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for slot, item in (("first", self.first), ("last", self.last)):
+            self.assertEqual((out / f"keyframes/S01_{slot}.png").read_bytes(), Path(item["path"]).read_bytes())
+
+        def snapshot():
+            return {p.relative_to(out): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        self.shot.update(opening_frame=opening, ending_frame=ending)
+        self.sheet["role"], self.layout["role"] = "contact_sheet", "extraction_only"
+        for mode, field, value, item, role in (
+            ("i2v", "opening_frame", opening, self.sheet, "opening"),
+            ("flf2v", "ending_frame", ending, self.layout, "ending"),
+            ("i2v", "opening_frame", self.sheet["id"], self.sheet, "contact_sheet"),
+            ("flf2v", "ending_frame", self.layout["path"], self.layout, "extraction_only"),
+            ("i2v", "opening_frame", opening, self.first, "unknown"),
+            ("flf2v", "ending_frame", ending, self.last, "keyframe"),
+        ):
+            with self.subTest(mode=mode, field=field, role=role), patch.dict(self.shot, {field: value}), patch.dict(item, role=role):
+                dest = out if mode == "flf2v" else self.root / "blocked"
+                result = self.compile(dest, mode)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("S01." + field, result.stderr)
+                self.assertFalse((self.root / "blocked").exists())
+                self.assertEqual(snapshot(), before)
+
+        self.first["role"] = "unknown"
+        text_out = self.root / "t2v"
+        result = self.compile(text_out, "t2v")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((text_out / "keyframes").exists())
+
+    def test_labeled_slot_ids_select_captions_without_scanning_signage(self) -> None:
+        self.first["caption_zh"] = "右侧的灯箱写着 E00"
+        self.shot.update(opening_frame="首帧：E01", ending_frame="ending frame: E02")
+        out = self.root / "labeled"
+        result = self.compile(out, "flf2v")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ("prompt_native.txt", "timeline.md"):
+            text = (out / name).read_text(encoding="utf-8")
+            for item in (self.first, self.last):
+                self.assertIn(item["caption_zh"], text)
+        for value in ("首帧：E00", "opening frame: E00", "参考：E99", "首帧：E9"):
+            with self.subTest(value=value):
+                self.shot["opening_frame"] = value
+                blocked = self.root / "blocked"
+                result = self.compile(blocked, "flf2v")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("S01.opening_frame", result.stderr)
+                self.assertFalse(blocked.exists())
+        self.shot.update(opening_frame="首帧：令牌 E00 在右侧", ending_frame="招牌写着「E03」")
+        result = self.compile(out, "flf2v")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        text = (out / "prompt_native.txt").read_text(encoding="utf-8")
+        for field in ("opening_frame", "ending_frame"):
+            self.assertIn(self.shot[field], text)
+
+    def test_display_only_file_cannot_be_reused_under_a_second_id(self) -> None:
+        self.sheet.update(path=self.first["path"], role="opening")
+        prose = self.shot["opening_frame"]
+        self.shot["opening_frame"] = self.first["id"]
+        out = self.root / "approved"
+        result = self.compile(out, "flf2v")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+        for value, role in ((prose, "contact_sheet"), (self.first["id"], "extraction_only")):
+            with self.subTest(value=value, role=role):
+                self.shot["opening_frame"] = value
+                self.sheet["role"] = role
+                result = self.compile(out, "flf2v")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                for detail in ("S01.opening_frame", role, self.sheet["id"], self.first["id"]):
+                    self.assertIn(detail, result.stderr)
+                self.assertEqual({p: p.read_bytes() for p in out.rglob("*") if p.is_file()}, before)
+
+    def test_labeled_slot_punctuation_is_not_a_license_to_substitute(self) -> None:
+        self.first["caption_zh"] = "开场灯箱已经点亮"
+        out = self.root / "approved"
+        for value in ("首帧：E01。", "首帧：“E01”", 'opening frame: "E01".'):
+            with self.subTest(value=value):
+                self.shot.update(opening_frame=value, ending_frame="ending frame: E02.")
+                result = self.compile(out, "flf2v")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                text = (out / "prompt_native.txt").read_text(encoding="utf-8")
+                self.assertIn(self.first["caption_zh"], text)
+                self.assertIn(self.last["caption_zh"], text)
+                self.assertEqual((out / "keyframes/S01_first.png").read_bytes(), Path(self.first["path"]).read_bytes())
+        before = {p: p.read_bytes() for p in out.rglob("*") if p.is_file()}
+        for value in ("首帧：E00。", "首帧：“E00”", 'opening frame: "E00".', "首帧：“E99”。", "opening frame: E99."):
+            with self.subTest(value=value):
+                self.shot["opening_frame"] = value
+                result = self.compile(out, "flf2v")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("S01.opening_frame", result.stderr)
+                self.assertEqual({p: p.read_bytes() for p in out.rglob("*") if p.is_file()}, before)
+        for value in ("首帧：令牌 E00 在右侧。", "首帧：招牌写着“E00”。", "首帧：E00。随后检查右侧。"):
+            with self.subTest(value=value):
+                self.shot["opening_frame"] = value
+                result = self.compile(out, "flf2v")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(value, (out / "prompt_native.txt").read_text(encoding="utf-8"))
+
+    def test_declared_punctuation_in_labeled_ids_beats_normalization(self) -> None:
+        self.sheet.update(role="opening", caption_zh="经确认的另一张首帧")
+        for index, (identifier, value) in enumerate((
+            ("E01。", "首帧：E01。"), ("“E01”", "首帧：“E01”"), ("首帧：E01。", "首帧：E01。"),
+        )):
+            with self.subTest(identifier=identifier):
+                self.sheet["id"] = identifier
+                self.shot["opening_frame"] = value
+                out = self.root / f"exact-{index}"
+                result = self.compile(out, "flf2v")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(self.sheet["caption_zh"], (out / "timeline.md").read_text(encoding="utf-8"))
+                self.assertEqual((out / "keyframes/S01_first.png").read_bytes(), Path(self.sheet["path"]).read_bytes())
+                receipt_spec = json.loads((out / "generation_spec.json").read_text(encoding="utf-8"))
+                self.assertEqual(receipt_spec["shots"][0]["opening_frame"], value)
 
 
 class CompilePromptTests(unittest.TestCase):
@@ -255,6 +1107,178 @@ class CompilePromptTests(unittest.TestCase):
             plan = json.loads((out_flf / "generation_plan.json").read_text(encoding="utf-8"))
             self.assertEqual(plan["generation_mode"], "flf2v")
             self.assertEqual(len(plan["keyframes"]), 1)
+
+    def test_preflight_rejects_bad_imports_before_copying(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = make_dummy_jpg(root / "frame.jpg")
+            for field, value in (
+                ("global", None), ("global.lighting", None),
+                ("target_prompts", None), ("execution_parameters", None),
+                ("negative_constraints.anatomy", [{"body": "twisted"}]),
+                ("source.sampling_timestamps", [0.0, 12.5]),
+                ("source.duration_seconds", float("nan")),
+                ("shots[0].evidence_timestamps", [0.0, 3.5]),
+            ):
+                with self.subTest(field=field):
+                    spec = make_valid_spec(source)
+                    if field.startswith("shots[0]"):
+                        spec["shots"][0].update(end=2.0, evidence_timestamps=value)
+                    else:
+                        key, sep, sub = field.partition(".")
+                        if sep:
+                            spec[key][sub] = value
+                        else:
+                            spec[key] = value
+                    path, out = root / "spec.json", root / "out"
+                    path.write_text(json.dumps(spec), encoding="utf-8")
+                    for script, args in (("validate_spec.py", []), ("compile_prompt.py", ["--output-dir", str(out)])):
+                        result = run_script(script, str(path), *args)
+                        self.assertEqual(result.returncode, 1, result.stderr)
+                        self.assertIn("ERROR: " + field, result.stderr)
+                        self.assertNotIn("Traceback", result.stderr)
+                        self.assertFalse(out.exists())
+
+    def test_timeline_preserves_observed_columns_and_resolves_captions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            spec = make_valid_spec(make_dummy_jpg(root / "frame.jpg"))
+            spec["shots"][0].update(opening_frame="E01", ending_frame="切至公交车", lighting_change="由蓝转灰",
+                                    subtitle_function="路牌|提示", speech_function="短句回应", transition_in="淡入")
+            path, out = root / "spec.json", root / "out"
+            path.write_text(json.dumps(spec), encoding="utf-8")
+            result = run_script("compile_prompt.py", str(path), "--output-dir", str(out))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            table = (out / "timeline.md").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(table), 3)
+            self.assertEqual(table[0].count("|"), 16)
+            for item in ("S01起始画面", "切至公交车", "由蓝转灰", "冷蓝阴影与暖橙倒影", "路牌\\|提示",
+                         "短句回应", "入：淡入", "出：cut", "细密雨声"):
+                self.assertIn(item, table[2])
+            self.assertNotIn("frame.jpg", table[2])
+
+    def test_overwrite_keeps_prior_package_intact_on_incomplete_or_stale_assets(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a, b = make_dummy_jpg(root / "a.jpg"), make_dummy_jpg(root / "b.jpg")
+            path, out = root / "spec.json", root / "out"
+
+            def compile_case(spec, mode="flf2v"):
+                path.write_text(json.dumps(spec), encoding="utf-8")
+                return run_script("compile_prompt.py", str(path), "--mode", mode,
+                                  "--output-dir", str(out), "--overwrite")
+
+            def snapshot():
+                return {p.relative_to(out): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+
+            self.assertEqual(compile_case(make_valid_spec(a, b)).returncode, 0)
+            (out / "notes.txt").write_text("keep", encoding="utf-8")
+            before = snapshot()
+            a.write_bytes(a.read_bytes() + b"new fixture")
+            no_negative = make_valid_spec(a, b)
+            no_negative["negative_constraints"] = {key: [] for key in no_negative["negative_constraints"]}
+            no_negative["english_prompt"]["negative"] = ""
+            for spec, mode, error in (
+                (make_valid_spec(a, root / "moved.jpg"), "flf2v", "not found"),
+                (make_valid_spec(a, b), "i2v", "stale keyframes"),
+                (make_valid_spec(a), "t2v", "stale evidence_frames"),
+                (no_negative, "flf2v", "stale negative prompt"),
+            ):
+                with self.subTest(error=error):
+                    result = compile_case(spec, mode)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn(error, result.stderr)
+                    self.assertEqual(snapshot(), before)
+            self.assertEqual(compile_case(make_valid_spec(a, b)).returncode, 0)
+            self.assertEqual((out / "keyframes" / "S01_first.jpg").read_bytes(), a.read_bytes())
+            self.assertEqual((out / "notes.txt").read_text(encoding="utf-8"), "keep")
+
+    def test_gallery_resolves_named_evidence_as_local_images(self) -> None:
+        from urllib.parse import unquote, urlsplit
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            spec = make_valid_spec(make_dummy_jpg(root / "a.jpg"), make_dummy_jpg(root / "b.jpg"))
+            spec["visual_evidence"][0]["id"] = "湖面 01"
+            spec["visual_evidence"][1]["id"] = "收尾#2"
+            path, out = root / "spec.json", root / "out"
+            path.write_text(json.dumps(spec), encoding="utf-8")
+            result = run_script("compile_prompt.py", str(path), "--output-dir", str(out))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            gallery = (out / "evidence_gallery.md").read_text(encoding="utf-8")
+            links = [line.split("](", 1)[1][:-1] for line in gallery.splitlines() if line.startswith("![")]
+            evidence = json.loads((out / "visual_evidence.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(links), 2)
+            self.assertEqual(len(evidence), 2)
+            for link, item in zip(links, evidence):
+                with self.subTest(link=link):
+                    self.assertNotIn(" ", link)
+                    self.assertFalse(urlsplit(link).fragment)
+                    self.assertEqual((out / unquote(urlsplit(link).path)).resolve(), Path(item["path"]))
+
+    def test_reproduction_summary_preserves_plan_duration_and_framing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            spec = make_valid_spec(make_dummy_jpg(root / "frame.jpg"))
+            spec["source"].update(duration_seconds=4.25, width=1080, height=1920)
+            spec["shots"][0]["end"] = 4.25
+            path, out = root / "spec.json", root / "out"
+            path.write_text(json.dumps(spec), encoding="utf-8")
+            result = run_script("compile_prompt.py", str(path), "--output-dir", str(out))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            manifest = json.loads((out / "reproducibility.json").read_text(encoding="utf-8"))
+            plan = json.loads((out / "generation_plan.json").read_text(encoding="utf-8"))
+            for key, value in (("duration_seconds", 4.25), ("aspect_ratio", "9:16")):
+                with self.subTest(key=key):
+                    self.assertEqual(plan[key], value)
+                    self.assertEqual(manifest.get(key), value)
+
+    def test_compile_checks_shot_bindings_before_writing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a, b = make_dummy_jpg(root / "a.jpg"), make_dummy_jpg(root / "b.jpg")
+
+            def check(name, spec, mode, error=None):
+                path, out = root / "spec.json", root / name
+                path.write_text(json.dumps(spec), encoding="utf-8")
+                result = run_script("compile_prompt.py", str(path), "--mode", mode, "--output-dir", str(out))
+                if error:
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn(error, result.stderr)
+                    self.assertFalse(out.exists())
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    return json.loads((out / "generation_plan.json").read_text(encoding="utf-8"))["keyframes"]
+
+            spec = make_valid_spec(a)
+            check("single", spec, "flf2v", "first_timestamp")
+            self.assertEqual(len(check("first-only", spec, "i2v")), 1)
+            first = spec["shots"][0]
+            spec["shots"].append(dict(first, id="S02", start=2.0, evidence_timestamps=[3.5]))
+            first.update(end=2.0, evidence_timestamps=[0.0])
+            check("missing", spec, "i2v", "S02")
+            self.assertEqual(check("sparse", spec, "t2v"), [])
+
+            second = make_valid_spec(a, b)["visual_evidence"][1]
+            second.update(timestamp=2.0, role="opening")
+            spec["visual_evidence"].append(second)
+            check("wrong-cut", spec, "i2v", "outside shot S01")
+            second["shot_id"] = "S02"
+            first["opening_frame"] = "E02"
+            check("cross", spec, "i2v", "S01.opening_frame")
+            second["id"] = first["opening_frame"] = "nextShot"
+            check("cross-custom", spec, "i2v", "S01.opening_frame")
+            first["opening_frame"] = "different.jpg"
+            check("unmapped", spec, "i2v", "S01.opening_frame")
+            first["opening_frame"] = "E01"
+            frames = check("split", spec, "i2v")
+            self.assertEqual([x["first_timestamp"] for x in frames], [0.0, 2.0])
+
+            spec = make_valid_spec(a, b)
+            spec["shots"][0].update(opening_frame="E02", ending_frame="E01")
+            check("reversed", spec, "flf2v", "first_timestamp")
+            spec["shots"][0].update(opening_frame="a.jpg", ending_frame="E02")
+            self.assertEqual(check("ordered", spec, "flf2v")[0]["last_timestamp"], 3.5)
 
     def test_authored_chinese_prompt_override_and_positive_only_output(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -518,8 +1542,8 @@ class ProbeVideoTests(unittest.TestCase):
         self.assertEqual(intervals[1]["opening_timestamp"], 2.0)
         self.assertIsNone(probe_video.build_shot_intervals([2.0, 3.0], 5.0, frames[:2])[1]["opening_frame"])
 
-    @unittest.skipUnless(HAS_FFMPEG, "ffmpeg/ffprobe required for real video probing test")
     def test_probe_synthetic_video_with_contact_sheet(self) -> None:
+        require_media_tools("ffmpeg/ffprobe required for real video probing test")
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             video_path = tmp_path / "测试视频.mp4"
@@ -594,8 +1618,8 @@ class ProbeVideoTests(unittest.TestCase):
         merged = probe_video.build_shot_intervals([0.43, 0.50, 2.0, 2.08, 2.16], 5.0, frames, min_shot_duration=0.30)
         self.assertEqual([(s["start"], s["end"]) for s in merged], [(0.0, 0.43), (0.43, 2.0), (2.0, 5.0)])
 
-    @unittest.skipUnless(HAS_FFMPEG, "ffmpeg/ffprobe required for flash-rejection integration test")
     def test_probe_rejects_exposure_flash_strobe_and_preserves_flash_to_cut(self) -> None:
+        require_media_tools("ffmpeg/ffprobe required for flash-rejection integration test")
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             # 1) Issue #2 exact strobe repro: 1 continuous shot with white flash every 0.5s
@@ -642,8 +1666,8 @@ class ProbeVideoTests(unittest.TestCase):
             self.assertAlmostEqual(m2["shot_intervals"][0]["ending_timestamp"], 53 / 30)
             self.assertAlmostEqual(m2["shot_intervals"][1]["opening_timestamp"], 57 / 30)
 
-    @unittest.skipUnless(HAS_FFMPEG, "ffmpeg/ffprobe required for fast-cut & pan+flash integration test")
     def test_fast_insert_cut_toggle_bypass_and_camera_pan_with_flashes(self) -> None:
+        require_media_tools("ffmpeg/ffprobe required for fast-cut & pan+flash integration test")
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
 
@@ -739,8 +1763,8 @@ class ProbeVideoTests(unittest.TestCase):
             self.assertGreaterEqual(len(manifest["sampling"]["scene_candidates"]), 4)
             self.assertEqual(manifest["sampling"]["scene_timestamps"], [])
 
-    @unittest.skipUnless(HAS_FFMPEG, "ffmpeg/ffprobe required for boundary frame integration test")
     def test_short_cut_and_exact_export_with_variable_frame_spacing(self) -> None:
+        require_media_tools("ffmpeg/ffprobe required for boundary frame integration test")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "vfr.mp4"
@@ -780,8 +1804,8 @@ class ProbeVideoTests(unittest.TestCase):
             self.assertEqual([shot["start"] for shot in limited["shot_intervals"]], [0.0, 1.2])
             self.assertEqual(limited["sampling"]["scene_candidates"][1]["reason"], "below_min_shot_duration")
 
-    @unittest.skipUnless(HAS_FFMPEG, "ffmpeg/ffprobe required for fast-cut integration test")
     def test_preserves_short_textured_and_bright_inserts_and_similar_hard_cut(self) -> None:
+        require_media_tools("ffmpeg/ffprobe required for fast-cut integration test")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name, rate, outer, insert, expected in (
@@ -818,6 +1842,274 @@ class ProbeVideoTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stderr)
                     manifest = json.loads((out / "video_manifest.json").read_text(encoding="utf-8"))
                     self.assertEqual(manifest["sampling"]["scene_timestamps"], expected)
+
+
+class GeometryRotationTests(unittest.TestCase):
+    def source(self, width: int = 160, height: int = 90) -> dict:
+        return {
+            "sha256": "a" * 64, "duration_seconds": 2.0, "video_start_seconds": 0.0,
+            "width": width, "height": height,
+        }
+
+    def test_display_geometry_quarter_turns_and_legacy_anamorphic(self) -> None:
+        source = self.source()
+        for rotation in (90, -90):
+            with self.subTest(rotation=rotation):
+                record, size = probe_video.display_geometry(source, "1:1", rotation_ccw=rotation)
+                self.assertEqual(record["sample_aspect_ratio"], "1:1")
+                self.assertEqual(record["rotation_ccw"], rotation)
+                self.assertEqual(record["display_aspect_ratio"], "9:16")
+                self.assertEqual(len(record["basis_sha256"]), 64)
+                self.assertLessEqual(size[0], 1280)
+                self.assertLessEqual(size[1], 2560)
+                self.assertEqual(size[0] % 2, 0)
+                self.assertEqual(size[1] % 2, 0)
+                self.assertEqual(size[0] * 16, size[1] * 9)
+        for rotation in (180, -180):
+            with self.subTest(rotation=rotation):
+                record, size = probe_video.display_geometry(source, "1:1", rotation_ccw=rotation)
+                self.assertEqual(record["rotation_ccw"], rotation)
+                self.assertEqual(record["display_aspect_ratio"], "16:9")
+                self.assertEqual(size, (1280, 720))
+        anamorphic = self.source(720, 576)
+        record, size = probe_video.display_geometry(anamorphic, "64:45", rotation_ccw=0)
+        self.assertEqual(set(record), {"sample_aspect_ratio", "display_aspect_ratio", "basis_sha256"})
+        self.assertEqual(record["display_aspect_ratio"], "16:9")
+        self.assertEqual(size, (1280, 720))
+        basis = [anamorphic["sha256"], 720, 576, 0.0, 2.0, "64:45"]
+        self.assertEqual(record["basis_sha256"], hashlib.sha256(json.dumps(basis).encode()).hexdigest())
+
+    def test_display_geometry_rejects_missing_or_invalid_rotation(self) -> None:
+        source = self.source()
+        for sar, rotation in (("1:1", 0), ("1:1", 45), ("1:1", 30), ("1:1", "90"),
+                              ("1:1", True), ("64:45", 90), ("64:45", 180)):
+            with self.subTest(sar=sar, rotation=rotation):
+                with self.assertRaises(ValueError):
+                    probe_video.display_geometry(source, sar, rotation_ccw=rotation)
+
+    def test_aspect_ratio_uses_verified_rotation_and_rejects_tampering(self) -> None:
+        source = self.source()
+        for rotation, ratio in ((90, "9:16"), (-90, "9:16"), (180, "16:9"), (-180, "16:9")):
+            with self.subTest(rotation=rotation):
+                record, _ = probe_video.display_geometry(source, "1:1", rotation_ccw=rotation)
+                candidate = dict(source, verified_geometry=record)
+                self.assertEqual(compile_prompt.aspect_ratio(candidate), ratio)
+                self.assertEqual(compile_prompt.h3_text_ratio(candidate), ratio)
+        record, _ = probe_video.display_geometry(source, "1:1", rotation_ccw=90)
+        for patch_record in ({"rotation_ccw": -90}, {"rotation_ccw": 45}, {"rotation_ccw": 0},
+                             {"rotation_ccw": "90"}, {"rotation_ccw": True},
+                             {"display_aspect_ratio": "16:9"}, {"sample_aspect_ratio": "2:1"}):
+            with self.subTest(patch_record=patch_record):
+                tampered = {**record, **patch_record}
+                with self.assertRaises(ValueError):
+                    compile_prompt.aspect_ratio(dict(source, verified_geometry=tampered))
+        without_rotation = {key: value for key, value in record.items() if key != "rotation_ccw"}
+        with self.assertRaises(ValueError):
+            compile_prompt.aspect_ratio(dict(source, verified_geometry=without_rotation))
+
+    def test_probe_and_compile_quarter_turned_video(self) -> None:
+        require_media_tools("ffmpeg/ffprobe required for rotated video test")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            help_text = subprocess.run(
+                ["ffmpeg", "-hide_banner", "-h", "full"], capture_output=True,
+                text=True, encoding="utf-8", errors="replace",
+            )
+            if "-display_rotation" not in help_text.stdout + help_text.stderr:
+                if os.environ.get("FRAMECRAFT_REQUIRE_MEDIA") == "1":
+                    self.fail("FRAMECRAFT_REQUIRE_MEDIA=1 but FFmpeg lacks -display_rotation support")
+                self.skipTest("need FFmpeg display_rotation fixture support")
+            base = tmp_path / "base.mp4"
+            gen = subprocess.run([
+                "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                "-f", "lavfi", "-i", "testsrc2=size=160x90:rate=10:duration=2",
+                "-vf", "setsar=1", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                "-threads:v", "1", str(base),
+            ], text=True, encoding="utf-8", errors="replace", capture_output=True)
+            self.assertEqual(gen.returncode, 0, gen.stderr)
+            for angle in (90, -90):
+                with self.subTest(angle=angle):
+                    video = tmp_path / f"rotated_{angle}.mp4"
+                    remux = subprocess.run([
+                        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                        "-display_rotation", str(angle), "-i", str(base), "-c", "copy", str(video),
+                    ], text=True, encoding="utf-8", errors="replace", capture_output=True)
+                    self.assertEqual(remux.returncode, 0, remux.stderr)
+                    out = tmp_path / f"probe_{angle}"
+                    result = run_script(
+                        "probe_video.py", str(video), "--output-dir", str(out),
+                        "--interval", "1", "--max-frames", "2",
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    manifest = json.loads((out / "video_manifest.json").read_text(encoding="utf-8"))
+                    source = manifest["source"]
+                    self.assertEqual((source["width"], source["height"]), (160, 90))
+                    geometry = source["verified_geometry"]
+                    self.assertEqual(geometry["sample_aspect_ratio"], "1:1")
+                    self.assertEqual(geometry["rotation_ccw"], angle)
+                    self.assertEqual(geometry["display_aspect_ratio"], "9:16")
+                    self.assertGreaterEqual(len(manifest["frames"]), 2)
+                    for frame in manifest["frames"]:
+                        width, height = jpeg_dimensions(Path(frame["path"]))
+                        self.assertLess(width, height)
+                        self.assertEqual(width * 16, height * 9)
+                    spec = spec_from_manifest(manifest)
+                    spec_path = tmp_path / f"spec_{angle}.json"
+                    spec_path.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+                    compiled = tmp_path / f"compiled_{angle}"
+                    result = run_script(
+                        "compile_prompt.py", str(spec_path), "--target", "kling",
+                        "--mode", "t2v", "--output-dir", str(compiled),
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    plan = json.loads((compiled / "generation_plan.json").read_text(encoding="utf-8"))
+                    self.assertEqual(plan["aspect_ratio"], "9:16")
+                    self.assertEqual(compile_prompt.h3_text_ratio(source), "9:16")
+            for name, extra in (
+                ("reflection", ["-display_rotation", "90", "-display_hflip"]),
+                ("oblique", ["-display_rotation", "45"]),
+            ):
+                with self.subTest(name=name):
+                    bad = tmp_path / f"{name}.mp4"
+                    remux = subprocess.run([
+                        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                        *extra, "-i", str(base), "-c", "copy", str(bad),
+                    ], text=True, encoding="utf-8", errors="replace", capture_output=True)
+                    self.assertEqual(remux.returncode, 0, remux.stderr)
+                    out = tmp_path / f"out_{name}"
+                    result = run_script("probe_video.py", str(bad), "--output-dir", str(out), "--interval", "1")
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("rotation", result.stderr)
+                    self.assertFalse(out.exists())
+
+
+class PreflightSafetyTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.frame = make_dummy_jpg(self.root / "frame.jpg")
+
+    def write_spec(self, spec: dict, name: str = "spec.json") -> Path:
+        path = self.root / name
+        path.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        return path
+
+    def test_unsafe_evidence_and_shot_ids_cannot_escape_output_dir(self) -> None:
+        sentinel = self.root / "victim"
+        sentinel.write_bytes(b"sentinel")
+        for field in ("evidence", "shot"):
+            with self.subTest(field=field):
+                spec = make_valid_spec(self.frame)
+                if field == "evidence":
+                    spec["visual_evidence"][0]["id"] = "../../victim"
+                else:
+                    spec["shots"][0]["id"] = "../../victim"
+                path = self.write_spec(spec, f"{field}.json")
+                out = self.root / f"out_{field}"
+                result = run_script("compile_prompt.py", str(path), "--output-dir", str(out))
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("safe filename ID", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertFalse(out.exists())
+                self.assertEqual(sentinel.read_bytes(), b"sentinel")
+
+    def test_case_colliding_ids_are_rejected(self) -> None:
+        spec = make_valid_spec(self.frame)
+        spec["visual_evidence"].append(dict(spec["visual_evidence"][0], id="e01"))
+        path = self.write_spec(spec, "evidence_case.json")
+        out = self.root / "out_evidence_case"
+        result = run_script("compile_prompt.py", str(path), "--output-dir", str(out))
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("duplicated", result.stderr)
+        self.assertFalse(out.exists())
+
+        spec = make_valid_spec(self.frame)
+        first = spec["shots"][0]
+        first["end"] = 2.0
+        spec["shots"].append(dict(first, id="s01", start=2.0, end=4.0, evidence_timestamps=[2.0]))
+        path = self.write_spec(spec, "shot_case.json")
+        out = self.root / "out_shot_case"
+        result = run_script("compile_prompt.py", str(path), "--output-dir", str(out))
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("duplicated", result.stderr)
+        self.assertFalse(out.exists())
+
+    def test_symlink_output_directory_is_rejected(self) -> None:
+        spec = make_valid_spec(self.frame)
+        path = self.write_spec(spec)
+        outside = self.root / "outside"
+        outside.mkdir()
+        sentinel = outside / "sentinel.txt"
+        sentinel.write_bytes(b"keep")
+        out = self.root / "out"
+        out.mkdir()
+        link = out / "evidence_frames"
+        try:
+            link.symlink_to(outside, target_is_directory=True)
+        except OSError as exc:
+            self.skipTest(f"symlinks unavailable: {exc}")
+        result = run_script("compile_prompt.py", str(path), "--output-dir", str(out), "--overwrite")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("symbolic link", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(sentinel.read_bytes(), b"keep")
+        self.assertTrue(link.is_symlink())
+
+    def test_symlink_output_file_is_rejected(self) -> None:
+        spec = make_valid_spec(self.frame)
+        path = self.write_spec(spec)
+        target = self.root / "outside.txt"
+        target.write_bytes(b"keep")
+        out = self.root / "out"
+        out.mkdir()
+        link = out / "prompt_native.txt"
+        try:
+            link.symlink_to(target)
+        except OSError as exc:
+            self.skipTest(f"symlinks unavailable: {exc}")
+        result = run_script("compile_prompt.py", str(path), "--output-dir", str(out), "--overwrite")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("symbolic link", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(target.read_bytes(), b"keep")
+        self.assertTrue(link.is_symlink())
+
+    def test_overwrite_replaces_hardlinks_without_mutating_outside_files(self) -> None:
+        spec = make_valid_spec(self.frame)
+        path = self.write_spec(spec)
+        out = self.root / "out_hardlink"
+        first_run = run_script("compile_prompt.py", str(path), "--mode", "i2v", "--output-dir", str(out))
+        self.assertEqual(first_run.returncode, 0, first_run.stderr)
+
+        victims = {}
+        targets = {
+            "root": out / "prompt_native.txt",
+            "evidence": next((out / "evidence_frames").glob("E01_*.jpg")),
+            "keyframe": out / "keyframes" / "S01_first.jpg",
+        }
+        for label, dest in targets.items():
+            victim = self.root / f"victim_{label}.bin"
+            payload = f"KEEP ORIGINAL {label}".encode("utf-8")
+            victim.write_bytes(payload)
+            dest.unlink()
+            try:
+                os.link(victim, dest)
+            except OSError as exc:
+                self.skipTest(f"hard links unavailable: {exc}")
+            victims[label] = (victim, payload, dest)
+
+        rerun = run_script("compile_prompt.py", str(path), "--mode", "i2v", "--output-dir", str(out), "--overwrite")
+        self.assertEqual(rerun.returncode, 0, rerun.stderr)
+        for label, (victim, payload, dest) in victims.items():
+            with self.subTest(label=label):
+                self.assertEqual(victim.read_bytes(), payload)
+                self.assertNotEqual(dest.read_bytes(), payload)
+
+    def test_require_media_env_fails_when_tools_missing(self) -> None:
+        with patch.dict(os.environ, {"FRAMECRAFT_REQUIRE_MEDIA": "1"}), patch("shutil.which", return_value=None):
+            with self.assertRaises(AssertionError):
+                require_media_tools("ffmpeg/ffprobe missing")
 
 
 class ClosedLoopTests(unittest.TestCase):

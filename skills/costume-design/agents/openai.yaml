@@ -1,0 +1,9 @@
+interface:
+  display_name: "服化道造型师"
+  short_description: "无服装参考图也能定轮廓、层叠、门襟与面料，告别素衣路人甲与塑料壳"
+  default_prompt: "用 $costume-design 按人物身份与年代设计或细化这套服装，写清轮廓、层叠、门襟闭合、织物物理与真实穿戴痕迹，保留已有方案与锁定参考。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true

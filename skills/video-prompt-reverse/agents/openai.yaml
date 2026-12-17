@@ -6,4 +6,5 @@ interface:
   default_prompt: "使用 $video-prompt-reverse 进行视频反推提示词，生成带时间戳接触表、逐镜头分镜与适配目标模型的成品提示词。"
 
 policy:
+  products: [CHAT, CODEX]
   allow_implicit_invocation: true

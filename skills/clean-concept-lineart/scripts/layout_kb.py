@@ -5,7 +5,7 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
-import argparse, copy, json, sys
+import argparse, json
 from pathlib import Path
 import visual_kb as legacy
 ROOT=Path(__file__).resolve().parents[1]
@@ -18,6 +18,12 @@ ALIASES={
     '\u8dd1\u6b65':'run','\u8df3\u8dc3':'jump','\u5750\u59ff':'sit','\u8dea\u59ff':'kneel',
     '\u6293\u63e1':'grasp','\u89c6\u7ebf':'gaze','\u526a\u5f71':'silhouette','\u5730\u9762':'ground',
     '\u5e7b\u60f3':'fantasy','\u5c42\u6b21':'hierarchy','\u7a7a\u95f4':'depth','\u753b\u5e45':'framing'}
+ALIASES.update({
+    '坐下': 'sit', '起跳': 'jump', '手势': 'gesture', '道具': 'prop',
+    '走位': 'blocking', '前后遮挡': 'overlap', '支撑': 'support',
+    '前景': 'foreground', '中景': 'midground', '背景': 'background',
+    '跪姿': 'kneel', '转体': 'twist', '视线方向': 'gaze',
+})
 CORE={'environment':('E25-01','E25-02','E25-05'),'character':('C25-01','C25-02','C25-04','C25-12','C25-14'),'scene':('S25-01','S25-02','S25-03','S25-07','S25-12')}
 
 def load_catalog(root=ROOT):
@@ -58,7 +64,11 @@ def retrieve(mode,setting,tags,case,family,*,analog=None,root=ROOT,target=None,r
         if legacy.sha(target) in cat['denied_sha256'] or pix in cat['denied_pixel_sha256']:raise ValueError('rejected image cannot be source/base/reference')
     data=legacy.load(root/'references/v25/layout-cards.json'); cards=data['cards']
     groups=[mode] if mode!='scene' else ['scene','character','environment']
-    rules={m:select(cards,m,ts,8 if m==mode else 6) for m in groups}
+    # Both catalogs must use the resolved physical setting. Generic staging tags
+    # alone do not imply machinery, architecture or terrain. Keep explicit props
+    # (e.g. a machine inside a courtyard) and leave the user's reported tags intact.
+    env_tags=(ts-{'composition','layout','scale','fantasy'})|{scene} if scene else set()
+    rules={m:select(cards,m,env_tags if m=='environment' else ts,8 if m==mode else 6) for m in groups}
     env=None
     if scene:
         env=legacy.retrieve(root,cat,legacy.load(root/'references/v24/structure-cards.json'),scene,ts,case,family,target,research if mode=='environment' else False)

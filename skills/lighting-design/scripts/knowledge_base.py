@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Native unified visual knowledge engine, v0.8.7. Select, bind, review, and compile approved relations.
-No material identification, physical parameter recovery, filter execution, provider calls, or image validation.
+"""Read-only visual knowledge catalog, v0.8.7.
+No graph compilation or approval, material identification, physical parameter recovery,
+filter execution, provider calls, or image validation.
 """
 import sys
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
-import argparse, collections, copy, hashlib, json, re, sys, unicodedata
+import argparse, collections, copy, hashlib, json, re, unicodedata
 from pathlib import Path
 from light_color import ROOT, schema_errors, LOCK_LABELS
-from scene_constraints import light_issues, material_match, monochrome_target, query_parts, HINTS, ROLE_ATTRIBUTES, medium_clause, IDENTITIES, source_matches, state_matches, explicitly_excluded
+from filter_brief import filter_brief, negation_needs_review
+from production_diagnostics import SCOPES, diagnose, validate as validate_production
+from scene_constraints import EXPLICIT_EXCLUSIONS, has, light_issues, material_match, monochrome_target, query_parts, HINTS, ROLE_ATTRIBUTES, medium_clause, IDENTITIES, source_matches, state_matches, explicitly_excluded
 VERSION='0.8.7'
 DB=ROOT/'assets'/'visual-knowledge'
 DOMAINS=('light','appearance','material','filter','medium','perception','transfer')
@@ -138,18 +141,53 @@ def load_catalog(db=DB):
     return {'version':VERSION,'entries':entries,'sources':sources,'recipes':recipes,'taxonomy':taxonomy,'aliases':aliases,'migration':migration,'revision':revision,'schemas':schemas,'sha256':h}
 
 
+def excluded_candidates(cat, terms):
+    """Match whole negative phrases first; don't turn a short alias into a substring rule."""
+    if not terms:
+        return set()
+    labels = dict(cat['aliases'])
+    for entry_id, names in EXPLICIT_EXCLUSIONS.items():
+        if entry_id in cat['entries']:
+            for name in names:
+                labels.setdefault(name, [entry_id])
+    filters = [k for k, e in cat['entries'].items() if e['domain'] == 'filter']
+    for name in ('filter', 'filters', '滤镜'):
+        labels.setdefault(name, filters)
+    excluded = set()
+    for term in terms:
+        # A complete alias wins over ambiguous nested names (胶片光晕 vs 光晕).
+        if term in labels:
+            excluded.update(labels[term])
+            continue
+        # Split only fully recognized lists. This accepts 雾和烟 without treating
+        # single-character material names as arbitrary substrings (e.g. 水 in 水彩).
+        parts = [part.strip() for part in re.split(r'、|和|或者|或|以及|及|无|\b(?:and|or)\b', term)]
+        if len(parts) > 1 and all(part in labels for part in parts):
+            for part in parts:
+                excluded.update(labels[part])
+            continue
+        for name, ids in cat['aliases'].items():
+            if len(name) >= 2 and has(term, name):
+                excluded.update(ids)
+    return excluded
+
+
 def search(query,domain=None,limit=8,db=DB,summary=False,*,medium=None,facet=None,family=None,use=None,stage=None,path=None,dimensions=(),slot=None):
     require(nonblank(query),'E_QUERY');require(type(limit) is int and 1<=limit<=50,'E_LIMIT');require(domain is None or domain in DOMAINS,'E_DOMAIN');require(medium is None or medium in MEDIA,'E_MEDIUM');require(use is None or use in ('design','review','simulation'),'E_USE')
     require(path is None or path in ('generate','edit','grade','transfer'),'E_PATH');require(set(dimensions)<=DIMS,'E_DIMENSION_FILTER')
     cat=load_catalog(db);positive,negative=query_parts(query);q=norm(positive);qw=normalized_words(q);hits=[];words=set(re.findall(r'[\w]+',qw));exact=[]
-    # Negative matches are separate evidence for exclusion, never positive candidates.
-    excluded=set()
-    for term in negative:
-        for name,ids in cat['aliases'].items():
-            if name==term or (len(name)>=2 and (name in term if not name.isascii() else re.search(r'(?<![\w-])'+re.escape(name)+r'(?![\w-])',term))):excluded.update(ids)
-    hints={k:130-i for phrase,ids in HINTS.items() if phrase in q for i,k in enumerate(ids)}
+    excluded=excluded_candidates(cat,negative)
     require(slot is None or nonblank(slot),'E_SLOT')
     possible_exact=sorted(k for k,e in cat['entries'].items() if e['status']=='active' and (q in {norm(x) for x in [k,*e['aliases']]} or qw in {normalized_words(x) for x in [k,*e['aliases']]}))
+    # Review notes are strictly opt-in and never add a ranked catalog candidate.
+    advice = ""
+    if domain == 'filter' and not possible_exact and medium in (None, 'photo', 'video'):
+        if negation_needs_review(norm(query), cat['entries']):
+            advice = '先不加滤镜，区分被禁的机制与禁改的内容；不要把检索候选当成采用。'
+        else:
+            advice = filter_brief(norm(query), q, cat['entries'])
+    # Do not let a shorter contextual hint displace an exact catalog alias.
+    hints={k:130-i for phrase,ids in HINTS.items() if phrase in q and (not possible_exact or phrase==q) for i,k in enumerate(ids)}
     for k,e in cat['entries'].items():
         if not q or k in excluded or e['status']!='active' or domain and e['domain']!=domain or medium and medium not in e['media'] or facet and e['facet']!=facet or use and e['use']!=use or stage and e['stage']!=stage:continue
         if slot and slot not in e['semantic_slots']:continue
@@ -160,14 +198,16 @@ def search(query,domain=None,limit=8,db=DB,summary=False,*,medium=None,facet=Non
         score=0
         if q in names or qw in nn:score=120;exact.append(k)
         elif any(qw in n for n in nn):score=45
-        elif any(len(n)>=2 and n in q and any(ord(ch)>127 for ch in n) for n in names):score=35
+        elif any(len(n)>=2 and n in q and not n.isascii() for n in names):score=35
+        elif e['knowledge_role']=='diagnostic' and any(n.isascii() and ' ' in n and has(q,n) for n in names):score=35
         tags=set(re.findall(r'[\w]+',' '.join(normalized_words(x) for x in e['tags']+[e['facet'],e['domain'],mat(e,'material_family')])))
         score+=12*len(words&tags)+4*len(words&set(' '.join(nn).split()))
         if k in hints:score=max(score,hints[k])
         if score:hits.append((score,k,e))
     if possible_exact: hits=[x for x in hits if x[1] in exact or (exact and x[1] in hints)]
     hits.sort(key=lambda x:(-x[0],x[1]));keys=('id','domain','kind','facet','name_zh','name_en','aliases','media','stage','use','semantic_slots','knowledge_role')
-    return {'status':'ambiguous_candidates_only' if len(exact)>1 else 'context_excluded_exact' if possible_exact and not exact else 'candidates_only','query':query,'positive_query':positive,'excluded_phrases':negative,'excluded_candidates':sorted(excluded),'intent_review_required':bool(negative or hints),'catalog_sha256':cat['sha256'],'exact_matches':sorted(exact),'unfiltered_exact_candidates':[{'id':k,'slots':cat['entries'][k]['semantic_slots'],'stage':cat['entries'][k]['stage']} for k in possible_exact],'matches':[{'score':n,'entry':{key:e[key] for key in keys} if summary else e} for n,k,e in hits[:limit]],'note':'Context filters precede ranking. A result is not an observation, a chosen material, or approval. Ambiguous aliases need role/context; no default fallback.'}
+    note = ('仅供设计复核，未执行：' + advice) if advice else 'Context filters precede ranking. A result is not an observation, a chosen material, or approval. Ambiguous aliases need role/context; no default fallback.'
+    return {'status':'ambiguous_candidates_only' if len(exact)>1 else 'context_excluded_exact' if possible_exact and not exact else 'candidates_only','query':query,'positive_query':positive,'excluded_phrases':negative,'excluded_candidates':sorted(excluded),'intent_review_required':bool(negative or hints or advice or len(exact)>1),'catalog_sha256':cat['sha256'],'exact_matches':sorted(exact),'unfiltered_exact_candidates':[{'id':k,'slots':cat['entries'][k]['semantic_slots'],'stage':cat['entries'][k]['stage']} for k in possible_exact],'matches':[{'score':n,'entry':{key:e[key] for key in keys} if summary else e} for n,k,e in hits[:limit]],'note':note}
 
 
 def permissions(g,policy):
@@ -535,25 +575,57 @@ def catalog_summary(cat):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='cmd',required=True);sub.add_parser('validate-catalog')
-    q=sub.add_parser('search');q.add_argument('query');q.add_argument('--domain',choices=DOMAINS);q.add_argument('--medium',choices=sorted(MEDIA));q.add_argument('--facet');q.add_argument('--family');q.add_argument('--use',choices=['design','review','simulation']);q.add_argument('--stage');q.add_argument('--path',choices=['generate','edit','transfer','grade']);q.add_argument('--dimension',choices=sorted(DIMS),action='append',default=[]);q.add_argument('--limit',type=int,default=8);q.add_argument('--summary',action='store_true');q.add_argument('--slot')
-    q=sub.add_parser('get');q.add_argument('ids',nargs='+');q=sub.add_parser('recipe');q.add_argument('id')
-    for cmd in ('resolve','apply'):
-        a=sub.add_parser(cmd);a.add_argument('graph',type=Path);a.add_argument('selection',type=Path)
-        if cmd=='apply':a.add_argument('approval',type=Path)
+    # Keep the old error contract without advertising retired commands or opening their files.
+    if len(sys.argv) > 1 and sys.argv[1] in ('resolve', 'apply'):
+        print(f'Blocked: E_GRAPH_ENGINE_UNAVAILABLE: 旧命令 {sys.argv[1]} 已停用。'
+              '本运行包不提供图谱编译或审核。查条目用 search / get，只读诊断用 diagnose。',
+              file=sys.stderr)
+        return 1
+
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest='cmd', required=True)
+    sub.add_parser('validate-catalog', help='Check catalog consistency.')
+    q = sub.add_parser('search', help='Find candidate entries by query and context.')
+    q.add_argument('query')
+    q.add_argument('--domain', choices=DOMAINS)
+    q.add_argument('--medium', choices=sorted(MEDIA))
+    q.add_argument('--facet')
+    q.add_argument('--family')
+    q.add_argument('--use', choices=['design', 'review', 'simulation'])
+    q.add_argument('--stage')
+    q.add_argument('--path', choices=['generate', 'edit', 'transfer', 'grade'])
+    q.add_argument('--dimension', choices=sorted(DIMS), action='append', default=[])
+    q.add_argument('--limit', type=int, default=8)
+    q.add_argument('--summary', action='store_true')
+    q.add_argument('--slot')
+    q = sub.add_parser('get', help='Inspect entries by ID.')
+    q.add_argument('ids', nargs='+')
+    q = sub.add_parser('recipe', help='Inspect a candidate combination by ID.')
+    q.add_argument('id')
+    q = sub.add_parser('diagnose', help='Read-only production review; never modifies media or submits a job.')
+    q.add_argument('query')
+    q.add_argument('--medium', choices=sorted(MEDIA))
+    q.add_argument('--scope', choices=SCOPES, default='inspect')
+    q.add_argument('--evidence', action='append', default=[], help='Known checkpoint label, not a file or proof.')
+    q.add_argument('--hold', action='append', default=[], help='Checked label that is adverse or inconclusive.')
+    q.add_argument('--allow', action='append', default=[], choices=sorted(LOCK_LABELS))
+    q.add_argument('--protect', action='append', default=[], choices=sorted(LOCK_LABELS))
     try:
         a=p.parse_args()
         if a.cmd=='validate-catalog':out=catalog_summary(load_catalog())
         elif a.cmd=='search':out=search(a.query,a.domain,a.limit,summary=a.summary,medium=a.medium,facet=a.facet,family=a.family,use=a.use,stage=a.stage,path=a.path,dimensions=a.dimension,slot=a.slot)
         elif a.cmd=='get':
             cat=load_catalog();valid_ids(a.ids,cat['entries'],'requested entries',1);out={'status':'selected_entries_not_approved','catalog_sha256':cat['sha256'],'entries':[cat['entries'][k] for k in a.ids]}
+        elif a.cmd == 'diagnose':
+            require(nonblank(a.query), 'E_QUERY')
+            production = read_json(DB / 'production-workflows.json')
+            evidence_labels = validate_production(production, load_catalog(), MEDIA, LOCK_LABELS)
+            require(set(a.evidence + a.hold) <= evidence_labels, 'E_UNKNOWN_PRODUCTION_EVIDENCE')
+            require(not set(a.evidence).intersection(a.hold), 'E_CONTRADICTORY_PRODUCTION_EVIDENCE')
+            out = diagnose(a.query, production, medium=a.medium, scope=a.scope,
+                           evidence=a.evidence, hold=a.hold, allow=a.allow, protect=a.protect)
         elif a.cmd=='recipe':
             cat=load_catalog();require(a.id in cat['recipes'],'E_RECIPE');out={'status':'candidate_recipe_not_approved','recipe':cat['recipes'][a.id],'note':'Review each constituent, choose applicable bindings, and approve resolved relations; no automatic expansion.'}
-        else:
-            from visual_engine import validate_graph,compile_graph
-            g=read_json(a.graph);validate_graph(g,a.graph.parent);s=read_json(a.selection)
-            if a.cmd=='resolve':out=propose(g,s)
-            else:out=apply(g,s,read_json(a.approval));compile_graph(out,a.graph.parent)
         print(json.dumps(out,ensure_ascii=False,indent=2,allow_nan=False));return int(isinstance(out,dict) and out.get('status')=='blocked')
     except (ValueError,TypeError,KeyError,OSError,AttributeError) as e:print('Blocked: '+str(e),file=sys.stderr);return 1
 if __name__=='__main__':raise SystemExit(main())

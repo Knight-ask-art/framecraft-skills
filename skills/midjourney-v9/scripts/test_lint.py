@@ -13,13 +13,13 @@ if hasattr(sys.stderr, 'reconfigure'):
 import json
 import re
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 sys.dont_write_bytecode = True
+from compile_prompt import compile_prompt
 from lint_prompt import DEFAULT_MANIFEST, MAX_INPUT_BYTES, lint, load_manifest
 
 SCRIPT = Path(__file__).with_name("lint_prompt.py")
@@ -439,6 +439,21 @@ class TestPrompt(unittest.TestCase):
         self.check("Dog --v 9 --sref 123::2", "review")
         self.check("Dog::2 cat::1 --v 9", "blocked")
 
+    def test_error_summary_deduplicates_text_weights_but_preserves_each_span(self):
+        prompt = 'harbor::2 reflection::1 horizon::1 --v 9 --ar 7:0'
+        result = self.check(prompt, "blocked")
+        weights = [issue for issue in result["issues"] if issue["code"] == "text_weight_syntax"]
+        spans = [prompt[start:end] for start, end in (issue["span"] for issue in weights)]
+        self.assertEqual(spans, ["harbor::2", "reflection::1", "horizon::1"])
+        self.assertEqual(result["errors"].count(weights[0]["message"]), 1)
+        self.assertEqual(result["errors"], list(dict.fromkeys(
+            issue["message"] for issue in result["issues"] if issue["level"] == "error"
+        )))
+        self.assertGreaterEqual(len(result["errors"]), 2)
+        control = self.check('A sign reading "SHELF::2" --v 9')
+        self.assertEqual(control["errors"], [])
+        self.assertTrue(all(issue["code"] != "text_weight_syntax" for issue in control["issues"]))
+
     def test_weight_boundaries_are_review_not_invented_service_limits(self):
         for weight in ("0", "-1"):
             with self.subTest(weight=weight):
@@ -574,6 +589,28 @@ class TestCLI(unittest.TestCase):
                 self.assertEqual(data["status"], status)
                 self.assertFalse(data["runtime_verified"])
 
+    def test_draft_resolution_routes_and_conflicts(self):
+        web = ["--platform", "web"]
+        cases = (
+            (web, "--draft", 0, "draft", None),
+            (["--platform", "discord"], "--draft", 1, "draft", "parameter_platform"),
+            ([], "--draft", 2, "draft", "resolution_platform_unknown"),
+            (web + ["--selected-resolution", "draft"], "", 0, "draft", None),
+            (web + ["--selected-resolution", "hd"], "--draft", 2, None, "selected_setting_conflict"),
+            (web, "--draft --hd", 1, None, "parameter_conflict"),
+            (web, "--sd --draft", 1, None, "parameter_conflict"),
+            (["--platform", "discord"], "--sd", 0, "sd", None),
+        )
+        for args, suffix, code, effective, issue in cases:
+            with self.subTest(args=args, suffix=suffix):
+                run = self.run_cli([*args, "--stdin"], ("Moonlit quay --v 9 " + suffix).encode())
+                self.assertEqual(run.returncode, code, run.stderr)
+                data = json.loads(run.stdout)
+                self.assertEqual(data["settings"]["resolution"]["effective"], effective)
+                self.assertFalse(data["runtime_verified"])
+                if issue:
+                    self.assertIn(issue, [i["code"] for i in data["issues"]])
+
     def test_cli_forwards_web_settings_and_moodboard_context(self):
         cases = (
             (["--platform", "web", "--selected-resolution", "hd"],
@@ -634,6 +671,113 @@ class TestCLI(unittest.TestCase):
             run = self.run_cli(["--manifest", str(file), "--stdin"], b"Dog --v 9")
             self.assertEqual(run.returncode, 1)
             self.assertIn("Duplicate JSON", json.loads(run.stdout)["errors"][0])
+
+
+class TestAttentionBudget(unittest.TestCase):
+    """Text-only controls. Clause roles are agent attestations, not detections."""
+    front = ("camera left of the doorway", "a nearby post hides the shorter friend's shoulder",
+             "the taller friend stops mid-wave")
+    body = "two friends wait; " + "; ".join(front)
+    draft = body + " --v 9"
+
+    def test_published_same_words_before_after_and_optional_trim(self):
+        text = (SCRIPT.parents[1] / "references" / "attention-budget.md").read_text(encoding="utf-8")
+        source, expected = re.findall(FENCE + r"text\n(.*?)\n" + FENCE, text, re.DOTALL)
+        result = compile_prompt(source, front=self.front)
+        self.assertEqual(result["prompt"], expected)
+        self.assertEqual(result["source_lint"]["status"], "pass")
+        self.assertEqual(result["candidate_lint"]["status"], "pass")
+        self.assertEqual(result["before"], dict(camera=[41, 45], occlusion=[46, 53], action=[54, 58]))
+        self.assertEqual(result["after"], dict(camera=[1, 5], occlusion=[6, 13], action=[14, 18]))
+        self.assertCountEqual(source.split(), expected.split())
+        slim = compile_prompt(source, front=self.front, trim_repeat=["masterpiece"])
+        self.assertEqual(slim["removed"], ["masterpiece"])
+        self.assertEqual(slim["prompt"], expected.replace("masterpiece; masterpiece;", "masterpiece;"))
+        self.assertIn('"夏日  冰室; OPEN"', slim["prompt"])
+        self.assertEqual(compile_prompt(expected, front=self.front)["prompt"], expected)
+
+    def test_discord_urls_literals_and_suffix_byte_for_byte(self):
+        prefix = IMAGE2 + "  " + IMAGE + "   "
+        suffix = '  --sref 123 --sw 50 --ar 3:2 --seed 42 --v 9 --no rain  '
+        label = '; sign reads "best quality; masterpiece;  --v 7"'
+        draft = prefix + self.body + label + suffix
+        r = compile_prompt(draft, front=self.front, platform="discord")
+        self.assertEqual(r["prompt"], prefix + "; ".join(self.front) + "; two friends wait" + label + suffix)
+        self.assertEqual(r["candidate_lint"]["reference_counts"], dict(inspiration=2, style=1, edit=0))
+        self.assertFalse(r["runtime_verified"])
+
+    def test_web_draft_and_ui_assertions(self):
+        r = compile_prompt(self.body, front=self.front, platform="web", selected_version="9",
+                           inspiration_count=2, style_count=1, selected_resolution="draft",
+                           selected_speed="fast")
+        self.assertEqual(r["status"], "pass")
+        self.assertNotIn("--", r["prompt"])
+        self.assertEqual(r["candidate_lint"]["settings"]["resolution"]["effective"], "draft")
+        self.assertEqual(r["candidate_lint"]["settings"]["speed"]["effective"], "fast")
+        self.assertEqual(r["candidate_lint"]["web_attachment_counts"],
+                         dict(inspiration=2, style=1, edit=0, moodboard=0))
+
+    def test_edit_is_not_generation(self):
+        r = compile_prompt(self.body, front=self.front, mode="edit", platform="web", edit_count=1)
+        self.assertEqual(r["source_lint"]["status"], "pass")
+        self.assertEqual(r["status"], "review")
+        self.assertIsNone(r["prompt"])
+
+    def test_no_guessing_boundaries_dependencies_or_symmetry(self):
+        for unsafe in ("exact axial symmetry", "centred product", "balanced composition", "then turn",
+                       "her scarf", "which hides the bag", "左门框", '"a; b" printed on sleeve',
+                       "a 'printed; word'", self.front[0]):
+            with self.subTest(prefix=unsafe):
+                held = compile_prompt(unsafe + "; " + self.draft, front=self.front)
+                self.assertEqual(held["status"], "review")
+                self.assertIsNone(held["prompt"])
+        for args in (None, self.front[:2], self.front[:2] + ("mid-wave",), self.front[:1] * 3):
+            self.assertIsNone(compile_prompt(self.draft, front=args)["prompt"])
+        self.assertIsNone(compile_prompt(self.draft.replace(";", ","), front=self.front)["prompt"])
+
+    def test_budget_edge_and_no_clipping(self):
+        for extra, expected in ((" under a striped awning in afternoon light", "pass"),
+                                (" under a striped awning in summer afternoon light", "review")):
+            front = (*self.front[:2], self.front[2] + extra)
+            r = compile_prompt("two friends; " + "; ".join(reversed(front)) + " --v 9", front=front)
+            self.assertEqual(r["status"], expected)
+            if expected == "pass":
+                self.assertEqual(r["after"]["action"][1], 25)
+                self.assertIn(extra, r["prompt"])
+            else:
+                self.assertEqual(r["after"]["action"][1], 26)
+                self.assertIsNone(r["prompt"])
+
+    def test_trimming_is_narrow_and_opt_in(self):
+        head = '8k; 8k; best quality; best quality; best quality linen; '
+        source = head + self.body + '; label reads "best quality" --v 9'
+        self.assertIn(head, compile_prompt(source, front=self.front)["prompt"])
+        trimmed = compile_prompt(source, front=self.front, trim_repeat=["best quality"])
+        self.assertIn('8k; 8k; best quality; best quality linen;', trimmed["prompt"])
+        self.assertIn('label reads "best quality"', trimmed["prompt"])
+        for item in ("8k", "best quality linen", "masterpiece"):
+            self.assertIsNone(compile_prompt(source, front=self.front, trim_repeat=[item])["prompt"])
+
+    def test_cli_status_comes_from_real_linter(self):
+        for flags, suffix, code, issue in ((["--platform", "web"], "--draft", 0, None),
+                                           (["--platform", "discord"], "--draft", 1, "parameter_platform"),
+                                           ([], "--draft", 2, "resolution_platform_unknown"),
+                                           ([], "--future-flag", 2, "unknown_parameter"),
+                                           (["--platform", "web", "--selected-resolution", "hd"],
+                                            "--draft", 2, "selected_setting_conflict")):
+            with self.subTest(flags=flags, suffix=suffix):
+                command = [sys.executable, str(SCRIPT.with_name("compile_prompt.py")), "--stdin",
+                           "--front", *self.front, *flags]
+                run = subprocess.run(command, input=(self.draft + " " + suffix).encode(),
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                self.assertEqual(run.returncode, code, run.stderr)
+                r = json.loads(run.stdout)
+                self.assertEqual(r["source_lint"]["status"], r["status"])
+                if issue:
+                    self.assertIsNone(r["prompt"])
+                    self.assertIn(issue, [x["code"] for x in r["source_lint"]["issues"]])
+                else:
+                    self.assertTrue(r["prompt"].endswith("--v 9 --draft"))
 
 
 class TestBundledProfile(unittest.TestCase):
