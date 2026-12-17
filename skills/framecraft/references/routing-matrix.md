@@ -78,7 +78,8 @@
 | 明确要结构线稿、图转线稿 | `skills/clean-concept-lineart/SKILL.md` | 所需模式的结构与遮挡，不接管一般构图 |
 | 借视频运镜、按片反推或复查片段 | `skills/video-prompt-reverse/SKILL.md` | 有证据的镜头、动作和声音；不造时间码，不把新设计当观察 |
 | 明确指定 MiniMax H3 的单片段、文戏或微表情 | `skills/tudou-single-h3/SKILL.md` | 说话人、逐字对白、动作和停顿；仅说 MiniMax 不推定为 H3 |
-| 非接触武戏、追逐、双人交错 | `skills/action-choreography/SKILL.md` | 起始屏位、运动轨迹、借位剪接与错拍回应 |
+| 原创剧本拆镜或多镜头分镜 | `skills/storyboard-director/SKILL.md` | 先锁构图与连续性，批准且要求后再拟成片关键帧；素材编号不等于绑定 |
+| 虚构武戏、追逐、双人交错 | `skills/action-choreography/SKILL.md` | 起始屏位、运动轨迹、借位剪接与错拍回应 |
 | 明确指定 Seedance 的创作、表演、分镜板转视频或返片排障 | `skills/seedance-director/SKILL.md` | 轻量单镜或多镜时间线；六格可以是一镜六拍；有对白表演时并入原句、触发、话轮和切镜连续 |
 | 可灵 Kling 3.0 单镜、声画剧情、I2V | `skills/kling-video/SKILL.md` | 有指定首帧先写运动，按需补声画顺序，不复述静态外观 |
 | 对白被配乐盖住、环境底和拟音、J/L-cut | `skills/cinematic-sound/SKILL.md` | 听点、到时点的声音表、素材余量与待复核的接缝；不冒充实际混音 |

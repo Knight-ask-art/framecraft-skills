@@ -2,7 +2,7 @@
 
 说一句想拍什么，或者交来一段反复改过的长稿、几张参考图。帧造先分清哪些不能动，再给一份能直接用的提示词或分镜，不需要你挑模块、填表或手动拼词。
 
-**这版候选源码有 20 个技能**：帧造总导演和 19 个专业模块，覆盖写实影视、多画风风格化美术、平面海报版式字体、角色设定与商业视觉、前期资产圣经、电影声音与视频粗剪。已发布的 **v0.1.2 预览包仍为 10 个**，不包含这批改动。
+**这版候选源码有 21 个技能**：帧造总导演和 20 个专业模块，覆盖写实影视、多画风风格化美术、平面海报版式字体、角色设定与商业视觉、前期资产圣经、电影声音与视频粗剪。已发布的 **v0.1.2 预览包仍为 10 个**，不包含这批改动。
 
 ## 真实生图：原始简报 vs 按帧造整理
 
@@ -50,6 +50,7 @@
 | 技能 | 用途 |
 | --- | --- |
 | [帧造总导演](skills/framecraft/SKILL.md) | 先判断交付，处理长稿冲突、参考分工、跨镜连续和返工止损 |
+| [分镜导演](skills/storyboard-director/SKILL.md) | 先确认分镜骨架，获准后独立规划成片关键帧 |
 | [资产圣经](skills/asset-bible/SKILL.md) | 把剧本拆成场景、角色服装、道具特效和表演声线四份清单，给三视图与试镜各自留出边界 |
 | [人物真人化](skills/realistic-human-skin/SKILL.md) | 选角、去塑料感、参考图分工、局部修脸与身份保护 |
 | [写实摄影](skills/realistic-photography/SKILL.md) | 机位、曝光、焦点、生活照与胶片质感 |
@@ -64,7 +65,7 @@
 | [Midjourney](skills/midjourney-v9/SKILL.md) | 提示词、参考用途、用户提供的风格码与参数检查 |
 | [视频反推](skills/video-prompt-reverse/SKILL.md) | 抽帧、分镜取证、转写镜头与回片修订 |
 | [H3 单片段](skills/tudou-single-h3/SKILL.md) | MiniMax H3 文戏、微表情、对白与声音时间线 |
-| [动作编排](skills/action-choreography/SKILL.md) | 非接触武戏、追逐、站位与运动轨迹、借位和切镜 |
+| [动作编排](skills/action-choreography/SKILL.md) | 虚构银幕动作、追逐、屏位与受阻反馈，成片词和制作说明分开 |
 | [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、十二类返片排障 |
 | [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 短镜、多人声画与只写运动变化的图生视频 |
 | [电影声音](skills/cinematic-sound/SKILL.md) | 给对白、配乐、环境底和拟音分工，设计声音先入或延后的切点 |
