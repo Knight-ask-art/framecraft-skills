@@ -435,7 +435,8 @@ def _pid_is_alive(pid: int) -> bool:
             finally:
                 kernel32.CloseHandle(handle)
         except Exception:
-            pass
+            # Conservative on Windows: never fall back to os.kill(pid, 0).
+            return True
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -461,48 +462,62 @@ def _read_lock_pid(lock_path: Path) -> int | None:
     return pid if pid > 0 else None
 
 
-def _lock_is_stale(lock_path: Path, now: float) -> bool:
-    try:
-        age = now - lock_path.stat().st_mtime
-    except OSError:
-        return False
-    pid = _read_lock_pid(lock_path)
-    if pid is not None and not _pid_is_alive(pid):
-        return True
-    return age > LOCK_STALE_SECONDS
-
-
 @contextmanager
 def store_lock(store: Path, timeout_s: float = 5.0) -> Iterator[None]:
+    """Process-level OS file lock on a persistent <store>/.lock (no unlink races)."""
     store.mkdir(parents=True, exist_ok=True)
     lock_path = store / ".lock"
     assert_safe_managed_path(store, lock_path)
+    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_BINARY", 0)
+    fd = os.open(str(lock_path), flags, 0o600)
+    acquired = False
     deadline = time.monotonic() + timeout_s
-    fd = None
-    while True:
-        try:
-            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, f"{os.getpid()}\n".encode("ascii"))
-            os.close(fd)
-            fd = None
-            break
-        except FileExistsError:
-            # Only clear a lock whose owner process exited or that is older than 300s.
+    try:
+        while True:
+            # Windows byte-range locking needs at least one byte present in the file.
             try:
-                if _lock_is_stale(lock_path, time.time()):
-                    lock_path.unlink()
-                    continue
+                if os.fstat(fd).st_size < 1:
+                    os.write(fd, f"{os.getpid()}\n".encode("ascii"))
             except OSError:
                 pass
-            if time.monotonic() >= deadline:
-                raise FeedbackError("Could not acquire local memory store lock; retry shortly.")
-            time.sleep(0.02)
-    try:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                acquired = True
+                break
+            except OSError:
+                if time.monotonic() >= deadline:
+                    raise FeedbackError(
+                        "Could not acquire local memory store lock; retry shortly."
+                    )
+                time.sleep(0.02)
         yield
     finally:
+        if acquired:
+            if os.name == "nt":
+                try:
+                    import msvcrt
+
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    pass
+            else:
+                try:
+                    import fcntl
+
+                    fcntl.flock(fd, fcntl.LOCK_UN)
+                except OSError:
+                    pass
         try:
-            if _read_lock_pid(lock_path) in (None, os.getpid()):
-                lock_path.unlink()
+            os.close(fd)
         except OSError:
             pass
 
@@ -639,8 +654,13 @@ def _is_managed_jsonl_file(store: Path, path: Path) -> bool:
         raw = path.read_text(encoding="utf-8")
     except (FeedbackError, OSError, UnicodeDecodeError):
         return False
-    if not raw.strip():
+    if raw == "":
+        # Only a truly 0-byte file is treated as an empty managed ledger.
         return True
+    if not raw.strip():
+        # Whitespace-only non-empty files are not managed ledgers and must survive.
+        return False
+    saw_record = False
     for line in raw.split("\n"):
         stripped = line.strip()
         if not stripped:
@@ -651,9 +671,17 @@ def _is_managed_jsonl_file(store: Path, path: Path) -> bool:
             return False
         if not isinstance(obj, dict):
             return False
-        if obj.get("v") != SCHEMA_VERSION or obj.get("kind") not in EVENT_KINDS:
+        version = obj.get("v")
+        if type(version) is not int or version != SCHEMA_VERSION:
             return False
-    return True
+        kind = obj.get("kind")
+        if not isinstance(kind, str) or kind not in EVENT_KINDS:
+            return False
+        record_id = obj.get("id")
+        if not isinstance(record_id, str) or not record_id.strip():
+            return False
+        saw_record = True
+    return saw_record
 
 
 def _retire_ids(store: Path, deleted_ids: list[str], as_of: date) -> None:
@@ -708,19 +736,25 @@ def allocate_seq_and_id(
     existing = all_existing_ids(store)
     seq = int(settings.get("next_seq", 1))
     counters = dict(settings.get("id_counters", {}))
+    retired = set(settings.get("retired_id_hashes", []))
+
+    def is_available(candidate: str) -> bool:
+        return candidate not in existing and _id_hash(candidate) not in retired
 
     if custom_id is not None:
         validate_safe_id(custom_id, "id")
-        if _id_hash(custom_id) in set(settings.get("retired_id_hashes", [])):
+        if not is_available(custom_id):
+            if _id_hash(custom_id) in retired:
+                raise FeedbackError(
+                    f"Record id '{custom_id}' was previously deleted and can never be reused."
+                )
             raise FeedbackError(
-                f"Record id '{custom_id}' was previously deleted and can never be reused."
+                f"Duplicate record id '{custom_id}'; record IDs must be globally unique."
             )
-        if custom_id in existing:
-            raise FeedbackError(f"Duplicate record id '{custom_id}'; record IDs must be globally unique.")
         event_id = custom_id
     else:
         n = int(counters.get(prefix, 0)) + 1
-        while f"{prefix}_{n:03d}" in existing:
+        while not is_available(f"{prefix}_{n:03d}"):
             n += 1
         counters[prefix] = n
         event_id = f"{prefix}_{n:03d}"
@@ -785,6 +819,11 @@ def evidence_work_key(rec: dict[str, Any]) -> str:
     return "_anon"
 
 
+def stop_loss_key(shot: str, asset: str, dim: str) -> str:
+    """Unambiguous canonical key encoding for (shot, asset, dimension) groups."""
+    return json.dumps([shot, asset, dim], ensure_ascii=False, separators=(",", ":"))
+
+
 def compute_stop_loss(trials: list[dict[str, Any]], as_of: date) -> dict[str, dict[str, Any]]:
     """Compute per-(shot, asset, dimension) O/B/C state and 2-round stop-loss."""
     active = [t for t in trials if is_active_record(t, as_of)]
@@ -847,7 +886,7 @@ def compute_stop_loss(trials: list[dict[str, Any]], as_of: date) -> dict[str, di
                         streak_count += 1
                         streak_vars.append(var)
 
-        key = f"{shot}::{asset}::{dim}"
+        key = stop_loss_key(shot, asset, dim)
         summary[key] = {
             "shot": shot,
             "asset": asset,
@@ -861,6 +900,33 @@ def compute_stop_loss(trials: list[dict[str, Any]], as_of: date) -> dict[str, di
             "protected_items": protected,
         }
     return summary
+
+
+def _compute_grounded_pref_ids(
+    records: list[dict[str, Any]], raw_grounded: set[str], as_of: date
+) -> set[str]:
+    """Bottom-up fixed point of valid evidence IDs: raw events plus surviving derived prefs."""
+    grounded = {str(x) for x in raw_grounded}
+    prefs = [
+        rec
+        for rec in records
+        if rec.get("kind") == "preference"
+        and rec.get("id")
+        and rec.get("status") != "revoked"
+        and not is_expired(rec, as_of)
+    ]
+    progressed = True
+    while progressed:
+        progressed = False
+        for rec in prefs:
+            pref_id = str(rec["id"])
+            if pref_id in grounded:
+                continue
+            src = [str(x) for x in (rec.get("source_evidence_ids") or [])]
+            if any(x in grounded for x in src):
+                grounded.add(pref_id)
+                progressed = True
+    return grounded
 
 
 def recompute_preference_states(store: Path, as_of: date, profile: str = "default") -> list[str]:
@@ -882,6 +948,7 @@ def recompute_preference_states(store: Path, as_of: date, profile: str = "defaul
     settings = load_settings(store)
     changed = False
     newly_paused: list[str] = []
+    grounded_ids = _compute_grounded_pref_ids(p_records, set(active_events), as_of)
 
     for rec in p_records:
         if rec.get("kind") != "preference":
@@ -890,9 +957,9 @@ def recompute_preference_states(store: Path, as_of: date, profile: str = "defaul
         if status == "revoked" or is_expired(rec, as_of):
             continue
 
-        # 1. Check provenance evidence: if preference had source_evidence_ids and ALL were revoked, revoke it.
+        # 1. Check provenance: derived preference survives only while traceable to live raw evidence.
         source_ev = [str(x) for x in (rec.get("source_evidence_ids") or [])]
-        if source_ev and not any(eid in active_events for eid in source_ev):
+        if source_ev and str(rec.get("id")) not in grounded_ids:
             rec["status"] = "revoked"
             rec["revoked_reason"] = "all_source_evidence_revoked"
             changed = True
@@ -1411,7 +1478,7 @@ def cmd_record(store: Path, payload: dict[str, Any], as_of: date) -> dict[str, A
             stop_loss = compute_stop_loss(recs, as_of)
             shot_key = str(scope.get("shot") or "default")
             asset_key = str(scope.get("asset") or "_scene")
-            key = f"{shot_key}::{asset_key}::{record['dimension']}"
+            key = stop_loss_key(shot_key, asset_key, record["dimension"])
             return {
                 "ok": True,
                 "untrusted_data_notice": UNTRUSTED_NOTICE,
@@ -1607,6 +1674,7 @@ def cmd_recall(
                 continue
             status = rec.get("status")
             eligible = status == "confirmed"
+            recovered_prior: str | None = None
             if not eligible and status == "paused_conflict" and rec.get("prior_status") == "confirmed":
                 if not is_expired(rec, as_of):
                     if conflict_event_index is None:
@@ -1626,6 +1694,7 @@ def cmd_recall(
                             break
                     if all_inactive:
                         eligible = True
+                        recovered_prior = str(rec.get("prior_status"))
             if not eligible or is_expired(rec, as_of):
                 continue
             if str(rec.get("dimension", "")).lower() in override_set:
@@ -1637,6 +1706,11 @@ def cmd_recall(
                 tag_set,
             ):
                 continue
+            if recovered_prior is not None:
+                rec = dict(rec)
+                rec["status"] = recovered_prior
+                rec["effective_status"] = recovered_prior
+                rec["stored_status"] = "paused_conflict"
             soft_candidates.append((len(rec.get("applies_to") or {}), int(rec.get("seq", 0)), rec))
 
     provider_candidates: list[tuple[int, int, dict[str, Any]]] = []
@@ -1816,7 +1890,7 @@ def _collect_active_evidence_ids(store: Path, as_of: date) -> set[str]:
 def _cascade_delete_profile_references(
     store: Path, deleted_ids: set[str], as_of: date
 ) -> list[str]:
-    """Physically delete derived preferences whose provenance is wiped and scrub conflict refs."""
+    """Physically delete derived preferences not grounded in live raw evidence; scrub refs."""
     if not deleted_ids:
         return []
     p_path = profile_obs_path(store)
@@ -1831,39 +1905,57 @@ def _cascade_delete_profile_references(
         return []
 
     deleted = {str(x) for x in deleted_ids}
-    valid_evidence = _collect_active_evidence_ids(store, as_of)
+    valid_raw_evidence = {
+        str(x) for x in _collect_active_evidence_ids(store, as_of) if str(x) not in deleted
+    }
     extra_deleted: list[str] = []
     changed = False
 
-    while True:
-        round_changed = False
+    # Remove records already deleted externally and scrub references to deleted IDs.
+    remaining: list[dict[str, Any]] = []
+    for rec in p_recs:
+        if rec.get("kind") == "preference" and str(rec.get("id")) in deleted:
+            changed = True
+            continue
+        remaining.append(rec)
+    p_recs = remaining
+
+    had_sources: set[str] = set()
+    for rec in p_recs:
+        if rec.get("kind") != "preference":
+            continue
+        pref_id = str(rec.get("id"))
+        src = [str(x) for x in (rec.get("source_evidence_ids") or [])]
+        if src:
+            had_sources.add(pref_id)
+        if src and any(x in deleted for x in src):
+            rec["source_evidence_ids"] = [x for x in src if x not in deleted]
+            changed = True
+        c_ids = [str(x) for x in (rec.get("conflict_event_ids") or [])]
+        if c_ids and any(x in deleted for x in c_ids):
+            rec["conflict_event_ids"] = [x for x in c_ids if x not in deleted]
+            changed = True
+
+    # Bottom-up reachability: derived prefs are valid only if they trace to live raw evidence.
+    grounded = _compute_grounded_pref_ids(p_recs, valid_raw_evidence, as_of)
+    to_delete = {
+        str(rec["id"])
+        for rec in p_recs
+        if rec.get("kind") == "preference"
+        and str(rec.get("id")) in had_sources
+        and str(rec.get("id")) not in grounded
+    }
+    if to_delete:
         kept: list[dict[str, Any]] = []
         for rec in p_recs:
-            if rec.get("kind") == "preference":
-                pref_id = str(rec.get("id"))
-                if pref_id in deleted:
-                    round_changed = True
-                    changed = True
-                    continue
-                src = [str(x) for x in (rec.get("source_evidence_ids") or [])]
-                if src and any(x in deleted for x in src):
-                    rem_src = [x for x in src if x not in deleted]
-                    round_changed = True
-                    changed = True
-                    if not rem_src or not any(x in valid_evidence for x in rem_src):
-                        deleted.add(pref_id)
-                        extra_deleted.append(pref_id)
-                        continue
-                    rec["source_evidence_ids"] = rem_src
-                c_ids = [str(x) for x in (rec.get("conflict_event_ids") or [])]
-                if c_ids and any(x in deleted for x in c_ids):
-                    rec["conflict_event_ids"] = [x for x in c_ids if x not in deleted]
-                    round_changed = True
-                    changed = True
+            if rec.get("kind") == "preference" and str(rec.get("id")) in to_delete:
+                pref_id = str(rec["id"])
+                deleted.add(pref_id)
+                extra_deleted.append(pref_id)
+                changed = True
+                continue
             kept.append(rec)
         p_recs = kept
-        if not round_changed:
-            break
 
     if changed:
         write_jsonl(store, p_path, p_recs)

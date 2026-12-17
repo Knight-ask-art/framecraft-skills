@@ -37,7 +37,8 @@
 
 ```text
 ~/.framecraft/
-├── settings.json               # 授权模式、计数器与已删除自定义 ID 的 SHA-256 摘要（retired_id_hashes）
+├── settings.json               # 授权模式、计数器与已删除 ID 的 SHA-256 摘要（retired_id_hashes）
+├── .lock                       # 操作系统进程级互斥锁文件（持久保留，进程崩溃由内核自动释放）
 ├── profiles/default/
 │   ├── preferences.md          # 由已确认条件偏好自动生成的精简可读摘要（首行受管标记）
 │   └── observations.jsonl      # 观察、否决、认可与偏好事件（单一事实源）
@@ -49,7 +50,7 @@
     └── observations.jsonl      # 按模型/渠道/模式隔离的实测提醒
 ```
 
-自动生成的 `state.md` 与 `preferences.md` 首行固定写入归属标记 `<!-- framecraft-managed:v1 -->`。`forget` 删除任何 `.md` 前先核对文件包含该标记，删除任何 `.jsonl` 前先核对文件为空或每一行都是含 `"v": 1` 且 `"kind"` 在允许事件类型内的帧造记录；不符合者视为无关用户文件原样保留，绝不删除。
+自动生成的 `state.md` 与 `preferences.md` 首行固定写入归属标记 `<!-- framecraft-managed:v1 -->`。`forget` 删除任何 `.md` 前先核对文件包含该标记；删除任何 `.jsonl` 前先核对它是真正的 0 字节空文件，或其中每一非空行都是合法帧造记录：`"v"` 必须严格为整数 `1`（布尔 `true` 或浮点 `1.0` 不算），`"kind"` 必须是允许事件类型字符串，且每条记录都有非空字符串 `"id"`；混入非法版本/记录、仅含空白字符的非空文件或无关 JSONL 一律视为用户文件逐字节原样保留，绝不删除。
 
 ## 三、零打扰交互与授权模式
 
@@ -89,15 +90,17 @@
 | `candidate` / `confirmed` | 出现条件精确匹配的相反证据 | `paused_conflict`（记录 `prior_status` 与 `conflict_event_ids`） |
 | `candidate` / `confirmed` | `pause` | `paused`（保留原复核期） |
 | `paused` / `paused_conflict` | `resume` | 恢复 `prior_status`（`candidate` 或 `confirmed`），清空冲突引用 |
-| `paused_conflict` | 冲突事件在 `as_of` 已全部过期或已撤销 | `recall` 仅在内存中视作可召回，不写盘修改文件 |
+| `paused_conflict` | 冲突事件在 `as_of` 已全部过期或已撤销 | `recall` 仅在内存副本中恢复为 `prior_status`（返回 `status`/`effective_status` 为恢复后的有效状态并标明 `stored_status: "paused_conflict"`），不写盘修改文件 |
 | 任意未撤销状态 | `undo` 撤销全部来源证据 / `forget` 级联删除来源 | `revoked` 或物理删除（不留残余引用） |
 | `candidate` / `confirmed` / `paused` / `paused_conflict` | `revoked` | 终态，不再召回，不能 `resume` |
+
+派生偏好仅在可追溯到存活原始证据时保持有效：来源链必须最终落在存活且未撤销的 `observation`/`approval`/`rejection` 事件上；状态重算与 `forget` 级联删除使用同一底向上不动点可达性判定，纯循环引用（如 `P1 <-> P2`）或无原始依据的链条一律失效并删除。
 
 ### 遗忘、过期与一键撤回
 
 - **默认复核周期**：未确认观察与候选假设 90 天失效；已确认个人偏好 180 天复核（用户明确指定长期保留的约定除外）；模型与渠道实测提醒 30 天复核，版本或渠道变动时暂停。**读取记忆不刷新有效期**，只有新反馈或独立实测才能续期。
 - **自然语言控制**：支持“这次别参考旧习惯”（本次忽略）、“刚才那条别记 / 撤销上一条记忆”（`undo`，按全局 `seq` 逆序撤销并同步使依赖它的派生摘要失效；冲突事件被撤销后偏好在原有效期内恢复原状态）、“以后别记服装偏好了 / 清掉这个项目记录”（`forget`，**物理彻底删除**原始事件与派生摘要，不留带原文的假删除标记）、“看看你现在记住了哪些偏好”（`status`）。
-- **`forget` 删除边界**：只删除帧造受管文件与受管记录，**永不使用 `rmtree`**；仅用 `rmdir` 清理空受管目录，目录中任何无关用户文件（如 `user_notes.txt`）完好保留；删除 `.md` 前核对 `<!-- framecraft-managed:v1 -->` 标记，删除 `.jsonl` 前核对帧造记录格式，不匹配即原样保留；级联删除按不动点循环追踪派生偏好与多来源引用，来源被删空或不再有有效依据的偏好会被物理删除；已删除自定义 ID 只把 SHA-256 摘要记入 `settings.json` 的 `retired_id_hashes`，永不复用且不保留明文；`forget --all` 仍保留 `settings.json`（含授权模式、计数器与 `retired_id_hashes`）；未初始化目录拒绝任何 `forget`。多个删除选择器（如同时传 `--project` 和 `--id`）在参数解析阶段即被拒绝（返回码 2）。
+- **`forget` 删除边界**：只删除帧造受管文件与受管记录，**永不使用 `rmtree`**；仅用 `rmdir` 清理空受管目录，目录中任何无关用户文件（如 `user_notes.txt`）完好保留；删除 `.md` 前核对 `<!-- framecraft-managed:v1 -->` 标记，删除 `.jsonl` 前核对帧造记录格式，不匹配即原样保留；级联删除按底向上不动点可达性计算有效依据：只有能沿剩余来源链追溯到存活且未撤销原始证据（`observation`/`approval`/`rejection`）的派生偏好才保留，来源被删空、仅剩无原始依据的循环引用（如 `P1 <-> P2`）或不再可达的派生偏好均被物理删除；已删除 ID（含自动分配序号）的 SHA-256 摘要记入 `settings.json` 的 `retired_id_hashes`，显式自定义与自动分配 ID 都永不复用、不保留明文；`forget --all` 仍保留 `settings.json`（含授权模式、计数器与 `retired_id_hashes`）；未初始化目录拒绝任何 `forget`。多个删除选择器（如同时传 `--project` 和 `--id`）在参数解析阶段即被拒绝（返回码 2）。写入互斥使用固定 `<store>/.lock` 上的操作系统进程级文件锁（进程崩溃自动释放，不并发 `unlink` 活跃锁文件）。
 
 ## 五、跨会话 O/B/C 与两轮止损恢复
 
@@ -107,7 +110,7 @@
 - 只有 `outcome="accepted"` 才替换 `B`；`outcome="improved"` 只重置失败连击、绝不改写 `B`，最新候选 `C`（`latest_c`）同时写入 JSON 与 `state.md`；
 - 未回片、缺少变量、`comparable: false`、`source` 不是显式 `"verified_media"`、或同一变量纯重抽都不累计失败次数；`trial` 缺省 `source` 为 `"unspecified"`、缺省 `comparable` 为 `false`，显式 `comparable: true` 但 `source != "verified_media"` 会被直接拒绝；
 - 本镜已尝试过的单变量改法及未改善的缺陷；
-- 两轮止损按 `(shot, asset, dimension)` 独立分组计数（未写 `scope.asset` 时归入 `_scene`），同一镜头不同角色/资产各失败一次绝不合并触发止损；`recall --asset` 同时过滤项目事实与止损记录；
+- 两轮止损按 `(shot, asset, dimension)` 独立分组计数（未写 `scope.asset` 时归入 `_scene`），同镜不同角色/资产各失败一次绝不合并触发止损；输出分组键采用无歧义 JSON 数组编码 `["shot","asset","dimension"]`（如 `["shot_01","char_a","lighting"]`），即使字段内含 `::` 或逗号也不会碰撞；`recall --asset` 同时过滤项目事实与止损记录；
 - 同一镜头、同一资产、同一缺陷连续两次可比实测无效时，直接标为已触发两轮止损，下次打开项目先建议换策略（拆镜、换机位或放宽约束），不再重复烧额度。
 
 若历史媒体原件当前不可访问，只恢复文字判断记录，不宣称重新核验了画面，也不自动把历史 `B` 当作编辑底图上传。

@@ -1641,6 +1641,8 @@ class FeedbackLearningTest(unittest.TestCase):
             [],
         )
 
+        obs_path = self.store / "profiles" / "default" / "observations.jsonl"
+        obs_bytes_before = obs_path.read_bytes()
         before = self.snapshot_tree(self.store)
         recovered = self.run_cli(
             "recall",
@@ -1651,7 +1653,12 @@ class FeedbackLearningTest(unittest.TestCase):
             as_of="2027-01-05",
         )
         self.assertEqual([r["id"] for r in recovered["soft_preferences"]], [pref["id"]])
+        recovered_pref = recovered["soft_preferences"][0]
+        self.assertEqual(recovered_pref["status"], "confirmed")
+        self.assertEqual(recovered_pref["effective_status"], "confirmed")
+        self.assertEqual(recovered_pref["stored_status"], "paused_conflict")
         self.assertEqual(before, self.snapshot_tree(self.store))
+        self.assertEqual(obs_path.read_bytes(), obs_bytes_before)
         pref_records = [
             json.loads(line)
             for line in (self.store / "profiles" / "default" / "observations.jsonl")
@@ -1701,6 +1708,12 @@ class FeedbackLearningTest(unittest.TestCase):
         before2 = self.snapshot_tree(self.store)
         recovered2 = self.run_cli("recall", "--medium", "photoreal")
         self.assertIn(pref2["id"], [r["id"] for r in recovered2["soft_preferences"]])
+        recovered2_pref = next(
+            r for r in recovered2["soft_preferences"] if r["id"] == pref2["id"]
+        )
+        self.assertEqual(recovered2_pref["status"], "confirmed")
+        self.assertEqual(recovered2_pref["effective_status"], "confirmed")
+        self.assertEqual(recovered2_pref["stored_status"], "paused_conflict")
         self.assertEqual(before2, self.snapshot_tree(self.store))
 
         pref3 = self.run_cli(
@@ -1971,11 +1984,12 @@ class FeedbackLearningTest(unittest.TestCase):
             [r["observation"] for r in hit_a["project_state"]["confirmed_facts"]],
             ["fact A"],
         )
+        key_a = json.dumps(["S01", "CHAR_A", "hands_anatomy"], ensure_ascii=False, separators=(",", ":"))
         self.assertEqual(
             list(hit_a["project_state"]["stop_loss"].keys()),
-            ["S01::CHAR_A::hands_anatomy"],
+            [key_a],
         )
-        sl_a = hit_a["project_state"]["stop_loss"]["S01::CHAR_A::hands_anatomy"]
+        sl_a = hit_a["project_state"]["stop_loss"][key_a]
         self.assertEqual(sl_a["asset"], "CHAR_A")
         self.assertEqual(sl_a["consecutive_failures"], 2)
         self.assertTrue(sl_a["stop_loss_triggered"])
@@ -1985,17 +1999,18 @@ class FeedbackLearningTest(unittest.TestCase):
             [r["observation"] for r in hit_b["project_state"]["confirmed_facts"]],
             ["fact B"],
         )
+        key_b = json.dumps(["S01", "CHAR_B", "hands_anatomy"], ensure_ascii=False, separators=(",", ":"))
         self.assertEqual(
             list(hit_b["project_state"]["stop_loss"].keys()),
-            ["S01::CHAR_B::hands_anatomy"],
+            [key_b],
         )
-        sl_b = hit_b["project_state"]["stop_loss"]["S01::CHAR_B::hands_anatomy"]
+        sl_b = hit_b["project_state"]["stop_loss"][key_b]
         self.assertEqual(sl_b["asset"], "CHAR_B")
         self.assertEqual(sl_b["consecutive_failures"], 1)
         self.assertFalse(sl_b["stop_loss_triggered"])
 
-    # P1-10: lock contains pid and is only cleared for dead owner or age > 300s.
-    def test_p1_10_lock_liveness_checks(self):
+    # P1-10: OS process-level lock on persistent .lock; crash auto-release; conservative Windows PID check.
+    def test_p1_10_os_file_lock_persistent_release_and_pid_fallback(self):
         spec = importlib.util.spec_from_file_location("framecraft_feedback_lock_test", SCRIPT)
         self.assertIsNotNone(spec)
         assert spec is not None and spec.loader is not None
@@ -2004,34 +2019,531 @@ class FeedbackLearningTest(unittest.TestCase):
         self.run_cli("init", "--mode", "personal")
         lock = self.store / ".lock"
 
-        with mod.store_lock(self.store, timeout_s=1.0):
-            self.assertEqual(lock.read_text(encoding="ascii").strip(), str(os.getpid()))
-        self.assertFalse(lock.exists())
+        acquire_code = "\n".join(
+            [
+                "import importlib.util, sys",
+                "from pathlib import Path",
+                "spec = importlib.util.spec_from_file_location('fb_mod', sys.argv[1])",
+                "mod = importlib.util.module_from_spec(spec)",
+                "spec.loader.exec_module(mod)",
+                "try:",
+                "    with mod.store_lock(Path(sys.argv[2]), timeout_s=0.1):",
+                "        print('acquired')",
+                "except mod.FeedbackError:",
+                "    print('blocked')",
+            ]
+        )
 
-        lock.write_text(f"{os.getpid()}\n", encoding="ascii")
-        old_but_active = time.time() - 120
-        os.utime(lock, (old_but_active, old_but_active))
-        with self.assertRaises(mod.FeedbackError):
-            with mod.store_lock(self.store, timeout_s=0.1):
-                pass
-        self.assertTrue(lock.exists())
-        self.assertEqual(lock.read_text(encoding="ascii").strip(), str(os.getpid()))
-
-        dead = subprocess.Popen([sys.executable, "-c", "pass"])
-        dead.wait()
-        lock.write_text(f"{dead.pid}\n", encoding="ascii")
-        now = time.time()
-        os.utime(lock, (now, now))
         with mod.store_lock(self.store, timeout_s=1.0):
-            self.assertEqual(lock.read_text(encoding="ascii").strip(), str(os.getpid()))
-        self.assertFalse(lock.exists())
+            self.assertTrue(lock.is_file())
+            self.assertGreaterEqual(lock.stat().st_size, 1)
+            blocked = subprocess.run(
+                [sys.executable, "-c", acquire_code, str(SCRIPT), str(self.store)],
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(blocked.stdout.strip(), "blocked", blocked.stderr)
+        # Persistent lock file remains after unlock (never unlinked while contended).
+        self.assertTrue(lock.is_file())
+        acquired = subprocess.run(
+            [sys.executable, "-c", acquire_code, str(SCRIPT), str(self.store)],
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(acquired.stdout.strip(), "acquired", acquired.stderr)
 
-        lock.write_text(f"{os.getpid()}\n", encoding="ascii")
-        too_old = time.time() - 301
-        os.utime(lock, (too_old, too_old))
+        crash_code = "\n".join(
+            [
+                "import importlib.util, os, sys",
+                "from pathlib import Path",
+                "spec = importlib.util.spec_from_file_location('fb_mod', sys.argv[1])",
+                "mod = importlib.util.module_from_spec(spec)",
+                "spec.loader.exec_module(mod)",
+                "with mod.store_lock(Path(sys.argv[2]), timeout_s=1.0):",
+                "    print('locked', flush=True)",
+                "    os._exit(9)",
+            ]
+        )
+        crashed = subprocess.Popen(
+            [sys.executable, "-c", crash_code, str(SCRIPT), str(self.store)],
+            text=True,
+            encoding="utf-8",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        out, err = crashed.communicate(timeout=10)
+        self.assertEqual(crashed.returncode, 9, f"stdout={out}\nstderr={err}")
+        self.assertEqual(out.strip(), "locked", err)
+        # Kernel released the crashed owner's lock automatically.
         with mod.store_lock(self.store, timeout_s=1.0):
-            self.assertEqual(lock.read_text(encoding="ascii").strip(), str(os.getpid()))
-        self.assertFalse(lock.exists())
+            self.assertTrue(lock.is_file())
+
+        # Windows PID branch exception must conservatively report alive, never os.kill fallback.
+        original_os = mod.os
+        original_ctypes = sys.modules.get("ctypes")
+
+        class BrokenCtypes:
+            @staticmethod
+            def WinDLL(*args, **kwargs):
+                raise OSError("simulated WinDLL failure")
+
+        class FakeWindowsOS:
+            name = "nt"
+
+            @staticmethod
+            def kill(*args, **kwargs):
+                raise AssertionError("os.kill must not be used on Windows fallback")
+
+        mod.os = FakeWindowsOS()
+        sys.modules["ctypes"] = BrokenCtypes
+        try:
+            self.assertTrue(mod._pid_is_alive(424242))
+        finally:
+            mod.os = original_os
+            if original_ctypes is None:
+                sys.modules.pop("ctypes", None)
+            else:
+                sys.modules["ctypes"] = original_ctypes
+
+    # P1-10: concurrent child processes recording simultaneously never lose/corrupt JSONL.
+    def test_p1_10_multiprocess_concurrent_records_no_loss(self):
+        self.run_cli("init", "--mode", "personal")
+        count = 6
+        start_at = time.time() + 1.0
+        wrapper = "\n".join(
+            [
+                "import subprocess, sys, time",
+                "delay = float(sys.argv[1]) - time.time()",
+                "if delay > 0:",
+                "    time.sleep(delay)",
+                "proc = subprocess.run([sys.executable, sys.argv[2], '--store', sys.argv[3], "
+                "'--as-of', '2026-12-17', 'record', '--json', sys.argv[4]], "
+                "text=True, encoding='utf-8', capture_output=True)",
+                "sys.stdout.write(proc.stdout)",
+                "sys.stderr.write(proc.stderr)",
+                "sys.exit(proc.returncode)",
+            ]
+        )
+        procs: list[subprocess.Popen[str]] = []
+        for i in range(count):
+            payload = json.dumps(
+                {"kind": "observation", "observation": f"concurrent write {i}"},
+                ensure_ascii=True,
+            )
+            procs.append(
+                subprocess.Popen(
+                    [
+                        sys.executable,
+                        "-c",
+                        wrapper,
+                        str(start_at),
+                        str(SCRIPT),
+                        str(self.store),
+                        payload,
+                    ],
+                    text=True,
+                    encoding="utf-8",
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                )
+            )
+        records = []
+        for proc in procs:
+            out, err = proc.communicate(timeout=30)
+            self.assertEqual(proc.returncode, 0, f"stdout={out}\nstderr={err}")
+            records.append(json.loads(out)["record"])
+        self.assertEqual(len(records), count)
+        ids = [r["id"] for r in records]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(
+            sorted(r["observation"] for r in records),
+            sorted(f"concurrent write {i}" for i in range(count)),
+        )
+        obs_path = self.store / "profiles" / "default" / "observations.jsonl"
+        parsed = [
+            json.loads(line)
+            for line in obs_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        self.assertEqual(len(parsed), count)
+        self.assertEqual({r["id"] for r in parsed}, set(ids))
+        for rec in parsed:
+            self.assertEqual(rec["v"], 1)
+            self.assertEqual(rec["kind"], "observation")
+            self.assertTrue(rec["id"].strip())
+        settings_data = json.loads((self.store / "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(settings_data["next_seq"], count + 1)
+        self.assertTrue((self.store / ".lock").is_file())
+
+    # R3-01: strict managed JSONL identity/types and empty handling preserve unrelated files.
+    def test_r3_01_managed_jsonl_strict_types_identity_and_empty_handling(self):
+        self.run_cli("init", "--mode", "personal")
+
+        p_empty = self.store / "projects" / "p_empty"
+        p_empty.mkdir(parents=True)
+        empty_trials = p_empty / "trials.jsonl"
+        empty_trials.write_bytes(b"")
+        self.run_cli("forget", "--project", "p_empty")
+        self.assertFalse(empty_trials.exists())
+
+        p_ws = self.store / "projects" / "p_ws"
+        p_ws.mkdir(parents=True)
+        ws_trials = p_ws / "trials.jsonl"
+        ws_bytes = b"   \n\t\n"
+        ws_trials.write_bytes(ws_bytes)
+        self.run_cli("forget", "--project", "p_ws")
+        self.assertTrue(ws_trials.is_file())
+        self.assertEqual(ws_trials.read_bytes(), ws_bytes)
+
+        bad_samples = [
+            '{"v": true, "id": "x1", "kind": "observation", "observation": "bool version"}',
+            '{"v": 1.0, "id": "x2", "kind": "observation", "observation": "float version"}',
+            '{"v": 1, "id": "", "kind": "observation", "observation": "blank id"}',
+            '{"v": 1, "kind": "observation", "observation": "missing id"}',
+            '{"v": 1, "id": "x3", "kind": 123}',
+            '{"v": 1, "id": "x4", "kind": "not_a_kind"}',
+        ]
+        for idx, sample in enumerate(bad_samples):
+            project_id = f"p_bad_{idx}"
+            pdir = self.store / "projects" / project_id
+            pdir.mkdir(parents=True)
+            fpath = pdir / "feedback.jsonl"
+            valid = '{"v": 1, "id": "ok_%d", "kind": "observation", "observation": "valid header"}' % idx
+            raw = (valid + "\n" + sample + "\n").encode("utf-8")
+            fpath.write_bytes(raw)
+            self.run_cli("forget", "--project", project_id)
+            self.assertTrue(fpath.is_file(), project_id)
+            self.assertEqual(fpath.read_bytes(), raw, project_id)
+
+    # R3-02: auto allocation skips retired_id_hashes for all prefixes and after forget --all.
+    def test_r3_02_auto_allocation_skips_retired_ids_all_prefixes(self):
+        self.run_cli("init", "--mode", "personal")
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={"kind": "observation", "id": "fb_001", "observation": "custom fb"},
+        )
+        self.run_cli("forget", "--id", "fb_001")
+        auto_obs = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={"kind": "observation", "observation": "auto fb"},
+        )["record"]
+        self.assertEqual(auto_obs["id"], "fb_002")
+
+        for rid in ("pref_001", "pref_002"):
+            self.run_cli(
+                "record",
+                "--stdin",
+                stdin_obj={
+                    "kind": "preference",
+                    "id": rid,
+                    "dimension": "skin",
+                    "applies_to": {"medium": "photoreal"},
+                    "rule": f"custom {rid}",
+                },
+            )
+            self.run_cli("forget", "--id", rid)
+        auto_pref = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "auto pref",
+            },
+        )["record"]
+        self.assertEqual(auto_pref["id"], "pref_003")
+
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "project_fact",
+                "id": "fact_001",
+                "scope": {"project": "p1"},
+                "observation": "custom fact",
+            },
+        )
+        self.run_cli("forget", "--id", "fact_001")
+        auto_fact = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "project_fact",
+                "scope": {"project": "p1"},
+                "observation": "auto fact",
+            },
+        )["record"]
+        self.assertEqual(auto_fact["id"], "fact_002")
+
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "trial",
+                "id": "tr_001",
+                "scope": {"project": "p1", "shot": "S01"},
+                "dimension": "skin",
+                "baseline_o": "O1",
+                "candidate_c": "C1",
+                "variable_changed": "v",
+                "outcome": "no_change",
+            },
+        )
+        self.run_cli("forget", "--id", "tr_001")
+        auto_trial = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "trial",
+                "scope": {"project": "p1", "shot": "S01"},
+                "dimension": "skin",
+                "baseline_o": "O1",
+                "candidate_c": "C2",
+                "variable_changed": "v",
+                "outcome": "no_change",
+            },
+        )["record"]
+        self.assertEqual(auto_trial["id"], "tr_002")
+
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "provider_note",
+                "id": "prov_001",
+                "model": "m1",
+                "observation": "custom prov",
+            },
+        )
+        self.run_cli("forget", "--id", "prov_001")
+        auto_prov = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "provider_note",
+                "model": "m1",
+                "observation": "auto prov",
+            },
+        )["record"]
+        self.assertEqual(auto_prov["id"], "prov_002")
+
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={"kind": "observation", "id": "fb_003", "observation": "custom fb ahead"},
+        )
+        self.run_cli("forget", "--id", "fb_003")
+        self.run_cli("forget", "--all")
+        after_all = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={"kind": "observation", "observation": "auto after all"},
+        )["record"]
+        self.assertEqual(after_all["id"], "fb_004")
+
+    # R3-03: stop-loss grouping keys use canonical JSON array encoding (no :: collisions).
+    def test_r3_03_stop_loss_key_encoding_avoids_delimiter_collisions(self):
+        self.run_cli("init", "--mode", "personal")
+
+        def record_trial(shot: str, asset: str, candidate: str, variable: str):
+            return self.run_cli(
+                "record",
+                "--stdin",
+                stdin_obj={
+                    "kind": "trial",
+                    "scope": {"project": "p_key", "shot": shot, "asset": asset},
+                    "dimension": "d",
+                    "baseline_o": "O1",
+                    "candidate_c": candidate,
+                    "variable_changed": variable,
+                    "outcome": "no_change",
+                    "source": "verified_media",
+                    "comparable": True,
+                },
+            )
+
+        r1 = record_trial("a::b", "c", "C1", "v1")
+        r2 = record_trial("a", "b::c", "C2", "v2")
+        self.assertEqual(r1["stop_loss"]["shot"], "a::b")
+        self.assertEqual(r1["stop_loss"]["asset"], "c")
+        self.assertEqual(r1["stop_loss"]["consecutive_failures"], 1)
+        self.assertEqual(r2["stop_loss"]["shot"], "a")
+        self.assertEqual(r2["stop_loss"]["asset"], "b::c")
+        self.assertEqual(r2["stop_loss"]["consecutive_failures"], 1)
+
+        key1 = json.dumps(["a::b", "c", "d"], ensure_ascii=False, separators=(",", ":"))
+        key2 = json.dumps(["a", "b::c", "d"], ensure_ascii=False, separators=(",", ":"))
+        self.assertNotEqual(key1, key2)
+        for shot, asset, observation in (
+            ("a::b", "c", "fact c"),
+            ("a", "b::c", "fact b::c"),
+        ):
+            self.run_cli(
+                "record",
+                "--stdin",
+                stdin_obj={
+                    "kind": "project_fact",
+                    "scope": {"project": "p_key", "shot": shot, "asset": asset},
+                    "observation": observation,
+                },
+            )
+        hit_c = self.run_cli("recall", "--project", "p_key", "--asset", "c")
+        self.assertEqual(
+            [r["observation"] for r in hit_c["project_state"]["confirmed_facts"]],
+            ["fact c"],
+        )
+        self.assertEqual(list(hit_c["project_state"]["stop_loss"].keys()), [key1])
+        self.assertEqual(hit_c["project_state"]["stop_loss"][key1]["consecutive_failures"], 1)
+
+        hit_bc = self.run_cli("recall", "--project", "p_key", "--asset", "b::c")
+        self.assertEqual(
+            [r["observation"] for r in hit_bc["project_state"]["confirmed_facts"]],
+            ["fact b::c"],
+        )
+        self.assertEqual(list(hit_bc["project_state"]["stop_loss"].keys()), [key2])
+        self.assertEqual(hit_bc["project_state"]["stop_loss"][key2]["consecutive_failures"], 1)
+
+    # R3-04: transitive derived-preference grounding survives partial deletion; cycles are removed.
+    def test_r3_04_derived_preference_grounding_chain_and_cycle_cascade(self):
+        self.run_cli("init", "--mode", "personal")
+        ev_a = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "approval",
+                "scope": {"project": "p_a", "shot": "S01", "medium": "photoreal"},
+                "dimension": "skin",
+                "observation": "evidence A",
+            },
+        )["record"]
+        ev_b = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "approval",
+                "scope": {"project": "p_b", "shot": "S01", "medium": "photoreal"},
+                "dimension": "skin",
+                "observation": "evidence B",
+            },
+        )["record"]
+        pref1 = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "P1 from A",
+                "evidence_ids": [ev_a["id"]],
+                "user_confirmed": True,
+            },
+        )["record"]
+        pref2 = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "P2 from P1 and B",
+                "evidence_ids": [pref1["id"], ev_b["id"]],
+                "user_confirmed": True,
+            },
+        )["record"]
+        self.assertEqual(pref1["status"], "confirmed")
+        self.assertEqual(pref2["status"], "confirmed")
+
+        deleted = self.run_cli("forget", "--id", ev_b["id"])
+        self.assertEqual(deleted["deleted_ids"], [ev_b["id"]])
+        obs_path = self.store / "profiles" / "default" / "observations.jsonl"
+        records = {
+            rec["id"]: rec
+            for rec in (
+                json.loads(line)
+                for line in obs_path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            )
+        }
+        self.assertIn(pref1["id"], records)
+        self.assertIn(pref2["id"], records)
+        self.assertEqual(records[pref1["id"]]["source_evidence_ids"], [ev_a["id"]])
+        self.assertEqual(records[pref2["id"]]["source_evidence_ids"], [pref1["id"]])
+        self.assertEqual(records[pref1["id"]]["status"], "confirmed")
+        self.assertEqual(records[pref2["id"]]["status"], "confirmed")
+
+        undone = self.run_cli("undo", "--id", ev_a["id"])
+        self.assertIn(pref1["id"], undone["invalidated_derived"])
+        self.assertIn(pref2["id"], undone["invalidated_derived"])
+
+        ev_other = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "approval",
+                "scope": {"project": "p_cycle", "shot": "S01"},
+                "dimension": "skin",
+                "observation": "unrelated active evidence",
+            },
+        )["record"]
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "cyc_p1",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "cycle one",
+                "evidence_ids": ["cyc_p2"],
+                "user_confirmed": True,
+            },
+        )
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "cyc_p2",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "cycle two",
+                "evidence_ids": ["cyc_p1"],
+                "user_confirmed": True,
+            },
+        )
+        # Force both cycle copies to confirmed on disk so reachability/cycle detection is what removes them.
+        all_records = [
+            json.loads(line)
+            for line in obs_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        for rec in all_records:
+            if rec.get("id") in {"cyc_p1", "cyc_p2"}:
+                rec["status"] = "confirmed"
+        obs_path.write_text(
+            "\n".join(json.dumps(r, ensure_ascii=False, sort_keys=True) for r in all_records) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        cycle_deleted = self.run_cli("forget", "--id", ev_other["id"])
+        self.assertIn("cyc_p1", cycle_deleted["deleted_ids"])
+        self.assertIn("cyc_p2", cycle_deleted["deleted_ids"])
+        remaining_ids = set()
+        if obs_path.is_file():
+            remaining_ids = {
+                json.loads(line)["id"]
+                for line in obs_path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            }
+        self.assertNotIn("cyc_p1", remaining_ids)
+        self.assertNotIn("cyc_p2", remaining_ids)
 
     # P2-06: protocol reference documents evidence identity, state transitions, trial rules, marker.
     def test_p2_06_protocol_doc_covers_required_details(self):
