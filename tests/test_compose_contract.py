@@ -38,6 +38,7 @@ class ComposeContract(unittest.TestCase):
         self.assertEqual(result['status'], 'blocked' if error else 'ready_for_prompt')
         if error:
             self.assertIn(error, result['errors'])
+        return result
 
     def test_empty_claim_array_without_plan(self):
         self.check([], 'record must be an object')
@@ -67,3 +68,113 @@ class ComposeContract(unittest.TestCase):
         record['claims'].append({'field': 'reference_source', 'role': 'style',
                                  'value': {'id': 'ref-1', 'role': 'style'}})
         self.check(record)  # Valid planning does not require a tool or submitted assets.
+
+    def multi(self):
+        record = plan()
+        record.pop('scene_transition')
+        record['claims'].extend([
+            {'field': 'reference_source', 'role': 'photography', 'value': {'id': 'A', 'role': 'composition'}},
+            {'field': 'identity_anchor', 'role': 'human', 'value': {'id': 'B'}},
+            {'field': 'reference_source', 'role': 'environment', 'value': {'id': 'C', 'role': 'environment'}},
+        ])
+        record['execution'] = {
+            'track': 'reference_generate', 'capability': 'B', 'source_id': 'B',
+            'binding_evidence': 'fixture only', 'multiple_references': True,
+            'reference_bindings': [{'id': 'B', 'role': 'identity'}, {'id': 'C', 'role': 'environment'}],
+        }
+        return record
+
+    def test_layout_stays_local_as_identity_and_scene_are_reindexed(self):
+        record = self.multi()
+        result = self.check(record)
+        self.assertEqual(result['reference_bindings'], record['execution']['reference_bindings'])
+        refs = result['fields']['reference_source']
+        self.assertEqual([r['id'] for r in refs], ['A', 'C'])
+        record['locked_fields'] = {'reference_source': refs}
+        record['claims'].append(record['claims'][-1])  # repeated identical contribution
+        self.check(record)
+        record['claims'][-1]['value']['role'] = 'style'
+        self.check(record, 'reference_source: missing or changed locked field')
+
+    def test_composition_never_binds_as_a_generation_source(self):
+        record = self.multi()
+        record['claims'] = record['claims'][:-2]
+        ex = record['execution']
+        ex['source_id'] = 'A'
+        del ex['reference_bindings']
+        self.check(record, 'extraction-only reference cannot be bound')
+        ex['reference_bindings'] = [{'id': 'A', 'role': 'identity'}]
+        self.check(record, 'extraction-only reference cannot be bound')
+        record['execution'] = {'track': 'prompt_only', 'capability': 'D'}
+        self.assertEqual(self.check(record)['fields']['reference_source']['id'], 'A')
+
+    def test_secondary_binding_needs_matching_roles_and_slots(self):
+        record = self.multi()
+        ex = record['execution']
+        ex['multiple_references'] = 1
+        self.check(record, 'multiple input capability unconfirmed')
+        ex['multiple_references'] = True
+        for malformed in (None, [None], ex['reference_bindings'][:1],
+                          [{'id': 'C', 'role': 'identity'}, {'id': 'B', 'role': 'environment'}]):
+            ex['reference_bindings'] = malformed
+            self.check(record, 'reference_bindings: missing or changed inputs')
+
+    def test_approved_edit_base_and_prohibited_reference_are_not_interchangeable(self):
+        record = self.multi()
+        ex = record['execution']
+        ex.update(track='strict_edit', capability='A', source_id='A')
+        ex['reference_bindings'].insert(0, {'id': 'A', 'role': 'edit_source'})
+        base = {'field': 'edit_source', 'role': 'photography', 'value': {'id': 'A', 'identity_anchor_id': 'B'}}
+        record['claims'].append(base)
+        self.check(record, 'extraction-only reference cannot be bound')
+        base['role'] = 'user'
+        self.check(record)
+        record['claims'][3]['value']['extraction_only'] = True
+        self.check(record, 'extraction-only reference cannot be bound')
+
+    def test_isolation_cannot_add_layout_even_when_allowlisted(self):
+        record = self.multi()
+        record['autonomous_test'] = True
+        safety = record['execution']['test_isolation'] = {
+            'explicit_inputs_only': True, 'private_review': True, 'zero_extra_cost_verified': True,
+            'evidence': 'fixture only', 'allowed_source_ids': ['A', 'B', 'C'], 'submitted_source_ids': ['B', 'C']}
+        self.check(record)
+        for ids in (['A', 'B', 'C'], ['B'], ['C', 'B']):
+            safety['submitted_source_ids'] = ids
+            self.check(record, 'submitted inputs differ from reference bindings')
+
+    def test_independent_scene_and_style_do_not_overwrite_each_other(self):
+        record = plan()
+        record['scene_transition']['reference_scope'] = 'reference_source'
+        for name, role in [('C', 'environment'), ('D', 'style')]:
+            record['claims'].append({'field': 'reference_source', 'role': role, 'value': {'id': name, 'role': role}})
+        self.assertNotIn('reference_bindings', self.check(record))  # only writing a prompt
+        record['execution'] = {
+            'track': 'reference_generate', 'capability': 'B', 'source_id': 'C',
+            'binding_evidence': 'fixture only', 'multiple_references': True,
+            'reference_bindings': [{'id': 'C', 'role': 'environment'}, {'id': 'D', 'role': 'style'}]}
+        self.check(record)
+        record['claims'][-1]['value']['id'] = 'C'
+        self.check(record, 'reference_source: incompatible claims; reconcile explicitly')
+
+    def test_old_single_source_cannot_attest_to_multiple_submissions(self):
+        record = self.multi()
+        del record['claims'][3]  # only identity and scene
+        ex = record['execution']
+        ex['test_isolation'] = {'submitted_source_ids': ['B', 'C']}
+        self.check(record)
+        del ex['reference_bindings'], ex['multiple_references']
+        ex['source_id'] = 'C'  # legacy primary guide
+        self.check(record, 'reference_bindings: missing or changed inputs')
+
+    def test_scene_scope_uses_inputs_not_extracted_layout(self):
+        record = self.multi()
+        record['claims'].pop()  # only layout and identity
+        record['claims'].append({'field': 'surface_state', 'role': 'human', 'value': 'dry'})
+        record['execution']['reference_bindings'].pop()
+        scene = record['scene_transition'] = plan()['scene_transition']
+        scene['field_origins']['surface_state'] = 'target'
+        scene['reference_scope'] = 'identity_only'
+        self.check(record)
+        scene['reference_scope'] = 'reference_source'
+        self.check(record, 'scene transition reference scope conflicts with execution track')

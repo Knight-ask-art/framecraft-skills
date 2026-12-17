@@ -57,6 +57,18 @@ python scripts/catalog.py pick --task value --medium photo --intent matte-black-
 
 明度任务中依赖暗底的卡与这一交付事实冲突（`conflicting_fact: white-background`），本例为 `no_safe_match`。保留原稿，不改用其他意图的卡。浅底商品片上另有独立的深色标注条时，字条按自己的区域判断，不必把暗色全禁掉。
 
+### 透色玻璃：有玻璃，不一定能动背衬
+
+> 瓶身透青，标签和品牌色已定，瓶子与字都不改。只把已获准的背衬调成低彩绿灰。
+
+先确认背衬在画内且允许着色，才记作 `colored-background`。仅看见彩色玻璃、透射亮边或后面有墙都不算授权。背衬调色后须复看透射边缘与标签，不靠重染瓶子来补色。
+
+```sh
+python scripts/catalog.py pick --task commercial --medium photo --intent product-transmission --fact colored-glass --fact brand-approved --fact colored-background --lock product --lock material --lock brand --lock text
+```
+
+本例选「透色玻璃」。未确认可调背衬时去掉最后一项事实（`needs_evidence`），只问背衬是否可调。没有背衬或明确禁止调色时改用 `--without colored-background`（`no_safe_match`），保留原色，不加布景。
+
 ### 镜面铁茶罐：只借暗侧幕，不重画反光
 
 > 铁茶罐的品牌色和印字已定，正面那道窗形高光要原样保留。只把旁边已有的侧幕压成暗灰，罐身、光位、构图不动。

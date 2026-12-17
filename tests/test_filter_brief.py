@@ -172,6 +172,86 @@ class FilterBrief(unittest.TestCase):
             out, _ = self.search(core, domain=domain, medium=medium)
             self.assertFalse(out["intent_review_required"])
 
+    def test_withdrawn_change_is_not_a_glow_request_or_a_core_lock(self):
+        edge = "这张只柔灯牌外缘"
+        for ending in ("，算了，不改了", "。算了。", "，不改了！", "，别改了", "，还是不动了",
+                       "，亮芯别动，取消", "，别动", "，算了，不改了，原字别动"):
+            with self.subTest(ending=ending):
+                out, ids = self.search(edge + ending, "--summary")
+                self.assertEqual(ids, [])
+                self.assertIn("保留原图", out["note"])
+                self.assertNotIn("化开", out["note"])
+        veto, _ = self.search("参考图只借构图，" + edge + "，原字别改，不要局部处理")
+        self.assertNotIn("化开", veto["note"])
+
+    def test_disjoint_locks_and_vetoes_on_the_existing_sign(self):
+        edge = "这张只柔灯牌外缘"
+        for lock in ("灯牌亮芯别动", "灯牌亮芯不变", "亮芯不要改", "别动灯牌亮芯",
+                     "牌面、亮芯、脸和原字别动", "保留原字「算了，不改了」"):
+            with self.subTest(lock=lock):
+                out, ids = self.search(edge + "，" + lock)
+                self.assertEqual(ids, [])
+                for cue in ("未执行", "获准", "隔离", "只让外沿微微化开", "牌面", "亮芯", "原字", "脸"):
+                    self.assertIn(cue, out["note"])
+        direct, _ = self.search("只柔化灯牌发光外缘，允许局部处理，亮芯、脸和原字别动")
+        self.assertIn("外缘略柔", direct["note"])
+        for query in (edge + "，外缘别动", edge + "，灯牌别动", edge + "，不要局部处理",
+                      edge + "，灯牌亮芯别动，只能全图处理", "只让灯牌亮芯没那么刺眼，亮芯别动"):
+            with self.subTest(query=query):
+                out, _ = self.search(query)
+                self.assertIn("不加滤镜", out["note"])
+                self.assertNotIn("化开", out["note"])
+                self.assertNotIn("高光过渡", out["note"])
+
+    def test_bounded_edge_permission_preserves_the_locks(self):
+        edge = "这张只柔灯牌外缘"
+        notes = []
+        for lock in ("亮芯别动", "亮芯不变"):
+            out, ids = self.search(edge + "，允许只改外缘，" + lock + "，脸和原字不变")
+            self.assertEqual(ids, [])
+            for cue in ("隔离", "只让外沿微微化开", "牌面、亮芯、脸、原字和白平衡不变"):
+                self.assertIn(cue, out["note"])
+            notes.append(out["note"])
+        self.assertEqual(notes[0], notes[1])
+        explicit, _ = self.search("夜景人像，" + edge + "！允许只改灯牌外缘！亮芯别动")
+        self.assertIn("只让外沿微微化开", explicit["note"])
+        for suffix in ("允许改整张", "允许只改亮芯", "允许只改外缘，不要局部处理", "允许只改外缘，外缘不变"):
+            with self.subTest(suffix=suffix):
+                out, _ = self.search(edge + "，" + suffix + "，亮芯别动")
+                self.assertNotIn("化开", out["note"])
+
+    def test_current_edge_vetoes_do_not_fall_back_to_keyword_softening(self):
+        edge = "这张只柔灯牌外缘"
+        for query in (edge + "！不要局部处理！", edge + "！外缘别改！", edge + "？别动外缘。",
+                      edge + "但禁止局部处理", edge + "，外缘不允许调整。",
+                      "夜景人像，" + edge + "，禁止局部处理",
+                      "还有一个要求：保留原光。" + edge + "！禁止改灯牌外缘。"):
+            with self.subTest(query=query):
+                out, _ = self.search(query)
+                self.assertIn("不加滤镜", out["note"])
+                self.assertNotIn("化开", out["note"])
+
+    def test_current_confirmation_can_supersede_an_earlier_withdrawal(self):
+        edge = "这张只柔灯牌外缘"
+        history = edge + "，算了，不改了。"
+        reconfirm = "现在确认：" + edge + "，允许局部处理，亮芯别动"
+        out, ids = self.search(history + reconfirm)
+        self.assertEqual(ids, [])
+        for cue in ("未执行", "隔离", "微微化开", "亮芯、脸、原字和白平衡不变"):
+            self.assertIn(cue, out["note"])
+        for suffix in ("，算了，不改了", "。现在确认：不改了"):
+            out, _ = self.search(history + reconfirm + suffix)
+            self.assertIn("保留原图", out["note"])
+            self.assertNotIn("化开", out["note"])
+        for newer in (edge, "现在确认：" + edge, reconfirm + "，外缘别动", reconfirm + "，不要局部处理"):
+            with self.subTest(newer=newer):
+                out, _ = self.search(history + newer)
+                self.assertIn("以哪条修改指令为准", out["note"])
+                self.assertNotIn("化开", out["note"])
+        quote, _ = self.search(history + "「" + reconfirm + "」")
+        self.assertIn("只复核", quote["note"])
+        self.assertNotIn("化开", quote["note"])
+
     def test_negation_note_preserves_baseline_candidates_and_exclusions(self):
         for text, retained, old_excluded in (
             ("加数字泛光别让招牌字糊掉", BLOOM, []),

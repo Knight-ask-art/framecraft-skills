@@ -346,9 +346,28 @@ class StyleCards(unittest.TestCase):
                 reasons = next(item["reasons"] for item in veto["excluded"] if item["id"] == "narrative-arc")
                 self.assertEqual(reasons, [{"code": "excluded_effect", "values": [effect]}])
 
+    def test_colored_glass_needs_a_confirmed_adjustable_backing(self):
+        facts = ["brand-approved", "colored-glass"]
+        locks = ["product", "brand", "material", "text"]
+        for medium in ("photo", "film", "design"):
+            for intent in ("product-transmission", "product-color-control"):
+                with self.subTest(medium=medium, intent=intent):
+                    for without, status, code in (([], "needs_evidence", "unconfirmed_fact"),
+                                                  (["colored-background"], "no_safe_match", "explicitly_absent_fact")):
+                        out = self.select("commercial", medium, intent, facts=facts, without=without, locks=locks)
+                        self.assertEqual(out["status"], status)
+                        self.assertIsNone(out["recommendation"])
+                        ref = next(item for item in out["excluded"] if item["id"] == "glass-transmit")
+                        self.assertEqual(ref["reasons"], [{"code": code, "values": ["colored-background"]}])
+                    approved = self.select("commercial", medium, intent, locks=locks,
+                                           facts=facts + ["colored-background"])
+                    self.assertEqual(approved["recommendation"], "glass-transmit")
+                    self.assertIn("colored-background", approved["matches"][0]["decisive_evidence"]["confirmed_facts"])
+
     def test_translucent_pack_does_not_get_opaque_gloss_card(self):
         result = self.select("commercial", "design", "product-color-control",
-                             facts=["brand-approved", "colored-glass"], without=["specular-pack"],
+                             facts=["brand-approved", "colored-glass", "colored-background"],
+                             without=["specular-pack"],
                              locks=["product", "brand", "text", "material"], reject=["dark-background"])
         self.assertEqual(result["recommendation"], "glass-transmit")
         reasons = result["matches"][0]["nearest_alternative"]["reasons"]
@@ -387,7 +406,7 @@ class StyleCards(unittest.TestCase):
                 self.assertIsNone(result["recommendation"])
                 self.assertEqual(result["matches"], [])
         glass = self.select("commercial", "photo", "product-color-control", locks=locks,
-                            facts=facts + ["colored-glass", "translucent-pack"])
+                            facts=facts + ["colored-glass", "translucent-pack", "colored-background"])
         self.assertEqual(glass["recommendation"], "glass-transmit")
         multi = self.select("commercial", "photo", "product-color-control", facts=facts,
                             locks=locks[:-1], without=["translucent-pack"])

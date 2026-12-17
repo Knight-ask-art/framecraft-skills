@@ -23,7 +23,7 @@ OWNERS = {
     'reference_source': {'human', 'character', 'environment', 'lighting', 'photography', 'style'},
 }
 ORDER = list(OWNERS)
-REFERENCE_ROLES = {'subject', 'composition', 'lighting', 'material', 'style', 'environment'}
+REFERENCE_ROLES = {'subject', 'composition', 'lighting', 'material', 'style', 'environment', 'extraction_only'}
 
 def present(v):
     return v is not None and v != '' and v != [] and v != {}
@@ -43,13 +43,66 @@ def same_value(left, right):
     return left == right
 
 
+def reference_plan(refs, merged, owners, ex, errors):
+    """Keep analysis separate from source bindings. Never dispatch or infer host support."""
+    local = {k for k, v in refs.items() if v['role'] in ('composition', 'extraction_only')
+             or v.get('extraction_only') is True}
+    isolation = ex.get('test_isolation')
+    submitted = isolation.get('submitted_source_ids') if isinstance(isolation, dict) else None
+    if (not local and len(refs) < 2 and 'reference_bindings' not in ex and 'multiple_references' not in ex
+            and not (isinstance(submitted, list) and len(submitted) > 1)):
+        return None  # Historical single-source receipt.
+    if ex['track'] in ('prompt_only', 'text_generate'):
+        if (any(present(ex.get(k)) for k in ('reference_bindings', 'source_id', 'binding_evidence'))
+                or present(submitted)):
+            errors.append('planning or text only: unexpected source binding')
+        return None
+
+    slots = []
+    if ex['track'] == 'strict_edit':
+        slots.append((merged.get('edit_source'), 'edit_source'))
+    if 'identity_anchor' in merged:
+        slots.append((merged['identity_anchor'], 'identity'))
+    slots.extend((v, v['role']) for k, v in refs.items() if k not in local)
+    inputs = []
+    seen = set()
+    for source, role in slots:
+        key = source.get('id') if isinstance(source, dict) else None
+        if not isinstance(key, str) or not key.strip() or key != key.strip() or key in seen:
+            errors.append('reference_bindings: missing or ambiguous input id')
+            continue
+        seen.add(key)
+        # Borrowing a pose does not cancel a separately approved edit of that very frame.
+        if key in local and not (role == 'edit_source' and 'user' in owners['edit_source']
+                                 and refs[key]['role'] == 'composition' and not refs[key].get('extraction_only')):
+            errors.append('extraction-only reference cannot be bound')
+        inputs.append({'id': key, 'role': role})
+    if isinstance(ex.get('source_id'), str) and ex['source_id'] in local - seen:
+        errors.append('extraction-only reference cannot be bound')
+    if len(inputs) > 1 and ex.get('multiple_references') is not True:
+        errors.append('multiple input capability unconfirmed')
+    if len(inputs) > 1 or 'reference_bindings' in ex:
+        if not same_value(ex.get('reference_bindings'), inputs):
+            errors.append('reference_bindings: missing or changed inputs')
+    if isinstance(isolation, dict) and 'submitted_source_ids' in isolation:
+        if submitted != [item['id'] for item in inputs]:
+            errors.append('submitted inputs differ from reference bindings')
+    return inputs
+
+
 def compose(record):
     errors, merged, owners = [], {}, {}
+    refs, bindings = {}, None
     def result():
-        return {'status': 'blocked' if errors else 'ready_for_prompt',
-                'errors': errors, 'fields': {k: merged[k] for k in ORDER if k in merged},
-                'field_sources': owners, 'visual_pass': False,
-                'note': 'Declared contract only; tool evidence and visual output require separate verification.'}
+        receipt = {
+            'status': 'blocked' if errors else 'ready_for_prompt',
+            'errors': errors, 'fields': {k: merged[k] for k in ORDER if k in merged},
+            'field_sources': owners, 'visual_pass': False,
+            'note': 'Declared contract only; tool evidence and visual output require separate verification.',
+        }
+        if bindings and not errors:
+            receipt['reference_bindings'] = bindings
+        return receipt
     if not isinstance(record, dict):
         errors.append('record must be an object')
         return result()
@@ -61,10 +114,25 @@ def compose(record):
         k,role,v=c.get('field'),c.get('role'),c.get('value')
         if not isinstance(k,str) or k not in OWNERS or not isinstance(role,str) or (role not in OWNERS[k] and role!='user') or not valid_field(v):
             errors.append(f'claim {i}: unauthorized or empty field');continue
+        if k == 'reference_source':
+            if (not isinstance(v, dict) or not isinstance(v.get('id'), str) or not v['id'].strip()
+                    or v['id'] != v['id'].strip() or not isinstance(v.get('role'), str)
+                    or v['role'] not in REFERENCE_ROLES or type(v.get('extraction_only', False)) is not bool):
+                errors.append('reference_source requires a nonempty id and a supported role')
+                continue
+            if v['id'] in refs and not same_value(refs[v['id']], v):
+                errors.append('reference_source: incompatible claims; reconcile explicitly')
+                continue
+            refs[v['id']] = v
+            if role not in owners.setdefault(k, []):
+                owners[k].append(role)
+            continue
         if k in merged and not same_value(merged[k], v):
             errors.append(f'{k}: incompatible claims; reconcile explicitly');continue
         if k not in merged: merged[k]=v;owners[k]=[]
         if role not in owners[k]:owners[k].append(role)
+    if refs:
+        merged['reference_source'] = next(iter(refs.values())) if len(refs) == 1 else list(refs.values())
     for k,v in locks.items():
         if k not in OWNERS or not valid_field(v): errors.append(f'{k}: invalid lock');continue
         if k not in merged or not same_value(merged[k], v):errors.append(f'{k}: missing or changed locked field')
@@ -89,14 +157,13 @@ def compose(record):
         errors.append('execution track or capability invalid');return result()
     if track=='text_generate' and cap=='D': errors.append('no generation capability')
     if track=='text_generate' and (present(ex.get('source_id')) or present(ex.get('binding_evidence'))): errors.append('text generation cannot declare a bound source')
-    reference=merged.get('reference_source')
-    if 'reference_source' in merged:
-        if not isinstance(reference,dict) or not isinstance(reference.get('id'),str) or not reference['id'].strip() or not isinstance(reference.get('role'),str) or reference['role'] not in REFERENCE_ROLES:
-            errors.append('reference_source requires a nonempty id and a supported role')
+    bindings = reference_plan(refs, merged, owners, ex, errors)
     if track in ('reference_generate','strict_edit'):
         anchor=merged.get('identity_anchor')
         if cap not in ('A','B') or (track=='strict_edit' and cap!='A'): errors.append('declared tool capability insufficient')
         target=merged.get('edit_source',anchor) if track=='strict_edit' else merged.get('reference_source',anchor)
+        if track == 'reference_generate' and bindings is not None:
+            target = bindings[0] if bindings else None
         if 'identity_anchor' in merged and (not isinstance(anchor,dict) or not isinstance(anchor.get('id'),str) or not anchor['id'].strip()): errors.append('invalid identity anchor')
         if not isinstance(target,dict) or not isinstance(target.get('id'),str) or not target['id'].strip() or ex.get('source_id')!=target['id'] or not isinstance(ex.get('binding_evidence'),str) or not ex['binding_evidence'].strip():errors.append('no consistent source binding record')
         if track=='strict_edit' and 'edit_source' in merged and isinstance(anchor,dict) and isinstance(target,dict) and target.get('identity_anchor_id')!=anchor.get('id'): errors.append('edit source not linked to declared identity')
@@ -108,6 +175,8 @@ def compose(record):
             if not all(isinstance(v,str) and v.strip() for v in (old,new)) or old==new: errors.append('scene transition requires distinct source and target scene IDs')
             scope=transition.get('reference_scope')
             reference_scope='reference_source' if 'reference_source' in merged else 'identity_only'
+            if bindings and all(v['role'] == 'identity' for v in bindings):
+                reference_scope = 'identity_only'
             scopes={'text_generate':{'none'},'reference_generate':{reference_scope},'strict_edit':{'edit_source'},'prompt_only':{'none','identity_only','edit_source','reference_source'}}
             if not isinstance(scope,str) or scope not in scopes[track]: errors.append('scene transition reference scope conflicts with execution track')
             if scope == 'reference_source' and 'reference_source' not in merged:

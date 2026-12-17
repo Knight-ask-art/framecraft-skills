@@ -143,6 +143,19 @@ class DirectorPackage(unittest.TestCase):
         asset = (self.skills / "asset-bible/SKILL.md").read_text(encoding="utf-8")
         self.assertLessEqual(len(asset.splitlines()), 140)
 
+    def test_original_framing_links_to_a_unique_bundled_section(self):
+        # Check navigation only, not the quality of a composition or host routing.
+        lead = self.skills / DIRECTOR
+        entry = (lead / "SKILL.md").read_text(encoding="utf-8")
+        matrix = lead / "references/routing-matrix.md"
+        route = "原创单镜构图"
+        self.assertIn(f"]({matrix.relative_to(lead).as_posix()}#{route})", entry)
+        guide = matrix.read_text(encoding="utf-8")
+        self.assertEqual(guide.splitlines().count(f"## {route}"), 1)
+        section = guide.partition(f"## {route}\n")[2].partition("\n## ")[0]
+        self.assertTrue(section.strip())
+        self.assertIn("$storyboard-director", entry)
+
     def test_same_scene_view_reference_is_reachable_in_runtime(self):
         name = "same-scene-views.md"
         lead = self.skills / DIRECTOR
