@@ -153,6 +153,48 @@ class DirectorPackage(unittest.TestCase):
         notices = (self.root / "NOTICES.md").read_text(encoding="utf-8")
         method_refs = notices.split("## 方法参考", 1)[1].split("\n## ", 1)[0]
         flag = re.compile(r"(?<![\w-])--(?:ar|v|sref|cref|stylize|chaos|seed|iw|sw|no|q|tile|turbo|niji|raw|video)\b")
+        placeholders = re.compile(r"@(?:图|图片|视频|图像|Image|Video)\s*\d+", re.IGNORECASE)
+        template_fields = re.compile(
+            r"(?m)^\s*(?:subject_definitions|retention_analysis|detailed_description|"
+            r"overall_soundscape|non_diegetic_music)\s*:"
+            r"|\[\s*Shot\s+\d+\s*\]"
+            r"|<(?:Subject|Image|Video|Audio)\s+\d+>"
+            r"|\"?(?:handoff_id|protocol|design_revision|aspect_ratio|negative_prompt|"
+            r"reference_images|first_frame|last_frame|multi_shot|base_video)\"?\s*:"
+            r"|light-color-handoff/2\.0"
+            r"|\b(?:duration|audio|multi_shot)\s*:\s*(?:\"?\d|true|false|\"off\"|\"on\")"
+        )
+        key_references = {
+            "set-and-environment-design": (
+                "spatial-layering-and-dressing.md",
+                "era-architecture-and-props.md",
+                "multiview-and-continuity.md",
+            ),
+            "composition-and-blocking": (
+                "blocking-and-proxemics.md",
+                "composition-selection-and-reframe.md",
+                "multishot-rhythm-and-diagnostics.md",
+            ),
+            "performance-and-acting": (
+                "acting-causal-chain.md",
+                "dialogue-and-i2v-continuity.md",
+                "facial-and-body-language.md",
+            ),
+        }
+        copyrights = {
+            "set-and-environment-design": (
+                "Copyright (c) 2026 Apekshik Panigrahi",
+                "Copyright (c) 2026 AI Visual Director Contributors",
+            ),
+            "composition-and-blocking": (
+                "Copyright (c) 2026 wangzhang-wu",
+                "Copyright (c) 2026 TimTsung",
+            ),
+            "performance-and-acting": (
+                "Copyright (c) 2026 zhouwei713",
+                "Copyright (c) 2026 AI Visual Director Contributors",
+            ),
+        }
         sources_repos = {
             "set-and-environment-design": (
                 "https://github.com/62656456/ai-film-skills/tree/5fda5740853969c3dcb690b5b386dd1acc4c5f02",
@@ -178,9 +220,16 @@ class DirectorPackage(unittest.TestCase):
             folder = self.skills / module
             for rel in ("SKILL.md", "SOURCES.md", "agents/openai.yaml", "assets/icon.svg"):
                 self.assertTrue((folder / rel).is_file(), (module, rel))
-            self.assertGreaterEqual(len(list((folder / "references").glob("*.md"))), 2, module)
+            self.assertGreaterEqual(len(list((folder / "references").glob("*.md"))), 3, module)
             sources = (folder / "SOURCES.md").read_text(encoding="utf-8")
+            entry = (folder / "SKILL.md").read_text(encoding="utf-8")
             self.assertIn("不绑定任何生成平台语法与参数", sources)
+            for ref in key_references[module]:
+                self.assertTrue((folder / "references" / ref).is_file(), (module, ref))
+                self.assertIn(f"references/{ref}", entry, (module, ref))
+            for copyright_line in copyrights[module]:
+                self.assertIn(copyright_line, sources, (module, copyright_line))
+                self.assertIn(copyright_line, method_refs, (module, copyright_line))
             for url in sources_repos[module]:
                 self.assertIn(url, sources, module)
                 self.assertIn(url, method_refs, module)
@@ -196,7 +245,31 @@ class DirectorPackage(unittest.TestCase):
                 self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), doc)
                 self.assertNotIn(b"\r", raw, doc)
                 if doc.suffix in (".md", ".yaml", ".svg"):
-                    self.assertIsNone(flag.search(raw.decode("utf-8")), doc)
+                    text = raw.decode("utf-8")
+                    self.assertIsNone(flag.search(text), doc)
+                    self.assertIsNone(placeholders.search(text), doc)
+                    self.assertIsNone(template_fields.search(text), doc)
+        # Collaboration notes may name platform modules normally; only syntax is banned.
+        self.assertIn("$gpt-image-26-sunburst", (self.skills / "composition-and-blocking/SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("$tudou-single-h3", (self.skills / "performance-and-acting/SKILL.md").read_text(encoding="utf-8"))
+        blocking = (self.skills / "composition-and-blocking/references/blocking-and-proxemics.md").read_text(encoding="utf-8")
+        for banned in ("必须改为 90° 侧拍", "一场戏至多一次", "必然都很小，这是几何事实",
+                       "没有中性版本，靠视线与节奏决定是哪种", "正面双人必遮"):
+            self.assertNotIn(banned, blocking)
+        self.assertIn("用户锁定的机位、首帧、走位、反常意图与风格高于本文件一切经验参考", blocking)
+        self.assertIn("可随文化、关系、环境（如拥挤电梯／地铁）与媒介调整的经验参考", blocking)
+        self.assertIn("若用户要求肩并肩正面贴近并保留双人正脸，必须保留正面构图", blocking)
+        self.assertIn("连续跨两区属于高强度调度", blocking)
+        multishot = (self.skills / "composition-and-blocking/references/multishot-rhythm-and-diagnostics.md").read_text(encoding="utf-8")
+        self.assertGreaterEqual(multishot.count("跳切、固定重复机位、监控视角与实验性剪辑"), 2)
+        self.assertNotIn("单镜技法上限仍然有效（≤3）", multishot)
+        composition = (self.skills / "composition-and-blocking/SKILL.md").read_text(encoding="utf-8")
+        selection = (self.skills / "composition-and-blocking/references/composition-selection-and-reframe.md").read_text(encoding="utf-8")
+        for text in (composition, selection):
+            self.assertIn("从零设计", text)
+            self.assertIn("不因超过 3 种就机械删减", text)
+            self.assertNotIn("单镜技法总数 ≤3", text)
+            self.assertNotIn("单镜 ≤3", text)
 
     def test_original_framing_links_to_a_unique_bundled_section(self):
         # Check navigation only, not the quality of a composition or host routing.
