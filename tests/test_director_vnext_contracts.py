@@ -1989,6 +1989,19 @@ class Phase16SingleFrameDecisions(unittest.TestCase):
         ]
         self.assertEqual(VALIDATE.validate_shot(camera_only)["diagnostics"], [])
 
+        # A shared reading must work for both observers on the same surface.
+        shared = copy.deepcopy(camera_only)
+        shared["required_text"][0]["readers"].append("technician")
+        reader = shared["visibility"]["surface_views"][1]
+        reader.pop("must_read")
+
+        report = VALIDATE.validate_shot(shared)
+        self.assertFalse(report["valid"])
+        self.assertIn("SURFACE_READER_CONFLICT", self.error_codes(report))
+
+        reader["visible_face"] = "front"
+        self.assertEqual(VALIDATE.validate_shot(shared)["diagnostics"], [])
+
         # Required reader in required_text vs explicit back-face view record.
         cross = make_shot()
         cross["required_text"] = [
