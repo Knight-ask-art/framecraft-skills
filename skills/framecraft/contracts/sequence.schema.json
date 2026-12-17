@@ -1,0 +1,549 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://framecraft.local/contracts/sequence.schema.json",
+  "title": "Framecraft SequenceSpec vNext",
+  "description": "Reserved Phase 2/3 contract for multi-shot time, state inheritance, dramatic beats, picture timeline and audio timeline. Beats, shot entries, state transitions, audio_timeline and picture_timeline are optional and may be populated incrementally.",
+  "type": "object",
+  "required": [
+    "schema_version"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "const": "framecraft.sequence/1"
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/beat"
+      }
+    },
+    "shots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/shot_entry"
+      }
+    },
+    "state_transitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/state_transition"
+      }
+    },
+    "audio_timeline": {
+      "$ref": "#/$defs/timeline"
+    },
+    "picture_timeline": {
+      "$ref": "#/$defs/timeline"
+    },
+    "state_in": {
+      "type": [
+        "object",
+        "array",
+        "string"
+      ]
+    },
+    "state_out": {
+      "type": [
+        "object",
+        "array",
+        "string"
+      ]
+    },
+    "screen_direction": {
+      "type": [
+        "string",
+        "object",
+        "array"
+      ]
+    },
+    "cut_reason": {
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "audio_events": {
+      "type": "array"
+    },
+    "audio_overlap": {
+      "type": [
+        "array",
+        "object"
+      ]
+    },
+    "asset_bindings": {
+      "type": [
+        "array",
+        "object"
+      ]
+    },
+    "continuity_exceptions": {
+      "type": "array"
+    },
+    "locks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lock"
+      }
+    },
+    "overrides": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/override"
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reference"
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "string",
+      "enum": [
+        "user_explicit",
+        "user_reference",
+        "confirmed_canon",
+        "director_inference",
+        "platform_adaptation",
+        "unconfirmed_assumption"
+      ]
+    },
+    "entity_ref": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "beat": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order": {
+          "type": [
+            "integer",
+            "number"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "state_change": {
+          "type": "string"
+        },
+        "dramatic_question": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "shot_entry": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order": {
+          "type": [
+            "integer",
+            "number"
+          ]
+        },
+        "beat_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "scene_id": {
+          "type": "string"
+        },
+        "dramatic_task": {
+          "type": "string"
+        },
+        "shot_spec": {
+          "type": "object"
+        },
+        "state_in": {
+          "type": [
+            "object",
+            "array",
+            "string"
+          ]
+        },
+        "state_out": {
+          "type": [
+            "object",
+            "array",
+            "string"
+          ]
+        },
+        "screen_direction": {
+          "type": [
+            "string",
+            "object",
+            "array"
+          ]
+        },
+        "cut_reason": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "state_transition": {
+      "type": "object",
+      "required": [
+        "entity"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "from_shot": {
+          "type": "string"
+        },
+        "to_shot": {
+          "type": "string"
+        },
+        "entity": {
+          "$ref": "#/$defs/entity_ref"
+        },
+        "attribute": {
+          "type": "string"
+        },
+        "before": {},
+        "after": {},
+        "cause": {
+          "type": "string"
+        },
+        "intentional_exception": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "timeline_event": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "shot_id": {
+          "type": "string"
+        },
+        "in": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "out": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "start": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "end": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "speaker": {
+          "$ref": "#/$defs/entity_ref"
+        },
+        "text": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "spatial": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "timeline": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/timeline_event"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "events": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/timeline_event"
+              }
+            },
+            "tracks": {
+              "type": "array"
+            },
+            "overlaps": {
+              "type": "array"
+            },
+            "notes": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "lock": {
+      "type": "object",
+      "required": [
+        "id",
+        "target",
+        "immutable"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {},
+        "immutable": {
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "override": {
+      "type": "object",
+      "anyOf": [
+        {
+          "required": [
+            "target"
+          ]
+        },
+        {
+          "required": [
+            "lock_id"
+          ]
+        }
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "lock_id": {
+          "type": "string"
+        },
+        "value": {},
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "required": [
+        "reference_id",
+        "role",
+        "allowed_attributes",
+        "forbidden_attributes",
+        "verified_attached",
+        "grounding_status"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "reference_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "enum": [
+            "identity",
+            "character_identity",
+            "face_identity",
+            "costume",
+            "pose",
+            "composition",
+            "style",
+            "lighting",
+            "color",
+            "scene",
+            "environment",
+            "edit_source",
+            "motion",
+            "first_frame",
+            "last_frame",
+            "product",
+            "text",
+            "other"
+          ]
+        },
+        "claims_identity_binding": {
+          "type": "boolean"
+        },
+        "allowed_attributes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "forbidden_attributes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "verified_attached": {
+          "type": "boolean"
+        },
+        "grounding_status": {
+          "type": "string",
+          "enum": [
+            "grounded",
+            "claimed_unverified",
+            "missing_attachment",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "locator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "source"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "unconfirmed_assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

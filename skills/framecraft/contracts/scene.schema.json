@@ -1,0 +1,605 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://framecraft.local/contracts/scene.schema.json",
+  "title": "Framecraft SceneSpec vNext",
+  "description": "Scene facts that exist in the world: entities, relations, space, event, prior state, intentions, knowledge, environment, art direction, user locks, references and provenance. Most fields are optional and appear only when relevant.",
+  "type": "object",
+  "required": [
+    "schema_version"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "const": "framecraft.scene/1"
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationship"
+      }
+    },
+    "spatial_layout": {
+      "$ref": "#/$defs/spatial_layout"
+    },
+    "event": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/event"
+        }
+      ]
+    },
+    "preceding_state": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object"
+        },
+        {
+          "type": "array"
+        }
+      ]
+    },
+    "intentions": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/intention"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "knowledge": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/knowledge_item"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "environment": {
+      "$ref": "#/$defs/environment"
+    },
+    "art_direction": {
+      "$ref": "#/$defs/art_direction"
+    },
+    "locks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lock"
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reference"
+      }
+    },
+    "overrides": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/override"
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "string",
+      "enum": [
+        "user_explicit",
+        "user_reference",
+        "confirmed_canon",
+        "director_inference",
+        "platform_adaptation",
+        "unconfirmed_assumption"
+      ]
+    },
+    "entity_ref": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "entity": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "character",
+            "animal",
+            "object",
+            "place",
+            "environment",
+            "group",
+            "other"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "stable_identity": {
+          "type": "string"
+        },
+        "state": {},
+        "attributes": {
+          "type": "object"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "required": [
+        "subject",
+        "predicate",
+        "object"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "subject": {
+          "$ref": "#/$defs/entity_ref"
+        },
+        "predicate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "object": {
+          "$ref": "#/$defs/entity_ref"
+        },
+        "description": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "spatial_layout": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "places": {
+          "type": "array"
+        },
+        "positions": {
+          "type": [
+            "array",
+            "object"
+          ]
+        },
+        "orientations": {
+          "type": [
+            "array",
+            "object"
+          ]
+        },
+        "distances": {
+          "type": [
+            "array",
+            "object"
+          ]
+        },
+        "occlusion": {
+          "type": [
+            "array",
+            "object"
+          ]
+        },
+        "observer_paths": {
+          "type": [
+            "array",
+            "object"
+          ]
+        },
+        "axes": {
+          "type": [
+            "array",
+            "object"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "string"
+        },
+        "participants": {
+          "type": "array"
+        },
+        "causal_chain": {
+          "type": [
+            "array",
+            "string"
+          ]
+        },
+        "current_state": {
+          "type": "string"
+        },
+        "residual_evidence": {
+          "type": "array"
+        }
+      }
+    },
+    "intention": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "entity": {
+          "$ref": "#/$defs/entity_ref"
+        },
+        "goal": {
+          "type": "string"
+        },
+        "intention": {
+          "type": "string"
+        },
+        "conceal": {
+          "type": "string"
+        },
+        "obstacle": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "knowledge_item": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "holder": {
+          "$ref": "#/$defs/entity_ref"
+        },
+        "knows": {
+          "type": [
+            "array",
+            "string"
+          ]
+        },
+        "does_not_know": {
+          "type": "array"
+        },
+        "mistaken_belief": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "time": {
+          "type": "string"
+        },
+        "place": {
+          "type": "string"
+        },
+        "weather": {
+          "type": "string"
+        },
+        "light_conditions": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "physical_state": {
+          "type": [
+            "string",
+            "array",
+            "object"
+          ]
+        },
+        "atmosphere": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "art_direction": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "medium": {
+          "type": "string"
+        },
+        "genre": {
+          "type": "string"
+        },
+        "style": {
+          "type": "string"
+        },
+        "palette": {
+          "type": [
+            "string",
+            "array",
+            "object"
+          ]
+        },
+        "realism": {
+          "type": "string"
+        },
+        "rendering": {
+          "type": "string"
+        },
+        "lighting_approach": {
+          "type": "string"
+        },
+        "constraints": {
+          "type": "array"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "lock": {
+      "type": "object",
+      "required": [
+        "id",
+        "target",
+        "immutable"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {},
+        "immutable": {
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "override": {
+      "type": "object",
+      "anyOf": [
+        {
+          "required": [
+            "target"
+          ]
+        },
+        {
+          "required": [
+            "lock_id"
+          ]
+        }
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "lock_id": {
+          "type": "string"
+        },
+        "value": {},
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "required": [
+        "reference_id",
+        "role",
+        "allowed_attributes",
+        "forbidden_attributes",
+        "verified_attached",
+        "grounding_status"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "reference_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "enum": [
+            "identity",
+            "character_identity",
+            "face_identity",
+            "costume",
+            "pose",
+            "composition",
+            "style",
+            "lighting",
+            "color",
+            "scene",
+            "environment",
+            "edit_source",
+            "motion",
+            "first_frame",
+            "last_frame",
+            "product",
+            "text",
+            "other"
+          ]
+        },
+        "claims_identity_binding": {
+          "type": "boolean"
+        },
+        "allowed_attributes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "forbidden_attributes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "verified_attached": {
+          "type": "boolean"
+        },
+        "grounding_status": {
+          "type": "string",
+          "enum": [
+            "grounded",
+            "claimed_unverified",
+            "missing_attachment",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "locator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "source"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "unconfirmed_assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

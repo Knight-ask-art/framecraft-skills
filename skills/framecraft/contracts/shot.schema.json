@@ -1,0 +1,819 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://framecraft.local/contracts/shot.schema.json",
+  "title": "Framecraft ShotSpec vNext",
+  "description": "Visible facts of one still frame or one shot: dramatic purpose, viewer discovery, selected instant, action relations, visibility, framing, visual priority, imaging conditions, exact text, protected regions, uncertainties and failure attribution. No field prescribes a default aesthetic.",
+  "type": "object",
+  "required": [
+    "schema_version"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "const": "framecraft.shot/1"
+    },
+    "dramatic_purpose": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "viewer_discovery": {
+      "$ref": "#/$defs/text_list_or_object"
+    },
+    "selected_instant": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "visible_actions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/action"
+      }
+    },
+    "visibility": {
+      "$ref": "#/$defs/visibility"
+    },
+    "framing": {
+      "$ref": "#/$defs/framing"
+    },
+    "visual_priority": {
+      "$ref": "#/$defs/text_list_or_object"
+    },
+    "focus_and_exposure": {
+      "$ref": "#/$defs/focus_and_exposure"
+    },
+    "light_response": {
+      "$ref": "#/$defs/loose_structured"
+    },
+    "required_text": {
+      "$ref": "#/$defs/required_text"
+    },
+    "protected_regions": {
+      "$ref": "#/$defs/protected_regions"
+    },
+    "uncertainties": {
+      "$ref": "#/$defs/uncertainties"
+    },
+    "failure_attribution": {
+      "$ref": "#/$defs/failure_attribution"
+    },
+    "locks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lock"
+      }
+    },
+    "overrides": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/override"
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reference"
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "string",
+      "enum": [
+        "user_explicit",
+        "user_reference",
+        "confirmed_canon",
+        "director_inference",
+        "platform_adaptation",
+        "unconfirmed_assumption"
+      ]
+    },
+    "entity_ref": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "text_list_or_object": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "loose_structured": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "framing": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "shot_size": {
+          "type": "string",
+          "enum": [
+            "extreme_wide",
+            "wide",
+            "full",
+            "medium_full",
+            "medium",
+            "medium_close",
+            "close_up",
+            "extreme_close_up",
+            "detail",
+            "insert",
+            "other"
+          ]
+        },
+        "camera_angle": {
+          "type": "string"
+        },
+        "camera_height": {
+          "type": "string"
+        },
+        "camera_position": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "viewing_direction": {
+          "type": "string"
+        },
+        "lens": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "composition": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "aspect_ratio": {
+          "type": "string"
+        },
+        "subject_scale": {
+          "type": "string"
+        },
+        "auxiliary_readability": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "readability_mechanism": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "visibility": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "camera": {
+          "type": [
+            "string",
+            "array",
+            "object"
+          ]
+        },
+        "characters": {
+          "type": [
+            "object",
+            "array"
+          ]
+        },
+        "auxiliary_readability": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "focus_and_exposure": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "focus_target": {
+          "type": "string"
+        },
+        "depth_of_field": {
+          "type": "string"
+        },
+        "exposure_priority": {
+          "type": "string"
+        },
+        "readability": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "required_text": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": true,
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "placement": {
+                    "type": "string"
+                  },
+                  "exact": {
+                    "type": "boolean"
+                  },
+                  "source": {
+                    "$ref": "#/$defs/source"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "language": {
+              "type": "string"
+            },
+            "placement": {
+              "type": "string"
+            },
+            "exact": {
+              "type": "boolean"
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          }
+        }
+      ]
+    },
+    "protected_regions": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    "uncertainties": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    "failure_category": {
+      "type": "string",
+      "enum": [
+        "INTENT",
+        "DIRECTION",
+        "RELATION",
+        "VISIBILITY",
+        "PERFORMANCE",
+        "COMPILATION",
+        "BINDING",
+        "RENDER",
+        "CONTINUITY",
+        "EDITING",
+        "PREFERENCE"
+      ]
+    },
+    "failure_attribution": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/failure_category"
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/failure_category"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "category"
+                ],
+                "additionalProperties": true,
+                "properties": {
+                  "category": {
+                    "$ref": "#/$defs/failure_category"
+                  },
+                  "detail": {
+                    "type": "string"
+                  },
+                  "evidence": {
+                    "type": "string"
+                  },
+                  "repair_target": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "categories"
+              ]
+            }
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "category": {
+              "$ref": "#/$defs/failure_category"
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/failure_category"
+              }
+            },
+            "detail": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "repair_target": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "transfer",
+            "delivery",
+            "handover",
+            "give",
+            "pass",
+            "pinch",
+            "pick",
+            "place",
+            "feed",
+            "serve",
+            "conceal",
+            "hide",
+            "reveal",
+            "hold",
+            "grasp",
+            "release",
+            "gesture",
+            "posture",
+            "locomotion",
+            "expression",
+            "look",
+            "contact",
+            "release_aftermath",
+            "settled",
+            "ambient",
+            "other"
+          ]
+        },
+        "intent": {
+          "type": "string"
+        },
+        "transfer": {
+          "type": "boolean"
+        },
+        "actor": {
+          "$ref": "#/$defs/entity_ref"
+        },
+        "effector": {
+          "$ref": "#/$defs/entity_ref"
+        },
+        "instrument": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/entity_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "object": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/entity_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/entity_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destination": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/entity_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "phase": {
+          "type": "string",
+          "description": "Free-form phase label, e.g. anticipating, in_progress, interrupted_before_release, partially_concealed, completed, settled, aftermath, static_hold. No phase is required by default."
+        },
+        "character_visibility": {
+          "type": [
+            "string",
+            "object",
+            "array",
+            "boolean"
+          ]
+        },
+        "camera_visibility": {
+          "type": [
+            "string",
+            "object",
+            "array",
+            "boolean"
+          ]
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        },
+        "framing": {
+          "$ref": "#/$defs/framing"
+        },
+        "visual_priority": {
+          "$ref": "#/$defs/text_list_or_object"
+        },
+        "focus_and_exposure": {
+          "$ref": "#/$defs/focus_and_exposure"
+        },
+        "light_response": {
+          "$ref": "#/$defs/loose_structured"
+        },
+        "required_text": {
+          "$ref": "#/$defs/required_text"
+        },
+        "protected_regions": {
+          "$ref": "#/$defs/protected_regions"
+        },
+        "uncertainties": {
+          "$ref": "#/$defs/uncertainties"
+        },
+        "failure_attribution": {
+          "$ref": "#/$defs/failure_attribution"
+        }
+      }
+    },
+    "lock": {
+      "type": "object",
+      "required": [
+        "id",
+        "target",
+        "immutable"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {},
+        "immutable": {
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "override": {
+      "type": "object",
+      "anyOf": [
+        {
+          "required": [
+            "target"
+          ]
+        },
+        {
+          "required": [
+            "lock_id"
+          ]
+        }
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "lock_id": {
+          "type": "string"
+        },
+        "value": {},
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "required": [
+        "reference_id",
+        "role",
+        "allowed_attributes",
+        "forbidden_attributes",
+        "verified_attached",
+        "grounding_status"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "reference_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "enum": [
+            "identity",
+            "character_identity",
+            "face_identity",
+            "costume",
+            "pose",
+            "composition",
+            "style",
+            "lighting",
+            "color",
+            "scene",
+            "environment",
+            "edit_source",
+            "motion",
+            "first_frame",
+            "last_frame",
+            "product",
+            "text",
+            "other"
+          ]
+        },
+        "claims_identity_binding": {
+          "type": "boolean"
+        },
+        "allowed_attributes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "forbidden_attributes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "verified_attached": {
+          "type": "boolean"
+        },
+        "grounding_status": {
+          "type": "string",
+          "enum": [
+            "grounded",
+            "claimed_unverified",
+            "missing_attachment",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "locator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "source"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "unconfirmed_assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
