@@ -254,12 +254,15 @@ class DirectorPackage(unittest.TestCase):
         self.assertIn("$tudou-single-h3", (self.skills / "performance-and-acting/SKILL.md").read_text(encoding="utf-8"))
         blocking = (self.skills / "composition-and-blocking/references/blocking-and-proxemics.md").read_text(encoding="utf-8")
         for banned in ("必须改为 90° 侧拍", "一场戏至多一次", "必然都很小，这是几何事实",
-                       "没有中性版本，靠视线与节奏决定是哪种", "正面双人必遮"):
+                       "没有中性版本，靠视线与节奏决定是哪种", "正面双人必遮",
+                       "想看清表情需靠单人反打", "靠近一个区域＝升级",
+                       "仍然面向对方后退是拒绝，转身后退是逃离", "同时选与移动方向成直角的机位"):
             self.assertNotIn(banned, blocking)
         self.assertIn("用户锁定的机位、首帧、走位、反常意图与风格高于本文件一切经验参考", blocking)
         self.assertIn("可随文化、关系、环境（如拥挤电梯／地铁）与媒介调整的经验参考", blocking)
         self.assertIn("若用户要求肩并肩正面贴近并保留双人正脸，必须保留正面构图", blocking)
-        self.assertIn("连续跨两区属于高强度调度", blocking)
+        self.assertIn("一步跨过两个区域", blocking)
+        self.assertIn("顺轴机位同样成立", blocking)
         multishot = (self.skills / "composition-and-blocking/references/multishot-rhythm-and-diagnostics.md").read_text(encoding="utf-8")
         self.assertGreaterEqual(multishot.count("跳切、固定重复机位、监控视角与实验性剪辑"), 2)
         self.assertNotIn("单镜技法上限仍然有效（≤3）", multishot)
