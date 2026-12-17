@@ -1872,25 +1872,48 @@ def cmd_undo(store: Path, target_id: str | None, last: bool, as_of: date) -> dic
         }
 
 
-def _collect_active_evidence_ids(store: Path, as_of: date) -> set[str]:
-    active: set[str] = set()
+def _collect_structural_evidence_ids(store: Path, excluded: set[str]) -> set[str]:
+    """Raw evidence IDs still on disk, regardless of revoked/expired status."""
+    structural: set[str] = set()
     for path in all_jsonl_files(store):
         if path.name == "trials.jsonl" or path == provider_obs_path(store):
             continue
         if not _is_managed_jsonl_file(store, path):
             continue
         for rec in read_jsonl(store, path):
-            if rec.get("kind") in ("observation", "approval", "rejection") and is_active_record(rec, as_of):
+            if rec.get("kind") in ("observation", "approval", "rejection"):
                 rid = rec.get("id")
-                if rid:
-                    active.add(str(rid))
-    return active
+                if rid and str(rid) not in excluded:
+                    structural.add(str(rid))
+    return structural
+
+
+def _compute_structurally_grounded_pref_ids(
+    records: list[dict[str, Any]], raw_structural: set[str]
+) -> set[str]:
+    """Structural reachability fixed point across all preference records regardless of status/expiry."""
+    grounded = {str(x) for x in raw_structural}
+    prefs = [
+        rec for rec in records if rec.get("kind") == "preference" and rec.get("id")
+    ]
+    progressed = True
+    while progressed:
+        progressed = False
+        for rec in prefs:
+            pref_id = str(rec["id"])
+            if pref_id in grounded:
+                continue
+            src = [str(x) for x in (rec.get("source_evidence_ids") or [])]
+            if any(x in grounded for x in src):
+                grounded.add(pref_id)
+                progressed = True
+    return grounded
 
 
 def _cascade_delete_profile_references(
     store: Path, deleted_ids: set[str], as_of: date
 ) -> list[str]:
-    """Physically delete derived preferences not grounded in live raw evidence; scrub refs."""
+    """Physically delete derived preferences not structurally grounded; scrub dangling refs."""
     if not deleted_ids:
         return []
     p_path = profile_obs_path(store)
@@ -1905,8 +1928,8 @@ def _cascade_delete_profile_references(
         return []
 
     deleted = {str(x) for x in deleted_ids}
-    valid_raw_evidence = {
-        str(x) for x in _collect_active_evidence_ids(store, as_of) if str(x) not in deleted
+    structural_raw_evidence = {
+        str(x) for x in _collect_structural_evidence_ids(store, deleted)
     }
     extra_deleted: list[str] = []
     changed = False
@@ -1936,26 +1959,42 @@ def _cascade_delete_profile_references(
             rec["conflict_event_ids"] = [x for x in c_ids if x not in deleted]
             changed = True
 
-    # Bottom-up reachability: derived prefs are valid only if they trace to live raw evidence.
-    grounded = _compute_grounded_pref_ids(p_recs, valid_raw_evidence, as_of)
+    # Structural reachability: a derived pref is physically removable only when it has no
+    # remaining path to any raw evidence record still on disk (including revoked/expired).
+    structurally_grounded = _compute_structurally_grounded_pref_ids(
+        p_recs, structural_raw_evidence
+    )
     to_delete = {
         str(rec["id"])
         for rec in p_recs
         if rec.get("kind") == "preference"
         and str(rec.get("id")) in had_sources
-        and str(rec.get("id")) not in grounded
+        and str(rec.get("id")) not in structurally_grounded
     }
     if to_delete:
         kept: list[dict[str, Any]] = []
         for rec in p_recs:
             if rec.get("kind") == "preference" and str(rec.get("id")) in to_delete:
                 pref_id = str(rec["id"])
-                deleted.add(pref_id)
                 extra_deleted.append(pref_id)
                 changed = True
                 continue
             kept.append(rec)
         p_recs = kept
+
+    # Clean any dangling references to both originally deleted and cascade-deleted records.
+    all_deleted = deleted | to_delete
+    for rec in p_recs:
+        if rec.get("kind") != "preference":
+            continue
+        src = [str(x) for x in (rec.get("source_evidence_ids") or [])]
+        if src and any(x in all_deleted for x in src):
+            rec["source_evidence_ids"] = [x for x in src if x not in all_deleted]
+            changed = True
+        c_ids = [str(x) for x in (rec.get("conflict_event_ids") or [])]
+        if c_ids and any(x in all_deleted for x in c_ids):
+            rec["conflict_event_ids"] = [x for x in c_ids if x not in all_deleted]
+            changed = True
 
     if changed:
         write_jsonl(store, p_path, p_recs)

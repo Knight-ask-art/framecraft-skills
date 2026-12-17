@@ -1422,13 +1422,15 @@ class FeedbackLearningTest(unittest.TestCase):
             e1["id"],
             conflict_ev["record"]["id"],
             pref_single["id"],
-            pref_dead["id"],
             pref_child["id"],
             pref_grandchild["id"],
         ):
             self.assertIn(rid, deleted_ids)
         self.assertNotIn(pref_keep["id"], deleted_ids)
         self.assertNotIn(pref_conflict["id"], deleted_ids)
+        # pref_dead still traces to e_rev on disk (revoked raw evidence is a structural root),
+        # so it survives physically, scrubbed of the deleted e1 ref and marked revoked by recompute.
+        self.assertNotIn(pref_dead["id"], deleted_ids)
 
         obs_path = self.store / "profiles" / "default" / "observations.jsonl"
         raw = obs_path.read_text(encoding="utf-8")
@@ -1436,7 +1438,6 @@ class FeedbackLearningTest(unittest.TestCase):
             e1["id"],
             conflict_ev["record"]["id"],
             pref_single["id"],
-            pref_dead["id"],
             pref_child["id"],
             pref_grandchild["id"],
         ):
@@ -1444,6 +1445,8 @@ class FeedbackLearningTest(unittest.TestCase):
         records = [json.loads(line) for line in raw.splitlines() if line.strip()]
         by_id = {r["id"]: r for r in records}
         self.assertEqual(by_id[pref_keep["id"]]["source_evidence_ids"], [e2["id"]])
+        self.assertEqual(by_id[pref_dead["id"]]["source_evidence_ids"], [e_rev["id"]])
+        self.assertEqual(by_id[pref_dead["id"]]["status"], "revoked")
         self.assertEqual(by_id[pref_conflict["id"]]["status"], "confirmed")
         self.assertEqual(by_id[pref_conflict["id"]]["conflict_event_ids"], [])
 
@@ -2544,6 +2547,205 @@ class FeedbackLearningTest(unittest.TestCase):
             }
         self.assertNotIn("cyc_p1", remaining_ids)
         self.assertNotIn("cyc_p2", remaining_ids)
+
+    # R4-01/R4-02: targeted forget preserves revoked/expired prefs structurally grounded
+    # in surviving raw evidence, scrubs dangling refs, and retires cascade-deleted IDs.
+    def test_r4_01_forget_preserves_revoked_and_expired_grounded_preferences(self):
+        self.run_cli("init", "--mode", "personal")
+        obs_path = self.store / "profiles" / "default" / "observations.jsonl"
+
+        ev_x = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "approval",
+                "id": "r4_ev_x",
+                "scope": {"project": "r4p", "shot": "S01", "medium": "photoreal"},
+                "dimension": "skin",
+                "observation": "evidence X",
+            },
+        )["record"]
+        ev_y = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "approval",
+                "id": "r4_ev_y",
+                "scope": {"project": "r4p", "shot": "S02", "medium": "photoreal"},
+                "dimension": "skin",
+                "observation": "evidence Y",
+            },
+        )["record"]
+        pref_a = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "r4_pref_a",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "A derives from X",
+                "evidence_ids": [ev_x["id"]],
+                "user_confirmed": True,
+            },
+        )["record"]
+        pref_b = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "r4_pref_b",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "B derives from A and Y",
+                "evidence_ids": [pref_a["id"], ev_y["id"]],
+                "user_confirmed": True,
+            },
+        )["record"]
+        pref_c = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "r4_pref_c",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "C revoked but backed by Y",
+                "evidence_ids": [ev_y["id"]],
+                "user_confirmed": True,
+            },
+        )["record"]
+        pref_e = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "r4_pref_e",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "E expired but backed by Y",
+                "evidence_ids": [ev_y["id"]],
+                "user_confirmed": True,
+                "expires": "2026-01-01",
+            },
+        )["record"]
+        self.run_cli("undo", "--id", pref_c["id"])
+
+        deleted = self.run_cli("forget", "--id", ev_x["id"])
+        self.assertEqual(set(deleted["deleted_ids"]), {ev_x["id"], pref_a["id"]})
+
+        records = [
+            json.loads(line)
+            for line in obs_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        by_id = {rec["id"]: rec for rec in records}
+        self.assertNotIn(ev_x["id"], by_id)
+        self.assertNotIn(pref_a["id"], by_id)
+        self.assertIn(pref_c["id"], by_id)
+        self.assertEqual(by_id[pref_c["id"]]["status"], "revoked")
+        self.assertEqual(by_id[pref_c["id"]]["source_evidence_ids"], [ev_y["id"]])
+        self.assertIn(pref_e["id"], by_id)
+        self.assertEqual(by_id[pref_e["id"]]["expires"], "2026-01-01")
+        self.assertEqual(by_id[pref_e["id"]]["source_evidence_ids"], [ev_y["id"]])
+        self.assertEqual(by_id[pref_b["id"]]["status"], "confirmed")
+        self.assertEqual(by_id[pref_b["id"]]["source_evidence_ids"], [ev_y["id"]])
+
+        removed = {ev_x["id"], pref_a["id"]}
+        for rec in records:
+            if rec.get("kind") != "preference":
+                continue
+            for field in ("source_evidence_ids", "conflict_event_ids"):
+                refs = {str(x) for x in (rec.get(field) or [])}
+                self.assertTrue(removed.isdisjoint(refs), f"{rec['id']}.{field}={refs}")
+
+        settings = json.loads((self.store / "settings.json").read_text(encoding="utf-8"))
+        retired = set(settings.get("retired_id_hashes", []))
+        for rid in removed:
+            self.assertIn(hashlib.sha256(rid.encode("utf-8")).hexdigest(), retired)
+
+    def test_r4_02_cascade_scrubs_dangling_conflict_refs(self):
+        self.run_cli("init", "--mode", "personal")
+        obs_path = self.store / "profiles" / "default" / "observations.jsonl"
+        ev_x = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "approval",
+                "id": "r4b_ev_x",
+                "scope": {"project": "r4bp", "shot": "S01", "medium": "photoreal"},
+                "dimension": "skin",
+                "observation": "evidence X",
+            },
+        )["record"]
+        ev_y = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "approval",
+                "id": "r4b_ev_y",
+                "scope": {"project": "r4bp", "shot": "S02", "medium": "photoreal"},
+                "dimension": "skin",
+                "observation": "evidence Y",
+            },
+        )["record"]
+        pref_a = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "r4b_pref_a",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "A derives from X",
+                "evidence_ids": [ev_x["id"]],
+                "user_confirmed": True,
+            },
+        )["record"]
+        pref_c = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "r4b_pref_c",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "C revoked but backed by Y",
+                "evidence_ids": [ev_y["id"]],
+                "user_confirmed": True,
+            },
+        )["record"]
+        self.run_cli("undo", "--id", pref_c["id"])
+
+        records = [
+            json.loads(line)
+            for line in obs_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        for rec in records:
+            if rec.get("id") == pref_c["id"]:
+                rec["conflict_event_ids"] = [ev_x["id"], pref_a["id"]]
+        obs_path.write_text(
+            "\n".join(json.dumps(r, ensure_ascii=False, sort_keys=True) for r in records) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+
+        deleted = self.run_cli("forget", "--id", ev_x["id"])
+        self.assertEqual(set(deleted["deleted_ids"]), {ev_x["id"], pref_a["id"]})
+        survivors = {
+            rec["id"]: rec
+            for rec in (
+                json.loads(line)
+                for line in obs_path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            )
+        }
+        self.assertNotIn(pref_a["id"], survivors)
+        self.assertIn(pref_c["id"], survivors)
+        self.assertEqual(survivors[pref_c["id"]]["status"], "revoked")
+        self.assertEqual(survivors[pref_c["id"]]["source_evidence_ids"], [ev_y["id"]])
+        self.assertEqual(survivors[pref_c["id"]]["conflict_event_ids"], [])
 
     # P2-06: protocol reference documents evidence identity, state transitions, trial rules, marker.
     def test_p2_06_protocol_doc_covers_required_details(self):
