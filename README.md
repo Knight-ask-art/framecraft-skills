@@ -2,7 +2,7 @@
 
 说一句想拍什么，或者交来一段反复改过的长稿、几张参考图。帧造先分清哪些不能动，再给一份能直接用的提示词或分镜，不需要你挑模块、填表或手动拼词。
 
-**这版候选源码有 22 个技能**：帧造总导演和 21 个专业模块，覆盖写实影视、服化道造型设计、多画风风格化美术、平面海报版式字体、角色设定与商业视觉、前期资产圣经、分镜导演、电影声音与视频粗剪。已发布的 **v0.1.2 预览包仍为 10 个**，不包含这批改动。
+**当前正式版（v0.2.0）包含 22 个技能**：帧造总导演和 21 个专业模块，覆盖写实影视、服化道造型设计、多画风风格化美术、平面海报版式字体、角色设定与商业视觉、前期资产圣经、分镜导演、电影声音与视频粗剪。
 
 ## 真实生图：原始简报 vs 按帧造整理
 
@@ -14,7 +14,7 @@
 
 这三组比较的是简报原文和整理稿，不是与其他写词助手比赛。原始版的门口人物视线分离更明确，渡轮两版都去掉了原照硬阳光，蓝盒两版都读得到原字。[查看逐组观察、原始参考、六条提示词和文件校验](https://github.com/Knight-ask-art/framecraft-skills/blob/f5d5be7c3b865c60b527f03d02595d871234dd5f/docs/visual-evidence/README.md)。同一内置渠道各取第一张，参考和画幅一致；未暴露后端版本或 seed，不能估计胜率，也不代表 Midjourney。
 
-**换成两份完整提示呢？** 第四组让骑手的前轮刚碰水、后轮仍在干地。两版都有小水花，但都不能确认后轮下是干路。见[候选源码 #1](https://github.com/Knight-ask-art/framecraft-skills/pull/1) 中的 `benchmarks/rain.md`，有两张图、实发提示和匿名评审观察。这一组由同一作者写两稿，不冒充独立模型对比。
+**换成两份完整提示呢？** 第四组让骑手的前轮刚碰水、后轮仍在干地。两版都有小水花，但都不能确认后轮下是干路。见仓库中的 [`benchmarks/rain.md`](https://github.com/Knight-ask-art/framecraft-skills/blob/main/benchmarks/rain.md)，有两张图、实发提示和匿名评审观察。这一组由同一作者写两稿，不冒充独立模型对比。
 
 > 夏日下午，两个穿白衬衫的年轻人坐在旧店门口等人。她靠在他肩上，两个人刚注意到镜头。想要自然的青春胶片感，别把脸磨得像塑料。
 
@@ -22,7 +22,7 @@
 
 ## 快速开始
 
-1. 要试总导演、资产圣经、电影声音和粗剪色彩交接，请取[候选源码 #1](https://github.com/Knight-ask-art/framecraft-skills/pull/1) 对应的分支。只需旧版专业模块可[下载 v0.1.2 预览包](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.2) 并解压。
+1. 直接克隆本仓库 `main` 分支，或在 [Releases](https://github.com/Knight-ask-art/framecraft-skills/releases/latest) 下载最新版运行包压缩包并解压（旧版 10 技能预览包保留在 [v0.1.2](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.1.2)）。
 2. 用能读取项目指令的助手打开仓库，先读 [AGENTS.md](AGENTS.md)。也可以把 [skills](skills) 下选中的完整子目录复制到宿主的技能目录，保留 SKILL.md、references、scripts 和 assets 的相对位置。单独复制选中的技能子目录时，须一并保留仓库根目录的 [LICENSE](LICENSE)（GPLv3）与 [NOTICES.md](NOTICES.md)，以保留帧造新增内容的许可与来源上下文。已有同名模块时先备份。
 3. 第一次可说“先只给提示词，别出图”。整包按需分工；只装总导演不会自动装齐专业模块。允许隐式调用不保证宿主先选它，必要时直接点名 `$framecraft`。明确点名的专业技能优先。
 
