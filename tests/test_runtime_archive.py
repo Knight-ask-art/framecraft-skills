@@ -67,6 +67,42 @@ class RuntimeArchive(unittest.TestCase):
             self.assertEqual(again.returncode, 2)
             self.assertEqual(a.read_bytes(), expected)
 
+    def test_build_rejects_reencoded_archive_with_unchanged_inventory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "导出 夹具"
+            builder = self.prepare(root)
+            for name in ("AGENTS.md", "README.md", "CHANGELOG.md", "NOTICES.md", "LICENSE",
+                         "requirements.txt"):
+                (root / name).write_bytes(name.encode())
+            entry = "skills/one/SKILL.md"
+            original = "---\nname: one\n---\n中文入口\n".encode("utf-8")
+            (root / entry).parent.mkdir()
+            (root / entry).write_bytes(original)
+            for args in (["init", "-q"], ["config", "--local", "core.autocrlf", "false"],
+                         ["add", "."],
+                         ["-c", "user.name=Offline", "-c", "user.email=test@example.invalid",
+                          "commit", "-q", "--no-gpg-sign", "-m", "fixture"]):
+                subprocess.run(["git", *args], cwd=root, check=True)
+
+            # Only this disposable checkout changes how Git exports the committed blob.
+            attrs = root / ".git/info/attributes"
+            attrs.parent.mkdir(exist_ok=True)
+            attrs.write_bytes(f"{entry} working-tree-encoding=UTF-16LE\n".encode("utf-8"))
+            output = Path(temp) / "运行包.zip"
+            command = [sys.executable, "-B", str(builder), output.name]
+            bad = subprocess.run(command, cwd=temp, capture_output=True)
+            self.assertEqual(bad.returncode, 2, bad.stdout + bad.stderr)
+            self.assertFalse(output.exists())
+            self.assertEqual(bad.stdout, b"")
+            self.assertIn(entry.encode(), bad.stderr)
+            self.assertIn(b"attributes", bad.stderr)
+            self.assertNotIn(b"Traceback", bad.stderr)
+
+            attrs.write_bytes(b"")
+            subprocess.run(command, cwd=temp, check=True, capture_output=True)
+            with ZipFile(output) as archive:
+                self.assertEqual(archive.read("framecraft-skills/" + entry), original)
+
     def test_build_checks_committed_mirrors_not_repaired_worktree(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "作者 副本"

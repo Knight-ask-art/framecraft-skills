@@ -137,12 +137,12 @@ def verify_files(r, root):
     if root is None: return False,'no evidence directory'
     try:
         evidence=r['media_evidence']
-        images={k:inspect_image(root,evidence[k]) for k in evidence_keys(evidence)}
+        images={k:inspect_image(root,evidence[k],ignore_hidden_rgb=True) for k in evidence_keys(evidence)}
         protected_sources={'original','baseline'}
         source_key=bound_source_key(r['track'],evidence)
         if source_key is not None: protected_sources.add(source_key)
         if images['candidate']['pixel_sha256'] in {images[k]['pixel_sha256'] for k in protected_sources}:
-            return False,'candidate is a pixel-identical still, not an improvement'
+            return False,'candidate repeats the same visible pixels, not an improvement'
         if r['case_id']=='rain-night-selfie' and any(images[k]['size'][0]>=images[k]['size'][1] for k in ('original','baseline','candidate')):
             return False,'fixed regression requires portrait orientation'
     except (ImportError,OSError,ValueError,KeyError,TypeError,RuntimeError) as e:

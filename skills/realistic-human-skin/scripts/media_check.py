@@ -8,7 +8,7 @@ import hashlib
 from pathlib import Path
 
 
-def inspect_image(root, item):
+def inspect_image(root, item, *, ignore_hidden_rgb=False):
     from PIL import Image, ImageOps
     root = Path(root).resolve(strict=True)
     rel = Path(item['path'])
@@ -30,5 +30,12 @@ def inspect_image(root, item):
     with Image.open(p) as im:
         im.load()
         rgb = ImageOps.exif_transpose(im).convert('RGBA')
+        if ignore_hidden_rgb:
+            # In a transparent overlay, padding may change while the title and
+            # every visible pixel stay identical. Avoid premultiplication: even
+            # alpha=1 retains the full original RGB for this exact comparison.
+            alpha = rgb.getchannel('A')
+            if alpha.getextrema()[0] == 0:
+                rgb.paste((0, 0, 0, 0), mask=alpha.point([255] + [0] * 255))
         px = hashlib.sha256(str(rgb.size).encode() + rgb.tobytes()).hexdigest()
         return {'size': rgb.size, 'pixel_sha256': px}

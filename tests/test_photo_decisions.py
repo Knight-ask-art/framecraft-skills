@@ -113,6 +113,46 @@ class PhotoDecisions(unittest.TestCase):
         del r["original_comparisons"]
         self.check("candidate", verified=True, technical=True)
 
+    def test_poster_relight_needs_more_than_fully_transparent_rgb(self):
+        from PIL import Image
+
+        def evidence(name, hidden, edge):
+            # Synthetic overlay: opaque title stroke, a feathered edge and clear padding.
+            im = Image.new("RGBA", (12, 16), hidden)
+            im.paste((255, 255, 255, 255), (2, 4, 10, 5))
+            im.putpixel((2, 5), edge)
+            path = self.folder / f"{name}.png"
+            im.save(path)
+            return dict(id=name, path=path.name, observation="synthetic title layer",
+                        sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+        edge = (100, 120, 150, 1)
+        clear = (140, 150, 160, 0)
+        source = evidence("source", (0, 0, 0, 0), edge)
+        other = evidence("other", clear, (100, 120, 150, 250))
+        media = dict(original=other, baseline=other, edit_source=source)
+        r = self.record
+        r.update(case_id="synthetic-poster", track="pixel_adjustment", source_bound=True,
+                 user_feedback="accepted",
+                 edit_supported=True, target_dimension="light", target_improved=True,
+                 media_evidence=media, gate_evidence={k: "fixture" for k in r["gates"]},
+                 execution=dict(tool="fixture", kind="pixel_adjustment", postprocessed=True,
+                                source_mode="strict_edit", source_id="source",
+                                binding_evidence="fixture", output_evidence="fixture"),
+                 real_references=[dict(url="https://example.invalid/fixture", viewed=True,
+                                       scope="fixture", observation="fixture", limitations="fixture")])
+        r["comparisons"]["light"]["state"] = "improved"
+        media["candidate"] = evidence("candidate", clear, edge)
+        self.assertNotEqual(source["sha256"], media["candidate"]["sha256"])
+        self.check("hold")
+        r["user_feedback"] = "pending"
+        # Keep alpha-only changes and RGB at even the faintest nonzero alpha.
+        for changed in ((100, 120, 150, 2), (101, 120, 150, 1)):
+            media["candidate"] = evidence("candidate", clear, changed)
+            self.check("candidate", verified=True, technical=True)
+        media["edit_source"] = dict(source, sha256="0" * 64)
+        self.check("hold")
+
     def test_malformed_reviews_are_input_errors_not_verdicts(self):
         for field, value in (("comparisons", None), ("comparisons", DIMS),
                              ("gates", None), ("gates", dict(self.record["gates"], G3=[]))):

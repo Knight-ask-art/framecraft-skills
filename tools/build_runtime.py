@@ -5,7 +5,7 @@ Commit synchronized standalone copies before building.
 Tagging and publishing are separate steps.
 """
 import argparse
-from hashlib import sha256
+from hashlib import sha1, sha256
 from io import BytesIO
 import os
 from pathlib import Path
@@ -49,7 +49,7 @@ def checked_inventory(commit, paths):
         if objects.get(copy) != objects[source]:
             raise ValueError(f"missing or stale copy in HEAD: {copy} (source: {source}); "
                              "review changes, run python tools/sync_shared.py and commit the copies")
-    return {PREFIX + name for name in objects if not name.startswith("shared/")}
+    return {PREFIX + name: oid for name, oid in objects.items() if not name.startswith("shared/")}
 
 
 def build(destination):
@@ -64,10 +64,22 @@ def build(destination):
     expected = checked_inventory(commit, paths)
     data = git("archive", "--format=zip", "--prefix=" + PREFIX, commit, "--", *paths)
     with ZipFile(BytesIO(data)) as archive:
-        members = [f.filename for f in archive.infolist() if not f.is_dir()]
-        if (archive.comment != revision or set(members) != expected or
-                len(members) != len(expected) or archive.testzip() is not None):
+        members = [f for f in archive.infolist() if not f.is_dir()]
+        if (archive.comment != revision or len(members) != len(expected) or
+                {f.filename for f in members} != expected.keys()):
             raise ValueError("archive does not match the committed runtime")
+        # Git attributes can transform bytes without changing paths or breaking ZIP CRCs.
+        # Reading each member once checks its CRC and lets us compare Git blob IDs.
+        digest = sha1 if len(revision) == 40 else sha256
+        for member in members:
+            header = f"blob {member.file_size}\0".encode("ascii")
+            blob = digest(header, usedforsecurity=False)
+            with archive.open(member) as source:
+                while chunk := source.read(1024 * 1024):
+                    blob.update(chunk)
+            if blob.hexdigest().encode("ascii") != expected[member.filename]:
+                raise ValueError(f"archive content differs from HEAD: {member.filename}; "
+                                 "check Git attributes for export or encoding conversions")
     # Never overwrite an existing build or include the output in its own input.
     with destination.open("xb") as output:
         output.write(data)

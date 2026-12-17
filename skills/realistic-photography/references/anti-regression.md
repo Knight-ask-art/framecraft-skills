@@ -63,4 +63,4 @@
 新的实际候选晋级记录须为 `media_evidence.original/baseline/candidate` 各提供 `path`（相对于 comparison.json 所在目录的授权文件相对路径），与已声明 `sha256` 一致。CLI 实际重新读取文件并验证哈希；缺文件、路径逃逸或字节不一致均 hold。`media_files_verified` 仅表示文件字节匹配，不能证明是新生成、图像真实或视觉判断准确。自测使用纯虚构记录/临时字节夹具，不是图像测试；`decide_record` 是不做文件检查的内部逻辑，实际使用 `decide` 或 CLI。历史拒绝记录仍可直接复现，无须为拒绝虚构新证据。
 
 ## 第四轮：真实静态图文件检查
-`regression_gate.py` 调用 `scripts/media_check.py`，要求授权证据目录下的 O/B/C 文件既匹配 SHA-256，又能用 Pillow 解码为单帧图片，拒绝非图像文件、重复像素重编码、固定雨夜横幅。像素相同判定只是防止换文件名或元数据冒充新候选，不是感知相似度或编辑来源证明。仅检查经过明确允许的文件；Pillow 缺失、媒体不可访问时保持 hold，不用文字声明替代。自主测试必须额外记录 `autonomous_test: true` 及组合协议所述 `execution.test_isolation`；缺输入隔离、私下查看或免费资格证据时不得晋级。脚本自测使用合成色块，不计视觉测试。
+`regression_gate.py` 调用 `scripts/media_check.py`，要求授权证据目录下的 O/B/C 文件既匹配 SHA-256，又能用 Pillow 解码为单帧图片，拒绝非图像文件、重复像素重编码、固定雨夜横幅。摄影 G7 与 O、B 及本次绑定源判重时，不把完全透明处（alpha=0）的 RGB 差异算作可见变化。例如透明海报层只改了字外的透明底，就保留原基准待核对。alpha > 0 处的 RGB 差异和任何 alpha 差异仍照常保留，文件 SHA-256 仍逐字节核验。判重只是排除重复候选，不是感知相似度或编辑来源证明。仅检查经过明确允许的文件；Pillow 缺失、媒体不可访问时保持 hold，不用文字声明替代。自主测试必须额外记录 `autonomous_test: true` 及组合协议所述 `execution.test_isolation`；缺输入隔离、私下查看或免费资格证据时不得晋级。脚本自测使用合成色块，不计视觉测试。
