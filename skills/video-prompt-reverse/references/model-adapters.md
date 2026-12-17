@@ -87,7 +87,7 @@ These profiles are compilation guidance, not permanent API truth. Before emittin
 ## Google Veo
 
 - **Native language**: English (paired with aligned Chinese bundle).
-- **Prompt style**: Cinematic natural prose with explicit subject, action, context, camera language, style, temporal progression, and first-class audio cues (**Dialogue**, **SFX**, and **Ambience** when observable).
+- **Prompt style**: Natural chronological prose matching the source visual medium and style, with explicit subject, action, context, camera language, temporal progression, and first-class audio cues (**Dialogue**, **SFX**, and **Ambience** when observable).
 - **Unit sizing**: Prefer coherent ~8-second units per generation. For longer reference videos, split on shot or narrative boundaries and plan extensions or editorial assembly.
 - **Conditioning & negatives (`supports_negative_prompt: false`)**: Recommend first/last-frame or reference-image conditioning when visual continuity matters; fold key avoidance rules into positive visible descriptions.
 - Reference: https://ai.google.dev/gemini-api/docs/veo
@@ -112,7 +112,7 @@ These profiles are compilation guidance, not permanent API truth. Before emittin
 ## OpenAI Sora
 
 - **Native language**: English (paired with aligned Chinese bundle).
-- **Prompt style**: Chronological cinematic prose emphasizing physical realism, fluid temporal continuity, camera choreography, lighting, texture, pacing, and audio intent.
+- **Prompt style**: Chronological prose matching the source medium (emphasizing physical continuity and material fidelity for live-action, or preserving the native visual language for 2D animation, stop-motion, and stylized media), with fluid temporal progression, camera choreography, lighting, pacing, and audio intent.
 - **Negative constraints (`supports_negative_prompt: false`)**: Convert key failure guards into positive physical/visual descriptions. Always verify active model/interface availability before emitting executable API calls.
 
 ## Shared negative constraint groups (when supported or requested)

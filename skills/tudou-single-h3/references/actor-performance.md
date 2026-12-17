@@ -1,6 +1,6 @@
 # 演员演绎：声音与微表情
 
-本表来自用户提供的演绎约定，用于组织单个片段的表演提示词，不代表已经验证的 H3 通用接口语法。按剧情、景别和时间选择所需条目，不堆叠整张表。中文提示词可将英文微表情短语转写成同义中文；声音标签保留原样。
+本表来自用户提供的演绎约定，用于组织单个片段的表演提示词，不代表已经验证的 H3 通用接口语法。下文微表情短语仅为内敛文戏的写法参考，并非封闭菜单；喜剧、外放、动作或风格化题材应按人物与剧情自由描写，不堆叠整张表。中文提示词可将英文微表情短语转写成同义中文；声音标签保留原样。
 
 ## 语气与声音标签
 
@@ -57,7 +57,7 @@
 | 眼睛 | `the eyes become moist without tears falling` | 眼睛湿润，眼泪不落下 |
 | 视线 | `glances sideways without turning the head` | 头部不动，眼神侧瞥 |
 | 视线 | `briefly lowers the gaze, then restores eye contact` | 短暂垂眸，再恢复目光接触 |
-| 视线 | `the gaze flicks toward the door, then returns` | 目光迅速扫向门口，再移回来 |
+| 视线 | `the gaze flicks toward [target], then returns` | 目光迅速扫向某目标（按实际注视物替换），再移回来 |
 | 视线 | `holds steady eye contact` | 保持稳定的目光接触 |
 | 嘴角 | `one corner of the mouth lifts slightly` | 单侧嘴角轻微上扬 |
 | 嘴角 | `a faint, closed-mouth smile appears` | 浮现轻微的闭嘴微笑 |
