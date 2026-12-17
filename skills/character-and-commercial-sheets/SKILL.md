@@ -30,7 +30,7 @@ description: >-
 
 - 三视图、六格与九格表情表、换装变体网格、动漫综合设定卡、Q 版与潮玩手办立体化设定：读[角色设定图](references/character-sheets.md)。
 - 电商器物与包装主图、美妆个护、美食与饮品广告、时尚大片与选角拼版：读[商业与编辑视觉](references/commercial-and-editorial.md)。
-- 合作边界：设定图的画风媒介交 `$stylized-art-direction`，配色卡交 `$visual-style-library`，版式字区与多格分割线文字交 `$graphic-poster-and-typography`，真人质感与机位交 `$realistic-human-skin`、`$realistic-photography`。指定平台时交 `$gpt-image-26-sunburst` 或 `$midjourney-v9` 最后编译一次；未指定用自然语言，不编平台参数，不声称已自动调用其他模块。
+- 合作边界：没有服装参考图、需要设计有层次辨识度的角色着装或细化门襟与织物结构时，先交 `$costume-design` 定稿；设定图的画风媒介交 `$stylized-art-direction`，配色卡交 `$visual-style-library`，版式字区与多格分割线文字交 `$graphic-poster-and-typography`，真人质感与机位交 `$realistic-human-skin`、`$realistic-photography`。指定平台时交 `$gpt-image-26-sunburst` 或 `$midjourney-v9` 最后编译一次；未指定用自然语言，不编平台参数，不声称已自动调用其他模块。
 
 ## 常见失败与局部改法
 

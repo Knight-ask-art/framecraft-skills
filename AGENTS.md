@@ -9,6 +9,7 @@
 | 摄影机位、自然成像或现场光 | [摄影](skills/realistic-photography/SKILL.md) 定取景，[光影](skills/lighting-design/SKILL.md) 定光向与受光 |
 | 剧本拆镜或规划多镜头 | [分镜导演](skills/storyboard-director/SKILL.md) 先定构图与切点，批准后另交关键帧计划 |
 | 开机前拆剧本、盘点角色服装或准备试镜 | [资产圣经](skills/asset-bible/SKILL.md) 拆四张清单，分别交出图与表演需求，不混填 |
+| 无服装参考图做造型、丰富素衣、古今版型层叠、门襟闭合或面料质感增强 | [服化道造型师](skills/costume-design/SKILL.md) 定剪影、层叠、门襟与织物微物理，不擅改已锁定服装 |
 | 只借画风、反推原图或选配色 | [图片反推](skills/image-prompt-reverse/SKILL.md) 提取获准关系，[风格库](skills/visual-style-library/SKILL.md) 核对承色物 |
 | 2D 动画、水彩油画、水墨、风格化 3D、定格黏土、概念美术或版画漫画 | [风格化美术](skills/stylized-art-direction/SKILL.md) 锁四行风格基因与媒介纯正度，防写实串味 |
 | 电影/品牌海报、杂志版式、精确中英文排字或信息图 | [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) 先定文案再构图，锁一主视觉一净区、零虚构字 |

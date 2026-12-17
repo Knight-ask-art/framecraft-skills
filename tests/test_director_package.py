@@ -28,7 +28,7 @@ EXPECTED = VIDEO | {DIRECTOR, "realistic-human-skin", "realistic-photography",
                     "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9",
                     "asset-bible", "cinematic-sound", "storyboard-director",
                     "stylized-art-direction", "graphic-poster-and-typography",
-                    "character-and-commercial-sheets"}
+                    "character-and-commercial-sheets", "costume-design"}
 
 
 class DirectorPackage(unittest.TestCase):
@@ -80,7 +80,7 @@ class DirectorPackage(unittest.TestCase):
     def test_readme_and_matrix_reach_every_bundled_skill(self):
         self.assertEqual({p.name for p in self.root.iterdir()}, self.expected)
         modules = {p.parent.name for p in self.skills.glob("*/SKILL.md")}
-        self.assertEqual(len(modules), 21)
+        self.assertEqual(len(modules), 22)
         self.assertEqual(modules, EXPECTED)
         self.assertCountEqual(self.entries, [f"framecraft-skills/skills/{m}/SKILL.md" for m in modules])
         for filename in ("README.md", "AGENTS.md"):
@@ -121,7 +121,7 @@ class DirectorPackage(unittest.TestCase):
     def test_new_production_skills_keep_reference_links_local(self):
         for module in ("asset-bible", "cinematic-sound", "storyboard-director",
                        "stylized-art-direction", "graphic-poster-and-typography",
-                       "character-and-commercial-sheets"):
+                       "character-and-commercial-sheets", "costume-design"):
             folder = self.skills / module
             home = folder.resolve()
             for doc in folder.rglob("*.md"):

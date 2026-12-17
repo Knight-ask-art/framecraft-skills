@@ -80,6 +80,7 @@
 | 当前需要决定什么 | 交给谁 | 只带回什么 |
 | --- | --- | --- |
 | 开机前从剧本拆资产或准备用于三视图、试镜的两份稿 | `skills/asset-bible/SKILL.md` | 四份资产／表演记录、引用顺序和待核项；出图不带声线，试镜不带造型 |
+| 无服装参考图做造型、丰富笼统穿着、古今各类衣服版型层叠、门襟闭合或面料微质感 | `skills/costume-design/SKILL.md` | 轮廓与八工具箱设计、六层部件一次定义、门襟闭合铁律、织物微物理与穿戴痕迹；尊重已锁定素净方案 |
 | 照片或插画借风格、借构图、参考图反推 | `skills/image-prompt-reverse/SKILL.md` | 与授权用途相符的可见关系；纯构图不等于线稿 |
 | 锁人物、去胶感、换场保身份 | `skills/realistic-human-skin/SKILL.md` | 角色锚点、表演与表面状态，换景按 `references/scene-transfer.md` |
 | 要求摄影成像，机位、景深或运动观感不成立 | `skills/realistic-photography/SKILL.md` | 能拍到这一刻的取景、焦点和成像关系 |
