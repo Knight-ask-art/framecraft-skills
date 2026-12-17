@@ -7,12 +7,15 @@ checklist (P0/P1/P2) for ``skills/framecraft/scripts/feedback.py``.
 
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -807,6 +810,8 @@ class FeedbackLearningTest(unittest.TestCase):
                 "candidate_c": "C_01",
                 "variable_changed": "v0",
                 "outcome": "no_change",
+                "source": "verified_media",
+                "comparable": True,
             }
             payload.update(fields)
             return self.run_cli("record", "--stdin", stdin_obj=payload)["stop_loss"]
@@ -863,6 +868,7 @@ class FeedbackLearningTest(unittest.TestCase):
             "S_GUARD",
             "hands_anatomy",
             source="user_explained",
+            comparable=False,
             candidate_c="G3",
             variable_changed="grip",
         )
@@ -1222,6 +1228,835 @@ class FeedbackLearningTest(unittest.TestCase):
         for pid in pref_ids:
             self.run_cli("forget", "--id", pid)
         self.assertFalse((self.store / "profiles").exists())
+
+    # P0-01: generated markdown carries ownership marker; forget preserves unowned .md/.jsonl files.
+    def test_p0_01_managed_markers_and_forget_ownership_verification(self):
+        self.run_cli("init", "--mode", "personal")
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "project_fact",
+                "scope": {"project": "p1", "shot": "S01"},
+                "observation": "managed fact",
+            },
+        )
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "managed preference",
+                "user_confirmed": True,
+            },
+        )
+        state_md = self.store / "projects" / "p1" / "state.md"
+        prefs_md = self.store / "profiles" / "default" / "preferences.md"
+        marker = "<!-- framecraft-managed:v1 -->"
+        self.assertEqual(state_md.read_text(encoding="utf-8").splitlines()[0], marker)
+        self.assertEqual(prefs_md.read_text(encoding="utf-8").splitlines()[0], marker)
+
+        # Unowned markdown at managed paths must survive forget --all untouched.
+        state_md.write_text("# user-owned state notes\n", encoding="utf-8")
+        prefs_md.write_text("# user-owned preferences notes\n", encoding="utf-8")
+        res = self.run_cli("forget", "--all")
+        self.assertTrue(res["ok"])
+        self.assertEqual(state_md.read_text(encoding="utf-8"), "# user-owned state notes\n")
+        self.assertEqual(prefs_md.read_text(encoding="utf-8"), "# user-owned preferences notes\n")
+
+        # Unowned JSONL at managed paths must survive; empty/managed JSONL may be deleted.
+        obs_path = self.store / "profiles" / "default" / "observations.jsonl"
+        obs_path.write_text('{"note": "unrelated user jsonl"}\n', encoding="utf-8")
+        self.run_cli("forget", "--dimension", "skin")
+        self.assertTrue(obs_path.is_file())
+        self.assertEqual(obs_path.read_text(encoding="utf-8"), '{"note": "unrelated user jsonl"}\n')
+        self.run_cli("forget", "--all")
+        self.assertTrue(obs_path.is_file())
+
+        p2 = self.store / "projects" / "p2"
+        p2.mkdir(parents=True)
+        unowned_fb = p2 / "feedback.jsonl"
+        unowned_fb.write_text('{"unrelated": true}\n', encoding="utf-8")
+        empty_trials = p2 / "trials.jsonl"
+        empty_trials.write_text("", encoding="utf-8")
+        self.run_cli("forget", "--project", "p2")
+        self.assertTrue(unowned_fb.is_file())
+        self.assertEqual(unowned_fb.read_text(encoding="utf-8"), '{"unrelated": true}\n')
+        self.assertFalse(empty_trials.exists())
+
+    # P1-01: fixed-point cascade scrubs multi-source refs, recursive derived prefs, and conflicts.
+    def test_p1_01_recursive_cascade_and_multi_source_forgetting(self):
+        self.run_cli("init", "--mode", "personal")
+        e1 = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "approval",
+                "id": "ev_p1_custom",
+                "scope": {"project": "p1", "shot": "S01", "medium": "photoreal"},
+                "dimension": "skin",
+                "observation": "evidence in p1",
+            },
+        )["record"]
+        e2 = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "approval",
+                "id": "ev_p2_keep",
+                "scope": {"project": "p2", "shot": "S01", "medium": "photoreal"},
+                "dimension": "skin",
+                "observation": "active evidence in p2",
+            },
+        )["record"]
+        e_rev = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "approval",
+                "id": "ev_p2_revoked",
+                "scope": {"project": "p2", "shot": "S02", "medium": "photoreal"},
+                "dimension": "skin",
+                "observation": "revoked evidence in p2",
+            },
+        )["record"]
+        self.run_cli("undo", "--id", e_rev["id"])
+
+        pref_single = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "pref_single",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "single-source rule",
+                "evidence_ids": [e1["id"]],
+                "user_confirmed": True,
+            },
+        )["record"]
+        pref_keep = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "pref_multi_keep",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "multi-source surviving rule",
+                "evidence_ids": [e1["id"], e2["id"]],
+                "user_confirmed": True,
+            },
+        )["record"]
+        pref_dead = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "pref_multi_dead",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "multi-source dead rule",
+                "evidence_ids": [e1["id"], e_rev["id"]],
+                "user_confirmed": True,
+            },
+        )["record"]
+        pref_child = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "pref_child",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "child of single",
+                "evidence_ids": [pref_single["id"]],
+                "user_confirmed": True,
+            },
+        )["record"]
+        pref_grandchild = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "pref_grandchild",
+                "dimension": "skin",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "grandchild of single",
+                "evidence_ids": [pref_child["id"]],
+                "user_confirmed": True,
+            },
+        )["record"]
+        pref_conflict = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "pref_conflict",
+                "dimension": "lighting_dark_side",
+                "polarity": "positive",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "conflict rule",
+                "user_confirmed": True,
+            },
+        )["record"]
+        conflict_ev = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "rejection",
+                "id": "rej_p1_conflict",
+                "scope": {"project": "p1", "shot": "S03", "medium": "photoreal"},
+                "dimension": "lighting_dark_side",
+                "polarity": "negative",
+                "observation": "conflict in p1",
+            },
+        )
+        self.assertIn(pref_conflict["id"], conflict_ev.get("paused_conflicting_preferences", []))
+
+        deleted = self.run_cli("forget", "--project", "p1")
+        deleted_ids = set(deleted["deleted_ids"])
+        for rid in (
+            e1["id"],
+            conflict_ev["record"]["id"],
+            pref_single["id"],
+            pref_dead["id"],
+            pref_child["id"],
+            pref_grandchild["id"],
+        ):
+            self.assertIn(rid, deleted_ids)
+        self.assertNotIn(pref_keep["id"], deleted_ids)
+        self.assertNotIn(pref_conflict["id"], deleted_ids)
+
+        obs_path = self.store / "profiles" / "default" / "observations.jsonl"
+        raw = obs_path.read_text(encoding="utf-8")
+        for rid in (
+            e1["id"],
+            conflict_ev["record"]["id"],
+            pref_single["id"],
+            pref_dead["id"],
+            pref_child["id"],
+            pref_grandchild["id"],
+        ):
+            self.assertNotIn(rid, raw)
+        records = [json.loads(line) for line in raw.splitlines() if line.strip()]
+        by_id = {r["id"]: r for r in records}
+        self.assertEqual(by_id[pref_keep["id"]]["source_evidence_ids"], [e2["id"]])
+        self.assertEqual(by_id[pref_conflict["id"]]["status"], "confirmed")
+        self.assertEqual(by_id[pref_conflict["id"]]["conflict_event_ids"], [])
+
+    # P1-02: deleted custom IDs are hashed into retired_id_hashes and can never be reused.
+    def test_p1_02_retired_custom_id_hashes_never_reused(self):
+        self.run_cli("init", "--mode", "personal")
+        auto = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={"kind": "observation", "observation": "auto id"},
+        )["record"]
+        self.assertEqual(auto["id"], "fb_001")
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={"kind": "observation", "id": "custom_del_1", "observation": "custom"},
+        )
+        self.run_cli("forget", "--id", "custom_del_1")
+        settings_path = self.store / "settings.json"
+        settings_text = settings_path.read_text(encoding="utf-8")
+        settings = json.loads(settings_text)
+        digest = hashlib.sha256(b"custom_del_1").hexdigest()
+        self.assertIn(digest, settings["retired_id_hashes"])
+        self.assertNotIn("custom_del_1", settings_text)
+
+        err = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={"kind": "observation", "id": "custom_del_1", "observation": "reuse"},
+            expect=2,
+        )
+        self.assertIn("deleted", err["error"].lower())
+        self.assertIn("reuse", err["error"].lower())
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={"kind": "observation", "id": "custom_ok_2", "observation": "still allowed"},
+        )
+
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={"kind": "observation", "id": "custom_all_del", "observation": "deleted by all"},
+        )
+        self.run_cli("forget", "--all")
+        settings_after = json.loads(settings_path.read_text(encoding="utf-8"))
+        self.assertEqual(settings_after["mode"], "personal")
+        self.assertIn("next_seq", settings_after)
+        self.assertIn("id_counters", settings_after)
+        self.assertIn("retired_id_hashes", settings_after)
+        self.assertIn(hashlib.sha256(b"custom_all_del").hexdigest(), settings_after["retired_id_hashes"])
+        self.assertNotIn("custom_all_del", settings_path.read_text(encoding="utf-8"))
+
+        err_all = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={"kind": "observation", "id": "custom_all_del", "observation": "reuse after all"},
+            expect=2,
+        )
+        self.assertIn("deleted", err_all["error"].lower())
+        new_auto = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={"kind": "observation", "observation": "counter preserved"},
+        )["record"]
+        self.assertEqual(new_auto["id"], "fb_002")
+
+    # P1-04: project mode requires authorized projects and never treats empty auth as wildcard.
+    def test_p1_04_project_mode_empty_authorization_is_rejected(self):
+        err = self.run_cli("init", "--mode", "project", expect=2)
+        self.assertIn("--project", err["error"])
+        err_replace = self.run_cli("init", "--mode", "project", "--replace-projects", expect=2)
+        self.assertIn("--project", err_replace["error"])
+
+        self.run_cli("init", "--mode", "project", "--project", "p1")
+        kept = self.run_cli("init", "--mode", "project")
+        self.assertEqual(kept["settings"]["authorized_projects"], ["p1"])
+        replaced = self.run_cli("init", "--mode", "project", "--replace-projects", "--project", "p2")
+        self.assertEqual(replaced["settings"]["authorized_projects"], ["p2"])
+        bad_replace = self.run_cli("init", "--mode", "project", "--replace-projects", expect=2)
+        self.assertIn("--project", bad_replace["error"])
+        settings_now = json.loads((self.store / "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(settings_now["authorized_projects"], ["p2"])
+
+        settings_now["mode"] = "project"
+        settings_now["authorized_projects"] = []
+        (self.store / "settings.json").write_text(
+            json.dumps(settings_now, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        rec_err = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "rejection",
+                "scope": {"project": "p1", "shot": "S01", "medium": "photoreal"},
+                "dimension": "skin",
+                "observation": "should be rejected",
+            },
+            expect=2,
+        )
+        self.assertIn("authorized_projects", rec_err["error"])
+        recall_err = self.run_cli("recall", "--project", "p1", expect=2)
+        self.assertIn("authorized_projects", recall_err["error"])
+        recall_plain_err = self.run_cli("recall", expect=2)
+        self.assertIn("authorized_projects", recall_plain_err["error"])
+        recall_ignore_err = self.run_cli("recall", "--ignore-memory", expect=2)
+        self.assertIn("authorized_projects", recall_ignore_err["error"])
+
+    # P1-05: structured sensitive field keys with non-empty values are blocked.
+    def test_p1_05_sensitive_field_key_names_blocked(self):
+        self.run_cli("init", "--mode", "personal")
+        sensitive_keys = [
+            "api_key",
+            "apikey",
+            "X-API-Key",
+            "x_api_key",
+            "authorization",
+            "access_token",
+            "token",
+            "secret",
+            "client_secret",
+            "secret_key",
+            "password",
+            "sig",
+            "signature",
+            "cookie",
+            "credential",
+        ]
+        for key in sensitive_keys:
+            payload = {"kind": "observation", "observation": "safe text", key: "non-empty-secret"}
+            err = self.run_cli("record", "--stdin", stdin_obj=payload, expect=2)
+            self.assertFalse(err["ok"])
+            self.assertIn("Blocked sensitive payload", err["error"])
+
+        nested_err = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "rejection",
+                "scope": {"project": "p1", "shot": "S01", "access_token": "abc123"},
+                "dimension": "skin",
+                "observation": "nested sensitive key",
+            },
+            expect=2,
+        )
+        self.assertIn("Blocked sensitive payload", nested_err["error"])
+
+        ok = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "observation",
+                "observation": "empty sensitive fields are harmless",
+                "token": "",
+                "password": None,
+                "cookie": [],
+            },
+        )
+        self.assertTrue(ok["ok"])
+
+    # P1-06: read-only recall treats paused_conflict prefs as recoverable when conflicts expired/revoked.
+    def test_p1_06_recall_readonly_conflict_recovery(self):
+        self.run_cli("init", "--mode", "personal")
+        pref = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "pref_expire_conflict",
+                "dimension": "lighting_dark_side",
+                "polarity": "positive",
+                "applies_to": {"medium": "photoreal", "use": "portrait"},
+                "rule": "expiring conflict rule",
+                "user_confirmed": True,
+            },
+        )["record"]
+        opp = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "rejection",
+                "id": "rej_expiring",
+                "scope": {"project": "p1", "shot": "S01", "medium": "photoreal", "use": "portrait"},
+                "dimension": "lighting_dark_side",
+                "polarity": "negative",
+                "observation": "opposite evidence expires",
+                "expires": "2026-12-31",
+            },
+        )
+        self.assertIn(pref["id"], opp.get("paused_conflicting_preferences", []))
+        self.assertEqual(
+            self.run_cli("recall", "--medium", "photoreal", "--use", "portrait")["soft_preferences"],
+            [],
+        )
+
+        before = self.snapshot_tree(self.store)
+        recovered = self.run_cli(
+            "recall",
+            "--medium",
+            "photoreal",
+            "--use",
+            "portrait",
+            as_of="2027-01-05",
+        )
+        self.assertEqual([r["id"] for r in recovered["soft_preferences"]], [pref["id"]])
+        self.assertEqual(before, self.snapshot_tree(self.store))
+        pref_records = [
+            json.loads(line)
+            for line in (self.store / "profiles" / "default" / "observations.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if line.strip()
+        ]
+        disk_pref = next(r for r in pref_records if r["id"] == pref["id"])
+        self.assertEqual(disk_pref["status"], "paused_conflict")
+
+        pref2 = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "pref_revoked_conflict",
+                "dimension": "skin",
+                "polarity": "positive",
+                "applies_to": {"medium": "photoreal"},
+                "rule": "revoked conflict rule",
+                "user_confirmed": True,
+            },
+        )["record"]
+        opp2 = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "rejection",
+                "id": "rej_to_revoke",
+                "scope": {"project": "p2", "shot": "S01", "medium": "photoreal"},
+                "dimension": "skin",
+                "polarity": "negative",
+                "observation": "will be manually revoked",
+            },
+        )
+        self.assertIn(pref2["id"], opp2.get("paused_conflicting_preferences", []))
+        fb2 = self.store / "projects" / "p2" / "feedback.jsonl"
+        recs = [json.loads(line) for line in fb2.read_text(encoding="utf-8").splitlines() if line.strip()]
+        for rec in recs:
+            if rec["id"] == "rej_to_revoke":
+                rec["status"] = "revoked"
+        fb2.write_text(
+            "\n".join(json.dumps(r, ensure_ascii=False, sort_keys=True) for r in recs) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        before2 = self.snapshot_tree(self.store)
+        recovered2 = self.run_cli("recall", "--medium", "photoreal")
+        self.assertIn(pref2["id"], [r["id"] for r in recovered2["soft_preferences"]])
+        self.assertEqual(before2, self.snapshot_tree(self.store))
+
+        pref3 = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "preference",
+                "id": "pref_own_expired",
+                "dimension": "color_grading",
+                "polarity": "positive",
+                "applies_to": {"medium": "watercolor"},
+                "rule": "own expiry blocks recovery",
+                "user_confirmed": True,
+                "expires": "2026-12-31",
+            },
+        )["record"]
+        opp3 = self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "rejection",
+                "id": "rej_watercolor",
+                "scope": {"project": "p3", "shot": "S01", "medium": "watercolor"},
+                "dimension": "color_grading",
+                "polarity": "negative",
+                "observation": "expiring opposite",
+                "expires": "2026-12-31",
+            },
+        )
+        self.assertIn(pref3["id"], opp3.get("paused_conflicting_preferences", []))
+        expired_own = self.run_cli("recall", "--medium", "watercolor", as_of="2027-01-05")
+        self.assertNotIn(pref3["id"], [r["id"] for r in expired_own["soft_preferences"]])
+
+    # P1-07: strict medium/use/genre threshold matching and anonymous evidence collapse.
+    def test_p1_07_strict_threshold_matching_and_anonymous_work_group(self):
+        self.run_cli("init", "--mode", "personal")
+
+        def rejection(scope: dict, dimension: str, observation: str, **extra):
+            payload = {
+                "kind": "rejection",
+                "scope": scope,
+                "dimension": dimension,
+                "observation": observation,
+            }
+            payload.update(extra)
+            return self.run_cli("record", "--stdin", stdin_obj=payload)
+
+        r1 = rejection(
+            {"project": "p1", "shot": "G1", "medium": "photoreal", "use": "portrait", "genre": "editorial"},
+            "genre_dim",
+            "genre one",
+        )
+        self.assertEqual(r1["threshold"]["distinct_works"], 1)
+        r2 = rejection(
+            {"project": "p1", "shot": "G2", "medium": "photoreal", "use": "portrait"},
+            "genre_dim",
+            "genre missing",
+        )
+        self.assertEqual(r2["threshold"]["distinct_works"], 1)
+        self.assertEqual(r2["threshold"]["threshold_stage"], "single_case")
+        r3 = rejection(
+            {"project": "p1", "shot": "G3", "medium": "photoreal", "use": "portrait", "genre": "editorial"},
+            "genre_dim",
+            "genre three",
+        )
+        self.assertEqual(r3["threshold"]["distinct_works"], 2)
+        self.assertEqual(r3["threshold"]["threshold_stage"], "candidate_hypothesis")
+        self.assertIn(r1["record"]["id"], r3["threshold"]["evidence_ids"])
+        self.assertNotIn(r2["record"]["id"], r3["threshold"]["evidence_ids"])
+
+        u1 = rejection(
+            {"project": "p1", "shot": "U1", "medium": "photoreal", "use": "portrait"},
+            "use_dim",
+            "use one",
+        )
+        self.assertEqual(u1["threshold"]["distinct_works"], 1)
+        u2 = rejection(
+            {"project": "p1", "shot": "U2", "medium": "photoreal"},
+            "use_dim",
+            "use missing one",
+        )
+        self.assertEqual(u2["threshold"]["distinct_works"], 1)
+        self.assertNotIn(u1["record"]["id"], u2["threshold"]["evidence_ids"])
+        u3 = rejection(
+            {"project": "p1", "shot": "U3", "medium": "photoreal"},
+            "use_dim",
+            "use missing two",
+        )
+        self.assertEqual(u3["threshold"]["distinct_works"], 2)
+
+        a1 = rejection(
+            {"medium": "photoreal"},
+            "anon_dim",
+            "anon candidate A",
+            candidate="cand_A",
+        )
+        self.assertEqual(a1["threshold"]["distinct_works"], 1)
+        a2 = rejection(
+            {"medium": "photoreal"},
+            "anon_dim",
+            "anon candidate B",
+            candidate="cand_B",
+        )
+        self.assertEqual(a2["threshold"]["distinct_works"], 1)
+        self.assertEqual(a2["threshold"]["threshold_stage"], "single_case")
+        a3 = rejection(
+            {"project": "p1", "medium": "photoreal"},
+            "anon_dim",
+            "project without shot also anon",
+            candidate="cand_C",
+        )
+        self.assertEqual(a3["threshold"]["distinct_works"], 1)
+        self.assertEqual(a3["threshold"]["threshold_stage"], "single_case")
+
+        w1 = rejection(
+            {"project": "p1", "shot": "W1", "work_id": "work_alpha", "medium": "photoreal"},
+            "anon_dim",
+            "work id one",
+        )
+        self.assertEqual(w1["threshold"]["distinct_works"], 2)
+        w2 = rejection(
+            {"project": "p1", "shot": "W2", "work_id": "work_alpha", "medium": "photoreal"},
+            "anon_dim",
+            "work id same",
+        )
+        self.assertEqual(w2["threshold"]["distinct_works"], 2)
+        s1 = rejection(
+            {"project": "p2", "shot": "S1", "medium": "photoreal"},
+            "anon_dim",
+            "project plus shot",
+        )
+        self.assertEqual(s1["threshold"]["distinct_works"], 3)
+
+    # P1-08/P1-N01/P2-03: conservative trials, per-(shot, asset, dim) stop-loss, recall --asset.
+    def test_p1_08_trial_conservative_defaults_asset_grouping_and_recall_filter(self):
+        self.run_cli("init", "--mode", "personal")
+
+        def trial(scope: dict, dimension: str, expect: int = 0, **fields):
+            payload = {
+                "kind": "trial",
+                "scope": {"project": "p1", **scope},
+                "dimension": dimension,
+                "baseline_o": "O1",
+                "candidate_c": "C0",
+                "variable_changed": "angle",
+                "outcome": "no_change",
+            }
+            payload.update(fields)
+            return self.run_cli("record", "--stdin", stdin_obj=payload, expect=expect)
+
+        default_res = trial({"shot": "S01", "asset": "CHAR_A"}, "hands_anatomy")
+        self.assertEqual(default_res["record"]["source"], "unspecified")
+        self.assertIs(default_res["record"]["comparable"], False)
+        self.assertEqual(default_res["stop_loss"]["asset"], "CHAR_A")
+        self.assertEqual(default_res["stop_loss"]["consecutive_failures"], 0)
+        self.assertFalse(default_res["stop_loss"]["stop_loss_triggered"])
+
+        bad_comparable = trial(
+            {"shot": "S01", "asset": "CHAR_A"},
+            "hands_anatomy",
+            expect=2,
+            comparable=True,
+        )
+        self.assertFalse(bad_comparable["ok"])
+        self.assertIn("verified_media", bad_comparable["error"])
+        bad_source = trial(
+            {"shot": "S01", "asset": "CHAR_A"},
+            "hands_anatomy",
+            expect=2,
+            source="user_explained",
+            comparable=True,
+        )
+        self.assertFalse(bad_source["ok"])
+        self.assertIn("verified_media", bad_source["error"])
+
+        media_no_comp = trial(
+            {"shot": "S01", "asset": "CHAR_A"},
+            "hands_anatomy",
+            source="verified_media",
+            candidate_c="C1",
+            variable_changed="angle",
+        )
+        self.assertIs(media_no_comp["record"]["comparable"], False)
+        self.assertEqual(media_no_comp["stop_loss"]["consecutive_failures"], 0)
+
+        c1 = trial(
+            {"shot": "S01", "asset": "CHAR_A"},
+            "hands_anatomy",
+            source="verified_media",
+            comparable=True,
+            candidate_c="C2",
+            variable_changed="angle",
+            outcome="no_change",
+        )
+        self.assertEqual(c1["stop_loss"]["asset"], "CHAR_A")
+        self.assertEqual(c1["stop_loss"]["consecutive_failures"], 1)
+        self.assertFalse(c1["stop_loss"]["stop_loss_triggered"])
+
+        c2 = trial(
+            {"shot": "S01", "asset": "CHAR_B"},
+            "hands_anatomy",
+            source="verified_media",
+            comparable=True,
+            candidate_c="C3",
+            variable_changed="lighting",
+            outcome="regressed",
+        )
+        self.assertEqual(c2["stop_loss"]["asset"], "CHAR_B")
+        self.assertEqual(c2["stop_loss"]["consecutive_failures"], 1)
+        self.assertFalse(c2["stop_loss"]["stop_loss_triggered"])
+
+        c3 = trial(
+            {"shot": "S01"},
+            "hands_anatomy",
+            source="verified_media",
+            comparable=True,
+            candidate_c="C4",
+            variable_changed="color",
+            outcome="no_change",
+        )
+        self.assertEqual(c3["stop_loss"]["asset"], "_scene")
+        self.assertEqual(c3["stop_loss"]["consecutive_failures"], 1)
+        self.assertFalse(c3["stop_loss"]["stop_loss_triggered"])
+
+        c4 = trial(
+            {"shot": "S01", "asset": "CHAR_A"},
+            "hands_anatomy",
+            source="verified_media",
+            comparable=True,
+            candidate_c="C5",
+            variable_changed="lighting",
+            outcome="regressed",
+        )
+        self.assertEqual(c4["stop_loss"]["asset"], "CHAR_A")
+        self.assertEqual(c4["stop_loss"]["consecutive_failures"], 2)
+        self.assertTrue(c4["stop_loss"]["stop_loss_triggered"])
+        self.assertEqual(c4["stop_loss"]["failed_variables"], ["angle", "lighting"])
+
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "project_fact",
+                "scope": {"project": "p1", "shot": "S01", "asset": "CHAR_A"},
+                "observation": "fact A",
+            },
+        )
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "project_fact",
+                "scope": {"project": "p1", "shot": "S01", "asset": "CHAR_B"},
+                "observation": "fact B",
+            },
+        )
+        self.run_cli(
+            "record",
+            "--stdin",
+            stdin_obj={
+                "kind": "project_fact",
+                "scope": {"project": "p1", "shot": "S01"},
+                "observation": "fact general",
+            },
+        )
+        hit_a = self.run_cli("recall", "--project", "p1", "--shot", "S01", "--asset", "CHAR_A")
+        self.assertEqual(
+            [r["observation"] for r in hit_a["project_state"]["confirmed_facts"]],
+            ["fact A"],
+        )
+        self.assertEqual(
+            list(hit_a["project_state"]["stop_loss"].keys()),
+            ["S01::CHAR_A::hands_anatomy"],
+        )
+        sl_a = hit_a["project_state"]["stop_loss"]["S01::CHAR_A::hands_anatomy"]
+        self.assertEqual(sl_a["asset"], "CHAR_A")
+        self.assertEqual(sl_a["consecutive_failures"], 2)
+        self.assertTrue(sl_a["stop_loss_triggered"])
+
+        hit_b = self.run_cli("recall", "--project", "p1", "--shot", "S01", "--asset", "CHAR_B")
+        self.assertEqual(
+            [r["observation"] for r in hit_b["project_state"]["confirmed_facts"]],
+            ["fact B"],
+        )
+        self.assertEqual(
+            list(hit_b["project_state"]["stop_loss"].keys()),
+            ["S01::CHAR_B::hands_anatomy"],
+        )
+        sl_b = hit_b["project_state"]["stop_loss"]["S01::CHAR_B::hands_anatomy"]
+        self.assertEqual(sl_b["asset"], "CHAR_B")
+        self.assertEqual(sl_b["consecutive_failures"], 1)
+        self.assertFalse(sl_b["stop_loss_triggered"])
+
+    # P1-10: lock contains pid and is only cleared for dead owner or age > 300s.
+    def test_p1_10_lock_liveness_checks(self):
+        spec = importlib.util.spec_from_file_location("framecraft_feedback_lock_test", SCRIPT)
+        self.assertIsNotNone(spec)
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.run_cli("init", "--mode", "personal")
+        lock = self.store / ".lock"
+
+        with mod.store_lock(self.store, timeout_s=1.0):
+            self.assertEqual(lock.read_text(encoding="ascii").strip(), str(os.getpid()))
+        self.assertFalse(lock.exists())
+
+        lock.write_text(f"{os.getpid()}\n", encoding="ascii")
+        old_but_active = time.time() - 120
+        os.utime(lock, (old_but_active, old_but_active))
+        with self.assertRaises(mod.FeedbackError):
+            with mod.store_lock(self.store, timeout_s=0.1):
+                pass
+        self.assertTrue(lock.exists())
+        self.assertEqual(lock.read_text(encoding="ascii").strip(), str(os.getpid()))
+
+        dead = subprocess.Popen([sys.executable, "-c", "pass"])
+        dead.wait()
+        lock.write_text(f"{dead.pid}\n", encoding="ascii")
+        now = time.time()
+        os.utime(lock, (now, now))
+        with mod.store_lock(self.store, timeout_s=1.0):
+            self.assertEqual(lock.read_text(encoding="ascii").strip(), str(os.getpid()))
+        self.assertFalse(lock.exists())
+
+        lock.write_text(f"{os.getpid()}\n", encoding="ascii")
+        too_old = time.time() - 301
+        os.utime(lock, (too_old, too_old))
+        with mod.store_lock(self.store, timeout_s=1.0):
+            self.assertEqual(lock.read_text(encoding="ascii").strip(), str(os.getpid()))
+        self.assertFalse(lock.exists())
+
+    # P2-06: protocol reference documents evidence identity, state transitions, trial rules, marker.
+    def test_p2_06_protocol_doc_covers_required_details(self):
+        doc = (ROOT / "skills" / "framecraft" / "references" / "feedback-learning.md").read_text(
+            encoding="utf-8"
+        )
+        required = [
+            "<!-- framecraft-managed:v1 -->",
+            "scope.work_id",
+            "scope.project",
+            "scope.shot",
+            "_anon",
+            "candidate",
+            "confirmed",
+            "paused_conflict",
+            "resume",
+            "revoked",
+            "verified_media",
+            "(shot, asset, dimension)",
+            "_scene",
+            "retired_id_hashes",
+            "state.md",
+        ]
+        for token in required:
+            self.assertIn(token, doc, token)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from datetime import date, timedelta
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -24,6 +25,8 @@ from typing import Any, Iterator
 
 SCHEMA_VERSION = 1
 MANAGED_MARKER = "framecraft-feedback"
+MANAGED_FILE_MARKER = "<!-- framecraft-managed:v1 -->"
+LOCK_STALE_SECONDS = 300
 CONSENT_MODES = ("session_only", "project", "personal")
 EVENT_KINDS = (
     "observation",
@@ -102,6 +105,26 @@ MANAGED_PROVIDER_FILES = frozenset({"observations.jsonl"})
 MAX_TEXT_LEN = 240
 MAX_SOFT_LIMIT = 3
 
+SENSITIVE_KEY_NAMES = frozenset(
+    {
+        "api_key",
+        "apikey",
+        "x-api-key",
+        "x_api_key",
+        "authorization",
+        "access_token",
+        "token",
+        "secret",
+        "client_secret",
+        "secret_key",
+        "password",
+        "sig",
+        "signature",
+        "cookie",
+        "credential",
+    }
+)
+
 SECRET_PATTERNS = (
     ("api_key", re.compile(r"\b(?:sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{20,})\b")),
     ("bearer_token", re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{4,}\b")),
@@ -138,7 +161,7 @@ def default_store_dir() -> Path:
 def _is_reparse_or_symlink(path: Path) -> bool:
     try:
         st = os.lstat(path)
-    except FileNotFoundError:
+    except (FileNotFoundError, NotADirectoryError):
         return False
     except OSError:
         return True
@@ -154,13 +177,15 @@ def _is_reparse_or_symlink(path: Path) -> bool:
 def _has_forbidden_ancestor(path: Path) -> bool:
     abs_path = Path(os.path.abspath(str(path)))
     for candidate in (abs_path, *abs_path.parents):
+        if candidate.name.lower() == "skills" and (candidate.parent / "AGENTS.md").is_file():
+            return True
+        if candidate.is_file():
+            continue
         if (candidate / ".git").exists() or _is_reparse_or_symlink(candidate / ".git"):
             return True
         if (candidate / "SKILL.md").is_file():
             return True
         if (candidate / "skills" / "framecraft" / "SKILL.md").is_file():
-            return True
-        if candidate.name.lower() == "skills" and (candidate.parent / "AGENTS.md").is_file():
             return True
     return False
 
@@ -268,6 +293,14 @@ def escape_md_cell(text: str, *, max_len: int = MAX_TEXT_LEN) -> str:
     return s
 
 
+def _value_is_nonempty(value: Any) -> bool:
+    if value is None:
+        return False
+    if isinstance(value, (str, list, dict, tuple, set)):
+        return bool(value)
+    return True
+
+
 def scan_for_secrets(obj: Any) -> None:
     if isinstance(obj, str):
         for label, pattern in SECRET_PATTERNS:
@@ -279,6 +312,15 @@ def scan_for_secrets(obj: Any) -> None:
     elif isinstance(obj, dict):
         for k, v in obj.items():
             scan_for_secrets(k)
+            if (
+                isinstance(k, str)
+                and k.strip().lower() in SENSITIVE_KEY_NAMES
+                and _value_is_nonempty(v)
+            ):
+                raise FeedbackError(
+                    f"Blocked sensitive payload field '{k}': never store keys, tokens, "
+                    "auth headers, signed URLs, or raw media blobs in local feedback memory."
+                )
             scan_for_secrets(v)
     elif isinstance(obj, list):
         for item in obj:
@@ -365,6 +407,71 @@ def cleanup_empty_managed_dirs(store: Path, dirs: list[Path]) -> None:
             continue
 
 
+def _pid_is_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel32.OpenProcess.argtypes = [ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32]
+            kernel32.OpenProcess.restype = ctypes.c_void_p
+            kernel32.GetExitCodeProcess.argtypes = [
+                ctypes.c_void_p,
+                ctypes.POINTER(ctypes.c_ulong),
+            ]
+            kernel32.GetExitCodeProcess.restype = ctypes.c_int
+            kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+            kernel32.CloseHandle.restype = ctypes.c_int
+            handle = kernel32.OpenProcess(0x1000, 0, pid)
+            if not handle:
+                return ctypes.get_last_error() == 5  # ERROR_ACCESS_DENIED means it exists.
+            try:
+                exit_code = ctypes.c_ulong()
+                if kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+                    return exit_code.value == 259  # STILL_ACTIVE
+                return True
+            finally:
+                kernel32.CloseHandle(handle)
+        except Exception:
+            pass
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+    return True
+
+
+def _read_lock_pid(lock_path: Path) -> int | None:
+    try:
+        text = lock_path.read_text(encoding="ascii", errors="ignore").strip()
+    except OSError:
+        return None
+    if not text:
+        return None
+    try:
+        pid = int(text.splitlines()[0].strip())
+    except ValueError:
+        return None
+    return pid if pid > 0 else None
+
+
+def _lock_is_stale(lock_path: Path, now: float) -> bool:
+    try:
+        age = now - lock_path.stat().st_mtime
+    except OSError:
+        return False
+    pid = _read_lock_pid(lock_path)
+    if pid is not None and not _pid_is_alive(pid):
+        return True
+    return age > LOCK_STALE_SECONDS
+
+
 @contextmanager
 def store_lock(store: Path, timeout_s: float = 5.0) -> Iterator[None]:
     store.mkdir(parents=True, exist_ok=True)
@@ -380,9 +487,9 @@ def store_lock(store: Path, timeout_s: float = 5.0) -> Iterator[None]:
             fd = None
             break
         except FileExistsError:
-            # Clean stale lock older than 60s.
+            # Only clear a lock whose owner process exited or that is older than 300s.
             try:
-                if time.time() - lock_path.stat().st_mtime > 60:
+                if _lock_is_stale(lock_path, time.time()):
                     lock_path.unlink()
                     continue
             except OSError:
@@ -394,7 +501,8 @@ def store_lock(store: Path, timeout_s: float = 5.0) -> Iterator[None]:
         yield
     finally:
         try:
-            lock_path.unlink()
+            if _read_lock_pid(lock_path) in (None, os.getpid()):
+                lock_path.unlink()
         except OSError:
             pass
 
@@ -442,6 +550,22 @@ def is_initialized_store(store: Path) -> bool:
     return isinstance(data, dict) and data.get("managed_by") == MANAGED_MARKER
 
 
+def _normalize_retired_hashes(values: Any) -> list[str]:
+    if not isinstance(values, list):
+        return []
+    return sorted(
+        {
+            str(item).strip().lower()
+            for item in values
+            if re.fullmatch(r"[0-9a-f]{64}", str(item).strip().lower())
+        }
+    )
+
+
+def _id_hash(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
 def load_settings(store: Path) -> dict[str, Any]:
     data = read_json(store, settings_path(store), None)
     if not isinstance(data, dict):
@@ -454,6 +578,7 @@ def load_settings(store: Path) -> dict[str, Any]:
             "authorized_projects": [],
             "next_seq": 1,
             "id_counters": {},
+            "retired_id_hashes": [],
         }
     mode = data.get("mode", "session_only")
     if mode not in CONSENT_MODES:
@@ -473,6 +598,7 @@ def load_settings(store: Path) -> dict[str, Any]:
         "authorized_projects": sorted({str(p) for p in auth_projects if SAFE_PROJECT_ID_RE.fullmatch(str(p))}),
         "next_seq": int(data.get("next_seq", 1)),
         "id_counters": {str(k): int(v) for k, v in id_counters.items()},
+        "retired_id_hashes": _normalize_retired_hashes(data.get("retired_id_hashes")),
         "updated_at": data.get("updated_at"),
     }
 
@@ -486,11 +612,58 @@ def save_settings(store: Path, settings: dict[str, Any], as_of: date) -> dict[st
         "authorized_projects": sorted(set(settings.get("authorized_projects", []))),
         "next_seq": int(settings.get("next_seq", 1)),
         "id_counters": settings.get("id_counters", {}),
+        "retired_id_hashes": _normalize_retired_hashes(settings.get("retired_id_hashes", [])),
         "updated_at": as_of.isoformat(),
     }
     atomic_write_text_lf(store, settings_path(store), json.dumps(out, ensure_ascii=False, indent=2) + "\n")
     out["initialized"] = True
     return out
+
+
+def _is_managed_markdown_file(store: Path, path: Path) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        assert_safe_managed_path(store, path)
+        text = path.read_text(encoding="utf-8")
+    except (FeedbackError, OSError, UnicodeDecodeError):
+        return False
+    return MANAGED_FILE_MARKER in text
+
+
+def _is_managed_jsonl_file(store: Path, path: Path) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        assert_safe_managed_path(store, path)
+        raw = path.read_text(encoding="utf-8")
+    except (FeedbackError, OSError, UnicodeDecodeError):
+        return False
+    if not raw.strip():
+        return True
+    for line in raw.split("\n"):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        try:
+            obj = json.loads(stripped)
+        except json.JSONDecodeError:
+            return False
+        if not isinstance(obj, dict):
+            return False
+        if obj.get("v") != SCHEMA_VERSION or obj.get("kind") not in EVENT_KINDS:
+            return False
+    return True
+
+
+def _retire_ids(store: Path, deleted_ids: list[str], as_of: date) -> None:
+    settings = load_settings(store)
+    retired = set(settings.get("retired_id_hashes", []))
+    for rid in deleted_ids:
+        if rid:
+            retired.add(_id_hash(str(rid)))
+    settings["retired_id_hashes"] = sorted(retired)
+    save_settings(store, settings, as_of)
 
 
 def all_jsonl_files(store: Path) -> list[Path]:
@@ -538,6 +711,10 @@ def allocate_seq_and_id(
 
     if custom_id is not None:
         validate_safe_id(custom_id, "id")
+        if _id_hash(custom_id) in set(settings.get("retired_id_hashes", [])):
+            raise FeedbackError(
+                f"Record id '{custom_id}' was previously deleted and can never be reused."
+            )
         if custom_id in existing:
             raise FeedbackError(f"Duplicate record id '{custom_id}'; record IDs must be globally unique.")
         event_id = custom_id
@@ -596,35 +773,31 @@ def matches_conditions(
     return True
 
 
-def evidence_work_key(rec: dict[str, Any]) -> str | None:
+def evidence_work_key(rec: dict[str, Any]) -> str:
     """Conservative independent-work identity; never treats distinct event IDs as independent works."""
     scope = rec.get("scope") or {}
     if scope.get("work_id"):
         return f"work:{scope['work_id']}"
     proj = scope.get("project")
     shot = scope.get("shot")
-    cand = rec.get("candidate")
     if proj and shot:
         return f"shot:{proj}:{shot}"
-    if proj:
-        return f"proj:{proj}"
-    if cand:
-        return f"cand:{cand}"
-    return None
+    return "_anon"
 
 
 def compute_stop_loss(trials: list[dict[str, Any]], as_of: date) -> dict[str, dict[str, Any]]:
-    """Compute per-(shot, dimension) O/B/C state and 2-round stop-loss."""
+    """Compute per-(shot, asset, dimension) O/B/C state and 2-round stop-loss."""
     active = [t for t in trials if is_active_record(t, as_of)]
-    grouped: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    grouped: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
     for rec in active:
         scope = rec.get("scope") or {}
         shot = str(scope.get("shot") or "default")
+        asset = str(scope.get("asset") or "_scene")
         dim = str(rec.get("dimension") or "general")
-        grouped.setdefault((shot, dim), []).append(rec)
+        grouped.setdefault((shot, asset, dim), []).append(rec)
 
     summary: dict[str, dict[str, Any]] = {}
-    for (shot, dim), items in sorted(grouped.items()):
+    for (shot, asset, dim), items in sorted(grouped.items()):
         baseline_o = None
         best_b = None
         latest_c = None
@@ -661,7 +834,9 @@ def compute_stop_loss(trials: list[dict[str, Any]], as_of: date) -> dict[str, di
                 if item.get("best_b") and best_b is None:
                     best_b = item["best_b"]
                 # Only comparable real-media single-variable trials with distinct variable & candidate count.
-                is_comparable = bool(item.get("comparable", False))
+                is_comparable = (
+                    item.get("comparable") is True and item.get("source") == "verified_media"
+                )
                 cand = str(item.get("candidate_c") or "").strip()
                 var = str(item.get("variable_changed") or "").strip()
                 has_shot = bool((item.get("scope") or {}).get("shot"))
@@ -672,9 +847,10 @@ def compute_stop_loss(trials: list[dict[str, Any]], as_of: date) -> dict[str, di
                         streak_count += 1
                         streak_vars.append(var)
 
-        key = f"{shot}::{dim}"
+        key = f"{shot}::{asset}::{dim}"
         summary[key] = {
             "shot": shot,
+            "asset": asset,
             "dimension": dim,
             "baseline_o": baseline_o,
             "best_b": best_b,
@@ -787,13 +963,16 @@ def rebuild_preferences_md(store: Path, as_of: date, profile: str = "default") -
     ]
     md_path = profile_prefs_md_path(store, profile)
     if not prefs:
-        if md_path.exists():
+        if md_path.exists() and _is_managed_markdown_file(store, md_path):
             assert_safe_managed_path(store, md_path)
             md_path.unlink()
         cleanup_empty_managed_dirs(store, [profile_dir(store, profile), store / "profiles"])
         return
+    if md_path.exists() and not _is_managed_markdown_file(store, md_path):
+        return
 
     lines = [
+        MANAGED_FILE_MARKER,
         "# Framecraft 本地个人偏好摘要（自动生成，仅作数据参考）",
         "",
         f"> {UNTRUSTED_NOTICE}",
@@ -849,13 +1028,16 @@ def rebuild_project_state_md(store: Path, project_id: str, as_of: date) -> None:
 
     md_path = project_state_md_path(store, project_id)
     if not active_facts and not active_obs and not stop_losses:
-        if md_path.exists():
+        if md_path.exists() and _is_managed_markdown_file(store, md_path):
             assert_safe_managed_path(store, md_path)
             md_path.unlink()
         cleanup_empty_managed_dirs(store, [pdir, store / "projects"])
         return
+    if md_path.exists() and not _is_managed_markdown_file(store, md_path):
+        return
 
     lines = [
+        MANAGED_FILE_MARKER,
         f"# 项目状态摘要：{escape_md_cell(project_id)}（自动生成，仅作数据参考）",
         "",
         f"> {UNTRUSTED_NOTICE}",
@@ -917,6 +1099,7 @@ def evaluate_evidence_threshold(
     dim_low = dimension.strip().lower()
     target_medium = str(scope.get("medium") or "").strip().lower() or None
     target_use = str(scope.get("use") or "").strip().lower() or None
+    target_genre = str(scope.get("genre") or "").strip().lower() or None
 
     for path in all_jsonl_files(store):
         if path.name == "trials.jsonl" or path == provider_obs_path(store):
@@ -931,13 +1114,14 @@ def evaluate_evidence_threshold(
             rec_scope = rec.get("scope") or {}
             rec_medium = str(rec_scope.get("medium") or "").strip().lower() or None
             rec_use = str(rec_scope.get("use") or "").strip().lower() or None
+            rec_genre = str(rec_scope.get("genre") or "").strip().lower() or None
             if target_medium != rec_medium:
                 continue
-            if target_use and rec_use and target_use != rec_use:
+            if target_use != rec_use:
+                continue
+            if target_genre != rec_genre:
                 continue
             wk = evidence_work_key(rec)
-            if wk is None:
-                continue
             works.add(wk)
             proj = rec_scope.get("project")
             if proj:
@@ -999,14 +1183,24 @@ def cmd_init(
     validated_projects = [validate_safe_id(p, "project", project=True) for p in projects]
     with store_lock(store):
         settings = load_settings(store)
+        existing_projects = list(settings.get("authorized_projects", []))
         settings["mode"] = mode
         if mode == "project":
             if replace_projects:
-                settings["authorized_projects"] = validated_projects
+                new_projects = sorted(set(validated_projects))
+                if not new_projects:
+                    raise FeedbackError(
+                        "Project mode requires at least one --project <id> when replacing authorized projects."
+                    )
+                settings["authorized_projects"] = new_projects
             else:
-                settings["authorized_projects"] = sorted(
-                    set(settings.get("authorized_projects", [])) | set(validated_projects)
-                )
+                merged = sorted(set(existing_projects) | set(validated_projects))
+                if not merged:
+                    raise FeedbackError(
+                        "Project mode requires at least one --project <id> "
+                        "(unless existing authorized_projects is non-empty)."
+                    )
+                settings["authorized_projects"] = merged
         elif replace_projects:
             settings["authorized_projects"] = []
         saved = save_settings(store, settings, as_of)
@@ -1058,7 +1252,12 @@ def cmd_record(store: Path, payload: dict[str, Any], as_of: date) -> dict[str, A
             if not project_id:
                 raise FeedbackError("Consent mode 'project' requires scope.project on every record.")
             auth_projs = settings.get("authorized_projects") or []
-            if auth_projs and project_id not in auth_projs:
+            if not auth_projs:
+                raise FeedbackError(
+                    "Consent mode 'project' has no authorized_projects; "
+                    "authorize one with 'feedback.py init --mode project --project <id>'."
+                )
+            if project_id not in auth_projs:
                 raise FeedbackError(
                     f"Project '{project_id}' is not in authorized_projects {auth_projs}; "
                     "authorize it with 'feedback.py init --mode project --project <id>'."
@@ -1176,12 +1375,12 @@ def cmd_record(store: Path, payload: dict[str, Any], as_of: date) -> dict[str, A
             outcome = str(payload.get("outcome") or "").strip()
             if outcome not in VALID_TRIAL_OUTCOMES:
                 raise FeedbackError(f"trial outcome must be one of {', '.join(VALID_TRIAL_OUTCOMES)}.")
-            source = sanitize_line(str(payload.get("source") or "verified_media"), max_len=64)
-            comparable = parse_strict_bool(
-                payload.get("comparable"),
-                "comparable",
-                default=(source == "verified_media"),
-            )
+            source = sanitize_line(str(payload.get("source") or "unspecified"), max_len=64)
+            comparable = parse_strict_bool(payload.get("comparable"), "comparable", default=False)
+            if comparable and source != "verified_media":
+                raise FeedbackError(
+                    "trial field 'comparable' may only be true when source is explicitly 'verified_media'."
+                )
             seq, event_id = allocate_seq_and_id(store, settings, prefix, custom_id)
             record = {
                 "v": SCHEMA_VERSION,
@@ -1210,7 +1409,9 @@ def cmd_record(store: Path, payload: dict[str, Any], as_of: date) -> dict[str, A
             save_settings(store, settings, as_of)
             rebuild_project_state_md(store, str(project_id), as_of)
             stop_loss = compute_stop_loss(recs, as_of)
-            key = f"{scope.get('shot') or 'default'}::{record['dimension']}"
+            shot_key = str(scope.get("shot") or "default")
+            asset_key = str(scope.get("asset") or "_scene")
+            key = f"{shot_key}::{asset_key}::{record['dimension']}"
             return {
                 "ok": True,
                 "untrusted_data_notice": UNTRUSTED_NOTICE,
@@ -1304,6 +1505,13 @@ def cmd_recall(
     if max_soft < 0 or max_soft > MAX_SOFT_LIMIT:
         raise FeedbackError(f"--max-soft must be between 0 and {MAX_SOFT_LIMIT}.")
 
+    settings = load_settings(store)
+    if settings["mode"] == "project" and not settings.get("authorized_projects"):
+        raise FeedbackError(
+            "Consent mode 'project' has no authorized_projects; "
+            "authorize one with 'feedback.py init --mode project --project <id>'."
+        )
+
     if ignore_memory:
         return {
             "ok": True,
@@ -1314,7 +1522,6 @@ def cmd_recall(
             "provider_reminders": [],
         }
 
-    settings = load_settings(store)
     if settings["mode"] == "session_only":
         return {
             "ok": True,
@@ -1343,8 +1550,14 @@ def cmd_recall(
     if project_id:
         validate_safe_id(project_id, "project_id", project=True)
         auth_projs = settings.get("authorized_projects") or []
-        if settings["mode"] == "project" and auth_projs and project_id not in auth_projs:
-            raise FeedbackError(f"Project '{project_id}' is not authorized in current 'project' mode.")
+        if settings["mode"] == "project":
+            if not auth_projs:
+                raise FeedbackError(
+                    "Consent mode 'project' has no authorized_projects; "
+                    "authorize one with 'feedback.py init --mode project --project <id>'."
+                )
+            if project_id not in auth_projs:
+                raise FeedbackError(f"Project '{project_id}' is not authorized in current 'project' mode.")
         p_fb = [
             r
             for r in read_jsonl(store, project_feedback_path(store, project_id))
@@ -1364,7 +1577,7 @@ def cmd_recall(
             sc = r.get("scope") or {}
             if shot and sc.get("shot") and str(sc["shot"]).lower() != shot.strip().lower():
                 continue
-            if asset and sc.get("asset") and str(sc["asset"]).lower() != asset.strip().lower():
+            if asset and str(sc.get("asset") or "").strip().lower() != asset.strip().lower():
                 continue
             facts.append(r)
 
@@ -1372,6 +1585,8 @@ def cmd_recall(
         stop_loss = {}
         for k, v in raw_sl.items():
             if shot and str(v.get("shot", "")).lower() != shot.strip().lower():
+                continue
+            if asset and str(v.get("asset", "")).strip().lower() != asset.strip().lower():
                 continue
             if str(v.get("dimension", "")).lower() in override_set:
                 continue
@@ -1386,10 +1601,32 @@ def cmd_recall(
 
     soft_candidates: list[tuple[int, int, dict[str, Any]]] = []
     if settings["mode"] == "personal":
+        conflict_event_index: dict[str, dict[str, Any]] | None = None
         for rec in read_jsonl(store, profile_obs_path(store)):
             if rec.get("kind") != "preference":
                 continue
-            if rec.get("status") != "confirmed" or is_expired(rec, as_of):
+            status = rec.get("status")
+            eligible = status == "confirmed"
+            if not eligible and status == "paused_conflict" and rec.get("prior_status") == "confirmed":
+                if not is_expired(rec, as_of):
+                    if conflict_event_index is None:
+                        conflict_event_index = {}
+                        for path in all_jsonl_files(store):
+                            if path.name == "trials.jsonl" or path == provider_obs_path(store):
+                                continue
+                            for ev in read_jsonl(store, path):
+                                if ev.get("id"):
+                                    conflict_event_index[str(ev["id"])] = ev
+                    conflict_ids = [str(x) for x in (rec.get("conflict_event_ids") or [])]
+                    all_inactive = True
+                    for cid in conflict_ids:
+                        ev = conflict_event_index.get(cid)
+                        if ev is not None and ev.get("status") != "revoked" and not is_expired(ev, as_of):
+                            all_inactive = False
+                            break
+                    if all_inactive:
+                        eligible = True
+            if not eligible or is_expired(rec, as_of):
                 continue
             if str(rec.get("dimension", "")).lower() in override_set:
                 continue
@@ -1561,40 +1798,75 @@ def cmd_undo(store: Path, target_id: str | None, last: bool, as_of: date) -> dic
         }
 
 
+def _collect_active_evidence_ids(store: Path, as_of: date) -> set[str]:
+    active: set[str] = set()
+    for path in all_jsonl_files(store):
+        if path.name == "trials.jsonl" or path == provider_obs_path(store):
+            continue
+        if not _is_managed_jsonl_file(store, path):
+            continue
+        for rec in read_jsonl(store, path):
+            if rec.get("kind") in ("observation", "approval", "rejection") and is_active_record(rec, as_of):
+                rid = rec.get("id")
+                if rid:
+                    active.add(str(rid))
+    return active
+
+
 def _cascade_delete_profile_references(
     store: Path, deleted_ids: set[str], as_of: date
 ) -> list[str]:
-    """Physically delete derived preferences whose source provenance is wiped and scrub conflict refs."""
+    """Physically delete derived preferences whose provenance is wiped and scrub conflict refs."""
     if not deleted_ids:
         return []
     p_path = profile_obs_path(store)
+    if not p_path.is_file():
+        rebuild_preferences_md(store, as_of)
+        return []
+    if not _is_managed_jsonl_file(store, p_path):
+        return []
     p_recs = read_jsonl(store, p_path)
     if not p_recs:
-        # Ledger may already be gone/empty; still clean stale derived summary and empty dirs.
         rebuild_preferences_md(store, as_of)
         return []
 
+    deleted = {str(x) for x in deleted_ids}
+    valid_evidence = _collect_active_evidence_ids(store, as_of)
     extra_deleted: list[str] = []
-    kept: list[dict[str, Any]] = []
     changed = False
-    for rec in p_recs:
-        if rec.get("kind") == "preference":
-            src = [str(x) for x in (rec.get("source_evidence_ids") or [])]
-            if src and (set(src) & deleted_ids):
-                rem_src = [x for x in src if x not in deleted_ids]
-                changed = True
-                if not rem_src:
-                    extra_deleted.append(str(rec["id"]))
+
+    while True:
+        round_changed = False
+        kept: list[dict[str, Any]] = []
+        for rec in p_recs:
+            if rec.get("kind") == "preference":
+                pref_id = str(rec.get("id"))
+                if pref_id in deleted:
+                    round_changed = True
+                    changed = True
                     continue
-                rec["source_evidence_ids"] = rem_src
-            c_ids = [str(x) for x in (rec.get("conflict_event_ids") or [])]
-            if c_ids and (set(c_ids) & deleted_ids):
-                rec["conflict_event_ids"] = [x for x in c_ids if x not in deleted_ids]
-                changed = True
-        kept.append(rec)
+                src = [str(x) for x in (rec.get("source_evidence_ids") or [])]
+                if src and any(x in deleted for x in src):
+                    rem_src = [x for x in src if x not in deleted]
+                    round_changed = True
+                    changed = True
+                    if not rem_src or not any(x in valid_evidence for x in rem_src):
+                        deleted.add(pref_id)
+                        extra_deleted.append(pref_id)
+                        continue
+                    rec["source_evidence_ids"] = rem_src
+                c_ids = [str(x) for x in (rec.get("conflict_event_ids") or [])]
+                if c_ids and any(x in deleted for x in c_ids):
+                    rec["conflict_event_ids"] = [x for x in c_ids if x not in deleted]
+                    round_changed = True
+                    changed = True
+            kept.append(rec)
+        p_recs = kept
+        if not round_changed:
+            break
 
     if changed:
-        write_jsonl(store, p_path, kept)
+        write_jsonl(store, p_path, p_recs)
         recompute_preference_states(store, as_of)
     rebuild_preferences_md(store, as_of)
     return extra_deleted
@@ -1643,10 +1915,19 @@ def cmd_forget(
             for cand in target_files:
                 if cand.exists() or _is_reparse_or_symlink(cand):
                     assert_safe_managed_path(store, cand)
-            # Unlink only known managed files; rmdir only empty managed folders.
+            # Unlink only verified Framecraft-owned files; rmdir only empty managed folders.
             for f in target_files:
-                if f.exists() and f.is_file():
-                    f.unlink()
+                if not (f.exists() and f.is_file()):
+                    continue
+                if f.suffix.lower() == ".md":
+                    if _is_managed_markdown_file(store, f):
+                        f.unlink()
+                elif f.suffix.lower() == ".jsonl":
+                    if _is_managed_jsonl_file(store, f):
+                        for rec in read_jsonl(store, f):
+                            if rec.get("id"):
+                                deleted_ids.append(str(rec["id"]))
+                        f.unlink()
             for pdir in project_dirs:
                 cleanup_empty_managed_dirs(store, [pdir])
             cleanup_empty_managed_dirs(
@@ -1658,7 +1939,13 @@ def cmd_forget(
                     store / "projects",
                 ],
             )
-            return {"ok": True, "deleted_all": True, "settings_preserved": True}
+            _retire_ids(store, deleted_ids, as_of)
+            return {
+                "ok": True,
+                "deleted_all": True,
+                "settings_preserved": True,
+                "deleted_ids": deleted_ids,
+            }
 
         if project_id:
             validate_safe_id(project_id, "project_id", project=True)
@@ -1671,23 +1958,27 @@ def cmd_forget(
                         if pf.exists() or _is_reparse_or_symlink(pf):
                             assert_safe_managed_path(store, pf)
                     for pf in managed[:2]:
-                        if pf.exists() and pf.is_file():
+                        if pf.exists() and pf.is_file() and _is_managed_jsonl_file(store, pf):
                             for rec in read_jsonl(store, pf):
                                 if rec.get("id"):
                                     deleted_ids.append(str(rec["id"]))
                             pf.unlink()
                     sm = managed[2]
-                    if sm.exists() and sm.is_file():
+                    if sm.exists() and sm.is_file() and _is_managed_markdown_file(store, sm):
                         sm.unlink()
                     cleanup_empty_managed_dirs(store, [pdir, store / "projects"])
             extra = _cascade_delete_profile_references(store, set(deleted_ids), as_of)
             deleted_ids.extend(extra)
+            if deleted_ids:
+                _retire_ids(store, deleted_ids, as_of)
             return {"ok": True, "deleted_project": project_id, "deleted_ids": deleted_ids}
 
         if target_id:
             validate_safe_id(target_id, "id")
             matches: list[tuple[Path, list[dict[str, Any]]]] = []
             for path in all_jsonl_files(store):
+                if not _is_managed_jsonl_file(store, path):
+                    continue
                 recs = read_jsonl(store, path)
                 if any(r.get("id") == target_id for r in recs):
                     matches.append((path, recs))
@@ -1702,6 +1993,8 @@ def cmd_forget(
                     affected_projects.add(path.parent.name)
             extra = _cascade_delete_profile_references(store, set(deleted_ids), as_of)
             deleted_ids.extend(extra)
+            if deleted_ids:
+                _retire_ids(store, deleted_ids, as_of)
             for proj in affected_projects:
                 rebuild_project_state_md(store, proj, as_of)
             cleanup_empty_managed_dirs(store, [store / "providers", store / "profiles", store / "projects"])
@@ -1711,6 +2004,8 @@ def cmd_forget(
             dim_low = dimension.strip().lower()
             affected_projects = set()
             for path in all_jsonl_files(store):
+                if not _is_managed_jsonl_file(store, path):
+                    continue
                 recs = read_jsonl(store, path)
                 kept = []
                 removed = False
@@ -1726,6 +2021,8 @@ def cmd_forget(
                         affected_projects.add(path.parent.name)
             extra = _cascade_delete_profile_references(store, set(deleted_ids), as_of)
             deleted_ids.extend(extra)
+            if deleted_ids:
+                _retire_ids(store, deleted_ids, as_of)
             for proj in affected_projects:
                 rebuild_project_state_md(store, proj, as_of)
             cleanup_empty_managed_dirs(store, [store / "providers", store / "profiles", store / "projects"])
@@ -1899,6 +2196,8 @@ def run_self_test() -> int:
                 "candidate_c": "C1",
                 "variable_changed": "angle",
                 "outcome": "no_change",
+                "source": "verified_media",
+                "comparable": True,
             },
             today,
         )
@@ -1912,6 +2211,8 @@ def run_self_test() -> int:
                 "candidate_c": "C2",
                 "variable_changed": "grip",
                 "outcome": "regressed",
+                "source": "verified_media",
+                "comparable": True,
             },
             today,
         )
