@@ -664,14 +664,19 @@ AUDIO_FRAME = re.compile(
 
 
 def extract_audio(ffmpeg: str, video: Path, wav: Path, streams: list[dict], container: dict,
-                  video_stream: dict) -> dict:
+                  video_stream: dict, *, selected: dict | None = None) -> dict:
     """WAV has no input PTS. Map sample zero to the shot clock only on a continuous decode."""
+    # Preserve automatic extraction unless the caller has identified an exact
+    # input stream. Only that stream can then supply our timing evidence.
+    mapping = []
+    if selected is not None:
+        mapping = ["-map", f"0:{selected['index']}"]
+        streams = [selected]
     # Observe both sides of the normal mono conversion, in their own sample ticks.
-    # Don't synthesize silence, stretch gaps, or override FFmpeg's track choice.
     filters = ("asettb=1/sr,ashowinfo@src,aformat=sample_fmts=s16:sample_rates=16000:"
                "channel_layouts=mono,asettb=1/16000,ashowinfo@wav")
     command = [ffmpeg, "-hide_banner", "-loglevel", "info", "-nostats", "-nostdin", "-y",
-               "-i", str(video), "-vn", "-af", filters, "-ac", "1", "-ar", "16000", str(wav)]
+               "-i", str(video), "-vn", *mapping, "-af", filters, "-ac", "1", "-ar", "16000", str(wav)]
     continuous = len(streams) == 1 and timing_seconds(video_stream.get("start_time")) is not None
     # Track counts as we drain stderr; do not keep an entire clip's worth of logs.
     first = {}
@@ -715,7 +720,10 @@ def extract_audio(ffmpeg: str, video: Path, wav: Path, streams: list[dict], cont
                     offset = sample / out_hz
         except (EOFError, wave.Error):
             pass  # Keep the audio artifact, not a speculative time mapping.
-    return {"path": str(wav), "sha256": sha256_file(wav), "timeline_start_seconds": offset}
+    record = {"path": str(wav), "sha256": sha256_file(wav), "timeline_start_seconds": offset}
+    if selected is not None:
+        record["source_stream_index"] = selected["index"]
+    return record
 
 
 def cut_decisions(timestamps: list[float], duration: float, min_shot_duration: float, video_start: float = 0.0):
@@ -1081,6 +1089,8 @@ def main() -> int:
     )
     parser.add_argument("--max-frames", type=int, default=48)
     parser.add_argument("--extract-audio", action="store_true", help="Extract 16 kHz mono WAV when audio exists")
+    parser.add_argument("--audio-stream-index", type=int, metavar="N", action="append",
+                        help="With --extract-audio, select ffprobe's absolute audio stream index (not audio order)")
     parser.add_argument("--contact-sheet", action="store_true", help="Generate timestamped grid contact sheet(s)")
     parser.add_argument("--sheet-cols", type=int, default=4, help="Columns per contact sheet")
     parser.add_argument("--sheet-rows", type=int, default=3, help="Max rows per contact sheet")
@@ -1092,6 +1102,11 @@ def main() -> int:
     output_dir = args.output_dir.resolve()
     manifest_path = output_dir / "video_manifest.json"
 
+    if args.audio_stream_index is not None:
+        if not args.extract_audio:
+            parser.error("--audio-stream-index requires --extract-audio")
+        if len(args.audio_stream_index) != 1:
+            parser.error("select only one --audio-stream-index per extraction")
     if not video.is_file():
         parser.error(f"video not found: {video}")
     if not math.isfinite(args.interval) or args.interval <= 0 or args.max_frames < 2 or not 0 <= args.scene_threshold <= 1:
@@ -1123,6 +1138,12 @@ def main() -> int:
     if video_stream is None:
         parser.error("input contains no video stream")
     audio_streams = [item for item in streams if item.get("codec_type") == "audio"]
+    selected_audio = None
+    if args.audio_stream_index is not None:
+        index = args.audio_stream_index[0]
+        selected_audio = next((item for item in audio_streams if item.get("index") == index), None)
+        if selected_audio is None:
+            parser.error("--audio-stream-index must match an audio stream's absolute ffprobe index")
     container = metadata.get("format", {})
     try:
         video_length = timing_seconds(video_stream.get("duration"))
@@ -1189,7 +1210,8 @@ def main() -> int:
     audio_path = None
     if args.extract_audio and audio_streams:
         audio_file = output_dir / "audio_16khz_mono.wav"
-        audio_path = extract_audio(ffmpeg, video, audio_file, audio_streams, container, video_stream)
+        audio_path = extract_audio(ffmpeg, video, audio_file, audio_streams, container, video_stream,
+                                   selected=selected_audio)
 
     contact_sheets = []
     if args.contact_sheet:

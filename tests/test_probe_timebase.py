@@ -143,6 +143,50 @@ class ProbeTimebase(unittest.TestCase):
                         self.assertEqual(handle.getnframes(), sum(f["nb_samples"] for f in frames))
                     self.assertEqual(wav["timeline_start_seconds"], None if gap else delay)
 
+    def test_choose_the_cue_track_by_absolute_stream_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "cues.mov"
+            # Audio 0 before the cut, video 1, default audio 2 after the cut.
+            subprocess.run([
+                "ffmpeg", "-v", "error", "-nostdin", "-f", "lavfi", "-i", "color=black:s=160x90:r=25:d=1.5",
+                "-f", "lavfi", "-i", "sine=frequency=350:sample_rate=48000:duration=1.5",
+                "-itsoffset", "0.75", "-f", "lavfi", "-i", "sine=frequency=800:sample_rate=48000:duration=0.75",
+                "-map", "1:a", "-map", "0:v", "-map", "2:a", "-vf", "drawbox=color=white:t=fill:enable='gte(n,15)'",
+                "-filter:a:0", "aeval='if(between(t,0.2,0.3),val(0),0)'",
+                "-c:v", "mpeg4", "-threads:v", "1", "-c:a", "pcm_s16le",
+                "-disposition:a:0", "0", "-disposition:a:1", "default", "-output_ts_offset", "3", str(video),
+            ], check=True)
+            for index, delay in ((None, None), (0, 0.0), (2, 0.75)):
+                with self.subTest(index=index):
+                    out = root / str(index)
+                    selection = [] if index is None else ["--audio-stream-index", str(index)]
+                    mapping = [] if index is None else ["-map", f"0:{index}"]
+                    control = root / f"control-{index}.wav"
+                    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", str(video), "-vn", *mapping,
+                                    "-ac", "1", "-ar", "16000", str(control)], check=True)
+                    subprocess.run([sys.executable, str(PROBE), str(video), "--extract-audio", *selection,
+                                    "--output-dir", str(out)], check=True, capture_output=True)
+                    record = json.loads((out / "video_manifest.json").read_text(encoding="utf-8"))
+                    self.assertEqual(record["sampling"]["scene_timestamps"], [0.6])
+                    audio = record["audio"]
+                    self.assertEqual(audio.get("source_stream_index"), index)
+                    self.assertEqual(audio["timeline_start_seconds"], delay)
+                    self.assertEqual(Path(audio["path"]).read_bytes(), control.read_bytes())
+            self.assertNotEqual((root / "control-0.wav").read_bytes(), (root / "control-2.wav").read_bytes())
+
+            previous = root / "2"
+            snapshot = {f: f.read_bytes() for f in previous.rglob("*") if f.is_file()}
+            for index, flags in ((0, []), (1, ["--extract-audio"]), (3, ["--extract-audio"]),
+                                 (2, ["--extract-audio", "--audio-stream-index", "0"])):
+                with self.subTest(invalid=index):
+                    result = subprocess.run([sys.executable, str(PROBE), str(video), *flags, "--audio-stream-index",
+                                             str(index), "--output-dir", str(previous), "--overwrite"],
+                                            capture_output=True, text=True, encoding="utf-8")
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("--audio-stream-index", result.stderr)
+                    self.assertEqual({f: f.read_bytes() for f in previous.rglob("*") if f.is_file()}, snapshot)
+
     def test_missing_track_duration_uses_decoded_endpoint_not_audio_tail(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -233,6 +233,28 @@ class StyleCards(unittest.TestCase):
         self.assertIn({"code": "unprotected_lock", "values": ["vertical"]},
                       result["matches"][0]["constraint_comparison"]["reasons"])
 
+    def test_explicit_text_bed_veto_is_not_just_a_lock_on_wording(self):
+        # The approved type and its backing are one locked pair, even on a light plate.
+        for medium, intent, facts, locks, card in (
+                ("design", "basic-type", [], [], "type"),
+                ("design", "vertical-multi-copy", ["vertical-frame"], ["vertical"], "vertical-copy"),
+                ("film", "graphics-readability", [], [], "type"),
+                ("film", "dark-label-plate", ["dark-info-plate", "opaque-background"], ["label"], "dark-info")):
+            with self.subTest(medium=medium, intent=intent):
+                args = dict(facts=["stable-type-zone", *facts], locks=["text", "geometry", *locks])
+                allowed = self.select("graphic", medium, intent, **args)
+                self.assertEqual(allowed["recommendation"], card)
+                denied = self.select("graphic", medium, intent, reject=["label-pairing"], **args)
+                self.assertEqual(denied["status"], "no_safe_match")
+                self.assertIsNone(denied["recommendation"])
+                self.assertEqual(denied["matches"], [])
+                reasons = next(e["reasons"] for e in denied["excluded"] if e["id"] == card)
+                self.assertEqual(reasons, [{"code": "excluded_effect", "values": ["label-pairing"]}])
+
+        art = self.select("graphic", "illustration", "graphic-fresh",
+                          locks=["text", "geometry"], reject=["label-pairing"])
+        self.assertEqual(art["recommendation"], "salt")
+
     def test_dark_caption_excludes_light_text_beds_without_a_redundant_veto(self):
         facts = ["stable-type-zone", "dark-info-plate", "opaque-background"]
         locks = ["text", "geometry"]

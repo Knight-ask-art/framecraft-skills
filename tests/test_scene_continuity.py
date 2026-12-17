@@ -42,6 +42,15 @@ class Scenes(unittest.TestCase):
         self.assertIs(report["visual_pass"], False)
         self.assertIs(report["submitted"], False)
 
+    def test_signed_off_title_and_bed_are_not_repaired_on_reformat(self):
+        spec = examples()["poster"]
+        spec["brief"] += " 标题和副标的专色及各自浅底配对均已审定，不重配；只看字区外原有边框。"
+        spec["look"]["reject"] = ["label-pairing"]
+        spec["carriers"] = {"title": "横版文字区外边框", "mobile": "手机文字区外边框"}
+        for shot in spec["shots"]:
+            shot["direction"] = "只检查字区外框层次，原字、字色和现有字底不变"
+        self.hold(spec, "no_safe_match")
+
     def test_authored_pairs_against_independent_expectations(self):
         # No candidate IDs are sent to pick; these expectations live outside the briefs.
         cases = {
