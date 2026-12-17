@@ -12,7 +12,24 @@ description: >-
 
 ## 常规单帧默认怎么读
 
-**严禁把任何参考目录当作必读清单全量预读。** 本入口 → [单帧执行核](references/director-core.md) → 用户指定的平台入口及其主编译文档。指定 Sunburst 时接着读 `skills/gpt-image-26-sunburst/SKILL.md` 和该模块的 `references/prompt-compiler.md`，即可写词。未指定平台就用自然语言。用户点名单项时尊重其范围。
+**严禁把任何参考目录当作必读清单全量预读。** 常规路径是本入口 → [单帧执行核](references/director-core.md) → 用户指定的平台入口及其主编译文档。指定 Sunburst 时读 `skills/gpt-image-26-sunburst/SKILL.md` 和该模块的 `references/prompt-compiler.md`；未指定平台就用自然语言。用户点名单项时尊重其范围。
+
+读完执行核后，**先判断本镜是否存在下列单帧风险，再决定是否编译**。命中就直接加载对应专业专题，拿回足以改变画面的决定后再写词；不必先读整份专业入口再递归展开。没有对应风险，或事实已由用户完整锁定且无冲突时，保持短路径。
+
+### 单帧风险触发（默认可见，按命中直取专题）
+
+| 题面风险 | 直接读取专题 | 带回的决定 |
+| --- | --- | --- |
+| 支撑、接触、承重、斜靠、滑动、滴漏或真实落点改变事件含义 | `skills/composition-and-blocking/references/spatial-relations.md` | 实际支撑、施力、相对位置与可达关系 |
+| 动作成立依赖特定身体部位、地面或边界 | `skills/framecraft/references/visibility.md` | 必见证据、禁裁范围与取景条件 |
+| 角色与摄影机需要共享或分开观看某一对象，或单面屏幕/纸面朝向 | `skills/composition-and-blocking/references/observer-and-occlusion.md` | 每个观察者的可见面与阻断点 |
+| 左右手、朝向、交叉持物或镜像是硬要求 | `skills/composition-and-blocking/references/screen-direction.md` | 身体归属与当前机位投影 |
+| 关键线索必须区别于相邻普通物件 | `skills/composition-and-blocking/references/visual-hierarchy.md` | 两者在实际画幅中的辨识差异 |
+| 角色已经发现但尚未行动，或需要克制与掩饰 | `skills/performance-and-acting/references/behavioral-timing.md` | 哪部分先变化，哪些动作仍保持 |
+| 表演证据与景别存在矛盾 | `skills/performance-and-acting/references/performance-by-scale.md` | 当前取景实际可用的表演证据 |
+| 无人物时，事件由物件留下的异常状态承担 | `skills/set-and-environment-design/references/event-traces.md` | 正常状态、当前偏离与物理后果 |
+
+风险判断是内部工作，不要求先向创作者汇报缺口或要求填表。
 
 **单镜按缺口瘦身**。执行核仍解决不了某个具体问题时，先说清哪项决定悬而未决，按缺口只查 1–2 份专业入口或对应专题，解决即停。不要沿链接递归展开，也不要因画面有人、有光、有房间就遍读专业模块。复杂任务有独立缺口时按需处理，不受模块数量限制。
 

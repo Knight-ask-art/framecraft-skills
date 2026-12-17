@@ -6,6 +6,21 @@
 
 先定[观众能发现什么](viewer-information.md)，再验[观察位置与尺度](visibility.md)。如站柱两侧的人互相错过，沿两人连线看会遮住其中一人，从侧面看能让观众同时发现两人。若故事要观众也只见一人，前者可能更好。取景自由且有实质得失时才[比较候选](candidate-selection.md)。沿用既定正面静态、故意失衡或极端留白时不重选。
 
+## 单帧风险触发
+
+读取[单帧执行核](director-core.md)后先看题面有没有下列需要额外求解的具体关系。命中就直接加载对应专题，拿回决定就停，不要求先读整份专业入口，也不设固定文件数量；没有命中或事实已完整锁定且无冲突时保持短路径。
+
+| 触发条件 | 优先读取的专题 | 必须带回的决定 |
+| --- | --- | --- |
+| 支撑、滑动、斜靠、持物、泄漏或真实落点改变事件含义 | `skills/composition-and-blocking/references/spatial-relations.md` | 实际支撑、相对位置与可达关系 |
+| 动作成立依赖特定身体部位、地面或边界 | `framecraft/references/visibility.md` | 禁裁证据与取景条件 |
+| 角色与摄影机需要共享或分开观看某一对象 | `skills/composition-and-blocking/references/observer-and-occlusion.md` | 每个观察者的可见面和阻断点 |
+| 左右手、朝向、交叉或镜像是硬要求 | `skills/composition-and-blocking/references/screen-direction.md` | 身体归属和当前机位投影 |
+| 关键线索必须区别于相邻普通物件 | `skills/composition-and-blocking/references/visual-hierarchy.md` | 两者在实际画幅中的辨识差异 |
+| 角色已经发现但尚未行动，或需要克制掩饰 | `skills/performance-and-acting/references/behavioral-timing.md` | 哪部分先变化，哪些动作仍保持 |
+| 表演证据与景别存在矛盾 | `skills/performance-and-acting/references/performance-by-scale.md` | 当前景别实际可用的表演证据 |
+| 无人物时，事件由物件留下的异常状态承担 | `skills/set-and-environment-design/references/event-traces.md` | 正常状态、当前偏离和物理后果 |
+
 ## 专业入口
 
 | 当前缺口 | 整包索引 | 只带回影响本次交付的判断 |

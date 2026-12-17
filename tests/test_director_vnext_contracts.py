@@ -1746,5 +1746,384 @@ class AntiTemplateStyles(unittest.TestCase):
                 self.assertEqual(scene_report["warning_count"], 0)
 
 
+class Phase16SingleFrameDecisions(unittest.TestCase):
+    """Phase 1.6 optional physical/visibility contracts and risk-route docs."""
+
+    def make_shot_with_actions(self, actions):
+        shot = make_shot()
+        shot["visible_actions"] = actions
+        return shot
+
+    def error_codes(self, report):
+        return [item["code"] for item in report["errors"]]
+
+    def test_optional_shot_fields_are_backward_compatible(self):
+        base_schema_validator = Draft202012Validator(SCHEMAS["shot.schema.json"])
+        self.assertEqual(list(base_schema_validator.iter_errors(make_shot())), [])
+        base_report = VALIDATE.validate_shot(make_shot())
+        self.assertTrue(base_report["valid"], base_report["diagnostics"])
+        self.assertEqual(base_report["diagnostics"], [])
+
+        shot = make_shot()
+        shot["visible_actions"] = [
+            {
+                "id": "push_component",
+                "kind": "contact",
+                "actor": "father",
+                "effector": "right_hand",
+                "effector_side": "right",
+                "projected_side": "screen_left",
+                "object": "component",
+                "support": "workbench",
+                "contact_state": "sliding_on_support",
+            }
+        ]
+        shot["framing"]["required_visible_parts"] = [
+            "father's right hand",
+            {"actor": "father", "part": "foot"},
+        ]
+        shot["framing"]["excluded_parts"] = ["daughter's feet"]
+        shot["visibility"]["surface_views"] = [
+            {
+                "surface": "gauge",
+                "observer": "technician",
+                "visible_face": "front",
+                "must_read": True,
+            }
+        ]
+        shot["required_text"] = [
+            {
+                "text": "18.4 g",
+                "placement": "gauge",
+                "readers": ["technician"],
+                "exact": True,
+            }
+        ]
+        schema_errors = list(base_schema_validator.iter_errors(shot))
+        self.assertEqual(schema_errors, [], [error.message for error in schema_errors])
+        report = VALIDATE.validate_shot(shot)
+        self.assertTrue(report["valid"], report["diagnostics"])
+        self.assertEqual(report["diagnostics"], [])
+        self.assertEqual(SCHEMAS["shot.schema.json"]["required"], ["schema_version"])
+
+    def test_support_and_contact_are_independent(self):
+        clean = self.make_shot_with_actions(
+            [
+                {
+                    "id": "slide_component",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector": "right_hand",
+                    "object": "component",
+                    "support": "workbench",
+                    "contact_state": "sliding_along_support",
+                },
+                {
+                    "id": "steady_housing",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector": "left_hand",
+                    "object": "housing",
+                    "support": "workbench",
+                    "contact_state": "resting_on",
+                },
+            ]
+        )
+        report = VALIDATE.validate_shot(clean)
+        self.assertTrue(report["valid"], report["diagnostics"])
+        self.assertNotIn("ACTION_SUPPORT_CONFLICT", self.error_codes(report))
+
+        conflict = self.make_shot_with_actions(
+            [
+                {
+                    "id": "slide_component",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector": "right_hand",
+                    "object": "component",
+                    "support": "workbench",
+                    "contact_state": "sliding_along_support",
+                },
+                {
+                    "id": "lift_component",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector": "right_hand",
+                    "object": "component",
+                    "contact_state": "lifted_off",
+                },
+            ]
+        )
+        report = VALIDATE.validate_shot(conflict)
+        self.assertFalse(report["valid"])
+        self.assertIn("ACTION_SUPPORT_CONFLICT", self.error_codes(report))
+
+        single = self.make_shot_with_actions(
+            [
+                {
+                    "id": "ambiguous_component",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector": "right_hand",
+                    "object": "component",
+                    "support": "workbench",
+                    "contact_state": "sliding_on_support but airborne",
+                }
+            ]
+        )
+        report = VALIDATE.validate_shot(single)
+        self.assertIn("ACTION_SUPPORT_CONFLICT", self.error_codes(report))
+
+        different_instant = self.make_shot_with_actions(
+            [
+                {
+                    "id": "slide_component",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector": "right_hand",
+                    "object": "component",
+                    "instant": "before",
+                    "support": "workbench",
+                    "contact_state": "sliding_along_support",
+                },
+                {
+                    "id": "lift_component",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector": "right_hand",
+                    "object": "component",
+                    "instant": "after",
+                    "contact_state": "lifted_off",
+                },
+            ]
+        )
+        report = VALIDATE.validate_shot(different_instant)
+        self.assertTrue(report["valid"], report["diagnostics"])
+        self.assertEqual(report["diagnostics"], [])
+
+    def test_explicit_crop_conflict_and_shot_size_exemption(self):
+        shot = make_shot()
+        shot["framing"]["shot_size"] = "medium"
+        shot["framing"]["required_visible_parts"] = [{"actor": "father", "part": "feet"}]
+        report = VALIDATE.validate_shot(shot)
+        self.assertTrue(report["valid"], report["diagnostics"])
+        self.assertEqual(report["diagnostics"], [])
+
+        shot["framing"]["excluded_parts"] = [{"actor": "father", "part": "foot"}]
+        report = VALIDATE.validate_shot(shot)
+        self.assertFalse(report["valid"])
+        self.assertIn("FRAME_REQUIRED_PART_CROPPED", self.error_codes(report))
+
+        # Different person or different body part is not a conflict.
+        other_person = make_shot()
+        other_person["framing"]["required_visible_parts"] = [{"actor": "father", "part": "feet"}]
+        other_person["framing"]["excluded_parts"] = [{"actor": "daughter", "part": "foot"}]
+        self.assertEqual(VALIDATE.validate_shot(other_person)["diagnostics"], [])
+
+        other_part = make_shot()
+        other_part["framing"]["required_visible_parts"] = [{"actor": "father", "part": "feet"}]
+        other_part["framing"]["excluded_parts"] = [{"actor": "father", "part": "hands"}]
+        self.assertEqual(VALIDATE.validate_shot(other_part)["diagnostics"], [])
+
+        # Side-specific parts: right hand required, left hand excluded.
+        sides = make_shot()
+        sides["framing"]["required_visible_parts"] = ["father's right hand"]
+        sides["framing"]["excluded_parts"] = ["father's left hand"]
+        self.assertEqual(VALIDATE.validate_shot(sides)["diagnostics"], [])
+
+        # Whole body requirement conflicts with excluding any one part.
+        whole = make_shot()
+        whole["framing"]["required_visible_parts"] = ["father's whole body"]
+        whole["framing"]["excluded_parts"] = ["father's foot"]
+        report = VALIDATE.validate_shot(whole)
+        self.assertIn("FRAME_REQUIRED_PART_CROPPED", self.error_codes(report))
+
+    def test_single_face_surface_reader_conflict_and_exemptions(self):
+        shot = make_shot()
+        shot["visibility"]["surface_views"] = [
+            {
+                "surface": "gauge",
+                "observer": "technician",
+                "visible_face": "back",
+                "must_read": True,
+            }
+        ]
+        report = VALIDATE.validate_shot(shot)
+        self.assertFalse(report["valid"])
+        self.assertIn("SURFACE_READER_CONFLICT", self.error_codes(report))
+
+        front = make_shot()
+        front["visibility"]["surface_views"] = [
+            {
+                "surface": "gauge",
+                "observer": "technician",
+                "visible_face": "front",
+                "must_read": True,
+            }
+        ]
+        self.assertEqual(VALIDATE.validate_shot(front)["diagnostics"], [])
+
+        # Only the camera must read; another person seeing the shell/back is fine.
+        camera_only = make_shot()
+        camera_only["required_text"] = [
+            {
+                "text": "18.4 g",
+                "placement": "gauge",
+                "readers": ["camera"],
+                "exact": True,
+            }
+        ]
+        camera_only["visibility"]["surface_views"] = [
+            {
+                "surface": "gauge",
+                "observer": "camera",
+                "visible_face": "front",
+                "must_read": True,
+            },
+            {
+                "surface": "gauge",
+                "observer": "technician",
+                "visible_face": "back",
+                "must_read": False,
+            },
+        ]
+        self.assertEqual(VALIDATE.validate_shot(camera_only)["diagnostics"], [])
+
+        # Required reader in required_text vs explicit back-face view record.
+        cross = make_shot()
+        cross["required_text"] = [
+            {
+                "text": "18.4 g",
+                "placement": "gauge",
+                "readers": ["technician"],
+                "exact": True,
+            }
+        ]
+        cross["visibility"]["surface_views"] = [
+            {"surface": "gauge", "observer": "technician", "visible_face": "back"}
+        ]
+        report = VALIDATE.validate_shot(cross)
+        self.assertIn("SURFACE_READER_CONFLICT", self.error_codes(report))
+
+        # Mapping-shaped surface_views behaves the same way.
+        mapping = make_shot()
+        mapping["visibility"]["surface_views"] = {
+            "gauge": {
+                "technician": {
+                    "visible_face": "back",
+                    "must_read": True,
+                }
+            }
+        }
+        report = VALIDATE.validate_shot(mapping)
+        self.assertIn("SURFACE_READER_CONFLICT", self.error_codes(report))
+
+    def test_effector_binding_conflict_and_no_global_side_mapping(self):
+        single = self.make_shot_with_actions(
+            [
+                {
+                    "id": "push_component",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector": "left_hand",
+                    "effector_side": "right",
+                    "object": "component",
+                }
+            ]
+        )
+        report = VALIDATE.validate_shot(single)
+        self.assertFalse(report["valid"])
+        self.assertIn("EFFECTOR_BINDING_CONFLICT", self.error_codes(report))
+
+        duplicated = self.make_shot_with_actions(
+            [
+                {
+                    "id": "push_component",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector_side": "left",
+                    "object": "component",
+                },
+                {
+                    "id": "push_component",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector_side": "right",
+                    "object": "component",
+                },
+            ]
+        )
+        report = VALIDATE.validate_shot(duplicated)
+        self.assertIn("EFFECTOR_BINDING_CONFLICT", self.error_codes(report))
+
+        # Different actors or explicit screen projection are not contradictions.
+        exempt = self.make_shot_with_actions(
+            [
+                {
+                    "id": "push_component",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector": "left_hand",
+                    "effector_side": "left",
+                    "projected_side": "screen_right",
+                    "object": "component",
+                },
+                {
+                    "id": "adjust_dial",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector_side": "right",
+                    "object": "dial",
+                },
+                {
+                    "id": "shared_action",
+                    "kind": "contact",
+                    "actor": "father",
+                    "effector_side": "left",
+                    "object": "component",
+                },
+                {
+                    "id": "shared_action",
+                    "kind": "contact",
+                    "actor": "daughter",
+                    "effector_side": "right",
+                    "object": "component",
+                },
+            ]
+        )
+        report = VALIDATE.validate_shot(exempt)
+        self.assertTrue(report["valid"], report["diagnostics"])
+        self.assertEqual(report["diagnostics"], [])
+
+    def test_risk_routes_are_visible_before_compilation_and_resolve(self):
+        entry = (FRAMECRAFT / "SKILL.md").read_text(encoding="utf-8")
+        core = (FRAMECRAFT / "references/director-core.md").read_text(encoding="utf-8")
+        self.assertNotIn("即可写词", entry)
+        for phrase in ("单镜按缺口瘦身", "不受模块数量限制", "单帧风险触发", "原创单镜构图"):
+            self.assertIn(phrase, entry)
+        routes = (
+            "skills/composition-and-blocking/references/spatial-relations.md",
+            "skills/framecraft/references/visibility.md",
+            "skills/composition-and-blocking/references/observer-and-occlusion.md",
+            "skills/composition-and-blocking/references/screen-direction.md",
+            "skills/composition-and-blocking/references/visual-hierarchy.md",
+            "skills/performance-and-acting/references/behavioral-timing.md",
+            "skills/performance-and-acting/references/performance-by-scale.md",
+            "skills/set-and-environment-design/references/event-traces.md",
+        )
+        for route in routes:
+            self.assertIn(route, entry, route)
+            self.assertTrue((ROOT / route).is_file(), route)
+        for phrase in ("镜头事实", "本帧事件", "接触与承重", "观察者与朝向", "取景与辨识", "误读与修正"):
+            self.assertIn(phrase, core)
+        sunburst_skill = (ROOT / "skills/gpt-image-26-sunburst/SKILL.md").read_text(encoding="utf-8")
+        compiler = (ROOT / "skills/gpt-image-26-sunburst/references/prompt-compiler.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("继承导演事实", sunburst_skill)
+        for phrase in ("实际接触", "禁裁", "单面信息载体", "不重新设计"):
+            self.assertIn(phrase, compiler)
+
+
 if __name__ == "__main__":
     unittest.main()

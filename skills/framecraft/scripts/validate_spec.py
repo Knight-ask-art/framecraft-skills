@@ -38,6 +38,18 @@ Checks:
   4. Required text and reference binding - blank required_text entries are
      errors; references claiming identity binding while verified_attached is
      not true produce an unverified warning.
+  5. Explicit support conflict (ACTION_SUPPORT_CONFLICT) - an object is
+     explicitly declared both supported/sliding on a support and off that
+     support in the same instant. Different explicit instants are not mixed.
+  6. Explicit crop conflict (FRAME_REQUIRED_PART_CROPPED) - the same person's
+     same body part appears in both required_visible_parts and excluded_parts.
+     Shot size never implies a body-part requirement or ban.
+  7. Single-face surface reader conflict (SURFACE_READER_CONFLICT) - a
+     one-sided readable surface is required to be read by an observer who is
+     explicitly on its back face. Explicit front views and non-readers pass.
+  8. Handedness binding conflict (EFFECTOR_BINDING_CONFLICT) - one action and
+     actor carry mutually exclusive left/right effector records. effector_side
+     and projected_side are independent; no global left-right mapping is used.
 
 CLI:
     python validate_spec.py --scene scene.json --shot shot.json --json
@@ -1075,6 +1087,887 @@ def _check_scale_visibility(shot, path):
 
 
 # ---------------------------------------------------------------------------
+# Optional explicit-fact checks (Phase 1.6)
+#
+# These checks only inspect contradictions that are explicitly written in
+# structured fields. Missing evidence never produces a diagnostic, and shot
+# size / style words are never used to infer body parts, handedness or physics.
+
+
+def _ref_norm(value):
+    label = ""
+    if isinstance(value, str):
+        label = value.strip()
+    elif isinstance(value, dict):
+        for key in ("id", "name", "label", "entity", "value"):
+            item = value.get(key)
+            if isinstance(item, str) and item.strip():
+                label = item.strip()
+                break
+    if not label:
+        return ""
+    text = label.lower().replace("’", "'")
+    text = re.sub(r"^the\s+", "", text)
+    text = re.sub(r"'s$", "", text)
+    text = re.sub(r"[\s\-]+", "_", text)
+    return text.strip("_")
+
+
+def _contains_state_token(norm, tokens):
+    parts = set(norm.split("_"))
+    for token in tokens:
+        if "_" in token:
+            if token in norm:
+                return True
+        elif token in parts:
+            return True
+    return False
+
+
+_ON_SUPPORT_TOKENS = {
+    "sliding",
+    "slide",
+    "sliding_along",
+    "sliding_on",
+    "sliding_over",
+    "gliding",
+    "resting",
+    "rests",
+    "rest_on",
+    "supported",
+    "supported_by",
+    "bearing",
+    "bearing_weight",
+    "on_support",
+    "on_surface",
+    "touching_support",
+    "in_contact_with_support",
+    "leaning",
+    "leaning_against",
+}
+_OFF_SUPPORT_TOKENS = {
+    "airborne",
+    "aloft",
+    "in_air",
+    "air",
+    "floating",
+    "hovering",
+    "unsupported",
+    "off_support",
+    "off_surface",
+    "lifted",
+    "lifted_off",
+    "lifted_clear",
+    "picked_up",
+    "raised_off",
+    "separated_from_support",
+    "detached_from_support",
+    "no_support",
+    "no_contact_with_support",
+    "leaving_support",
+    "left_support",
+}
+_ON_SUPPORT_ZH = ("贴面", "贴住", "贴紧", "贴地", "滑动", "滑行", "滑过", "承重", "支撑", "倚靠", "靠在", "搁在")
+_OFF_SUPPORT_ZH = ("悬空", "腾空", "离地", "离开支撑", "脱离支撑", "不接触支撑", "未接触支撑", "已脱离", "无支撑")
+
+
+def _is_on_support_state(norm, raw=""):
+    if not norm:
+        return False
+    if _contains_state_token(norm, _ON_SUPPORT_TOKENS):
+        return True
+    return any(token in raw for token in _ON_SUPPORT_ZH)
+
+
+def _is_off_support_state(norm, raw=""):
+    if not norm:
+        return False
+    if norm in {"none", "null", "n/a", "not_applicable", "unspecified"}:
+        return False
+    if _contains_state_token(norm, _OFF_SUPPORT_TOKENS):
+        return True
+    return any(token in raw for token in _OFF_SUPPORT_ZH)
+
+
+def _action_instant_scope(action):
+    for key in ("instant", "moment", "time", "at_instant", "selected_instant", "frame_time"):
+        value = action.get(key)
+        if isinstance(value, str) and value.strip():
+            return _ref_norm(value)
+    return None
+
+
+def _scopes_compatible(first, second):
+    if first is None or second is None:
+        return True
+    return first == second
+
+
+def _support_assertions(action):
+    on_support = False
+    off_support = False
+    support_label = ""
+    if "support" in action:
+        raw = action.get("support")
+        if raw is not None:
+            label = _entity_label(raw)
+            if label:
+                norm = _ref_norm(label)
+                if _is_off_support_state(norm, label):
+                    off_support = True
+                else:
+                    on_support = True
+                    support_label = label
+    for key in ("contact_state", "contact", "support_state", "support_relation", "weight_state", "rest_state"):
+        raw = action.get(key)
+        if not isinstance(raw, str) or not raw.strip():
+            continue
+        norm = _ref_norm(raw)
+        if _is_on_support_state(norm, raw):
+            on_support = True
+        if _is_off_support_state(norm, raw):
+            off_support = True
+    return on_support, off_support, support_label
+
+
+def _entity_label(value):
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, dict):
+        for key in ("id", "name", "label", "entity", "value"):
+            item = value.get(key)
+            if isinstance(item, str) and item.strip():
+                return item.strip()
+    return ""
+
+
+def _check_action_support_conflicts(shot, path):
+    diagnostics = []
+    actions = shot.get("visible_actions")
+    if not isinstance(actions, list):
+        return diagnostics
+    by_object = {}
+    single_conflict_objects = set()
+    for index, action in enumerate(actions):
+        if not isinstance(action, dict):
+            continue
+        action_path = f"{path}.visible_actions[{index}]"
+        on_support, off_support, support_label = _support_assertions(action)
+        if not on_support and not off_support:
+            continue
+        object_key = _ref_norm(action.get("object")) or _ref_norm(action.get("instrument"))
+        if on_support and off_support:
+            if object_key:
+                single_conflict_objects.add(object_key)
+            obj_label = _entity_label(action.get("object")) or _entity_label(action.get("instrument")) or "(未命名对象)"
+            diagnostics.append(
+                _diag(
+                    "ACTION_SUPPORT_CONFLICT",
+                    ERROR,
+                    action_path,
+                    (
+                        f"动作对物件 {obj_label!r} 同时声明贴面/受支撑（support={support_label!r}）"
+                        "与离开支撑面，当前一刻的接触状态互斥。请只保留实际发生的一种承重状态，"
+                        "或把不同状态分到不同时刻。"
+                    ),
+                    object=obj_label,
+                )
+            )
+            continue
+        if not object_key:
+            continue
+        by_object.setdefault(object_key, []).append(
+            {
+                "on": on_support,
+                "off": off_support,
+                "scope": _action_instant_scope(action),
+                "path": action_path,
+                "support": support_label,
+                "object": _entity_label(action.get("object")) or _entity_label(action.get("instrument")),
+            }
+        )
+
+    for object_key, records in by_object.items():
+        if object_key in single_conflict_objects:
+            continue
+        on_records = [item for item in records if item["on"]]
+        off_records = [item for item in records if item["off"]]
+        emitted = False
+        for on_rec in on_records:
+            if emitted:
+                break
+            for off_rec in off_records:
+                if on_rec is off_rec or not _scopes_compatible(on_rec["scope"], off_rec["scope"]):
+                    continue
+                obj_label = on_rec["object"] or off_rec["object"] or object_key
+                support_text = f"（support={on_rec['support']!r}）" if on_rec["support"] else ""
+                diagnostics.append(
+                    _diag(
+                        "ACTION_SUPPORT_CONFLICT",
+                        ERROR,
+                        off_rec["path"],
+                        (
+                            f"同一瞬间对物件 {obj_label!r} 的承重状态互斥：一处声明贴面/受支撑{support_text}，"
+                            f"另一处声明离开支撑面（见 {on_rec['path']}）。"
+                            "请统一当前承重者与接触状态，或明确不同时刻。"
+                        ),
+                        object=obj_label,
+                        counterpart_path=on_rec["path"],
+                    )
+                )
+                emitted = True
+                break
+    return diagnostics
+
+
+_PART_PATTERNS = (
+    ("whole_body", re.compile(r"全身|whole[\s_-]*body|full[\s_-]*body|entire[\s_-]*body|\bbody\b", re.IGNORECASE)),
+    ("hair", re.compile(r"头发|发丝|\bhair\b", re.IGNORECASE)),
+    ("head", re.compile(r"头部|头|\bhead\b", re.IGNORECASE)),
+    ("face", re.compile(r"脸|面孔|\bface\b", re.IGNORECASE)),
+    ("eyes", re.compile(r"眼睛|双眼|眼|\beyes?\b", re.IGNORECASE)),
+    ("mouth", re.compile(r"嘴巴|嘴唇|嘴|\bmouth\b|\blips?\b", re.IGNORECASE)),
+    ("ear", re.compile(r"耳朵|耳|\bears?\b", re.IGNORECASE)),
+    ("neck", re.compile(r"脖子|颈部|颈|\bneck\b", re.IGNORECASE)),
+    ("shoulder", re.compile(r"肩膀|肩|\bshoulders?\b", re.IGNORECASE)),
+    ("chest", re.compile(r"胸口|胸|\bchest\b", re.IGNORECASE)),
+    ("torso", re.compile(r"躯干|上半身|上身|\btorso\b|\bupper[\s_-]*body\b", re.IGNORECASE)),
+    ("waist", re.compile(r"腰部|腰|\bwaist\b", re.IGNORECASE)),
+    ("back", re.compile(r"后背|背部|背|\bback\b", re.IGNORECASE)),
+    ("arm", re.compile(r"手臂|胳膊|前臂|上臂|\barms?\b|\bforearms?\b", re.IGNORECASE)),
+    ("elbow", re.compile(r"手肘|肘部|肘|\belbows?\b", re.IGNORECASE)),
+    ("wrist", re.compile(r"手腕|腕|\bwrists?\b", re.IGNORECASE)),
+    ("hand", re.compile(r"手掌|双手|手|\bhands?\b|\bpalms?\b", re.IGNORECASE)),
+    ("finger", re.compile(r"手指|指头|\bfingers?\b", re.IGNORECASE)),
+    ("leg", re.compile(r"腿|\blegs?\b", re.IGNORECASE)),
+    ("knee", re.compile(r"膝盖|膝|\bknees?\b", re.IGNORECASE)),
+    ("foot", re.compile(r"脚|\bfeet\b|\bfoot\b", re.IGNORECASE)),
+    ("ankle", re.compile(r"脚踝|踝|\bankles?\b", re.IGNORECASE)),
+    ("toe", re.compile(r"脚趾|\btoes?\b", re.IGNORECASE)),
+    ("hip", re.compile(r"髋部|臀部|臀|\bhips?\b", re.IGNORECASE)),
+)
+
+
+def _parse_part_entry(entry, path):
+    subject = ""
+    text = ""
+    if isinstance(entry, str):
+        text = entry.strip()
+    elif isinstance(entry, dict):
+        for key in ("actor", "subject", "character", "person", "owner", "entity", "who"):
+            value = entry.get(key)
+            label = _entity_label(value)
+            if label:
+                subject = _ref_norm(label)
+                break
+        chunks = []
+        for key in ("part", "body_part", "region", "name", "value", "description", "target", "text"):
+            value = entry.get(key)
+            if isinstance(value, str) and value.strip():
+                chunks.append(value.strip())
+        text = " ".join(chunks)
+    if not text:
+        return None
+    work = text
+    possessive = re.match(r"^([^,，:：]{1,40}?)(?:'s|’s|的)\s*(.+)$", work)
+    if possessive:
+        if not subject:
+            subject = _ref_norm(possessive.group(1))
+        work = possessive.group(2)
+    elif any(sep in work for sep in (":", "：")):
+        sep = ":" if ":" in work else "："
+        left, right = work.split(sep, 1)
+        if not subject and left.strip() and not re.search(r"left|right|左|右", left, re.IGNORECASE):
+            subject = _ref_norm(left)
+            work = right
+    low = work.lower()
+    if re.search(r"\b(?:both|two)\b|双|两|左右", low):
+        side = "both"
+    else:
+        has_left = bool(re.search(r"\bleft\b|左", low))
+        has_right = bool(re.search(r"\bright\b|右", low))
+        if has_left and has_right:
+            side = "both"
+        elif has_left:
+            side = "left"
+        elif has_right:
+            side = "right"
+        else:
+            side = None
+    bases = set()
+    for name, pattern in _PART_PATTERNS:
+        if pattern.search(work):
+            bases.add(name)
+    if not bases:
+        return None
+    return {"subject": subject, "side": side, "bases": bases, "text": text, "path": path}
+
+
+def _part_entries(container, key, base_path):
+    value = container.get(key)
+    if value is None:
+        return []
+    if isinstance(value, str):
+        entries = [(base_path, value)]
+    elif isinstance(value, list):
+        entries = [(f"{base_path}[{index}]", item) for index, item in enumerate(value)]
+    elif isinstance(value, dict):
+        entries = [(base_path, value)]
+    else:
+        return []
+    parsed = []
+    for item_path, item in entries:
+        record = _parse_part_entry(item, item_path)
+        if record is not None:
+            parsed.append(record)
+    return parsed
+
+
+def _parts_conflict(required, excluded):
+    if required["subject"] and excluded["subject"] and required["subject"] != excluded["subject"]:
+        return False
+    if not required["bases"] or not excluded["bases"]:
+        return False
+    if "whole_body" in required["bases"] or "whole_body" in excluded["bases"]:
+        return True
+    if not (required["bases"] & excluded["bases"]):
+        return False
+    if required["side"] in (None, "both") or excluded["side"] in (None, "both"):
+        return True
+    return required["side"] == excluded["side"]
+
+
+def _check_frame_part_conflicts(shot, path):
+    diagnostics = []
+    framing = shot.get("framing")
+    containers = []
+    if isinstance(framing, dict):
+        containers.append((framing, f"{path}.framing"))
+    if "required_visible_parts" in shot or "excluded_parts" in shot:
+        containers.append((shot, path))
+    for container, base_path in containers:
+        required = _part_entries(container, "required_visible_parts", f"{base_path}.required_visible_parts")
+        excluded = _part_entries(container, "excluded_parts", f"{base_path}.excluded_parts")
+        if not required or not excluded:
+            continue
+        for req in required:
+            for exc in excluded:
+                if not _parts_conflict(req, exc):
+                    continue
+                diagnostics.append(
+                    _diag(
+                        "FRAME_REQUIRED_PART_CROPPED",
+                        ERROR,
+                        exc["path"],
+                        (
+                            f"同一人物同一身体部位同时被列为必见与明确排除：必见项 {req['text']!r}"
+                            f"（{req['path']}）与裁切/排除项 {exc['text']!r} 冲突。"
+                            "请调整裁边、身体姿态或撤回不必要的限制；景别本身不推断任何强制入画部位。"
+                        ),
+                        required_path=req["path"],
+                        excluded_path=exc["path"],
+                    )
+                )
+    return diagnostics
+
+
+_SURFACE_KEYS = (
+    "surface",
+    "surface_id",
+    "carrier",
+    "carrier_id",
+    "readable_surface",
+    "target",
+    "object",
+    "panel",
+    "display",
+    "item",
+    "screen",
+    "page",
+)
+_OBSERVER_KEYS = (
+    "observer",
+    "observed_by",
+    "viewer",
+    "reader",
+    "character",
+    "person",
+    "who",
+    "seen_by",
+    "read_by",
+)
+_FACE_KEYS = (
+    "visible_face",
+    "visible_side",
+    "readable_side",
+    "seen_side",
+    "view_side",
+    "surface_side",
+    "surface_facing",
+    "face_seen",
+    "face",
+    "side",
+    "facing",
+    "viewer_sees",
+    "surface_orientation",
+)
+_READER_KEYS = (
+    "readers",
+    "reader",
+    "reader_id",
+    "required_reader",
+    "required_readers",
+    "must_read_for",
+    "must_read_by",
+    "readable_by",
+    "read_by",
+    "audience",
+    "needed_readers",
+    "need_read",
+    "for_reader",
+)
+_REQUIRED_FLAG_KEYS = (
+    "must_read",
+    "reads",
+    "required_to_read",
+    "read_required",
+    "requires_reading",
+    "needs_to_read",
+    "required",
+    "readable",
+    "can_read",
+)
+
+
+def _reader_names(mapping):
+    names = set()
+    if not isinstance(mapping, dict):
+        return names
+    for key in _READER_KEYS:
+        if key not in mapping:
+            continue
+        value = mapping.get(key)
+        items = value if isinstance(value, list) else [value]
+        for item in items:
+            if isinstance(item, dict):
+                label = _entity_label(item) or _entity_label(item.get("observer") or item.get("reader") or "")
+            elif isinstance(item, str):
+                label = item
+            else:
+                label = ""
+            norm = _ref_norm(label)
+            if norm:
+                names.add(norm)
+    return names
+
+
+def _is_truthy_requirement(value):
+    if value is True:
+        return True
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value == 1
+    if isinstance(value, str):
+        return _normalize_token(value) in {
+            "true",
+            "yes",
+            "1",
+            "required",
+            "must",
+            "must_read",
+            "needed",
+            "必读",
+            "需要",
+        }
+    return False
+
+
+def _classify_surface_face(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    norm = _ref_norm(value)
+    parts = set(norm.split("_"))
+    front = bool(
+        parts & {
+            "front",
+            "frontside",
+            "front_side",
+            "front_surface",
+            "front_face",
+            "face_front",
+            "readable",
+            "readable_side",
+            "readable_face",
+            "display_side",
+        }
+    ) or any(token in norm for token in ("正面", "可读面", "正对", "toward_camera", "toward_viewer", "facing_camera", "toward_lens", "朝向镜头", "面对镜头"))
+    back = bool(
+        parts & {
+            "back",
+            "backside",
+            "back_side",
+            "back_surface",
+            "back_face",
+            "face_back",
+            "rear",
+            "reverse",
+            "rear_side",
+            "wrong_side",
+            "away",
+            "away_from_reader",
+            "away_from_camera",
+            "back_to_camera",
+            "back_to_viewer",
+        }
+    ) or any(token in norm for token in ("背面", "反面", "背对", "背向", "背面朝外", "背对镜头"))
+    if front and not back:
+        return "front"
+    if back and not front:
+        return "back"
+    return None
+
+
+def _check_surface_reader_conflicts(shot, path):
+    diagnostics = []
+    visibility = shot.get("visibility")
+    if not isinstance(visibility, dict) or "surface_views" not in visibility:
+        return diagnostics
+    base_path = f"{path}.visibility.surface_views"
+    records = []
+
+    def visit(node, node_path, surface=None, observer=None):
+        if isinstance(node, list):
+            for index, item in enumerate(node):
+                visit(item, f"{node_path}[{index}]", surface, observer)
+            return
+        if not isinstance(node, dict):
+            return
+        observer_keys = set(_OBSERVER_KEYS) | set(_FACE_KEYS) | set(_READER_KEYS) | set(_REQUIRED_FLAG_KEYS)
+        has_record_field = bool(observer_keys & set(node)) or any(
+            key in node and isinstance(node.get(key), str) for key in _SURFACE_KEYS
+        )
+        if not has_record_field:
+            for key, value in node.items():
+                child_path = f"{node_path}.{key}"
+                if isinstance(value, str) and surface is not None and observer is None:
+                    face = _classify_surface_face(value)
+                    if face == "back":
+                        records.append(
+                            {
+                                "kind": "back_view",
+                                "surface": surface,
+                                "observer": _ref_norm(key),
+                                "path": child_path,
+                            }
+                        )
+                    continue
+                if not isinstance(value, (dict, list)):
+                    continue
+                if surface is None:
+                    visit(value, child_path, _ref_norm(key), observer)
+                elif observer is None:
+                    visit(value, child_path, surface, _ref_norm(key))
+                else:
+                    visit(value, child_path, surface, observer)
+            return
+
+        local_surface = surface
+        for key in _SURFACE_KEYS:
+            if key in node:
+                label = _entity_label(node.get(key))
+                if label:
+                    local_surface = _ref_norm(label)
+                    break
+        local_observer = observer
+        for key in _OBSERVER_KEYS:
+            if key in node:
+                value = node.get(key)
+                if isinstance(value, dict):
+                    value = value.get("id") or value.get("name") or value.get("observer")
+                if isinstance(value, str) and value.strip():
+                    local_observer = _ref_norm(value)
+                    break
+        face = None
+        for key in _FACE_KEYS:
+            if key in node:
+                face = _classify_surface_face(node.get(key))
+                if face:
+                    break
+        readers = _reader_names(node)
+        for key in _REQUIRED_FLAG_KEYS:
+            if key in node and _is_truthy_requirement(node.get(key)) and local_observer:
+                readers.add(local_observer)
+                break
+
+        if face == "back":
+            if local_observer:
+                records.append(
+                    {
+                        "kind": "back_view",
+                        "surface": local_surface,
+                        "observer": local_observer,
+                        "path": node_path,
+                    }
+                )
+            if readers:
+                for reader in sorted(readers):
+                    records.append(
+                        {
+                            "kind": "direct_conflict",
+                            "surface": local_surface,
+                            "observer": reader,
+                            "path": node_path,
+                        }
+                    )
+        elif readers:
+            for reader in sorted(readers):
+                records.append(
+                    {
+                        "kind": "requirement",
+                        "surface": local_surface,
+                        "reader": reader,
+                        "path": node_path,
+                    }
+                )
+
+        for key in ("observers", "views", "viewers", "characters", "by_observer", "per_observer"):
+            if key in node and isinstance(node[key], (dict, list)):
+                sub = node[key]
+                if isinstance(sub, list):
+                    for index, item in enumerate(sub):
+                        visit(item, f"{node_path}.{key}[{index}]", local_surface, None)
+                else:
+                    for sub_key, sub_value in sub.items():
+                        if isinstance(sub_value, (dict, list)):
+                            visit(sub_value, f"{node_path}.{key}.{sub_key}", local_surface, _ref_norm(sub_key))
+
+    visit(visibility.get("surface_views"), base_path)
+
+    required_pairs = []
+    for record in records:
+        if record["kind"] == "requirement":
+            required_pairs.append((record["surface"], record["reader"], record["path"]))
+    required_text = shot.get("required_text")
+    if isinstance(required_text, list):
+        for index, item in enumerate(required_text):
+            if not isinstance(item, dict):
+                continue
+            readers = _reader_names(item)
+            if not readers:
+                continue
+            carrier = ""
+            for key in ("surface", "carrier", "placement", "object", "on", "target", "panel"):
+                label = _entity_label(item.get(key))
+                if label:
+                    carrier = _ref_norm(label)
+                    break
+            if not carrier:
+                continue
+            for reader in sorted(readers):
+                required_pairs.append((carrier, reader, f"{path}.required_text[{index}]"))
+    elif isinstance(required_text, dict):
+        readers = _reader_names(required_text)
+        carrier = ""
+        for key in ("surface", "carrier", "placement", "object", "on", "target", "panel"):
+            label = _entity_label(required_text.get(key))
+            if label:
+                carrier = _ref_norm(label)
+                break
+        if readers and carrier:
+            for reader in sorted(readers):
+                required_pairs.append((carrier, reader, f"{path}.required_text"))
+
+    camera_aliases = {"camera", "viewer", "audience", "lens", "摄影机", "相机", "镜头", "观众"}
+
+    def observers_match(first, second):
+        if not first or not second:
+            return False
+        if first == second:
+            return True
+        aliases = {first, second}
+        if aliases & camera_aliases and aliases <= camera_aliases:
+            return True
+        return False
+
+    emitted = set()
+    for record in records:
+        if record["kind"] != "direct_conflict":
+            continue
+        key = (record.get("surface", ""), record.get("observer", ""), record["path"])
+        if key in emitted:
+            continue
+        emitted.add(key)
+        surface_label = record.get("surface") or "(未命名载体)"
+        observer_label = record.get("observer") or "(未命名观察者)"
+        diagnostics.append(
+            _diag(
+                "SURFACE_READER_CONFLICT",
+                ERROR,
+                record["path"],
+                (
+                    f"单面载体 {surface_label!r} 被要求供观察者 {observer_label!r} 读取，"
+                    "同时该观察者被明确放在载体背面。请让阅读者与摄影机共享可读面，"
+                    "或调整载体朝向/视点；仅见外壳不等于可以读字。"
+                ),
+                surface=surface_label,
+                observer=observer_label,
+            )
+        )
+
+    back_views = [record for record in records if record["kind"] == "back_view"]
+    for surface, reader, req_path in required_pairs:
+        for back in back_views:
+            if not observers_match(back["observer"], reader):
+                continue
+            if surface and back.get("surface") and surface != back["surface"]:
+                continue
+            if not surface or not back.get("surface"):
+                continue
+            key = (back.get("surface", ""), reader, back["path"])
+            if key in emitted:
+                continue
+            emitted.add(key)
+            diagnostics.append(
+                _diag(
+                    "SURFACE_READER_CONFLICT",
+                    ERROR,
+                    back["path"],
+                    (
+                        f"载体 {back.get('surface')!r} 要求观察者 {reader!r} 读取"
+                        f"（见 {req_path}），但该观察者在可见面记录中被明确放在背面。"
+                        "单面载体不能同时正对镜头又背对必须读它的观察者；请改共享可读面的视点、"
+                        "载体角度或撤回不必要的阅读要求。"
+                    ),
+                    surface=back.get("surface"),
+                    observer=reader,
+                    requirement_path=req_path,
+                )
+            )
+    return diagnostics
+
+
+_HAND_FIELD_KEYS = ("effector_side", "hand_side", "handedness", "effector_hand", "hand", "side_of_hand")
+
+
+def _handedness_from_value(value):
+    if isinstance(value, dict):
+        for key in ("side", "hand_side", "effector_side", "hand", "value", "id", "name"):
+            if key in value:
+                result = _handedness_from_value(value.get(key))
+                if result in ("left", "right", "both"):
+                    return result
+        return None
+    if not isinstance(value, str) or not value.strip():
+        return None
+    raw = value.strip()
+    low = raw.lower()
+    norm = re.sub(r"[\s\-]+", "_", low)
+    if "左右" in raw or "双手" in raw or re.search(r"(?:^|_)(?:both|two|left_and_right|right_and_left)(?:_|$)", norm):
+        return "both"
+    has_left = bool(re.search(r"(?:^|_)left(?:_|$)", norm)) or "左手" in raw or "左" in raw
+    has_right = bool(re.search(r"(?:^|_)right(?:_|$)", norm)) or "右手" in raw or "右" in raw
+    if has_left and has_right:
+        return "both"
+    if has_left:
+        return "left"
+    if has_right:
+        return "right"
+    return None
+
+
+def _action_handedness(action):
+    values = []
+    for key in _HAND_FIELD_KEYS:
+        if key in action:
+            result = _handedness_from_value(action.get(key))
+            if result in ("left", "right"):
+                values.append(result)
+    if "effector" in action:
+        result = _handedness_from_value(action.get("effector"))
+        if result in ("left", "right"):
+            values.append(result)
+    return values
+
+
+def _check_effector_binding_conflicts(shot, path):
+    diagnostics = []
+    actions = shot.get("visible_actions")
+    if not isinstance(actions, list):
+        return diagnostics
+    groups = {}
+    single_conflicts = set()
+    for index, action in enumerate(actions):
+        if not isinstance(action, dict):
+            continue
+        action_path = f"{path}.visible_actions[{index}]"
+        values = _action_handedness(action)
+        if not values:
+            continue
+        sides = set(values)
+        actor = action.get("actor")
+        actor_key = _ref_norm(actor)
+        actor_label = _entity_label(actor) or "(未命名角色)"
+        if len(sides) > 1:
+            single_conflicts.add(index)
+            diagnostics.append(
+                _diag(
+                    "EFFECTOR_BINDING_CONFLICT",
+                    ERROR,
+                    action_path,
+                    (
+                        f"同一动作对角色 {actor_label!r} 同时声明左手与右手绑定"
+                        f"（{', '.join(sorted(sides))}）。请保留实际使用的一侧，"
+                        "并让角色自身左右与当前机位投影互相印证，而不是互相代替。"
+                    ),
+                    actor=actor_label,
+                )
+            )
+            continue
+        if not actor_key:
+            continue
+        action_id = ""
+        for key in ("action_id", "id", "relation_id", "action"):
+            value = action.get(key)
+            if isinstance(value, str) and value.strip():
+                action_id = _ref_norm(value)
+                break
+        if not action_id:
+            continue
+        groups.setdefault((action_id, actor_key), []).append(
+            {
+                "side": next(iter(sides)),
+                "path": action_path,
+                "actor": actor_label,
+                "action_id": action_id,
+            }
+        )
+
+    for (action_id, _actor_key), items in groups.items():
+        sides = {item["side"] for item in items}
+        if len(sides) <= 1:
+            continue
+        conflicts = [item for item in items if item["path"] not in {d["path"] for d in diagnostics}]
+        target = conflicts[-1] if conflicts else items[-1]
+        requested_paths = [item["path"] for item in items]
+        if target["path"] in {d["path"] for d in diagnostics}:
+            continue
+        diagnostics.append(
+            _diag(
+                "EFFECTOR_BINDING_CONFLICT",
+                ERROR,
+                target["path"],
+                (
+                    f"同一动作 {action_id!r} 对同一角色 {target['actor']!r} 出现互斥的左右手绑定记录："
+                    f"{' / '.join(requested_paths)}。同一瞬间的一只手不能同时归属左右两侧；"
+                    "请统一角色自身左右，并按当前机位重算画面投影。"
+                ),
+                action_id=action_id,
+                actor=target["actor"],
+            )
+        )
+    return diagnostics
+
+
+# ---------------------------------------------------------------------------
 # Sequences
 
 
@@ -1140,6 +2033,10 @@ def _check_shot_content(shot, path):
             _diag("INVALID_SPEC_TYPE", ERROR, path, "ShotSpec 必须是 JSON 对象。")
         ]
     diagnostics.extend(_check_actions(shot, path))
+    diagnostics.extend(_check_action_support_conflicts(shot, path))
+    diagnostics.extend(_check_frame_part_conflicts(shot, path))
+    diagnostics.extend(_check_surface_reader_conflicts(shot, path))
+    diagnostics.extend(_check_effector_binding_conflicts(shot, path))
     diagnostics.extend(_check_scale_visibility(shot, path))
     diagnostics.extend(_check_locks(shot, path))
     diagnostics.extend(_check_required_text(shot, path))

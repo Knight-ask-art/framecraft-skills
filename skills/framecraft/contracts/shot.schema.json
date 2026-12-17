@@ -238,6 +238,34 @@
             }
           ]
         },
+        "required_visible_parts": {
+          "type": "array",
+          "description": "Optional: body parts or evidence that must remain inside the frame to prove the event, e.g. a hand, foot, contact edge or reference boundary. Entries may be strings or objects.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "excluded_parts": {
+          "type": "array",
+          "description": "Optional: explicitly excluded or cropped body parts or regions. No negative diagnosis is inferred from shot_size alone; conflicts are checked only against explicit required_visible_parts.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          }
+        },
         "notes": {
           "type": "string"
         }
@@ -272,6 +300,23 @@
               }
             }
           ]
+        },
+        "surface_views": {
+          "type": [
+            "array",
+            "object"
+          ],
+          "description": "Optional: explicit relationship between a one-sided readable surface (screen, page, gauge, label, mirror) and each observer or the camera, recording which face they see and whether they must read it.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          }
         },
         "notes": {
           "type": "string"
@@ -579,6 +624,29 @@
         "phase": {
           "type": "string",
           "description": "Free-form phase label, e.g. anticipating, in_progress, interrupted_before_release, partially_concealed, completed, settled, aftermath, static_hold. No phase is required by default."
+        },
+        "support": {
+          "description": "Optional: the surface, container, object or person currently bearing the weight of the acted object. Support and effect can belong to different entities.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/entity_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contact_state": {
+          "type": "string",
+          "description": "Optional: explicit contact or support state, e.g. in_contact, sliding_on_support, resting_on, separated, lifted_off, airborne, leaning_against. Used only when explicitly stated; never inferred from shot size or style."
+        },
+        "effector_side": {
+          "type": "string",
+          "description": "Optional: the character's own side for the effector (left, right, both, etc.). Distinct from projected_side and never mapped by a global left-right rule."
+        },
+        "projected_side": {
+          "type": "string",
+          "description": "Optional: the screen position of the effector under the selected camera (e.g. screen_left, screen_right). Computed from actor facing and camera position, not a fixed mapping from effector_side."
         },
         "character_visibility": {
           "type": [
