@@ -26,6 +26,8 @@
 
 **别把参考账当上传清单。** 只借构图或姿态时用 composition，写出人物占幅、遮挡与站位，成品词不再提原图。只有同图另外由用户明确指定为编辑底图（`edit_source` 的 claim 来自 user），才能在严格编辑中作为底图保留。若角色为 extraction_only 或该图声明 `extraction_only: true`，连这个例外也禁止。仅供评审的图不进输入清单。
 
+例如确认分镜 02 后，A 是白底无字三视图，B 是用户另要的带色样和批注的评审副本，C 只提供衣料颜色，肤色锁定。将 B 标为 `extraction_only`，按要求单独交付，不把批注、色样或 B 的编号写进模型正文。即使退回 `prompt_only`，身份锚也要能以独立 ID 与 B 区分；需要同一人物时把 `identity_anchor` 列入 `required_fields`，缺 A 就等补齐，不用 B 顶替。只有平台确认能分工时才计划绑定 A（identity）和 C（material）。
+
 ## 可选复杂预检
 
 仅有多skill字段冲突、严格编辑或场景切换风险时使用 `scripts/compose_contract.py`。普通用户不需填写 JSON。

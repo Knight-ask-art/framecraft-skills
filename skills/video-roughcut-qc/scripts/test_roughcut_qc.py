@@ -24,6 +24,24 @@ def call(*args, env=None, cwd=None):
 
 
 class Logic(unittest.TestCase):
+    def test_audio_tail_clock_precision_and_decimal_fallback(self):
+        spec = importlib.util.spec_from_file_location("roughcut_qc", CLI)
+        qc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(qc)
+        info = dict(duration_source="video", duration_s=1.0, audio_duration_s=0.95)
+        video = dict(codec_type="video", time_base="1/10000000")
+        audio = dict(codec_type="audio", time_base="1/48000", duration_ts=45600)
+        streams = [audio, video]
+        self.assertTrue(qc.audio_tail_matches(info, streams))  # no video ticks
+        self.assertFalse(qc.audio_tail_matches(dict(info, audio_duration_s=None), streams))
+        video["duration_ts"] = 10000004  # 1.0000004 rounds to 1.000000, but >50 ms apart
+        self.assertFalse(qc.audio_tail_matches(info, streams))
+        video["duration_ts"] = 9999996
+        self.assertTrue(qc.audio_tail_matches(info, streams))
+        audio["duration_ts"] = 45599  # contradicts reported 0.950000 by one sample
+        with self.assertRaises(qc.Hold):
+            qc.audio_tail_matches(info, streams)
+
     def test_stereo_peak_boundaries_and_incomplete_evidence(self):
         spec = importlib.util.spec_from_file_location("roughcut_qc", CLI)
         qc = importlib.util.module_from_spec(spec)
@@ -435,6 +453,28 @@ class Media(unittest.TestCase):
             self.assertIn("exists", denied["reason"])
         self.assertEqual(existing.read_bytes(), b"keep me")
         self.assertEqual(hashlib.sha256(self.first.read_bytes()).digest(), before)
+
+    def test_normalize_includes_exact_50ms_audio_tails_but_not_one_sample_more(self):
+        # A 1s shot with either a 50 ms short or a 50 ms long audio tail.
+        def shot(samples):
+            name = f"audio-{samples}.mov"
+            self.ff("-i", self.second, "-f", "lavfi", "-i", "sine=duration=1.2:sample_rate=48000",
+                    "-af", f"atrim=end_sample={samples}", "-c:v", "copy", "-c:a", "pcm_s16le",
+                    "-movie_timescale", "48000", name)
+            return name
+
+        args = ["concat", shot(45600), shot(50400), *NORMALIZE, "-o", "tails.mp4"]
+        plan = self.cli(*args)
+        self.assertEqual([x["audio_duration_s"] for x in plan["inputs"]], [0.95, 1.05])
+        data = self.cli(*args, "--execute")
+        self.assertEqual(data["postcheck"]["frames"], 50)
+        self.assertAlmostEqual(data["postcheck"]["audio_duration_s"], 2, delta=0.025)
+        for samples in (45599, 50401):
+            held = self.cli("concat", "tone.mp4", shot(samples), *NORMALIZE,
+                            "-o", "outside.mp4", "--execute", code=2)
+            self.assertIn(">50 ms", held["reason"])
+            self.assertEqual(held["clip"], 2)
+            self.assertFalse((self.root / "outside.mp4").exists())
 
     def test_audio_packet_alignment(self):
         held = self.cli("concat", "tone.mp4", "tone.mp4", "-o", "unsafe.mp4", "--execute", code=2)

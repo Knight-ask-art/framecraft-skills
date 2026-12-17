@@ -69,6 +69,37 @@ class ComposeContract(unittest.TestCase):
                                  'value': {'id': 'ref-1', 'role': 'style'}})
         self.check(record)  # Valid planning does not require a tool or submitted assets.
 
+    def test_prompt_only_keeps_review_copy_out_of_identity_slot(self):
+        record = plan()
+        scene = record['scene_transition']
+        scene.update(to_scene_id='02', reference_scope='reference_source')
+        scene['field_origins']['surface_state'] = 'target'
+        anchor = {'id': 'A', 'label': '白底无字三视图'}
+        review = {'id': 'B', 'role': 'extraction_only', 'label': '评审副本：保留色样和批注'}
+        cloth = {'id': 'C', 'role': 'material', 'scope': '只借衣料颜色'}
+        record['required_fields'] = ['identity_anchor']
+        record['locked_fields'] = {'skin_intrinsic': '原肤色'}
+        record['claims'].extend([
+            {'field': 'identity_anchor', 'role': 'human', 'value': anchor},
+            {'field': 'reference_source', 'role': 'user', 'value': review},
+            {'field': 'reference_source', 'role': 'style', 'value': cloth},
+            {'field': 'skin_intrinsic', 'role': 'human', 'value': '原肤色'},
+            {'field': 'surface_state', 'role': 'human', 'value': '干燥'},
+        ])
+        for order in ([review, cloth], [cloth, review]):
+            result = self.check(record)
+            self.assertEqual(result['fields']['reference_source'], order)
+            self.assertNotIn('reference_bindings', result)
+            anchor['id'] = 'B'
+            held = self.check(record, 'identity_anchor: extraction-only reference cannot supply identity')
+            self.assertIn(review, held['fields']['reference_source'])
+            self.assertNotIn('reference_bindings', held)
+            anchor['id'] = 'A'
+            record['claims'].reverse()
+            review.update(role='style', extraction_only=True)
+        anchor['id'] = ['B']
+        self.check(record, 'invalid identity anchor')
+
     def multi(self):
         record = plan()
         record.pop('scene_transition')

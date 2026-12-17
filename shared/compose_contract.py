@@ -45,14 +45,23 @@ def same_value(left, right):
 
 def reference_plan(refs, merged, owners, ex, errors):
     """Keep analysis separate from source bindings. Never dispatch or infer host support."""
-    local = {k for k, v in refs.items() if v['role'] in ('composition', 'extraction_only')
-             or v.get('extraction_only') is True}
+    excluded = {k for k, v in refs.items() if v['role'] == 'extraction_only'
+                or v.get('extraction_only') is True}
+    local = excluded | {k for k, v in refs.items() if v['role'] == 'composition'}
     isolation = ex.get('test_isolation')
     submitted = isolation.get('submitted_source_ids') if isinstance(isolation, dict) else None
     if (not local and len(refs) < 2 and 'reference_bindings' not in ex and 'multiple_references' not in ex
             and not (isinstance(submitted, list) and len(submitted) > 1)):
         return None  # Historical single-source receipt.
     if ex['track'] in ('prompt_only', 'text_generate'):
+        # A fallback plan has no binding list to catch a review copy relabelled as identity.
+        if ex['track'] == 'prompt_only' and excluded and 'identity_anchor' in merged:
+            anchor = merged['identity_anchor']
+            key = anchor.get('id') if isinstance(anchor, dict) else None
+            if not isinstance(key, str) or not key.strip() or key != key.strip():
+                errors.append('invalid identity anchor')
+            elif key in excluded:
+                errors.append('identity_anchor: extraction-only reference cannot supply identity')
         if (any(present(ex.get(k)) for k in ('reference_bindings', 'source_id', 'binding_evidence'))
                 or present(submitted)):
             errors.append('planning or text only: unexpected source binding')

@@ -712,6 +712,28 @@ def clip_color_chain(info, index, lut):
             f"{conversion}crop={w}:{h}:0:0:exact=1,")
 
 
+def track_duration(stream, seconds, clip=None):
+    """Prefer stream ticks; ffprobe's decimal duration is rounded to microseconds."""
+    reported = Fraction(str(seconds))
+    base, ticks = ratio(stream.get("time_base")), stream.get("duration_ts")
+    if not base or type(ticks) is not int:
+        return reported
+    exact = ticks * base
+    require(0 < exact and abs(exact - reported) <= Fraction(1, 1000000),
+            f"{stream['codec_type']} clock conflicts with duration; review input", clip=clip)
+    return exact
+
+
+def audio_tail_matches(info, streams, clip=None):
+    # Compare on the two clocks, not binary floats: 1.0 - 0.95 > 0.05.
+    if info["audio_duration_s"] is None or info["duration_source"] != "video":
+        return False
+    tracks = {s["codec_type"]: s for s in streams}
+    video = track_duration(tracks["video"], info["duration_s"], clip)
+    audio = track_duration(tracks["audio"], info["audio_duration_s"], clip)
+    return abs(audio - video) <= Fraction(1, 20)
+
+
 def normalized_inputs(clips, canvas, fps, audio, lufs, *, bt709=False, lut=False):
     w, h = canvas
     graph, inputs, labels, total = [], [], [], 0
@@ -726,13 +748,8 @@ def normalized_inputs(clips, canvas, fps, audio, lufs, *, bt709=False, lut=False
         # FFprobe rounds duration text to microseconds. That can put a
         # half-frame tie just below the fps filter's round-nearest boundary.
         video = next(s for s in doc["streams"] if s["codec_type"] == "video")
-        duration = Fraction(str(info["duration_s"]))
-        base, ticks = ratio(video.get("time_base")), video.get("duration_ts")
-        if base and type(ticks) is int:
-            exact = ticks * base
-            require(0 < exact <= 600 and abs(exact - duration) <= Fraction(1, 1000000),
-                    "video clock conflicts with duration; review input", clip=i + 1)
-            duration = exact
+        duration = track_duration(video, info["duration_s"], i + 1)
+        require(duration <= 600, "video longer than 600s; review input", clip=i + 1)
         count = int(duration * fps + Fraction(1, 2))
         require(count, "clip shorter than the requested output frame")
         total += count
@@ -802,9 +819,8 @@ def plan(args, clips, filters, *, apply_lut=False):
         require(not display["rotation_ccw"] or args.bake_rotation,
                 "review rotation before --bake-rotation; " + NORMALIZE_HINT, clip=index)
         if info["audio_present"]:
-            require(info["audio_start_s"] == 0 and info["audio_duration_s"] is not None
-                    and abs(info["audio_duration_s"] - info["duration_s"]) <= 0.05,
-                    "audio offset, unknown duration or tail discrepancy >50 ms; review sync first")
+            require(info["audio_start_s"] == 0 and audio_tail_matches(info, doc["streams"], index),
+                    "audio offset, unknown duration or tail discrepancy >50 ms; review sync first", clip=index)
     require(not args.bake_rotation or any(i["display"]["rotation_ccw"] for i in infos),
             "--bake-rotation needs at least one confirmed quarter-turn")
     script = None
@@ -922,15 +938,16 @@ def concat(args, filters):
         checked = verify(staged, filters)
         checked.pop("path")
         failed = compare(checked, **result["expected"])
+        if args.bt709 or checked["audio_present"]:
+            streams = ffprobe(staged, "-show_streams")["streams"]
         if args.bt709:
-            video = ffprobe(staged, "-select_streams", "v:0", "-show_streams")["streams"][0]
+            video = next(s for s in streams if s["codec_type"] == "video")
             checked["color"] = checked_color(staged, video, checked["frames"])
             if checked["color"] != BT709:
                 failed["color"] = BT709
         if checked["display"]["rotation_ccw"] != 0:
             failed["display_transform"] = "no remaining rotation on any frame"
-        if checked["audio_present"] and (checked["audio_duration_s"] is None
-                or abs(checked["duration_s"] - checked["audio_duration_s"]) > 0.05):
+        if checked["audio_present"] and not audio_tail_matches(checked, streams):
             failed["audio_duration"] = "within 50 ms of video"
         if args.lufs:
             meter = checked["loudness"]
