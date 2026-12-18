@@ -156,7 +156,7 @@ def make_shot():
                 "id": "hide_paper",
                 "kind": "conceal",
                 "actor": "daughter",
-                "effector": "near_camera_hand",
+                "effector": "left_hand",
                 "object": "paper",
                 "destination": "jacket_pocket",
                 "phase": "partially_concealed",
@@ -946,7 +946,7 @@ class ValidatorBehavior(unittest.TestCase):
                 "id": "hide_paper",
                 "kind": "conceal",
                 "actor": "daughter",
-                "effector": "near_camera_hand",
+                "effector": "left_hand",
                 "object": "paper",
                 "destination": "jacket_pocket",
                 "phase": "partially_concealed",
@@ -1336,19 +1336,27 @@ class ValidatorRegressions(unittest.TestCase):
                 self.assertTrue(report["valid"], report["diagnostics"])
                 self.assertEqual(report["diagnostics"], [])
 
-        # Real action-semantic Chinese transfer phrases are still diagnosed.
-        transfer = make_shot()
-        transfer["visible_actions"] = [
-            {
-                "id": "serve_tool",
-                "actor": "A",
-                "object": "工具",
-                "intent": "把工具夹起递向乙",
-            }
-        ]
-        report = VALIDATE.validate_shot(transfer)
-        self.assertFalse(report["valid"])
-        self.assertIn("ACTION_MISSING_DESTINATION", self.error_codes(report))
+        # Real action-semantic Chinese/English transfer phrases are still diagnosed.
+        for case_id, obj, intent in (
+            ("serve_tool", "工具", "把工具夹起递向乙"),
+            ("pass_water", "水杯", "递一杯水给同事"),
+            ("pinch_tofu", "豆腐", "夹一块豆腐给孩子"),
+            ("delivering_parcel", "parcel", "delivering the parcel"),
+            ("transferring_parcel", "parcel", "transferring the parcel"),
+        ):
+            with self.subTest(transfer_case=case_id):
+                transfer = make_shot()
+                transfer["visible_actions"] = [
+                    {
+                        "id": case_id,
+                        "actor": "A",
+                        "object": obj,
+                        "intent": intent,
+                    }
+                ]
+                report = VALIDATE.validate_shot(transfer)
+                self.assertFalse(report["valid"], intent)
+                self.assertIn("ACTION_MISSING_DESTINATION", self.error_codes(report))
 
     def test_chinese_and_english_support_negations_and_original_support(self):
         for state in ("无支撑", "脱离支撑", "离开支撑", "未接触支撑", "不接触支撑", "悬空"):
@@ -1371,6 +1379,7 @@ class ValidatorRegressions(unittest.TestCase):
         for action in (
             {"support": "right_hand", "contact_state": "lifted_off_table"},
             {"support": "右手", "contact_state": "离开桌面"},
+            {"support": "右手", "contact_state": "已脱离桌面"},
         ):
             with self.subTest(lifted_from_original_support=action):
                 shot = make_shot()
@@ -1390,8 +1399,12 @@ class ValidatorRegressions(unittest.TestCase):
 
         for action in (
             {"support": "table", "contact_state": "lifted_off_table"},
+            {"support": "table", "contact_state": "lifted off the table"},
+            {"support": "work_table", "contact_state": "lifted_off_work_table"},
+            {"support": "right_hand", "contact_state": "lifted_off_right_hand"},
             {"support": "right_hand", "contact_state": "lifted_off"},
             {"support": "桌面", "contact_state": "离开桌面"},
+            {"support": "桌面", "contact_state": "已脱离桌面"},
         ):
             with self.subTest(conflicting_support=action):
                 shot = make_shot()
@@ -1529,6 +1542,25 @@ class ValidatorRegressions(unittest.TestCase):
         self.assertFalse(report["valid"])
         self.assertIn("SURFACE_READER_CONFLICT", self.error_codes(report))
 
+        # An unnamed back-face view must not wildcard-match a named surface in
+        # a different record, while same-record back + must_read still fails.
+        unnamed_cross = make_shot()
+        unnamed_cross["visibility"]["surface_views"] = [
+            {"observer": "A", "visible_face": "back", "must_read": False},
+            {"surface": "panel", "observer": "A", "visible_face": "front", "must_read": True},
+        ]
+        report = VALIDATE.validate_shot(unnamed_cross)
+        self.assertTrue(report["valid"], report["diagnostics"])
+        self.assertEqual(report["diagnostics"], [])
+
+        unnamed_same = make_shot()
+        unnamed_same["visibility"]["surface_views"] = [
+            {"observer": "A", "visible_face": "back", "must_read": True},
+        ]
+        report = VALIDATE.validate_shot(unnamed_same)
+        self.assertFalse(report["valid"])
+        self.assertIn("SURFACE_READER_CONFLICT", self.error_codes(report))
+
     def test_immutable_lock_comparison_distinguishes_booleans_from_numbers(self):
         def build(lock_value, override_value):
             shot = make_shot()
@@ -1611,7 +1643,7 @@ def make_bilingual_shot_spec():
             "桌板挡住父亲看向女儿手部的视线",
             "面板原字“余量  05%”清楚可读",
         ],
-        "selected_instant": "豆腐仍夹在筷尖、停在女儿碗口上方；女儿近镜侧的手把纸角送入外套口袋，纸角未完全消失。",
+        "selected_instant": "豆腐仍夹在筷尖、停在女儿碗口上方；女儿近镜侧的本人左手把纸角送入外套口袋，纸角未完全消失。",
         "visible_actions": [
             {
                 "id": "serve_tofu",
@@ -1631,7 +1663,7 @@ def make_bilingual_shot_spec():
                 "id": "hide_paper",
                 "kind": "conceal",
                 "actor": "daughter",
-                "effector": "near_camera_hand",
+                "effector": "left_hand",
                 "object": "paper",
                 "source": "daughter_lap",
                 "destination": "jacket_pocket",
@@ -1731,8 +1763,8 @@ ZH_COMPILED_FIXTURE = (
     "场景：从窄餐桌侧面看，公盘在桌心，父女各自面前有一只碗，女儿这一侧的桌边留出近景空隙。"
     "主体与动作：画面左侧的父亲用右手执筷，夹着从桌心公盘取的一块豆腐，越过桌面，"
     "仍夹在右侧女儿面前的碗口上方。父亲自己的碗在他面前。"
-    "画面右侧的女儿用本人右手，落在画面右下近侧，把膝上的纸塞进自己的外套口袋；左手仍搭在碗沿。"
-    "关键细节与光影成像：从靠近女儿一侧的桌边空隙，可以看到女儿右手把纸塞入口袋，纸角还露在外面。"
+    "画面右侧的女儿用本人左手，落在画面右下近侧，把膝上的纸塞进自己的外套口袋；右手仍搭在碗沿。"
+    "关键细节与光影成像：从靠近女儿一侧的桌边空隙，可以看到女儿左手把纸塞入口袋，纸角还露在外面。"
     "桌板挡住父亲看向这只手的视线。面板清楚显示“余量  05%”。"
     "用途与基调：横版叙事水彩插画，锁定桌侧视角，日常用餐中藏着一个安静的小动作。"
     "约束：面板原字保留两个空格、前导零、原字形与间距；远处背景标牌没有可读文字。"
@@ -1744,8 +1776,8 @@ EN_COMPILED_FIXTURE = (
     "Scene: Seen from the side of a narrow dining table, a shared dish sits in the center with a bowl in front of each diner and a near-side gap beside the daughter. "
     "Subject: On frame left, the father uses chopsticks in his right hand; he still holds a piece of tofu from the shared dish just above his daughter’s bowl on frame right. "
     "His own bowl sits in front of him. "
-    "On frame right, the daughter uses her own right hand, placed at the lower right of the frame in the foreground, to slip a sheet of paper from her lap into her own jacket pocket; her left hand stays resting on the edge of her bowl. "
-    "Important Details: Through the gap beside the table on the daughter’s side, we see her right hand slipping the paper into her jacket pocket, and one corner still sticks out. "
+    "On frame right, the daughter uses her own left hand, placed at the lower right of the frame in the foreground, to slip a sheet of paper from her lap into her own jacket pocket; her right hand stays resting on the edge of her bowl. "
+    "Important Details: Through the gap beside the table on the daughter’s side, we see her left hand slipping the paper into her jacket pocket, and one corner still sticks out. "
     "The tabletop blocks the father’s view of that hand. The panel clearly reads “余量  05%”. "
     "Use Case: A horizontal narrative illustration with the locked side-on view, hiding a quiet gesture inside an everyday meal. "
     "Constraints: Preserve both spaces, the leading zero, the original letterforms and spacing for the exact panel text; the distant signs in the background have no legible text. "
@@ -1777,9 +1809,9 @@ BILINGUAL_SEMANTIC_LEXICON = {
         "slot:details": r"关键细节与光影成像：",
         "slot:usecase": r"用途与基调：",
         "slot:constraints": r"约束：",
-        "hand:daughter_own_right": r"女儿用本人右手",
+        "hand:daughter_own_left": r"女儿用本人左手",
         "hand:daughter_projection": r"画面右下近侧",
-        "hand:daughter_other_hand": r"左手仍搭在碗沿",
+        "hand:daughter_other_hand": r"右手仍搭在碗沿",
         "confirm:short_check": r"指尖未松",
         "serve:actor": r"父亲[^。]*?(?:执筷|用右手)",
         "serve:effector": r"右手",
@@ -1789,7 +1821,7 @@ BILINGUAL_SEMANTIC_LEXICON = {
         "serve:destination": r"女儿面前的碗口|女儿面前的碗",
         "serve:phase": r"仍夹在[^。]*?上方|尚未松开|尚未落下",
         "hide:actor": r"女儿[^。]*?手",
-        "hide:effector": r"本人右手",
+        "hide:effector": r"本人左手",
         "hide:object": r"膝上的纸|纸角",
         "hide:source": r"膝上",
         "hide:destination": r"自己的外套口袋|外套口袋",
@@ -1820,9 +1852,9 @@ BILINGUAL_SEMANTIC_LEXICON = {
         "slot:details": r"\bImportant Details:",
         "slot:usecase": r"\bUse Case:",
         "slot:constraints": r"\bConstraints:",
-        "hand:daughter_own_right": r"\bdaughter uses her own right hand\b",
+        "hand:daughter_own_left": r"\bdaughter uses her own left hand\b",
         "hand:daughter_projection": r"\blower right of the frame\b",
-        "hand:daughter_other_hand": r"\bleft hand stays resting on the edge of her bowl\b",
+        "hand:daughter_other_hand": r"\bright hand stays resting on the edge of her bowl\b",
         "confirm:short_check": r"\bfingertips have not released\b",
         "serve:actor": r"\bfather\b[^.]*?\bchopsticks\b",
         "serve:effector": r"\bright hand\b",
@@ -1831,8 +1863,8 @@ BILINGUAL_SEMANTIC_LEXICON = {
         "serve:source": r"\bfrom the shared dish\b",
         "serve:destination": r"\bdaughter[’']s bowl\b",
         "serve:phase": r"\bstill holds\b[^.]*?\bjust above\b",
-        "hide:actor": r"\bdaughter\b[^.]*?\bher own right hand\b",
-        "hide:effector": r"\bher own right hand\b",
+        "hide:actor": r"\bdaughter\b[^.]*?\bher own left hand\b",
+        "hide:effector": r"\bher own left hand\b",
         "hide:object": r"\bsheet of paper\b",
         "hide:source": r"\bfrom her lap\b",
         "hide:destination": r"\bjacket pocket\b",
@@ -1924,12 +1956,12 @@ class BilingualSemanticAlignment(unittest.TestCase):
             self.assertEqual(positions, sorted(positions))
             self.assertLess(prompt.index(tone), positions[0])
             self.assertGreater(prompt.index("指尖未松" if prompt is ZH_COMPILED_FIXTURE else "fingertips have not released"), positions[-1])
-        self.assertIn("本人右手", ZH_COMPILED_FIXTURE)
+        self.assertIn("本人左手", ZH_COMPILED_FIXTURE)
         self.assertIn("画面右下近侧", ZH_COMPILED_FIXTURE)
-        self.assertIn("左手仍搭在碗沿", ZH_COMPILED_FIXTURE)
-        self.assertIn("her own right hand", EN_COMPILED_FIXTURE)
+        self.assertIn("右手仍搭在碗沿", ZH_COMPILED_FIXTURE)
+        self.assertIn("her own left hand", EN_COMPILED_FIXTURE)
         self.assertIn("lower right of the frame", EN_COMPILED_FIXTURE)
-        self.assertIn("left hand stays resting on the edge of her bowl", EN_COMPILED_FIXTURE)
+        self.assertIn("right hand stays resting on the edge of her bowl", EN_COMPILED_FIXTURE)
         # Different languages and wording, same semantic contract.
         self.assertNotEqual(ZH_COMPILED_FIXTURE, EN_COMPILED_FIXTURE)
 

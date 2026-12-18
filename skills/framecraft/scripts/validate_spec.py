@@ -232,14 +232,17 @@ OFFSCREEN_SOURCE_TOKENS = {
 }
 
 TRANSFER_INTENT_PATTERN_EN = re.compile(
-    r"\b(?:transfer|deliver|hand[\s_-]+off|handoff|hand[\s_-]+over|"
-    r"pass[\s_-]+to|give[\s_-]+to|offer[\s_-]+to|pinch|scoop|ladle|"
-    r"conceal|hide|stow)\b",
+    r"\b(?:transfer(?:s|red|ring)?|deliver(?:s|ed|ing)?|"
+    r"hand(?:s|ed|ing)?[\s_-]+(?:off|over)|handoff|"
+    r"pass(?:es|ed|ing)?[\s_-]+to|give(?:s|n)?[\s_-]+to|giving[\s_-]+to|"
+    r"offer(?:s|ed|ing)?[\s_-]+to|pinch(?:es|ed|ing)?|"
+    r"scoop(?:s|ed|ing)?|ladle(?:s|d|ing)?|"
+    r"conceal(?:s|ed|ing)?|hide(?:s|ing)?|hid(?:den)?|stow(?:s|ed|ing)?)\b",
     re.IGNORECASE,
 )
-# Chinese intent matching uses action-semantic phrases instead of single
-# characters; single characters such as 夹 / 递 appear in ordinary words
-# (文件夹, 夹克, 传递善意) and must not classify an action as a transfer.
+# Chinese intent matching uses action-semantic phrases or explicit
+# verb + object + direction/recipient structure instead of bare single
+# characters; words like 文件夹, 夹克, 传递善意 must not trigger transfer.
 TRANSFER_INTENT_PHRASES_ZH = (
     "夹起",
     "夹取",
@@ -265,6 +268,9 @@ TRANSFER_INTENT_PHRASES_ZH = (
     "盛给",
     "喂给",
     "喂到",
+)
+TRANSFER_INTENT_PATTERN_ZH = re.compile(
+    r"(?:递|夹|端|送|盛|舀|放|塞|藏)[^，。；、,.;\s]{1,10}(?:给|到|向|进|入)"
 )
 
 WIDE_SHOT_SIZES = {
@@ -835,7 +841,9 @@ def _intent_marks_transfer(value):
         return True
     if TRANSFER_INTENT_PATTERN_EN.search(normalized):
         return True
-    return any(phrase in value for phrase in TRANSFER_INTENT_PHRASES_ZH)
+    if any(phrase in value for phrase in TRANSFER_INTENT_PHRASES_ZH):
+        return True
+    return bool(TRANSFER_INTENT_PATTERN_ZH.search(value))
 
 
 def _action_transfer_reason(action):
@@ -1232,15 +1240,20 @@ _SUPPORT_GENERIC_TARGETS = {
     "support_surface",
     "the_support",
     "the_surface",
+    "支撑",
+    "支撑面",
 }
 _OFF_SUPPORT_SPECIFIC_RE = re.compile(
     r"(?:^|_)(?:lifted_off|separated_from|detached_from|released_from|"
-    r"picked_up_from|raised_off|off)_([a-z0-9]+)"
+    r"picked_up_from|raised_off|off)_(?:(?:the|a|an)_)?([a-z0-9]+(?:_[a-z0-9]+)*)"
 )
 _ON_SUPPORT_SPECIFIC_RE = re.compile(
     r"(?:^|_)(?:sliding_on|sliding_along|sliding_over|gliding_on|"
     r"resting_on|rests_on|supported_by|leaning_against|touching|"
-    r"in_contact_with|on)_([a-z0-9]+)"
+    r"in_contact_with|on)_(?:(?:the|a|an)_)?([a-z0-9]+(?:_[a-z0-9]+)*)"
+)
+_OFF_SUPPORT_ZH_SPECIFIC_RE = re.compile(
+    r"(?:已)?(?:离开|脱离|未接触|不接触)([^，。；、,.;\s]{1,12})"
 )
 
 
@@ -1248,12 +1261,32 @@ def _support_state_is_empty(norm):
     return not norm or norm in {"none", "null", "n/a", "not_applicable", "unspecified"}
 
 
-def _mask_zh_off_phrases(raw):
+def _clean_support_target(raw_target):
+    target = re.sub(r"^(?:the|a|an)_", "", raw_target.strip("_"))
+    return target
+
+
+def _extract_zh_off_support(raw):
+    """Extract Chinese off-support targets, prioritizing specific released surfaces."""
+    targets = set()
     masked = raw
+
+    def replace_specific(match):
+        suffix = match.group(1).strip()
+        if suffix:
+            norm_suffix = _ref_norm(suffix)
+            if not norm_suffix or norm_suffix in _SUPPORT_GENERIC_TARGETS:
+                targets.add("*")
+            else:
+                targets.add(norm_suffix)
+        return " "
+
+    masked = _OFF_SUPPORT_ZH_SPECIFIC_RE.sub(replace_specific, masked)
     for phrase in sorted(_OFF_SUPPORT_ZH_GENERIC, key=len, reverse=True):
         if phrase in masked:
+            targets.add("*")
             masked = masked.replace(phrase, " ")
-    return masked
+    return targets, masked
 
 
 def _on_support_targets(norm, raw):
@@ -1262,8 +1295,8 @@ def _on_support_targets(norm, raw):
         work = norm
 
         def replace_specific(match):
-            suffix = match.group(1)
-            if suffix in _SUPPORT_GENERIC_TARGETS:
+            suffix = _clean_support_target(match.group(1))
+            if not suffix or suffix in _SUPPORT_GENERIC_TARGETS:
                 targets.add("*")
             else:
                 targets.add(suffix)
@@ -1279,7 +1312,7 @@ def _on_support_targets(norm, raw):
                 targets.add("*")
     raw_text = raw if isinstance(raw, str) else ""
     if raw_text:
-        masked = _mask_zh_off_phrases(raw_text)
+        _, masked = _extract_zh_off_support(raw_text)
         if any(token in masked for token in _ON_SUPPORT_ZH):
             targets.add("*")
     return targets
@@ -1291,8 +1324,8 @@ def _off_support_targets(norm, raw):
         work = norm
 
         def replace_specific(match):
-            suffix = match.group(1)
-            if suffix in _SUPPORT_GENERIC_TARGETS:
+            suffix = _clean_support_target(match.group(1))
+            if not suffix or suffix in _SUPPORT_GENERIC_TARGETS:
                 targets.add("*")
             else:
                 targets.add(suffix)
@@ -1308,21 +1341,8 @@ def _off_support_targets(norm, raw):
                 targets.add("*")
     raw_text = raw if isinstance(raw, str) else ""
     if raw_text:
-        masked = _mask_zh_off_phrases(raw_text)
-        if masked != raw_text:
-            # Any complete negation phrase is an off-support assertion; the
-            # remaining text may still name a specific released surface.
-            for phrase in _OFF_SUPPORT_ZH_GENERIC:
-                if phrase in raw_text:
-                    targets.add("*")
-                    break
-        for match in re.finditer(r"(?:离开|脱离|未接触|不接触)([^，。；、,.;\s]{1,12})", masked):
-            suffix = match.group(1).strip()
-            if not suffix:
-                continue
-            norm_suffix = _ref_norm(suffix)
-            if norm_suffix and norm_suffix not in _SUPPORT_GENERIC_TARGETS:
-                targets.add(norm_suffix)
+        zh_targets, _ = _extract_zh_off_support(raw_text)
+        targets.update(zh_targets)
     return targets
 
 
@@ -1968,7 +1988,11 @@ def _check_surface_reader_conflicts(shot, path):
             if not observers_match(back["observer"], reader):
                 continue
             back_surface = back.get("surface") or ""
-            if surface and back_surface and surface != back_surface:
+            same_record = req_path == back["path"]
+            if not same_record:
+                if not (surface and back_surface and surface == back_surface):
+                    continue
+            elif surface and back_surface and surface != back_surface:
                 continue
             key = (back_surface, reader, back["path"])
             if key in emitted:

@@ -24,9 +24,9 @@
 >
 > 场景：从窄餐桌侧面看，公盘在桌心，父女各自面前有一只碗，女儿这一侧的桌边留出近景空隙。
 >
-> 主体与动作：画面左侧的父亲右手执筷，从公盘夹起的一块豆腐还悬在画面右侧女儿的碗口上方。画面右侧的女儿用本人右手，落在画面右下近侧，把膝上的纸塞进自己的外套口袋；左手仍搭在碗沿。
+> 主体与动作：画面左侧的父亲右手执筷，从公盘夹起的一块豆腐还悬在画面右侧女儿的碗口上方。画面右侧的女儿用本人左手，落在画面右下近侧，把膝上的纸塞进自己的外套口袋；右手仍搭在碗沿。
 >
-> 关键细节与光影成像：筷尖仍夹着豆腐，下方与碗沿之间留有空隙。桌板挡住父亲俯视的路径，观众从女儿一侧的桌边空隙看见右手和露出的纸角，纸角用纸白留出。
+> 关键细节与光影成像：筷尖仍夹着豆腐，下方与碗沿之间留有空隙。桌板挡住父亲俯视的路径，观众从女儿一侧的桌边空隙看见左手和露出的纸角，纸角用纸白留出。
 >
 > 用途与基调：横版叙事插画，锁定桌侧视角，日常用餐中藏着一个安静的小动作。
 >
@@ -38,9 +38,9 @@
 >
 > Scene: Seen from the side of a narrow dining table, a shared dish sits in the center with a bowl in front of each diner and a near-side gap beside the daughter.
 >
-> Subject: On frame left, the father uses chopsticks in his right hand; he still holds a piece of tofu from the shared dish just above his daughter’s bowl on frame right. On frame right, the daughter uses her own right hand, placed at the lower right of the frame in the foreground, to slip a sheet of paper from her lap into her own coat pocket; her left hand stays resting on the edge of her bowl.
+> Subject: On frame left, the father uses chopsticks in his right hand; he still holds a piece of tofu from the shared dish just above his daughter’s bowl on frame right. On frame right, the daughter uses her own left hand, placed at the lower right of the frame in the foreground, to slip a sheet of paper from her lap into her own coat pocket; her right hand stays resting on the edge of her bowl.
 >
-> Important Details: The chopsticks still grip the tofu, leaving a visible gap above the rim of her bowl. The tabletop blocks the father’s downward view. Through the opening beside his daughter, we see her right hand and one exposed corner of the sheet, picked out in the white of the unpainted paper.
+> Important Details: The chopsticks still grip the tofu, leaving a visible gap above the rim of her bowl. The tabletop blocks the father’s downward view. Through the opening beside his daughter, we see her left hand and one exposed corner of the sheet, picked out in the white of the unpainted paper.
 >
 > Use Case: A horizontal narrative illustration with the locked side-on view, hiding a quiet gesture inside an everyday meal.
 >
