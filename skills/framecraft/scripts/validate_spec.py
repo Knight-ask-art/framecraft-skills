@@ -40,7 +40,10 @@ Checks:
      not true produce an unverified warning.
   5. Explicit support conflict (ACTION_SUPPORT_CONFLICT) - an object is
      explicitly declared both supported/sliding on a support and off that
-     support in the same instant. Different explicit instants are not mixed.
+     same support relation in the same instant. Different explicit instants
+     and a named current bearer distinct from a released original support
+     surface (e.g. support: "right_hand" + contact_state: "lifted_off_table")
+     are not mixed.
   6. Explicit crop conflict (FRAME_REQUIRED_PART_CROPPED) - the same person's
      same body part appears in both required_visible_parts and excluded_parts.
      Shot size never implies a body-part requirement or ban.
@@ -228,32 +231,40 @@ OFFSCREEN_SOURCE_TOKENS = {
     "画外来源",
 }
 
-TRANSFER_INTENT_WORDS = (
-    "transfer",
-    "deliver",
-    "hand off",
-    "handoff",
-    "hand over",
-    "pass to",
-    "give to",
-    "offer to",
-    "pinch",
-    "scoop",
-    "ladle",
-    "conceal",
-    "hide",
-    "stow",
-    "夹",
-    "递",
+TRANSFER_INTENT_PATTERN_EN = re.compile(
+    r"\b(?:transfer|deliver|hand[\s_-]+off|handoff|hand[\s_-]+over|"
+    r"pass[\s_-]+to|give[\s_-]+to|offer[\s_-]+to|pinch|scoop|ladle|"
+    r"conceal|hide|stow)\b",
+    re.IGNORECASE,
+)
+# Chinese intent matching uses action-semantic phrases instead of single
+# characters; single characters such as 夹 / 递 appear in ordinary words
+# (文件夹, 夹克, 传递善意) and must not classify an action as a transfer.
+TRANSFER_INTENT_PHRASES_ZH = (
+    "夹起",
+    "夹取",
+    "夹到",
+    "夹走",
+    "夹给",
+    "夹向",
+    "夹菜",
+    "递给",
+    "递到",
+    "递向",
+    "递出",
+    "递过",
+    "递交",
+    "递送",
     "移交",
     "传给",
-    "递给",
     "转移",
     "藏进",
+    "藏入",
     "放进",
     "放入",
     "盛给",
-    "喂",
+    "喂给",
+    "喂到",
 )
 
 WIDE_SHOT_SIZES = {
@@ -393,6 +404,27 @@ def _present(value):
     if isinstance(value, (list, tuple, set, dict)):
         return len(value) > 0
     return True
+
+
+def _json_values_equal(first, second):
+    """Compare JSON-like values without Python's True == 1 / False == 0."""
+    if isinstance(first, bool) or isinstance(second, bool):
+        return isinstance(first, bool) and isinstance(second, bool) and first is second
+    if first is None or second is None:
+        return first is None and second is None
+    if isinstance(first, (int, float)) and isinstance(second, (int, float)):
+        return first == second
+    if isinstance(first, str) and isinstance(second, str):
+        return first == second
+    if isinstance(first, list) and isinstance(second, list):
+        return len(first) == len(second) and all(
+            _json_values_equal(a, b) for a, b in zip(first, second)
+        )
+    if isinstance(first, dict) and isinstance(second, dict):
+        return set(first) == set(second) and all(
+            _json_values_equal(first[key], second[key]) for key in first
+        )
+    return type(first) is type(second) and first == second
 
 
 def _aux_present(value):
@@ -617,7 +649,7 @@ def _check_locks(data, path):
                 if (
                     override_value is not _MISSING
                     and lock_value is not _MISSING
-                    and override_value == lock_value
+                    and _json_values_equal(override_value, lock_value)
                 ):
                     continue
                 diagnostics.append(
@@ -794,46 +826,50 @@ def _check_required_text(container, path):
 # Action relations
 
 
+def _intent_marks_transfer(value):
+    """Match natural-language intent only with action-semantic phrases."""
+    normalized = value.strip().lower()
+    if not normalized:
+        return False
+    if normalized in TRANSFER_KINDS:
+        return True
+    if TRANSFER_INTENT_PATTERN_EN.search(normalized):
+        return True
+    return any(phrase in value for phrase in TRANSFER_INTENT_PHRASES_ZH)
+
+
 def _action_transfer_reason(action):
     """Return a human-readable reason if the action is transfer-like, else None."""
-    kind_key = None
     kind = ""
     for key in ("kind", "action_type", "type", "relation", "relation_kind"):
         value = action.get(key)
         if isinstance(value, str) and value.strip():
-            kind_key = key
             kind = _normalize_token(value)
             break
 
-    explicit_transfer = any(action.get(key) is True for key in TRANSFER_FLAG_KEYS)
-    explicit_non_transfer = any(
-        key in action and action.get(key) is False for key in TRANSFER_FLAG_KEYS
-    )
-    for key in ("intent", "goal", "purpose"):
-        value = action.get(key)
-        if isinstance(value, str):
-            normalized = value.strip().lower()
-            if normalized in TRANSFER_KINDS:
-                explicit_transfer = True
-                break
-            if any(word in normalized for word in TRANSFER_INTENT_WORDS):
-                explicit_transfer = True
-                break
+    flag_values = [action.get(key) for key in TRANSFER_FLAG_KEYS if key in action]
+    explicit_transfer_flag = any(value is True for value in flag_values)
+    explicit_non_transfer = any(value is False for value in flag_values)
 
     has_destination = _present(action.get("destination"))
     has_source = _present(action.get("source"))
     has_instrument = _present(action.get("instrument"))
 
-    if explicit_transfer:
+    # Explicit flags and structured kinds take priority over free-text intent.
+    if explicit_non_transfer and not explicit_transfer_flag:
+        return None
+    if explicit_transfer_flag:
         return "声明了转移/递送意图"
+    if kind and kind in NON_TRANSFER_KINDS:
+        return None
     if kind and kind in TRANSFER_KINDS:
         return f"动作类型 {kind} 属于转移/递送/夹取类"
     if has_destination or has_source:
         return "声明了来源 source 或落点 destination"
-    if explicit_non_transfer:
-        return None
-    if kind and kind in NON_TRANSFER_KINDS:
-        return None
+    for key in ("intent", "goal", "purpose"):
+        value = action.get(key)
+        if isinstance(value, str) and _intent_marks_transfer(value):
+            return "声明了转移/递送意图"
     if has_instrument:
         return "使用了工具 instrument 并指向对象操作"
     return None
@@ -928,6 +964,11 @@ def _check_actions(data, path):
                 _diag("ACTION_INVALID", ERROR, action_path, "动作项必须是对象。")
             )
             continue
+        # Action-level schema fields are checked for every action, including
+        # simple non-transfer actions, with the full nested diagnostic path.
+        diagnostics.extend(_check_required_text(action, action_path))
+        diagnostics.extend(_check_frame_part_conflicts(action, action_path))
+        diagnostics.extend(_check_surface_reader_conflicts(action, action_path))
         reason = _action_transfer_reason(action)
         if reason is None:
             continue
@@ -999,7 +1040,6 @@ def _check_actions(data, path):
                     action_index=index,
                 )
             )
-        diagnostics.extend(_check_required_text(action, action_path))
     return diagnostics
 
 
@@ -1168,25 +1208,126 @@ _OFF_SUPPORT_TOKENS = {
     "left_support",
 }
 _ON_SUPPORT_ZH = ("贴面", "贴住", "贴紧", "贴地", "滑动", "滑行", "滑过", "承重", "支撑", "倚靠", "靠在", "搁在")
-_OFF_SUPPORT_ZH = ("悬空", "腾空", "离地", "离开支撑", "脱离支撑", "不接触支撑", "未接触支撑", "已脱离", "无支撑")
+_OFF_SUPPORT_ZH_GENERIC = (
+    "悬空",
+    "腾空",
+    "离地",
+    "已脱离",
+    "无支撑面",
+    "离开支撑面",
+    "脱离支撑面",
+    "不接触支撑面",
+    "未接触支撑面",
+    "无支撑",
+    "离开支撑",
+    "脱离支撑",
+    "不接触支撑",
+    "未接触支撑",
+)
+_SUPPORT_GENERIC_TARGETS = {
+    "*",
+    "it",
+    "support",
+    "surface",
+    "support_surface",
+    "the_support",
+    "the_surface",
+}
+_OFF_SUPPORT_SPECIFIC_RE = re.compile(
+    r"(?:^|_)(?:lifted_off|separated_from|detached_from|released_from|"
+    r"picked_up_from|raised_off|off)_([a-z0-9]+)"
+)
+_ON_SUPPORT_SPECIFIC_RE = re.compile(
+    r"(?:^|_)(?:sliding_on|sliding_along|sliding_over|gliding_on|"
+    r"resting_on|rests_on|supported_by|leaning_against|touching|"
+    r"in_contact_with|on)_([a-z0-9]+)"
+)
 
 
-def _is_on_support_state(norm, raw=""):
-    if not norm:
-        return False
-    if _contains_state_token(norm, _ON_SUPPORT_TOKENS):
-        return True
-    return any(token in raw for token in _ON_SUPPORT_ZH)
+def _support_state_is_empty(norm):
+    return not norm or norm in {"none", "null", "n/a", "not_applicable", "unspecified"}
 
 
-def _is_off_support_state(norm, raw=""):
-    if not norm:
-        return False
-    if norm in {"none", "null", "n/a", "not_applicable", "unspecified"}:
-        return False
-    if _contains_state_token(norm, _OFF_SUPPORT_TOKENS):
-        return True
-    return any(token in raw for token in _OFF_SUPPORT_ZH)
+def _mask_zh_off_phrases(raw):
+    masked = raw
+    for phrase in sorted(_OFF_SUPPORT_ZH_GENERIC, key=len, reverse=True):
+        if phrase in masked:
+            masked = masked.replace(phrase, " ")
+    return masked
+
+
+def _on_support_targets(norm, raw):
+    targets = set()
+    if not _support_state_is_empty(norm):
+        work = norm
+
+        def replace_specific(match):
+            suffix = match.group(1)
+            if suffix in _SUPPORT_GENERIC_TARGETS:
+                targets.add("*")
+            else:
+                targets.add(suffix)
+            return "_"
+
+        work = _ON_SUPPORT_SPECIFIC_RE.sub(replace_specific, work)
+        parts = set(work.split("_"))
+        for token in _ON_SUPPORT_TOKENS:
+            if "_" in token:
+                if re.search(r"(?:^|_)" + re.escape(token) + r"(?:_|$)", work):
+                    targets.add("*")
+            elif token in parts:
+                targets.add("*")
+    raw_text = raw if isinstance(raw, str) else ""
+    if raw_text:
+        masked = _mask_zh_off_phrases(raw_text)
+        if any(token in masked for token in _ON_SUPPORT_ZH):
+            targets.add("*")
+    return targets
+
+
+def _off_support_targets(norm, raw):
+    targets = set()
+    if not _support_state_is_empty(norm):
+        work = norm
+
+        def replace_specific(match):
+            suffix = match.group(1)
+            if suffix in _SUPPORT_GENERIC_TARGETS:
+                targets.add("*")
+            else:
+                targets.add(suffix)
+            return "_"
+
+        work = _OFF_SUPPORT_SPECIFIC_RE.sub(replace_specific, work)
+        parts = set(work.split("_"))
+        for token in _OFF_SUPPORT_TOKENS:
+            if "_" in token:
+                if re.search(r"(?:^|_)" + re.escape(token) + r"(?:_|$)", work):
+                    targets.add("*")
+            elif token in parts:
+                targets.add("*")
+    raw_text = raw if isinstance(raw, str) else ""
+    if raw_text:
+        masked = _mask_zh_off_phrases(raw_text)
+        if masked != raw_text:
+            # Any complete negation phrase is an off-support assertion; the
+            # remaining text may still name a specific released surface.
+            for phrase in _OFF_SUPPORT_ZH_GENERIC:
+                if phrase in raw_text:
+                    targets.add("*")
+                    break
+        for match in re.finditer(r"(?:离开|脱离|未接触|不接触)([^，。；、,.;\s]{1,12})", masked):
+            suffix = match.group(1).strip()
+            if not suffix:
+                continue
+            norm_suffix = _ref_norm(suffix)
+            if norm_suffix and norm_suffix not in _SUPPORT_GENERIC_TARGETS:
+                targets.add(norm_suffix)
+    return targets
+
+
+def _support_targets_conflict(on_target, off_target):
+    return on_target == "*" or off_target == "*" or on_target == off_target
 
 
 def _action_instant_scope(action):
@@ -1204,8 +1345,8 @@ def _scopes_compatible(first, second):
 
 
 def _support_assertions(action):
-    on_support = False
-    off_support = False
+    on_targets = set()
+    off_targets = set()
     support_label = ""
     if "support" in action:
         raw = action.get("support")
@@ -1213,21 +1354,22 @@ def _support_assertions(action):
             label = _entity_label(raw)
             if label:
                 norm = _ref_norm(label)
-                if _is_off_support_state(norm, label):
-                    off_support = True
+                offs = _off_support_targets(norm, label)
+                if offs:
+                    off_targets.update(offs)
                 else:
-                    on_support = True
                     support_label = label
+                    on_targets.add(norm or "*")
     for key in ("contact_state", "contact", "support_state", "support_relation", "weight_state", "rest_state"):
         raw = action.get(key)
         if not isinstance(raw, str) or not raw.strip():
             continue
         norm = _ref_norm(raw)
-        if _is_on_support_state(norm, raw):
-            on_support = True
-        if _is_off_support_state(norm, raw):
-            off_support = True
-    return on_support, off_support, support_label
+        if _support_state_is_empty(norm):
+            continue
+        on_targets.update(_on_support_targets(norm, raw))
+        off_targets.update(_off_support_targets(norm, raw))
+    return on_targets, off_targets, support_label
 
 
 def _entity_label(value):
@@ -1252,11 +1394,17 @@ def _check_action_support_conflicts(shot, path):
         if not isinstance(action, dict):
             continue
         action_path = f"{path}.visible_actions[{index}]"
-        on_support, off_support, support_label = _support_assertions(action)
-        if not on_support and not off_support:
+        on_targets, off_targets, support_label = _support_assertions(action)
+        if not on_targets and not off_targets:
             continue
         object_key = _ref_norm(action.get("object")) or _ref_norm(action.get("instrument"))
-        if on_support and off_support:
+        conflicting_pairs = [
+            (on_target, off_target)
+            for on_target in on_targets
+            for off_target in off_targets
+            if _support_targets_conflict(on_target, off_target)
+        ]
+        if conflicting_pairs:
             if object_key:
                 single_conflict_objects.add(object_key)
             obj_label = _entity_label(action.get("object")) or _entity_label(action.get("instrument")) or "(未命名对象)"
@@ -1267,7 +1415,7 @@ def _check_action_support_conflicts(shot, path):
                     action_path,
                     (
                         f"动作对物件 {obj_label!r} 同时声明贴面/受支撑（support={support_label!r}）"
-                        "与离开支撑面，当前一刻的接触状态互斥。请只保留实际发生的一种承重状态，"
+                        "与离开同一支撑关系，当前一刻的接触状态互斥。请只保留实际发生的一种承重状态，"
                         "或把不同状态分到不同时刻。"
                     ),
                     object=obj_label,
@@ -1278,8 +1426,8 @@ def _check_action_support_conflicts(shot, path):
             continue
         by_object.setdefault(object_key, []).append(
             {
-                "on": on_support,
-                "off": off_support,
+                "on_targets": on_targets,
+                "off_targets": off_targets,
                 "scope": _action_instant_scope(action),
                 "path": action_path,
                 "support": support_label,
@@ -1290,29 +1438,33 @@ def _check_action_support_conflicts(shot, path):
     for object_key, records in by_object.items():
         if object_key in single_conflict_objects:
             continue
-        on_records = [item for item in records if item["on"]]
-        off_records = [item for item in records if item["off"]]
         emitted = False
-        for on_rec in on_records:
+        for first in records:
             if emitted:
                 break
-            for off_rec in off_records:
-                if on_rec is off_rec or not _scopes_compatible(on_rec["scope"], off_rec["scope"]):
+            for second in records:
+                if first is second or not _scopes_compatible(first["scope"], second["scope"]):
                     continue
-                obj_label = on_rec["object"] or off_rec["object"] or object_key
-                support_text = f"（support={on_rec['support']!r}）" if on_rec["support"] else ""
+                if not any(
+                    _support_targets_conflict(on_target, off_target)
+                    for on_target in first["on_targets"]
+                    for off_target in second["off_targets"]
+                ):
+                    continue
+                obj_label = first["object"] or second["object"] or object_key
+                support_text = f"（support={first['support']!r}）" if first["support"] else ""
                 diagnostics.append(
                     _diag(
                         "ACTION_SUPPORT_CONFLICT",
                         ERROR,
-                        off_rec["path"],
+                        second["path"],
                         (
                             f"同一瞬间对物件 {obj_label!r} 的承重状态互斥：一处声明贴面/受支撑{support_text}，"
-                            f"另一处声明离开支撑面（见 {on_rec['path']}）。"
+                            f"另一处声明离开同一支撑关系（见 {first['path']}）。"
                             "请统一当前承重者与接触状态，或明确不同时刻。"
                         ),
                         object=obj_label,
-                        counterpart_path=on_rec["path"],
+                        counterpart_path=first["path"],
                     )
                 )
                 emitted = True
@@ -1337,7 +1489,14 @@ _PART_PATTERNS = (
     ("arm", re.compile(r"手臂|胳膊|前臂|上臂|\barms?\b|\bforearms?\b", re.IGNORECASE)),
     ("elbow", re.compile(r"手肘|肘部|肘|\belbows?\b", re.IGNORECASE)),
     ("wrist", re.compile(r"手腕|腕|\bwrists?\b", re.IGNORECASE)),
-    ("hand", re.compile(r"手掌|双手|手|\bhands?\b|\bpalms?\b", re.IGNORECASE)),
+    (
+        "hand",
+        re.compile(
+            r"手掌|双手|手(?!机|套|表|册|柄|链|包|提|续|法|段|艺|工|感|势|术)"
+            r"|\bhands?\b|\bpalms?\b",
+            re.IGNORECASE,
+        ),
+    ),
     ("finger", re.compile(r"手指|指头|\bfingers?\b", re.IGNORECASE)),
     ("leg", re.compile(r"腿|\blegs?\b", re.IGNORECASE)),
     ("knee", re.compile(r"膝盖|膝|\bknees?\b", re.IGNORECASE)),
@@ -1350,6 +1509,7 @@ _PART_PATTERNS = (
 
 def _parse_part_entry(entry, path):
     subject = ""
+    explicit_side = None
     text = ""
     if isinstance(entry, str):
         text = entry.strip()
@@ -1360,6 +1520,11 @@ def _parse_part_entry(entry, path):
             if label:
                 subject = _ref_norm(label)
                 break
+        for key in ("side", "laterality", "hand_side", "effector_side"):
+            if key in entry:
+                explicit_side = _handedness_from_value(entry.get(key))
+                if explicit_side:
+                    break
         chunks = []
         for key in ("part", "body_part", "region", "name", "value", "description", "target", "text"):
             value = entry.get(key)
@@ -1380,8 +1545,12 @@ def _parse_part_entry(entry, path):
         if not subject and left.strip() and not re.search(r"left|right|左|右", left, re.IGNORECASE):
             subject = _ref_norm(left)
             work = right
-    low = work.lower()
-    if re.search(r"\b(?:both|two)\b|双|两|左右", low):
+    # Normalize underscore/hyphen separators before side and part matching so
+    # English forms such as left_hand and left hand behave identically.
+    low = re.sub(r"[_\-]+", " ", work.lower())
+    if explicit_side is not None:
+        side = explicit_side
+    elif re.search(r"\b(?:both|two)\b|双|两|左右", low):
         side = "both"
     else:
         has_left = bool(re.search(r"\bleft\b|左", low))
@@ -1394,10 +1563,23 @@ def _parse_part_entry(entry, path):
             side = "right"
         else:
             side = None
-    bases = set()
+    matches = []
     for name, pattern in _PART_PATTERNS:
-        if pattern.search(work):
-            bases.add(name)
+        for match in pattern.finditer(low):
+            if match.end() > match.start():
+                matches.append(
+                    (match.end() - match.start(), match.start(), match.end(), name)
+                )
+    # Longest valid body-part phrase wins; overlapping shorter matches (for
+    # example 手 inside 手腕/手指, or body inside upper body) are discarded.
+    matches.sort(key=lambda item: (-item[0], item[1]))
+    bases = set()
+    occupied = []
+    for _, start, end, name in matches:
+        if any(start < used_end and end > used_start for used_start, used_end in occupied):
+            continue
+        occupied.append((start, end))
+        bases.add(name)
     if not bases:
         return None
     return {"subject": subject, "side": side, "bases": bases, "text": text, "path": path}
@@ -1698,36 +1880,24 @@ def _check_surface_reader_conflicts(shot, path):
                 readers.add(local_observer)
                 break
 
-        if face == "back":
-            if local_observer:
-                records.append(
-                    {
-                        "kind": "back_view",
-                        "surface": local_surface,
-                        "observer": local_observer,
-                        "path": node_path,
-                    }
-                )
-            if readers:
-                for reader in sorted(readers):
-                    records.append(
-                        {
-                            "kind": "direct_conflict",
-                            "surface": local_surface,
-                            "observer": reader,
-                            "path": node_path,
-                        }
-                    )
-        elif readers:
-            for reader in sorted(readers):
-                records.append(
-                    {
-                        "kind": "requirement",
-                        "surface": local_surface,
-                        "reader": reader,
-                        "path": node_path,
-                    }
-                )
+        if face == "back" and local_observer:
+            records.append(
+                {
+                    "kind": "back_view",
+                    "surface": local_surface,
+                    "observer": local_observer,
+                    "path": node_path,
+                }
+            )
+        for reader in sorted(readers):
+            records.append(
+                {
+                    "kind": "requirement",
+                    "surface": local_surface,
+                    "reader": reader,
+                    "path": node_path,
+                }
+            )
 
         for key in ("observers", "views", "viewers", "characters", "by_observer", "per_observer"):
             if key in node and isinstance(node[key], (dict, list)):
@@ -1788,56 +1958,35 @@ def _check_surface_reader_conflicts(shot, path):
             return True
         return False
 
+    # Pair each (surface, observer) reading requirement only with a back-face
+    # view held by that same observer; another observer on the back face never
+    # binds a different reader.
     emitted = set()
-    for record in records:
-        if record["kind"] != "direct_conflict":
-            continue
-        key = (record.get("surface", ""), record.get("observer", ""), record["path"])
-        if key in emitted:
-            continue
-        emitted.add(key)
-        surface_label = record.get("surface") or "(未命名载体)"
-        observer_label = record.get("observer") or "(未命名观察者)"
-        diagnostics.append(
-            _diag(
-                "SURFACE_READER_CONFLICT",
-                ERROR,
-                record["path"],
-                (
-                    f"单面载体 {surface_label!r} 被要求供观察者 {observer_label!r} 读取，"
-                    "同时该观察者被明确放在载体背面。请让阅读者与摄影机共享可读面，"
-                    "或调整载体朝向/视点；仅见外壳不等于可以读字。"
-                ),
-                surface=surface_label,
-                observer=observer_label,
-            )
-        )
-
     back_views = [record for record in records if record["kind"] == "back_view"]
     for surface, reader, req_path in required_pairs:
         for back in back_views:
             if not observers_match(back["observer"], reader):
                 continue
-            if surface and back.get("surface") and surface != back["surface"]:
+            back_surface = back.get("surface") or ""
+            if surface and back_surface and surface != back_surface:
                 continue
-            if not surface or not back.get("surface"):
-                continue
-            key = (back.get("surface", ""), reader, back["path"])
+            key = (back_surface, reader, back["path"])
             if key in emitted:
                 continue
             emitted.add(key)
+            surface_label = back_surface or "(未命名载体)"
             diagnostics.append(
                 _diag(
                     "SURFACE_READER_CONFLICT",
                     ERROR,
                     back["path"],
                     (
-                        f"载体 {back.get('surface')!r} 要求观察者 {reader!r} 读取"
+                        f"载体 {surface_label!r} 要求观察者 {reader!r} 读取"
                         f"（见 {req_path}），但该观察者在可见面记录中被明确放在背面。"
                         "单面载体不能同时正对镜头又背对必须读它的观察者；请改共享可读面的视点、"
                         "载体角度或撤回不必要的阅读要求。"
                     ),
-                    surface=back.get("surface"),
+                    surface=back_surface or None,
                     observer=reader,
                     requirement_path=req_path,
                 )
@@ -1938,15 +2087,25 @@ def _check_effector_binding_conflicts(shot, path):
                 "path": action_path,
                 "actor": actor_label,
                 "action_id": action_id,
+                "scope": _action_instant_scope(action),
             }
         )
 
     for (action_id, _actor_key), items in groups.items():
-        sides = {item["side"] for item in items}
-        if len(sides) <= 1:
+        conflict_pair = None
+        for first_index, first in enumerate(items):
+            for second in items[first_index + 1:]:
+                if first["side"] == second["side"]:
+                    continue
+                if not _scopes_compatible(first["scope"], second["scope"]):
+                    continue
+                conflict_pair = (first, second)
+                break
+            if conflict_pair is not None:
+                break
+        if conflict_pair is None:
             continue
-        conflicts = [item for item in items if item["path"] not in {d["path"] for d in diagnostics}]
-        target = conflicts[-1] if conflicts else items[-1]
+        target = conflict_pair[1]
         requested_paths = [item["path"] for item in items]
         if target["path"] in {d["path"] for d in diagnostics}:
             continue
@@ -2135,6 +2294,9 @@ def main(argv=None):
             data = _load_json(path)
         except OSError as exc:
             print(f"cannot read {path}: {exc}", file=sys.stderr)
+            return 2
+        except UnicodeDecodeError as exc:
+            print(f"cannot decode {path} as UTF-8: {exc}", file=sys.stderr)
             return 2
         except json.JSONDecodeError as exc:
             print(f"invalid JSON in {path}: {exc}", file=sys.stderr)

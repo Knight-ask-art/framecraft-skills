@@ -497,7 +497,7 @@ def audit(root=None):
         "ok": ok,
         "strict_ok": strict_ok,
         "expected_skill_count": len(EXPECTED_SKILLS),
-        "skill_count": len(skill_reports),
+        "skill_count": sum(1 for item in skill_reports if item.get("present") is True),
         "skills": skill_reports,
         "findings": findings,
         "errors": errors,

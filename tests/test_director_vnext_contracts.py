@@ -15,6 +15,7 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -915,7 +916,7 @@ class ValidatorBehavior(unittest.TestCase):
             # Explicit offscreen source markers with actor/object/destination.
             {
                 "id": "source_omitted_flag",
-                "kind": "deliver",
+                "kind": "delivery",
                 "actor": "waiter",
                 "effector": "right_hand",
                 "object": "dish",
@@ -1278,6 +1279,327 @@ class ValidatorBehavior(unittest.TestCase):
             )
 
 
+class ValidatorRegressions(unittest.TestCase):
+    """Regression cases for Director Core vNext validator review findings."""
+
+    def error_codes(self, report):
+        return [item["code"] for item in report["errors"]]
+
+    def test_chinese_non_transfer_intent_not_misclassified_as_transfer(self):
+        shot_validator = Draft202012Validator(SCHEMAS["shot.schema.json"])
+        actions = [
+            {
+                "id": "hold_folder",
+                "kind": "hold",
+                "actor": "A",
+                "object": "文件夹",
+                "transfer": False,
+                "intent": "握住文件夹",
+            },
+            {
+                "id": "pass_kindness",
+                "kind": "look",
+                "actor": "A",
+                "intent": "传递善意",
+            },
+            {
+                "id": "hold_jacket",
+                "kind": "hold",
+                "actor": "A",
+                "object": "夹克",
+                "transfer": False,
+                "intent": "整理夹克",
+            },
+            {
+                "id": "hold_tool",
+                "kind": "hold",
+                "actor": "A",
+                "object": "工具",
+                "transfer": False,
+                "intent": "静持工具",
+            },
+            {
+                "id": "hold_folder_flag_only",
+                "actor": "A",
+                "object": "文件夹",
+                "transfer": False,
+                "intent": "握住文件夹",
+            },
+        ]
+        for action in actions:
+            with self.subTest(action=action["id"]):
+                shot = make_shot()
+                shot["visible_actions"] = [action]
+                schema_errors = list(shot_validator.iter_errors(shot))
+                self.assertEqual(schema_errors, [], [error.message for error in schema_errors])
+                report = VALIDATE.validate_shot(shot)
+                self.assertTrue(report["valid"], report["diagnostics"])
+                self.assertEqual(report["diagnostics"], [])
+
+        # Real action-semantic Chinese transfer phrases are still diagnosed.
+        transfer = make_shot()
+        transfer["visible_actions"] = [
+            {
+                "id": "serve_tool",
+                "actor": "A",
+                "object": "工具",
+                "intent": "把工具夹起递向乙",
+            }
+        ]
+        report = VALIDATE.validate_shot(transfer)
+        self.assertFalse(report["valid"])
+        self.assertIn("ACTION_MISSING_DESTINATION", self.error_codes(report))
+
+    def test_chinese_and_english_support_negations_and_original_support(self):
+        for state in ("无支撑", "脱离支撑", "离开支撑", "未接触支撑", "不接触支撑", "悬空"):
+            with self.subTest(state=state):
+                shot = make_shot()
+                shot["visible_actions"] = [
+                    {
+                        "id": "lifted_box",
+                        "kind": "contact",
+                        "actor": "father",
+                        "effector": "right_hand",
+                        "object": "box",
+                        "contact_state": state,
+                    }
+                ]
+                report = VALIDATE.validate_shot(shot)
+                self.assertTrue(report["valid"], report["diagnostics"])
+                self.assertNotIn("ACTION_SUPPORT_CONFLICT", self.error_codes(report))
+
+        for action in (
+            {"support": "right_hand", "contact_state": "lifted_off_table"},
+            {"support": "右手", "contact_state": "离开桌面"},
+        ):
+            with self.subTest(lifted_from_original_support=action):
+                shot = make_shot()
+                shot["visible_actions"] = [
+                    {
+                        "id": "rehanded_box",
+                        "kind": "contact",
+                        "actor": "father",
+                        "effector": "right_hand",
+                        "object": "box",
+                        **action,
+                    }
+                ]
+                report = VALIDATE.validate_shot(shot)
+                self.assertTrue(report["valid"], report["diagnostics"])
+                self.assertEqual(report["diagnostics"], [])
+
+        for action in (
+            {"support": "table", "contact_state": "lifted_off_table"},
+            {"support": "right_hand", "contact_state": "lifted_off"},
+            {"support": "桌面", "contact_state": "离开桌面"},
+        ):
+            with self.subTest(conflicting_support=action):
+                shot = make_shot()
+                shot["visible_actions"] = [
+                    {
+                        "id": "ambiguous_box",
+                        "kind": "contact",
+                        "actor": "father",
+                        "effector": "right_hand",
+                        "object": "box",
+                        **action,
+                    }
+                ]
+                report = VALIDATE.validate_shot(shot)
+                self.assertFalse(report["valid"])
+                self.assertIn("ACTION_SUPPORT_CONFLICT", self.error_codes(report))
+
+    def test_non_transfer_action_fields_are_validated_with_nested_paths(self):
+        shot = make_shot()
+        shot["visible_actions"] = [
+            {
+                "id": "hold_blank_text",
+                "kind": "hold",
+                "actor": "father",
+                "required_text": "   ",
+            }
+        ]
+        report = VALIDATE.validate_shot(shot)
+        self.assertFalse(report["valid"])
+        self.assertIn("REQUIRED_TEXT_EMPTY", self.error_codes(report))
+        diagnostic = next(d for d in report["errors"] if d["code"] == "REQUIRED_TEXT_EMPTY")
+        self.assertEqual(diagnostic["path"], "$.visible_actions[0].required_text")
+
+        shot = make_shot()
+        shot["visible_actions"] = [
+            {
+                "id": "hold_crop_conflict",
+                "kind": "hold",
+                "actor": "father",
+                "framing": {
+                    "required_visible_parts": ["father's left hand"],
+                    "excluded_parts": ["father's left hand"],
+                },
+            }
+        ]
+        report = VALIDATE.validate_shot(shot)
+        self.assertFalse(report["valid"])
+        self.assertIn("FRAME_REQUIRED_PART_CROPPED", self.error_codes(report))
+        diagnostic = next(
+            d for d in report["errors"] if d["code"] == "FRAME_REQUIRED_PART_CROPPED"
+        )
+        self.assertEqual(
+            diagnostic["path"], "$.visible_actions[0].framing.excluded_parts[0]"
+        )
+
+        shot = make_shot()
+        shot["visible_actions"] = [
+            {
+                "id": "hold_panel_back",
+                "kind": "hold",
+                "actor": "father",
+                "visibility": {
+                    "surface_views": [
+                        {
+                            "surface": "panel",
+                            "observer": "father",
+                            "visible_face": "back",
+                            "must_read": True,
+                        }
+                    ]
+                },
+            }
+        ]
+        report = VALIDATE.validate_shot(shot)
+        self.assertFalse(report["valid"])
+        self.assertIn("SURFACE_READER_CONFLICT", self.error_codes(report))
+        diagnostic = next(
+            d for d in report["errors"] if d["code"] == "SURFACE_READER_CONFLICT"
+        )
+        self.assertEqual(
+            diagnostic["path"], "$.visible_actions[0].visibility.surface_views[0]"
+        )
+
+    def test_part_crop_matching_handles_longest_phrases_sides_and_separators(self):
+        cases = [
+            ("upper_body_vs_feet", ["upper body"], ["feet"], False),
+            ("wrist_vs_fingers_zh", ["左手腕"], ["左手指"], False),
+            ("left_hand_vs_right_hand_zh", ["左手"], ["右手"], False),
+            ("underscore_left_hand_same", ["left_hand"], ["left_hand"], True),
+            ("hand_vs_phone_zh", ["手"], ["手机"], False),
+            (
+                "structured_side_left_vs_right",
+                [{"actor": "father", "part": "hand", "side": "left"}],
+                [{"actor": "father", "part": "hand", "side": "right"}],
+                False,
+            ),
+        ]
+        for name, required, excluded, expect_conflict in cases:
+            with self.subTest(case=name):
+                shot = make_shot()
+                shot["framing"]["required_visible_parts"] = required
+                shot["framing"]["excluded_parts"] = excluded
+                report = VALIDATE.validate_shot(shot)
+                if expect_conflict:
+                    self.assertFalse(report["valid"])
+                    self.assertIn("FRAME_REQUIRED_PART_CROPPED", self.error_codes(report))
+                else:
+                    self.assertTrue(report["valid"], report["diagnostics"])
+                    self.assertNotIn("FRAME_REQUIRED_PART_CROPPED", self.error_codes(report))
+
+    def test_surface_reader_conflict_matches_same_observer_only(self):
+        shot = make_shot()
+        shot["visibility"]["surface_views"] = [
+            {
+                "surface": "panel",
+                "observer": "A",
+                "visible_face": "back",
+                "must_read": False,
+                "readers": ["camera"],
+            },
+            {
+                "surface": "panel",
+                "observer": "camera",
+                "visible_face": "front",
+                "must_read": True,
+            },
+        ]
+        report = VALIDATE.validate_shot(shot)
+        self.assertTrue(report["valid"], report["diagnostics"])
+        self.assertEqual(report["diagnostics"], [])
+
+        conflict = copy.deepcopy(shot)
+        conflict["visibility"]["surface_views"][0]["must_read"] = True
+        report = VALIDATE.validate_shot(conflict)
+        self.assertFalse(report["valid"])
+        self.assertIn("SURFACE_READER_CONFLICT", self.error_codes(report))
+
+    def test_immutable_lock_comparison_distinguishes_booleans_from_numbers(self):
+        def build(lock_value, override_value):
+            shot = make_shot()
+            shot["locks"] = [
+                {
+                    "id": "lock_feature",
+                    "target": "feature.enabled",
+                    "value": lock_value,
+                    "immutable": True,
+                }
+            ]
+            shot["overrides"] = [
+                {"target": "feature.enabled", "value": override_value}
+            ]
+            return shot
+
+        same = VALIDATE.validate_shot(build(True, True))
+        self.assertTrue(same["valid"], same["diagnostics"])
+        self.assertEqual(same["diagnostics"], [])
+
+        for lock_value, override_value in ((True, 1), (False, 0), (1, True), (0, False)):
+            with self.subTest(lock_value=lock_value, override_value=override_value):
+                report = VALIDATE.validate_shot(build(lock_value, override_value))
+                self.assertFalse(report["valid"])
+                self.assertIn("LOCK_OVERRIDE_CONFLICT", self.error_codes(report))
+
+    def test_effector_hand_conflict_respects_explicit_different_instants(self):
+        shot = make_shot()
+        shot["visible_actions"] = [
+            {
+                "id": "pass_component",
+                "kind": "contact",
+                "actor": "father",
+                "effector_side": "left",
+                "instant": "before",
+                "object": "component",
+            },
+            {
+                "id": "pass_component",
+                "kind": "contact",
+                "actor": "father",
+                "effector_side": "right",
+                "instant": "after",
+                "object": "component",
+            },
+        ]
+        report = VALIDATE.validate_shot(shot)
+        self.assertTrue(report["valid"], report["diagnostics"])
+        self.assertNotIn("EFFECTOR_BINDING_CONFLICT", self.error_codes(report))
+
+        same_instant = copy.deepcopy(shot)
+        same_instant["visible_actions"][1]["instant"] = "before"
+        report = VALIDATE.validate_shot(same_instant)
+        self.assertFalse(report["valid"])
+        self.assertIn("EFFECTOR_BINDING_CONFLICT", self.error_codes(report))
+
+    def test_cli_invalid_utf8_returns_error_two_without_traceback(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "bad_shot.json"
+            path.write_bytes(b'\xff\xfe{"schema_version": "framecraft.shot/1"}')
+            run = subprocess.run(
+                [sys.executable, "-B", str(VALIDATOR_SCRIPT), "--shot", str(path)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+            self.assertNotIn("Traceback", run.stderr)
+            self.assertIn("UTF-8", run.stderr)
+
+
 def make_bilingual_shot_spec():
     """Shared ShotSpec driving both Chinese and English compiled fixtures."""
     return {
@@ -1405,26 +1727,34 @@ def make_bilingual_shot_spec():
 
 
 ZH_COMPILED_FIXTURE = (
-    "一幅横向水彩插画，从窄餐桌侧面看父女二人。"
-    "画面左侧的父亲用右手执筷，夹着从桌心公盘取的一块豆腐，越过桌面，"
+    "一幅横向水彩插画以克制的水色定调，从窄餐桌侧面看父女二人，焦点是两只手。"
+    "场景：从窄餐桌侧面看，公盘在桌心，父女各自面前有一只碗，女儿这一侧的桌边留出近景空隙。"
+    "主体与动作：画面左侧的父亲用右手执筷，夹着从桌心公盘取的一块豆腐，越过桌面，"
     "仍夹在右侧女儿面前的碗口上方。父亲自己的碗在他面前。"
-    "从靠近女儿一侧的桌边空隙，可以看到女儿近镜侧的手把膝上的纸塞入自己的外套口袋，"
-    "纸角还露在外面。桌板挡住父亲看向这只手的视线。"
-    "面板清楚显示“余量  05%”，锁定桌侧视角并保留两个空格、前导零、原字形与间距。"
-    "远处背景标牌没有可读文字。"
+    "画面右侧的女儿用本人右手，落在画面右下近侧，把膝上的纸塞进自己的外套口袋；左手仍搭在碗沿。"
+    "关键细节与光影成像：从靠近女儿一侧的桌边空隙，可以看到女儿右手把纸塞入口袋，纸角还露在外面。"
+    "桌板挡住父亲看向这只手的视线。面板清楚显示“余量  05%”。"
+    "用途与基调：横版叙事水彩插画，锁定桌侧视角，日常用餐中藏着一个安静的小动作。"
+    "约束：面板原字保留两个空格、前导零、原字形与间距；远处背景标牌没有可读文字。"
+    "父亲指尖未松，豆腐仍停在碗沿上方；桌板仍挡住父亲看藏纸手的视线。"
 )
 
 EN_COMPILED_FIXTURE = (
-    "A horizontal watercolor illustration shows a father and daughter from the side of a narrow dining table. "
-    "On the left, the father reaches across with chopsticks in his right hand. "
-    "He still holds a piece of tofu from the shared dish at the center of the table just above his daughter’s bowl on the right. "
+    "A horizontal watercolor opens with a restrained wash, showing a father and daughter from the side of a narrow dining table with the two hands as the focus. "
+    "Scene: Seen from the side of a narrow dining table, a shared dish sits in the center with a bowl in front of each diner and a near-side gap beside the daughter. "
+    "Subject: On frame left, the father uses chopsticks in his right hand; he still holds a piece of tofu from the shared dish just above his daughter’s bowl on frame right. "
     "His own bowl sits in front of him. "
-    "Through the gap beside the table on the daughter’s side, we see her hand nearest the viewer slipping a sheet of paper from her lap into her jacket pocket. "
-    "One corner still sticks out. The tabletop blocks the father’s view of that hand. "
-    "The panel clearly reads “余量  05%”; lock the side-on view and preserve both spaces, the leading zero, the original letterforms and spacing. "
-    "The distant signs in the background have no legible text."
+    "On frame right, the daughter uses her own right hand, placed at the lower right of the frame in the foreground, to slip a sheet of paper from her lap into her own jacket pocket; her left hand stays resting on the edge of her bowl. "
+    "Important Details: Through the gap beside the table on the daughter’s side, we see her right hand slipping the paper into her jacket pocket, and one corner still sticks out. "
+    "The tabletop blocks the father’s view of that hand. The panel clearly reads “余量  05%”. "
+    "Use Case: A horizontal narrative illustration with the locked side-on view, hiding a quiet gesture inside an everyday meal. "
+    "Constraints: Preserve both spaces, the leading zero, the original letterforms and spacing for the exact panel text; the distant signs in the background have no legible text. "
+    "The father’s fingertips have not released, and the tofu still hangs above the rim of her bowl; the tabletop still blocks the father’s view of the hand hiding the paper."
 )
 
+# Text-contract fixtures only: these strings verify shared semantic tags,
+# explicit five-slot structure and bilingual alignment. They are not model
+# output quality samples.
 BILINGUAL_PROMPTS = {"zh": ZH_COMPILED_FIXTURE, "en": EN_COMPILED_FIXTURE}
 
 # Canonical semantic tags mapped to language-specific surface cues. The test
@@ -1441,6 +1771,16 @@ BILINGUAL_SEMANTIC_LEXICON = {
         "entity:jacket_pocket": r"外套口袋",
         "entity:table": r"餐桌|桌板|桌边",
         "entity:panel": r"面板",
+        "opening:tone": r"以克制的水色定调",
+        "slot:scene": r"场景：",
+        "slot:subject": r"主体与动作：",
+        "slot:details": r"关键细节与光影成像：",
+        "slot:usecase": r"用途与基调：",
+        "slot:constraints": r"约束：",
+        "hand:daughter_own_right": r"女儿用本人右手",
+        "hand:daughter_projection": r"画面右下近侧",
+        "hand:daughter_other_hand": r"左手仍搭在碗沿",
+        "confirm:short_check": r"指尖未松",
         "serve:actor": r"父亲[^。]*?(?:执筷|用右手)",
         "serve:effector": r"右手",
         "serve:instrument": r"筷",
@@ -1449,7 +1789,7 @@ BILINGUAL_SEMANTIC_LEXICON = {
         "serve:destination": r"女儿面前的碗口|女儿面前的碗",
         "serve:phase": r"仍夹在[^。]*?上方|尚未松开|尚未落下",
         "hide:actor": r"女儿[^。]*?手",
-        "hide:effector": r"近镜侧的手",
+        "hide:effector": r"本人右手",
         "hide:object": r"膝上的纸|纸角",
         "hide:source": r"膝上",
         "hide:destination": r"自己的外套口袋|外套口袋",
@@ -1474,6 +1814,16 @@ BILINGUAL_SEMANTIC_LEXICON = {
         "entity:jacket_pocket": r"\bjacket pocket\b",
         "entity:table": r"\btable(?:top)?\b",
         "entity:panel": r"\bpanel\b",
+        "opening:tone": r"\bopens with a restrained wash\b",
+        "slot:scene": r"\bScene:",
+        "slot:subject": r"\bSubject:",
+        "slot:details": r"\bImportant Details:",
+        "slot:usecase": r"\bUse Case:",
+        "slot:constraints": r"\bConstraints:",
+        "hand:daughter_own_right": r"\bdaughter uses her own right hand\b",
+        "hand:daughter_projection": r"\blower right of the frame\b",
+        "hand:daughter_other_hand": r"\bleft hand stays resting on the edge of her bowl\b",
+        "confirm:short_check": r"\bfingertips have not released\b",
         "serve:actor": r"\bfather\b[^.]*?\bchopsticks\b",
         "serve:effector": r"\bright hand\b",
         "serve:instrument": r"\bchopsticks?\b",
@@ -1481,8 +1831,8 @@ BILINGUAL_SEMANTIC_LEXICON = {
         "serve:source": r"\bfrom the shared dish\b",
         "serve:destination": r"\bdaughter[’']s bowl\b",
         "serve:phase": r"\bstill holds\b[^.]*?\bjust above\b",
-        "hide:actor": r"\bdaughter[’']s side\b[^.]*?\bher hand\b",
-        "hide:effector": r"\bhand nearest the viewer\b",
+        "hide:actor": r"\bdaughter\b[^.]*?\bher own right hand\b",
+        "hide:effector": r"\bher own right hand\b",
         "hide:object": r"\bsheet of paper\b",
         "hide:source": r"\bfrom her lap\b",
         "hide:destination": r"\bjacket pocket\b",
@@ -1500,6 +1850,12 @@ BILINGUAL_SEMANTIC_LEXICON = {
 
 
 class BilingualSemanticAlignment(unittest.TestCase):
+    """Text-contract tests for bilingual compiled prompt fixtures.
+
+    These fixtures check shared semantic tags, explicit five-slot order and
+    text-level alignment only; they do not measure model output quality.
+    """
+
     def test_zh_en_compiled_fixtures_share_shot_spec_semantics(self):
         shot = make_bilingual_shot_spec()
         shot_validator = Draft202012Validator(SCHEMAS["shot.schema.json"])
@@ -1544,6 +1900,36 @@ class BilingualSemanticAlignment(unittest.TestCase):
             self.assertTrue(all(lock["immutable"] for lock in shot["locks"]))
 
         self.assertEqual(extracted["zh"], extracted["en"])
+        # Explicit total tone first, five slots in order, and a short physical
+        # confirmation retained in the final Constraints slot.
+        zh_slot_order = [
+            "场景：",
+            "主体与动作：",
+            "关键细节与光影成像：",
+            "用途与基调：",
+            "约束：",
+        ]
+        en_slot_order = [
+            "Scene:",
+            "Subject:",
+            "Important Details:",
+            "Use Case:",
+            "Constraints:",
+        ]
+        for prompt, slots, tone in (
+            (ZH_COMPILED_FIXTURE, zh_slot_order, "以克制的水色定调"),
+            (EN_COMPILED_FIXTURE, en_slot_order, "opens with a restrained wash"),
+        ):
+            positions = [prompt.index(slot) for slot in slots]
+            self.assertEqual(positions, sorted(positions))
+            self.assertLess(prompt.index(tone), positions[0])
+            self.assertGreater(prompt.index("指尖未松" if prompt is ZH_COMPILED_FIXTURE else "fingertips have not released"), positions[-1])
+        self.assertIn("本人右手", ZH_COMPILED_FIXTURE)
+        self.assertIn("画面右下近侧", ZH_COMPILED_FIXTURE)
+        self.assertIn("左手仍搭在碗沿", ZH_COMPILED_FIXTURE)
+        self.assertIn("her own right hand", EN_COMPILED_FIXTURE)
+        self.assertIn("lower right of the frame", EN_COMPILED_FIXTURE)
+        self.assertIn("left hand stays resting on the edge of her bowl", EN_COMPILED_FIXTURE)
         # Different languages and wording, same semantic contract.
         self.assertNotEqual(ZH_COMPILED_FIXTURE, EN_COMPILED_FIXTURE)
 
@@ -1615,6 +2001,24 @@ class KnowledgeAuditTool(unittest.TestCase):
             self.assertTrue(skill["present"])
             self.assertGreater(skill["skill_lines"], 0)
             self.assertIsInstance(skill["hotspot_counts"], dict)
+
+    def test_skill_count_only_counts_present_skills(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            empty_report = AUDIT.audit(root)
+            self.assertEqual(empty_report["expected_skill_count"], 25)
+            self.assertEqual(empty_report["skill_count"], 0)
+            self.assertFalse(empty_report["ok"])
+
+            self.build_clean_fixture(root)
+            self.assertEqual(AUDIT.audit(root)["skill_count"], 25)
+
+            shutil.rmtree(root / "skills" / "asset-bible")
+            partial = AUDIT.audit(root)
+            self.assertEqual(partial["skill_count"], 24)
+            missing = [item for item in partial["skills"] if item["name"] == "asset-bible"]
+            self.assertEqual(len(missing), 1)
+            self.assertFalse(missing[0]["present"])
 
     def test_fixture_clean_then_strict_detection(self):
         with tempfile.TemporaryDirectory() as temp:
