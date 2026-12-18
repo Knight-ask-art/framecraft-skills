@@ -2,6 +2,9 @@
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 
 
@@ -168,3 +171,277 @@ class SequenceTests(unittest.TestCase):
 
     def test_nested_shot_checks_survive(self):
         self.check({"shots": [{"shot_spec": {"required_text": [" "]}}]}, "REQUIRED_TEXT_EMPTY")
+
+    def test_complete_edit_invalid_cut_flags(self):
+        base = {"schema_version": "framecraft.sequence/1", "edit_complete": True,
+                "shots": [{"id": "a"}, {"id": "b"}]}
+        self.check(base, "SEQUENCE_CUT_REASON_MISSING")
+        for bad in (None, 0, 1, "true", [], {}):
+            doc = json.loads(json.dumps(base))
+            doc["shots"][1]["cut_in"] = bad
+            self.check(doc, "SEQUENCE_FIELD_TYPE", "SEQUENCE_CUT_REASON_MISSING")
+            doc["shots"][1]["cut_reason"] = "接反应"
+            self.check(doc, "SEQUENCE_FIELD_TYPE")
+        for bad in (None, 0, 1, "true"):
+            doc = {"schema_version": "framecraft.sequence/1", "edit_complete": bad,
+                   "shots": [{"id": "a"}, {"id": "b"}]}
+            self.check(doc, "SEQUENCE_FIELD_TYPE")
+        doc = json.loads(json.dumps(base))
+        doc["shots"][0]["cut_in"] = None
+        diags = self.check(doc, "SEQUENCE_FIELD_TYPE", "SEQUENCE_CUT_REASON_MISSING")
+        self.assertEqual(diags[0]["path"], "$.shots[0].cut_in")
+        for cut_in, reason, codes in (
+            (True, "接反应", ()),
+            (False, None, ()),
+            (True, None, ("SEQUENCE_CUT_REASON_MISSING",)),
+        ):
+            doc = json.loads(json.dumps(base))
+            doc["shots"][1]["cut_in"] = cut_in
+            if reason is not None:
+                doc["shots"][1]["cut_reason"] = reason
+            self.check(doc, *codes)
+
+    def test_complete_edit_invalid_and_duplicate_shot_ids(self):
+        doc = {"schema_version": "framecraft.sequence/1", "edit_complete": True,
+               "shots": [{"id": "A", "state_out": {"服装": "干燥"}},
+                         {"id": "A", "state_in": {"服装": "湿透"}}]}
+        diags = self.check(doc, "SEQUENCE_SHOT_ID_DUPLICATE", "SEQUENCE_CUT_REASON_MISSING")
+        self.assertEqual([d["path"] for d in diags],
+                         ["$.shots[1].id", "$.shots[1].cut_reason"])
+        for bad in (" ", None, [], 0):
+            doc = {"schema_version": "framecraft.sequence/1", "edit_complete": True,
+                   "shots": [{"id": "A", "state_out": {"服装": "干燥"}},
+                             {"id": bad, "state_in": {"服装": "湿透"}}]}
+            diags = self.check(doc, "SEQUENCE_SHOT_ID_INVALID", "SEQUENCE_CUT_REASON_MISSING")
+            self.assertEqual(diags[0]["path"], "$.shots[1].id")
+        doc = {"schema_version": "framecraft.sequence/1", "edit_complete": True,
+               "shots": [{"state_out": {"服装": "干燥"}},
+                         {"id": "B", "state_in": {"服装": "湿透"}}]}
+        diags = self.check(doc, "SEQUENCE_SHOT_ID_INVALID", "SEQUENCE_CUT_REASON_MISSING")
+        self.assertEqual(diags[0]["path"], "$.shots[0].id")
+        self.check({"schema_version": "framecraft.sequence/1",
+                    "shots": [{"id": "A", "state_out": {"服装": "干燥"}},
+                              {"id": "A", "state_in": {"服装": "湿透"}}]})
+
+    def test_cut_reason_checked_before_edge_resolution(self):
+        doc = {"schema_version": "framecraft.sequence/1", "edit_complete": True,
+               "shots": [{"id": "A", "state_out": {"x": 1}},
+                         {"id": " ", "cut_in": True, "state_in": {"x": 2}}]}
+        diags = self.check(doc, "SEQUENCE_SHOT_ID_INVALID", "SEQUENCE_CUT_REASON_MISSING")
+        self.assertEqual([d["path"] for d in diags],
+                         ["$.shots[1].id", "$.shots[1].cut_reason"])
+        doc = {"schema_version": "framecraft.sequence/1",
+               "shots": [{"id": "A", "state_out": {"x": 1}},
+                         {"id": "", "cut_in": True, "state_in": {"x": 2}}]}
+        self.check(doc, "SEQUENCE_CUT_REASON_MISSING")
+        doc = {"schema_version": "framecraft.sequence/1",
+               "shots": [{"id": "A", "state_out": {"x": 1}},
+                         {"id": "A", "cut_in": True, "state_in": {"x": 2}}]}
+        self.check(doc, "SEQUENCE_CUT_REASON_MISSING")
+
+    def test_split_edit_reversed_picture_order(self):
+        timeline = [{"id": "p", "shot_id": "A", "in": 0, "out": 2},
+                    {"id": "q", "shot_id": "B", "in": 2, "out": 5}]
+        doc = {"schema_version": "framecraft.sequence/1", "edit_complete": True,
+               "picture_timeline": json.loads(json.dumps(timeline)),
+               "audio_timeline": [{"id": "a", "shot_id": "B", "start": 1, "end": 3}],
+               "audio_overlap": {"kind": "L-cut", "audio_id": "a",
+                                 "from_picture": "q", "to_picture": "p"}}
+        diags = self.check(doc, "SEQUENCE_OVERLAP_INVALID")
+        self.assertEqual(diags[0]["path"], "$.audio_overlap")
+        doc["picture_timeline"] = json.loads(json.dumps(timeline))
+        doc["audio_timeline"][0]["shot_id"] = "A"
+        doc["audio_overlap"].update(from_picture="p", to_picture="q")
+        self.check(doc)
+        doc = {"schema_version": "framecraft.sequence/1", "edit_complete": True,
+               "picture_timeline": [
+                   {"id": "p", "shot_id": "A", "in": 0, "out": 5},
+                   {"id": "q", "shot_id": "B", "in": 3, "out": 8}],
+               "audio_timeline": [{"id": "a", "shot_id": "A", "start": 4, "end": 6}],
+               "audio_overlap": {"kind": "L-cut", "audio_id": "a",
+                                 "from_picture": "p", "to_picture": "q"}}
+        self.check(doc)
+        doc["picture_timeline"] = [
+            {"id": "p", "shot_id": "A", "in": 3, "out": 5},
+            {"id": "q", "shot_id": "B", "in": 0, "out": 2}]
+        self.check(doc, "SEQUENCE_OVERLAP_INVALID")
+
+    def test_identity_missing_attachment_contradiction(self):
+        ref = {"reference_id": "r", "role": "other", "claims_identity_binding": True,
+               "verified_attached": True, "grounding_status": "missing_attachment"}
+        for place, path in (
+            ({"references": [json.loads(json.dumps(ref))]}, "$"),
+            ({"shots": [{"references": [json.loads(json.dumps(ref))]}]}, "$.shots[0]"),
+            ({"shots": [{"shot_spec": {"references": [json.loads(json.dumps(ref))]}}]},
+             "$.shots[0].shot_spec"),
+        ):
+            diags = self.check(place, "SEQUENCE_IDENTITY_UNATTACHED")
+            self.assertEqual(diags[0]["path"], path + ".references[0]")
+        for ref_patch in (
+            dict(verified_attached=True, grounding_status="missing_attachment"),
+            dict(verified_attached=False, grounding_status="grounded"),
+            dict(verified_attached=False, grounding_status="missing_attachment"),
+        ):
+            doc = {"references": [dict({"reference_id": "r", "role": "other",
+                                        "claims_identity_binding": True}, **ref_patch)]}
+            self.check(doc, "SEQUENCE_IDENTITY_UNATTACHED")
+        direct = {"reference_id": "r", "role": "other", "verified_attached": True,
+                  "grounding_status": "missing_attachment"}
+        diags = self.check({"references": [dict(direct)]},
+                           "SEQUENCE_REFERENCE_ATTACHMENT_CONFLICT")
+        self.assertEqual(diags[0]["path"], "$.references[0]")
+        self.assertEqual(api.validate_shot({"references": [dict(direct)]})["diagnostics"], [])
+        self.assertEqual(api.validate_reference(direct)["diagnostics"], [])
+        unclaimed = {"reference_id": "r", "role": "identity",
+                     "verified_attached": False, "grounding_status": "missing_attachment"}
+        self.check({"references": [unclaimed]}, "REFERENCE_UNVERIFIED_IDENTITY")
+
+    def test_mixed_event_time_fields(self):
+        doc = example()
+        cue = doc["audio_timeline"]["events"][0]
+        cue.update({"in": 3, "out": 4, "start": 3, "end": 4})
+        diags = self.check(doc, "SEQUENCE_TIMELINE_TIME_CONFLICT",
+                           "SEQUENCE_OVERLAP_INVALID")
+        self.assertEqual(diags[0]["path"], "$.audio_timeline.events[0]")
+        doc = example()
+        cue = doc["audio_timeline"]["events"][0]
+        cue.update({"in": 1, "out": 3, "start": 1, "end": 3})
+        self.check(doc, "SEQUENCE_TIMELINE_TIME_CONFLICT")
+        doc = example()
+        cue = doc["audio_timeline"]["events"][0]
+        cue.update({"in": 1, "out": 3, "start": 3, "end": 4})
+        self.check(doc, "SEQUENCE_TIMELINE_TIME_CONFLICT")
+
+    def test_duplicate_event_ids_without_overlap(self):
+        dup = {"schema_version": "framecraft.sequence/1", "edit_complete": True,
+               "picture_timeline": [{"id": "a", "in": 0, "out": 2},
+                                    {"id": "a", "in": 2, "out": 4}]}
+        diags = self.check(dup, "SEQUENCE_EVENT_ID_DUPLICATE")
+        self.assertEqual(diags[0]["path"], "$.picture_timeline[1].id")
+        cross = {"schema_version": "framecraft.sequence/1", "edit_complete": True,
+                 "picture_timeline": [{"id": "a", "in": 0, "out": 2}],
+                 "audio_timeline": {"events": [{"id": "a", "start": 0, "end": 2}]}}
+        self.check(cross)
+        draft = {"schema_version": "framecraft.sequence/1",
+                 "picture_timeline": [{"id": "a", "in": 0, "out": 2},
+                                      {"id": "a", "in": 2, "out": 4}]}
+        self.check(draft)
+        audio = {"schema_version": "framecraft.sequence/1", "edit_complete": True,
+                 "audio_timeline": {"events": [{"id": "a", "start": 0, "end": 1},
+                                               {"id": "a", "start": 1, "end": 2}]}}
+        diags = self.check(audio, "SEQUENCE_EVENT_ID_DUPLICATE")
+        self.assertEqual(diags[0]["path"], "$.audio_timeline.events[1].id")
+
+    def test_direction_exception_requires_direction_scope(self):
+        doc = {"schema_version": "framecraft.sequence/1", "shots": [
+            {"id": "a", "screen_direction": {"axis_id": "x", "axis_side": "left"}},
+            {"id": "b", "intentional_exception": True,
+             "screen_direction": {"axis_id": "x", "axis_side": "画右"}}]}
+        diags = self.check(doc, "SEQUENCE_DIRECTION_FLIP")
+        self.assertEqual(diags[0]["path"], "$.shots[1].screen_direction.axis_side")
+        doc["shots"][1]["screen_direction"]["intentional_exception"] = True
+        self.check(doc)
+        doc["shots"][1]["screen_direction"]["intentional_exception"] = 1
+        self.check(doc, "SEQUENCE_DIRECTION_FLIP")
+
+    def test_continuity_exception_requires_reason(self):
+        base = {"schema_version": "framecraft.sequence/1",
+                "shots": [{"id": "a", "state_out": {"p": 1}},
+                          {"id": "b", "state_in": {"p": 2}}]}
+        doc = dict(base, continuity_exceptions=[{
+            "from_shot": "a", "to_shot": "b", "entity": "p",
+            "intentional_exception": True}])
+        self.check(doc, "SEQUENCE_STATE_JUMP")
+        for bad in ("", " ", None, 0):
+            doc["continuity_exceptions"][0]["reason"] = bad
+            self.check(doc, "SEQUENCE_STATE_JUMP")
+        doc["continuity_exceptions"] = [{
+            "from_shot": "a", "to_shot": "b", "entity": "p", "reason": "有意断开"}]
+        self.check(doc)
+        doc = dict(base, state_transitions=[{
+            "from_shot": "a", "to_shot": "b", "entity": "p",
+            "intentional_exception": True}])
+        self.check(doc)
+        doc["state_transitions"][0]["intentional_exception"] = False
+        self.check(doc, "SEQUENCE_STATE_JUMP")
+
+    def test_cut_reason_metadata_only(self):
+        doc = {"schema_version": "framecraft.sequence/1", "edit_complete": True,
+               "shots": [{"id": "a"},
+                         {"id": "b", "cut_reason": {"id": "K02", "why": "   "}}]}
+        self.check(doc, "SEQUENCE_CUT_REASON_MISSING")
+        b = doc["shots"][1]
+        for bad in ({"id": "K02"}, {"shot_id": "a", "source": "稿"},
+                    {"why": 1}, {"reason": ""}, {"description": None},
+                    {"motivation": []}):
+            b["cut_reason"] = bad
+            self.check(doc, "SEQUENCE_CUT_REASON_MISSING")
+        for good in ("短句", {"why": "接反应"}, {"reason": "视线落点"},
+                     {"description": "切到门口"}, {"motivation": "反应延迟"}):
+            b["cut_reason"] = good
+            self.check(doc)
+        b.pop("cut_reason")
+        b["cut_motivation"] = {"id": "K02", "shot_id": "a"}
+        self.check(doc, "SEQUENCE_CUT_REASON_MISSING")
+        b["cut_motivation"] = {"reason": "声音先入"}
+        self.check(doc)
+
+    def test_sequence_cli_surrogate_and_utf8(self):
+        script = HOME / "scripts/validate_spec.py"
+
+        def run(path, *extra):
+            return subprocess.run(
+                [sys.executable, "-S", "-B", str(script), "--sequence", str(path), *extra],
+                capture_output=True,
+            )
+
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            invalid = base / "invalid.json"
+            invalid.write_bytes(
+                b'{"schema_version":"framecraft.sequence/1","shots":'
+                b'[{"id":"a","state_out":{"x":"\xff"}}]}')
+            result = run(invalid, "--json")
+            self.assertEqual(result.returncode, 2)
+            self.assertNotIn(b"Traceback", result.stderr)
+            self.assertIn(b"decode", result.stderr)
+
+            surrogate = base / "surrogate.json"
+            surrogate.write_bytes(
+                b'{"schema_version":"framecraft.sequence/1","shots":['
+                b'{"id":"a","state_out":{"\\ud800":0}},'
+                b'{"id":"b","state_in":{"\\ud800":1}}]}')
+            result = run(surrogate, "--json")
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertNotIn(b"Traceback", result.stderr)
+            stdout = result.stdout.decode("utf-8")
+            self.assertIn("\\ud800", stdout)
+            report = json.loads(stdout)
+            self.assertFalse(report["valid"])
+            self.assertEqual([d["code"] for d in report["diagnostics"]],
+                             ["SEQUENCE_STATE_JUMP"])
+            plain = run(surrogate)
+            self.assertEqual(plain.returncode, 1)
+            self.assertNotIn(b"Traceback", plain.stderr)
+            self.assertIn("SEQUENCE_STATE_JUMP", plain.stdout.decode("utf-8"))
+
+            chinese = base / "中文.json"
+            doc = {"schema_version": "framecraft.sequence/1", "shots": [
+                {"id": "甲", "state_out": {"服装": "干燥"}},
+                {"id": "乙", "state_in": {"服装": "湿透"}}]}
+            chinese.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+            result = run(chinese, "--json")
+            self.assertEqual(result.returncode, 1)
+            stdout = result.stdout.decode("utf-8")
+            self.assertIn("服装", stdout)
+            report = json.loads(stdout)
+            self.assertEqual(report["diagnostics"][0]["code"], "SEQUENCE_STATE_JUMP")
+            ok = {"schema_version": "framecraft.sequence/1", "shots": [
+                {"id": "甲", "state_out": {"服装": "干燥"}},
+                {"id": "乙", "state_in": {"服装": "干燥"}}]}
+            chinese.write_text(json.dumps(ok, ensure_ascii=False), encoding="utf-8")
+            result = run(chinese, "--json")
+            self.assertEqual(result.returncode, 0)
+            stdout = result.stdout.decode("utf-8")
+            self.assertTrue(json.loads(stdout)["valid"])
+            self.assertIn("中文.json", stdout)
