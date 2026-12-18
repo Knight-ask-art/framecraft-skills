@@ -1,6 +1,6 @@
 # 从未解决的问题选入口
 
-**单镜按缺口瘦身**。先用一句话指出还不能决定什么，再找能改变决定的最小单元。按需读取，不受数量限制。已有答案就停，不因出现人物、房间或灯而加载整组技能。跨专业只合并同一镜头的决定，用户点名单项则守住该项。路径从整包根目录起算，缺模块时用已知事实完成可做部分并说明限制。
+**单镜按缺口瘦身**。本表用于排障，常规单帧新图沿用总入口的 4–6 份共用预算，本表本身也计一份。先说清还缺哪个决定，能从已读材料解决就停。点名专项深查、独立多任务和平台必需的特殊交接不受数量限制。路径从整包根目录起算，缺模块时用已知事实完成可做部分并说明限制。
 
 ## 原创单镜构图
 
@@ -8,12 +8,12 @@
 
 ## 单帧风险触发
 
-读取[单帧执行核](director-core.md)后先看题面有没有下列需要额外求解的具体关系。命中就直接加载对应专题，拿回决定就停，不要求先读整份专业入口，也不设固定文件数量；没有命中或事实已完整锁定且无冲突时保持短路径。
+先用[单帧执行核](director-core.md)核对四项决定。下表只为仍未解决的一项具体风险提供候选，使用已有选读余量，不能按命中行数累加。没有余量时回到已读材料，不沿链接继续展开。
 
 | 触发条件 | 优先读取的专题 | 必须带回的决定 |
 | --- | --- | --- |
 | 支撑、滑动、斜靠、持物、泄漏或真实落点改变事件含义 | `skills/composition-and-blocking/references/spatial-relations.md` | 实际支撑、相对位置与可达关系 |
-| 动作成立依赖特定身体部位、地面或边界 | `framecraft/references/visibility.md` | 禁裁证据与取景条件 |
+| 动作成立依赖特定身体部位、地面或边界 | `skills/framecraft/references/visibility.md` | 禁裁证据与取景条件 |
 | 角色与摄影机需要共享或分开观看某一对象 | `skills/composition-and-blocking/references/observer-and-occlusion.md` | 每个观察者的可见面和阻断点 |
 | 左右手、朝向、交叉或镜像是硬要求 | `skills/composition-and-blocking/references/screen-direction.md` | 身体归属和当前机位投影 |
 | 关键线索必须区别于相邻普通物件 | `skills/composition-and-blocking/references/visual-hierarchy.md` | 两者在实际画幅中的辨识差异 |
@@ -50,7 +50,7 @@
 | 指定 Seedance，分镜板表示多镜还是连续时刻？ | `skills/seedance-director/SKILL.md` | 按实际要求编排镜头、动作、参考与声音 |
 | 指定可灵 Kling，首帧后怎么动？ | `skills/kling-video/SKILL.md` | 起始状态、运动次序和声画关系 |
 
-例如“观众看见藏票，对面的人看不见”，先查[动作归属](action-relations.md)，只缺遮挡时直取构图的 `references/observer-and-occlusion.md`。若还缺掩饰动机再取表演的 `references/suppression-and-leakage.md`。空房里刚发生的变化可直取置景的 `references/event-traces.md`。均相对上表各自模块。需要判断独立交付范围时再查对应入口。
+例如观众与角色分看同一动作，先分清缺的是动作归属、遮挡还是掩饰动机。只查最影响结果的一处，拿回决定后停下。无人事件若已能由物态读懂，无需再查置景。
 
 ## 素材与局部修改
 
