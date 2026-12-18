@@ -2474,6 +2474,17 @@ def _av_overlap(a, b):
     return _av_before(max(a[0], b[0]), min(a[1], b[1]))
 
 
+def _av_same_time(a, b):
+    return not _av_before(a, b) and not _av_before(b, a)
+
+
+def _av_words(row):
+    return next(
+        (row[k].strip() for k in ("text", "line", "dialogue") if _seq_text(row.get(k))),
+        None,
+    )
+
+
 def _av_duration(parts, diagnostics):
     values = []
     for data, path in parts:
@@ -2495,17 +2506,22 @@ def _av_duration(parts, diagnostics):
         return high[0]
 
 
-def _av_rows(data, path, *, sequence=False, beat=False):
+def _av_rows(data, path, diagnostics, *, sequence=False, beat=False):
     for field in _AV_ROWS + ("audio_timeline", "picture_timeline"):
         if beat and field not in ("events", "dialogue", "sound_cues"):
             continue
         value = data.get(field)
+        if value is None:
+            continue
         loc = path + "." + field
         track = field in ("audio_timeline", "picture_timeline")
         if track and isinstance(value, dict):
             value = value.get("events")
             loc += ".events"
-        if isinstance(value, list):
+            if value is None:
+                continue
+        is_list = isinstance(value, list)
+        if is_list:
             items = ((v, f"{loc}[{i}]") for i, v in enumerate(value))
         elif not track and field != "beats":
             items = ((value, loc),)
@@ -2515,11 +2531,17 @@ def _av_rows(data, path, *, sequence=False, beat=False):
             loose = field == "dialogue" and _seq_text(row)
             if loose:
                 row = {"text": row}
+            if field == "beats" and _seq_text(row):
+                continue
             if not isinstance(row, dict):
+                if is_list and not (track and sequence):
+                    diagnostics.append(
+                        _diag("SEQUENCE_FIELD_TYPE", ERROR, pos, "事件条目必须是对象。")
+                    )
                 continue
             yield field, row, pos, track and sequence, loose
             if field == "beats":
-                yield from _av_rows(row, pos, beat=True)
+                yield from _av_rows(row, pos, diagnostics, beat=True)
 
 
 def _av_span(row, pos, duration, legacy, diagnostics):
@@ -2559,7 +2581,7 @@ def _av_scope(parts, *, parent=None, sequence=False):
     for data, path in parts:
         flags = _AV_BANS if sequence else (*_AV_BANS, "edit_complete")
         _av_flags(data, path, flags, diagnostics)
-        for field, row, pos, legacy, loose in _av_rows(data, path, sequence=sequence):
+        for field, row, pos, legacy, loose in _av_rows(data, path, diagnostics, sequence=sequence):
             span = _av_span(row, pos, duration, legacy, diagnostics)
             if field in ("picture_timeline", "beats"):
                 continue
@@ -2567,21 +2589,28 @@ def _av_scope(parts, *, parent=None, sequence=False):
             if field in ("silence_windows", "full_silence_windows"):
                 mode = "full_silence"
                 if field == "silence_windows":
-                    mode = _normalize_token(row.get("mode", row.get("scope", row.get(
-                        "kind", row.get("type", "full_silence")))))
+                    if "mode" in row:
+                        mode = _normalize_token(row.get("mode"))
+                    else:
+                        for alias in ("scope", "kind", "type"):
+                            cand = _normalize_token(row.get(alias))
+                            if cand in _AV_BANS:
+                                mode = cand
+                                break
                 if span and mode in _AV_BANS:
                     windows.append((mode, span, pos))
                 continue
             dialogue = field == "dialogue" or kind == "dialogue"
             score = field in _AV_SCORE or kind in _AV_SCORE
+            audio_container = field in ("sound_cues", "audio_events", "dialogue", *_AV_SCORE)
+            if audio_container or dialogue or score or kind in _AV_SOUND or "audible" in row:
+                _av_flags(row, pos, ("muted", "enabled", "audible"), diagnostics)
             if not (dialogue or score or kind in _AV_SOUND or "audible" in row):
                 continue
-            _av_flags(row, pos, ("muted", "enabled", "audible"), diagnostics)
-            if (row.get("muted") is True or row.get("enabled") is False
-                    or row.get("audible") is False):
-                continue
+            muted = (row.get("muted") is True or row.get("enabled") is False
+                     or row.get("audible") is False)
             if dialogue:
-                words = any(_seq_text(row.get(k)) for k in ("text", "line", "dialogue"))
+                words = _av_words(row) is not None
                 speaker = row.get("speaker")
                 if isinstance(speaker, dict):
                     speaker = speaker.get("id")
@@ -2589,10 +2618,12 @@ def _av_scope(parts, *, parent=None, sequence=False):
                     if final or (words and not loose) or span:
                         diagnostics.append(_diag("DIALOGUE_SPEAKER_MISSING", ERROR,
                                                  pos + ".speaker", "请绑定台词的发声者。"))
-                elif span and (words or final or row.get("audible") is True):
+                elif not muted and span:
                     voices.setdefault(speaker.strip(), []).append((span, pos, row))
-                if not words and row.get("audible") is not True:
+                if muted or (not words and row.get("audible") is not True):
                     continue
+            elif muted:
+                continue
             elif not (score or kind in _AV_SOUND or row.get("audible") is True):
                 continue
             elif not kind and row.get("audible") is not True and not span:
@@ -2622,12 +2653,16 @@ def _av_scope(parts, *, parent=None, sequence=False):
                 if not _av_overlap(span, previous):
                     continue
                 # A second view of one utterance is not another performance.
+                row_words, other_words = _av_words(row), _av_words(other)
                 if (_seq_text(row.get("utterance_id"))
-                        and row["utterance_id"] == other.get("utterance_id")):
+                        and row["utterance_id"] == other.get("utterance_id")
+                        and not (row_words is not None and other_words is not None
+                                 and row_words != other_words)):
                     continue
                 if (_seq_text(row.get("id")) and row["id"] == other.get("id")
-                        and previous == span and all(row.get(k) == other.get(k)
-                                                    for k in ("text", "line", "dialogue"))):
+                        and all(_av_same_time(a, b) for a, b in zip(previous, span))
+                        and all(row.get(k) == other.get(k)
+                                for k in ("text", "line", "dialogue"))):
                     continue
                 diagnostics.append(_diag("DIALOGUE_SPEAKER_OVERLAP", ERROR, pos,
                                          "同一发声者的两句台词重叠。", counterpart_path=origin))

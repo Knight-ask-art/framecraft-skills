@@ -188,3 +188,70 @@ class VideoAudioTests(unittest.TestCase):
             self.assertEqual(run("--sequence", "--json")[0], 1)
             path.write_bytes(b'\xff')
             self.assertEqual(run("--shot")[0], 2)
+
+    def test_silence_window_metadata_preserves_default(self):
+        cue = {"kind": "foley", "start": 0, "end": 1}
+        for meta in ({"type": "silence"}, {"kind": "window"}, {"scope": "shot"}):
+            doc = {"silence_windows": [{"start": 0, "end": 1, **meta}], "sound_cues": [cue]}
+            for kind in ("sequence", "shot"):
+                self.check(doc, "FULL_SILENCE_CONFLICT", kind=kind)
+        doc = {"silence_windows": [{"start": 0, "end": 1, "type": "silence", "mode": "no_music"}],
+               "sound_cues": [cue, {"kind": "score", "start": 0, "end": 1}]}
+        self.check(doc, "NO_MUSIC_CONFLICT")
+        self.check({"silence_windows": [{"start": 0, "end": 1, "scope": "no_music"}],
+                    "sound_cues": [cue]})
+
+    def test_utterance_id_does_not_hide_different_lines(self):
+        doc = {"dialogue": [
+            {"utterance_id": "u1", "speaker": "甲", "text": "停下。", "start": 0, "end": 1},
+            {"utterance_id": "u1", "speaker": "甲", "text": "继续。", "start": 0, "end": 1},
+        ]}
+        for kind in ("sequence", "shot"):
+            self.check(doc, "DIALOGUE_SPEAKER_OVERLAP", kind=kind)
+        same = {"dialogue": [
+            {"utterance_id": "u1", "speaker": "甲", "text": "停下。", "start": 0, "end": 1},
+            {"utterance_id": "u1", "speaker": "甲", "text": "停下。", "start": 0.5, "end": 1.5},
+        ]}
+        self.check(same)
+
+    def test_timed_draft_voice_occupancy(self):
+        doc = {"dialogue": [
+            {"id": "a", "speaker": "甲", "start": 0, "end": 1},
+            {"id": "b", "speaker": "甲", "start": 0, "end": 1},
+        ]}
+        self.check(doc, "DIALOGUE_SPEAKER_OVERLAP")
+        self.check({"no_dialogue": True,
+                    "dialogue": [{"id": "a", "speaker": "甲", "start": 0, "end": 1}]})
+
+    def test_mirror_interval_float_tolerance(self):
+        mirror = {
+            "dialogue": [{"id": "u", "speaker": "甲", "text": "停", "start": 0, "end": 0.3}],
+            "audio_timeline": [{"id": "u", "kind": "dialogue", "speaker": "甲", "text": "停",
+                                "start": 0, "end": 0.1 + 0.2}],
+        }
+        self.check(mirror)
+        drifted = {
+            "dialogue": [{"id": "u", "speaker": "甲", "text": "停", "start": 0, "end": 0.3}],
+            "audio_timeline": [{"id": "u", "kind": "dialogue", "speaker": "甲", "text": "停",
+                                "start": 0, "end": 0.301}],
+        }
+        self.check(drifted, "DIALOGUE_SPEAKER_OVERLAP")
+
+    def test_muted_final_dialogue_speaker_contract(self):
+        doc = {"edit_complete": True,
+               "dialogue": [{"text": "停下。", "start": 0, "end": 1, "muted": True}]}
+        self.check(doc, "DIALOGUE_SPEAKER_MISSING")
+        ok = {"edit_complete": True, "full_silence": True,
+              "dialogue": [{"speaker": "甲", "text": "停下。", "start": 0, "end": 1, "muted": True}]}
+        self.check(ok)
+
+    def test_unclassified_audio_flag_types(self):
+        for field in ("sound_cues", "audio_events"):
+            for flag in ("muted", "enabled", "audible"):
+                self.check({field: [{flag: 1, "start": 0, "end": 1}]}, "AV_FLAG_TYPE")
+
+    def test_invalid_optional_event_items(self):
+        for field in ("dialogue", "sound_cues", "events", "silence_windows"):
+            self.check({"edit_complete": True, field: [123]}, "SEQUENCE_FIELD_TYPE")
+        self.check({"beats": ["一拍", {"events": [{"start": 0, "end": 1}]}]})
+        self.check({"beats": [123]}, "SEQUENCE_FIELD_TYPE")
