@@ -691,7 +691,7 @@ def _check_locks(data, path):
 # References
 
 
-def _check_references(data, path, *, sequence=False):
+def _check_references(data, path, *, sequence=False, video=False):
     diagnostics = []
     references = data.get("references")
     if references is None:
@@ -728,6 +728,13 @@ def _check_references(data, path, *, sequence=False):
             ref.get("verified_attached") is False
             or ref.get("grounding_status") == "missing_attachment"
         )
+        if (sequence or video) and role_norm in ("first_frame", "last_frame"):
+            flags = ("claims_frame_binding", "start_frame_bound", "end_frame_bound")
+            _av_flags(ref, ref_path, (*flags, "verified_attached"), diagnostics)
+            if missing_attachment and any(ref.get(k) is True for k in flags):
+                diagnostics.append(_diag("FRAME_BINDING_UNATTACHED", ERROR, ref_path,
+                                         "首尾帧承诺与附件缺失冲突，请核对实际提交。"))
+                continue
         if sequence and ref.get("claims_identity_binding") is True and missing_attachment:
             diagnostics.append(_diag("SEQUENCE_IDENTITY_UNATTACHED", ERROR, ref_path,
                                      "本次无附件却承诺绑定身份，请核对实发材料或撤回承诺。"))
@@ -2435,6 +2442,200 @@ def _seq_tracks(data, path):
     return diagnostics
 
 
+# Optional clip-local or programme-wide video/audio declarations.
+_AV_BANS = ("no_music", "no_dialogue", "full_silence")
+_AV_SCORE = ("score", "non_diegetic_music")
+_AV_SOUND = ("foley", "sfx", "sound_effect", "room_tone", "ambience", "ambient",
+             "environment", "music", "diegetic_music", "breath", "reverb", "voiceover")
+_AV_ROWS = ("beats", "events", "dialogue", "sound_cues", "audio_events",
+            "full_silence_windows", "silence_windows", *_AV_SCORE)
+
+
+def _av_flags(data, path, names, diagnostics):
+    for name in names:
+        if name in data and type(data[name]) is not bool:
+            diagnostics.append(_diag("AV_FLAG_TYPE", ERROR, path + "." + name,
+                                     "请使用布尔值 true 或 false。"))
+
+
+def _av_before(a, b):
+    # Absolute tolerance only, without converting arbitrary JSON integers to floats.
+    if a >= b:
+        return False
+    if type(a) is int and type(b) is int:
+        return True
+    try:
+        return b - a > 1e-9
+    except OverflowError:
+        return True
+
+
+def _av_overlap(a, b):
+    return _av_before(max(a[0], b[0]), min(a[1], b[1]))
+
+
+def _av_duration(parts, diagnostics):
+    values = []
+    for data, path in parts:
+        for key in ("duration_s", "duration"):
+            value = data.get(key)
+            if value is None or _seq_text(value):
+                continue  # Unknown or editorial label, never parse prose as seconds.
+            if not _seq_number(value) or value <= 0:
+                diagnostics.append(_diag("AV_DURATION_INVALID", ERROR, path + "." + key,
+                                         "数字时长须为有限正秒数。"))
+            else:
+                values.append((value, path + "." + key))
+    if values:
+        low, high = min(values), max(values)
+        if _av_before(low[0], high[0]):
+            diagnostics.append(_diag("AV_DURATION_CONFLICT", ERROR, high[1],
+                                     "同一时基的时长声明不一致。", counterpart_path=low[1]))
+            return None
+        return high[0]
+
+
+def _av_rows(data, path, *, sequence=False, beat=False):
+    for field in _AV_ROWS + ("audio_timeline", "picture_timeline"):
+        if beat and field not in ("events", "dialogue", "sound_cues"):
+            continue
+        value = data.get(field)
+        loc = path + "." + field
+        track = field in ("audio_timeline", "picture_timeline")
+        if track and isinstance(value, dict):
+            value = value.get("events")
+            loc += ".events"
+        if isinstance(value, list):
+            items = ((v, f"{loc}[{i}]") for i, v in enumerate(value))
+        elif not track and field != "beats":
+            items = ((value, loc),)
+        else:
+            continue
+        for row, pos in items:
+            loose = field == "dialogue" and _seq_text(row)
+            if loose:
+                row = {"text": row}
+            if not isinstance(row, dict):
+                continue
+            yield field, row, pos, track and sequence, loose
+            if field == "beats":
+                yield from _av_rows(row, pos, beat=True)
+
+
+def _av_span(row, pos, duration, legacy, diagnostics):
+    # Sequence tracks already emitted Phase 2 diagnostics, including mixed fields.
+    issues = []
+    span = _seq_intervals(row, pos, issues)
+    if not legacy:
+        diagnostics.extend(issues)
+    if issues:
+        return None
+    if span and span[0] == span[1]:
+        if not legacy:
+            diagnostics.append(_diag("AV_EMPTY_INTERVAL", ERROR, pos,
+                                     "持续事件的结束必须晚于开始。"))
+            return None
+        span = None
+    if duration is not None:
+        for key in ("start", "end", "in", "out"):
+            value = row.get(key)
+            if _seq_number(value) and (_av_before(value, 0) or _av_before(duration, value)):
+                diagnostics.append(_diag("AV_TIME_OUT_OF_RANGE", ERROR, pos + "." + key,
+                                         "事件端点超出本段时间范围。"))
+                return None
+    return span
+
+
+def _av_scope(parts, *, parent=None, sequence=False):
+    """One time base. A shot entry and its embedded shot_spec share local time."""
+    diagnostics = []
+    duration = _av_duration(parts, diagnostics)
+    sources = [data for data, _ in parts]
+    if parent is not None:
+        sources.append(parent)
+    final = any(data.get("edit_complete") is True for data in sources)
+    bans = {key for key in _AV_BANS if any(d.get(key) is True for d in sources)}
+    windows, sounds, voices = [], [], {}
+    for data, path in parts:
+        flags = _AV_BANS if sequence else (*_AV_BANS, "edit_complete")
+        _av_flags(data, path, flags, diagnostics)
+        for field, row, pos, legacy, loose in _av_rows(data, path, sequence=sequence):
+            span = _av_span(row, pos, duration, legacy, diagnostics)
+            if field in ("picture_timeline", "beats"):
+                continue
+            kind = _normalize_token(row.get("kind", row.get("type")))
+            if field in ("silence_windows", "full_silence_windows"):
+                mode = "full_silence"
+                if field == "silence_windows":
+                    mode = _normalize_token(row.get("mode", row.get("scope", row.get(
+                        "kind", row.get("type", "full_silence")))))
+                if span and mode in _AV_BANS:
+                    windows.append((mode, span, pos))
+                continue
+            dialogue = field == "dialogue" or kind == "dialogue"
+            score = field in _AV_SCORE or kind in _AV_SCORE
+            if not (dialogue or score or kind in _AV_SOUND or "audible" in row):
+                continue
+            _av_flags(row, pos, ("muted", "enabled", "audible"), diagnostics)
+            if (row.get("muted") is True or row.get("enabled") is False
+                    or row.get("audible") is False):
+                continue
+            if dialogue:
+                words = any(_seq_text(row.get(k)) for k in ("text", "line", "dialogue"))
+                speaker = row.get("speaker")
+                if isinstance(speaker, dict):
+                    speaker = speaker.get("id")
+                if not _seq_text(speaker):
+                    if final or (words and not loose) or span:
+                        diagnostics.append(_diag("DIALOGUE_SPEAKER_MISSING", ERROR,
+                                                 pos + ".speaker", "请绑定台词的发声者。"))
+                elif span and (words or final or row.get("audible") is True):
+                    voices.setdefault(speaker.strip(), []).append((span, pos, row))
+                if not words and row.get("audible") is not True:
+                    continue
+            elif not (score or kind in _AV_SOUND or row.get("audible") is True):
+                continue
+            elif not kind and row.get("audible") is not True and not span:
+                continue
+            category = "no_dialogue" if dialogue else "no_music" if score else None
+            sounds.append((category, span, pos))
+
+    codes = {"full_silence": "FULL_SILENCE_CONFLICT", "no_music": "NO_MUSIC_CONFLICT",
+             "no_dialogue": "NO_DIALOGUE_CONFLICT"}
+    for category, span, pos in sounds:
+        for mode in ("full_silence", category):
+            if mode is None:
+                continue
+            if mode in bans:
+                diagnostics.append(_diag(codes[mode], ERROR, pos, "发声事件违反 " + mode))
+            elif span:
+                for policy, window, origin in windows:
+                    if mode == policy and _av_overlap(span, window):
+                        diagnostics.append(_diag(codes[mode], ERROR, pos,
+                                                 "发声事件进入禁声区。", counterpart_path=origin))
+                        break
+    for lines in voices.values():
+        active = []
+        for span, pos, row in sorted(lines, key=lambda item: item[0]):
+            active = [item for item in active if _av_before(span[0], item[0][1])]
+            for previous, origin, other in active:
+                if not _av_overlap(span, previous):
+                    continue
+                # A second view of one utterance is not another performance.
+                if (_seq_text(row.get("utterance_id"))
+                        and row["utterance_id"] == other.get("utterance_id")):
+                    continue
+                if (_seq_text(row.get("id")) and row["id"] == other.get("id")
+                        and previous == span and all(row.get(k) == other.get(k)
+                                                    for k in ("text", "line", "dialogue"))):
+                    continue
+                diagnostics.append(_diag("DIALOGUE_SPEAKER_OVERLAP", ERROR, pos,
+                                         "同一发声者的两句台词重叠。", counterpart_path=origin))
+                break
+            active.append((span, pos, row))
+    return diagnostics
+
+
 def _check_sequence_structure(data, path):
     diagnostics = []
     if "edit_complete" in data and type(data["edit_complete"]) is not bool:
@@ -2517,6 +2718,10 @@ def _check_sequence_structure(data, path):
                     seen_ids.add(shot_id)
             diagnostics.extend(_check_references(shot, loc, sequence=True))
             nested = shot.get("shot_spec")
+            parts = [(shot, loc)]
+            if isinstance(nested, dict):
+                parts.append((nested, loc + ".shot_spec"))
+            diagnostics.extend(_av_scope(parts, parent=data))
             if isinstance(nested, dict):
                 diagnostics.extend(_check_shot_content(nested, loc + ".shot_spec", sequence=True))
     return diagnostics
@@ -2557,7 +2762,9 @@ def _check_shot_content(shot, path, *, sequence=False):
     diagnostics.extend(_check_scale_visibility(shot, path))
     diagnostics.extend(_check_locks(shot, path))
     diagnostics.extend(_check_required_text(shot, path))
-    diagnostics.extend(_check_references(shot, path, sequence=sequence))
+    diagnostics.extend(_check_references(shot, path, sequence=sequence, video=True))
+    if not sequence:
+        diagnostics.extend(_av_scope([(shot, path)]))
     return diagnostics
 
 
@@ -2572,6 +2779,7 @@ def _check_sequence_content(sequence, path):
     diagnostics.extend(_check_references(sequence, path, sequence=True))
     diagnostics.extend(_seq_edges(sequence, path))
     diagnostics.extend(_seq_tracks(sequence, path))
+    diagnostics.extend(_av_scope([(sequence, path)], sequence=True))
     diagnostics.extend(_check_required_text(sequence, path))
     return diagnostics
 

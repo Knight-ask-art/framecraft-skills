@@ -70,7 +70,7 @@ For a reference set containing scene + target character cards + a composition sc
 
 Number uploaded references in their final upload order after excluding extraction-only sources, and use that mapping consistently. For text-only prompts, `<Subject N>` identifies a described subject, not an uploaded image; state that no reference images were supplied in `retention_analysis`.
 
-For each subject, write an exact, visible description. Include identity-defining facial and hair traits, complete wardrobe, accessories, and left/right placement for characters. Include key architecture, terrain, vegetation, weather, and foreground elements for scenes.
+With an actual first frame, keep only the subject bindings and essential visible locks in the six sections. Continue the supplied pose, grip, layout and light from the first instant. Describe timed changes and how they reach any supplied end frame. In a director handoff, preserve the agreed beats, listening position, contact cues and silence windows. Without a first frame, establish the visible opening state, including distinguishing traits, wardrobe, placement and relevant surroundings.
 
 ## Style-reference control
 
