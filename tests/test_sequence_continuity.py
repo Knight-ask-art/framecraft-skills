@@ -377,9 +377,14 @@ class SequenceTests(unittest.TestCase):
             b["cut_reason"] = bad
             self.check(doc, "SEQUENCE_CUT_REASON_MISSING")
         for good in ("短句", {"why": "接反应"}, {"reason": "视线落点"},
-                     {"description": "切到门口"}, {"motivation": "反应延迟"}):
+                     {"description": "切到门口"}, {"motivation": "反应延迟"},
+                     {"text": "切到听者反应"}, {"说明": "另一个角色突然起身"},
+                     {"理由": "声音先入"}):
             b["cut_reason"] = good
             self.check(doc)
+        b["cut_reason"] = ""
+        b["cut_motivation"] = "A"
+        self.check(doc, "SEQUENCE_CUT_REASON_MISSING")
         b.pop("cut_reason")
         b["cut_motivation"] = {"id": "K02", "shot_id": "a"}
         self.check(doc, "SEQUENCE_CUT_REASON_MISSING")

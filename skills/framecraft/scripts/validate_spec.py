@@ -2274,15 +2274,18 @@ def _seq_direction(a, b, path):
 
 
 def _seq_cut_reason(shot):
-    for field in ("cut_reason", "cut_motivation"):
-        value = shot.get(field)
-        if isinstance(value, dict):
-            if any(_seq_text(value.get(key))
-                   for key in ("why", "reason", "description", "motivation")):
-                return True
-        elif _seq_text(value):
-            return True
-    return False
+    if "cut_reason" in shot:
+        value = shot.get("cut_reason")
+    elif "cut_motivation" in shot:
+        value = shot.get("cut_motivation")
+    else:
+        return False
+    if isinstance(value, dict):
+        return any(
+            _seq_text(value.get(key))
+            for key in ("why", "reason", "description", "motivation", "text", "说明", "理由")
+        )
+    return bool(_seq_text(value))
 
 
 def _seq_edges(data, path):
