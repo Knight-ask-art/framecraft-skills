@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://framecraft.local/contracts/reference.schema.json",
+  "title": "Framecraft Reference Binding vNext",
+  "description": "Reference binding contract. Records what a supplied asset is allowed to decide, what it must not decide, whether it was actually attached, and how far its evidence is grounded.",
+  "type": "object",
+  "required": [
+    "reference_id",
+    "role",
+    "allowed_attributes",
+    "forbidden_attributes",
+    "verified_attached",
+    "grounding_status"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "reference_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable identifier used by SceneSpec / ShotSpec / SequenceSpec bindings."
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1,
+      "enum": [
+        "identity",
+        "character_identity",
+        "face_identity",
+        "costume",
+        "pose",
+        "composition",
+        "style",
+        "lighting",
+        "color",
+        "scene",
+        "environment",
+        "edit_source",
+        "motion",
+        "first_frame",
+        "last_frame",
+        "product",
+        "text",
+        "other"
+      ],
+      "description": "The single responsibility granted to this reference."
+    },
+    "claims_identity_binding": {
+      "type": "boolean",
+      "description": "True when this reference is promised to preserve character identity, even if role uses a custom label."
+    },
+    "allowed_attributes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "Attributes this reference is authorized to determine."
+    },
+    "forbidden_attributes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "Attributes this reference must not determine or overwrite."
+    },
+    "verified_attached": {
+      "type": "boolean",
+      "description": "True only after the actual attachment submitted to the generation channel has been checked. Inventory presence alone does not make this true."
+    },
+    "grounding_status": {
+      "type": "string",
+      "enum": [
+        "grounded",
+        "claimed_unverified",
+        "missing_attachment",
+        "not_applicable",
+        "unknown"
+      ],
+      "description": "Epistemic status of the reference's evidence."
+    },
+    "locator": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional human-readable attachment locator or slot name."
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "user_explicit",
+        "user_reference",
+        "confirmed_canon",
+        "director_inference",
+        "platform_adaptation",
+        "unconfirmed_assumption"
+      ],
+      "description": "Origin of the binding claim."
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
