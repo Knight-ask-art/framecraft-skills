@@ -236,6 +236,14 @@ class VideoAudioTests(unittest.TestCase):
                                 "start": 0, "end": 0.301}],
         }
         self.check(drifted, "DIALOGUE_SPEAKER_OVERLAP")
+        large_mixed = {
+            "dialogue": [{"id": "u", "speaker": "甲", "text": "停", "start": 0,
+                          "end": 9007199254740993}],
+            "audio_timeline": [{"id": "u", "kind": "dialogue", "speaker": "甲", "text": "停",
+                                "start": 0, "end": 9007199254740992.0}],
+        }
+        for kind in ("sequence", "shot"):
+            self.check(large_mixed, "DIALOGUE_SPEAKER_OVERLAP", kind=kind)
 
     def test_muted_final_dialogue_speaker_contract(self):
         doc = {"edit_complete": True,
@@ -246,9 +254,14 @@ class VideoAudioTests(unittest.TestCase):
         self.check(ok)
 
     def test_unclassified_audio_flag_types(self):
-        for field in ("sound_cues", "audio_events"):
+        for field in ("sound_cues", "audio_events", "audio_timeline"):
             for flag in ("muted", "enabled", "audible"):
                 self.check({field: [{flag: 1, "start": 0, "end": 1}]}, "AV_FLAG_TYPE")
+        for kind in ("sequence", "shot"):
+            self.check({"audio_timeline": {"events": [{"muted": 1, "start": 0, "end": 1}]}},
+                       "AV_FLAG_TYPE", kind=kind)
+        self.check({"shots": [{"audio_timeline": [{"enabled": 0, "start": 0, "end": 1}]}]},
+                   "AV_FLAG_TYPE")
 
     def test_invalid_optional_event_items(self):
         for field in ("dialogue", "sound_cues", "events", "silence_windows"):

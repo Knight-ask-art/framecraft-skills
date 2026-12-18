@@ -2464,6 +2464,8 @@ def _av_before(a, b):
         return False
     if type(a) is int and type(b) is int:
         return True
+    if type(a) is not type(b) and (abs(a) >= 2**53 or abs(b) >= 2**53):
+        return True
     try:
         return b - a > 1e-9
     except OverflowError:
@@ -2602,7 +2604,8 @@ def _av_scope(parts, *, parent=None, sequence=False):
                 continue
             dialogue = field == "dialogue" or kind == "dialogue"
             score = field in _AV_SCORE or kind in _AV_SCORE
-            audio_container = field in ("sound_cues", "audio_events", "dialogue", *_AV_SCORE)
+            audio_container = field in ("sound_cues", "audio_events", "audio_timeline",
+                                        "dialogue", *_AV_SCORE)
             if audio_container or dialogue or score or kind in _AV_SOUND or "audible" in row:
                 _av_flags(row, pos, ("muted", "enabled", "audible"), diagnostics)
             if not (dialogue or score or kind in _AV_SOUND or "audible" in row):
