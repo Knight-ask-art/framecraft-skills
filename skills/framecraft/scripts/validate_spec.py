@@ -54,6 +54,10 @@ Checks:
      actor carry mutually exclusive left/right effector records. effector_side
      and projected_side are independent; no global left-right mapping is used.
 
+  9. Sequence-only checks compare declared boundary facts, cut motivations,
+     explicit attachment contradictions and split-edit event spans. See
+     references/sequence-checks.md for the optional structured vocabulary.
+
 CLI:
     python validate_spec.py --scene scene.json --shot shot.json --json
     python validate_spec.py --sequence sequence.json
@@ -63,7 +67,9 @@ Exit codes: 0 = no errors (warnings allowed), 1 = validation errors,
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -685,7 +691,7 @@ def _check_locks(data, path):
 # References
 
 
-def _check_references(data, path):
+def _check_references(data, path, *, sequence=False):
     diagnostics = []
     references = data.get("references")
     if references is None:
@@ -718,6 +724,10 @@ def _check_references(data, path):
         claims_identity = any(ref.get(key) is True for key in IDENTITY_CLAIM_KEYS)
         if role_norm in IDENTITY_ROLES:
             claims_identity = True
+        if sequence and ref.get("claims_identity_binding") is True and ref.get("verified_attached") is False:
+            diagnostics.append(_diag("SEQUENCE_IDENTITY_UNATTACHED", ERROR, ref_path,
+                                     "本次无附件却承诺绑定身份，请核对实发材料或撤回承诺。"))
+            continue
         if claims_identity and ref.get("verified_attached") is not True:
             ref_id = _first_present(ref, ("reference_id", "id")) or "(未命名参考)"
             attached = ref.get("verified_attached")
@@ -2171,6 +2181,200 @@ def _check_effector_binding_conflicts(shot, path):
 # Sequences
 
 
+def _seq_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _seq_number(value):
+    return type(value) is int or (type(value) is float and math.isfinite(value))
+
+
+def _seq_covered(data, edge, entity, attr, old, new):
+    for field in ("state_transitions", "continuity_exceptions"):
+        rows = data.get(field)
+        if not isinstance(rows, list):
+            continue
+        for item in rows:
+            if not isinstance(item, dict) or (item.get("from_shot"), item.get("to_shot")) != edge:
+                continue
+            target = item.get("entity")
+            if isinstance(target, dict):
+                target = target.get("id")
+            if target != entity or item.get("attribute", "") != attr:
+                continue
+            if any(key in item and not _json_values_equal(item[key], value)
+                   for key, value in (("before", old), ("after", new))):
+                continue
+            if field == "state_transitions":
+                if _seq_text(item.get("cause")) or item.get("intentional_exception") is True:
+                    return True
+            elif _seq_text(item.get("reason")) or item.get("intentional_exception") is True:
+                return True
+    return False
+
+
+def _seq_changes(outgoing, incoming):
+    if not isinstance(outgoing, dict) or not isinstance(incoming, dict):
+        return
+    for entity, old in outgoing.items():
+        if not _seq_text(entity) or entity not in incoming:
+            continue
+        new = incoming[entity]
+        if isinstance(old, dict) and isinstance(new, dict):
+            for attr, value in old.items():
+                if _seq_text(attr) and attr in new:
+                    yield entity, attr, value, new[attr]
+        elif not isinstance(old, (dict, list)) and not isinstance(new, (dict, list)):
+            yield entity, "", old, new
+
+
+def _seq_side(value):
+    token = _normalize_token(value)
+    if token in ("left", "screen_left", "左", "画左", "画面左"):
+        return -1
+    if token in ("right", "screen_right", "右", "画右", "画面右"):
+        return 1
+    return 0
+
+
+def _seq_direction(a, b, path):
+    x, y = a.get("screen_direction"), b.get("screen_direction")
+    if not isinstance(x, dict) or not isinstance(y, dict):
+        return
+    if not _seq_text(x.get("axis_id")) or x["axis_id"] != y.get("axis_id"):
+        return
+    if y.get("intentional_exception") is True or b.get("intentional_exception") is True:
+        return
+    for key in ("axis_side", "screen_side"):
+        if key == "screen_side" and (
+            not _seq_text(x.get("entity")) or x["entity"] != y.get("entity")
+        ):
+            continue
+        if _seq_side(x.get(key)) * _seq_side(y.get(key)) == -1:
+            yield _diag("SEQUENCE_DIRECTION_FLIP", ERROR, f"{path}.screen_direction.{key}",
+                        "同轴交界方向相反。核实调度或标明有意换侧。", axis_id=x["axis_id"])
+
+
+def _seq_edges(data, path):
+    shots = data.get("shots")
+    if not isinstance(shots, list):
+        return
+    ids = [s.get("id") for s in shots if isinstance(s, dict)]
+    counts = Counter(k for k in ids if _seq_text(k))
+    for i, (a, b) in enumerate(zip(shots, shots[1:]), 1):
+        if not isinstance(a, dict) or not isinstance(b, dict):
+            continue
+        edge = (a.get("id"), b.get("id"))
+        if not all(_seq_text(k) and counts[k] == 1 for k in edge):
+            continue
+        loc = f"{path}.shots[{i}]"
+        reason = b.get("cut_reason")
+        if isinstance(reason, dict):
+            reason = any(_seq_text(v) for v in reason.values())
+        else:
+            reason = _seq_text(reason)
+        if b.get("cut_in", data.get("edit_complete")) is True and not reason:
+            yield _diag("SEQUENCE_CUT_REASON_MISSING", ERROR, loc + ".cut_reason",
+                        "请给本次切入一个可说明的动机。")
+        if a.get("scene_id") != b.get("scene_id") or b.get("continuous") is False:
+            continue
+        for entity, attr, old, new in _seq_changes(a.get("state_out"), b.get("state_in")):
+            if old is None or new is None or _json_values_equal(old, new):
+                continue
+            if _seq_covered(data, edge, entity, attr, old, new):
+                continue
+            keys = (entity, attr) if attr else (entity,)
+            suffix = "".join("[" + json.dumps(k, ensure_ascii=False) + "]" for k in keys)
+            yield _diag("SEQUENCE_STATE_JUMP", ERROR, loc + ".state_in" + suffix,
+                        "相邻镜的同一状态不接，请核对变化原因或对应例外。",
+                        from_shot=edge[0], to_shot=edge[1], entity=entity, attribute=attr)
+        yield from _seq_direction(a, b, loc)
+
+
+def _seq_intervals(row, loc, diagnostics):
+    spans = []
+    for start, end in (("in", "out"), ("start", "end")):
+        for key in (start, end):
+            if key in row and not (_seq_number(row[key]) or _seq_text(row[key])):
+                diagnostics.append(_diag("SEQUENCE_TIME_INVALID", ERROR, loc + "." + key,
+                                         "时间须为有限数字或非空事件标记。"))
+        lo, hi = row.get(start), row.get(end)
+        if _seq_number(lo) and _seq_number(hi):
+            if hi < lo:
+                diagnostics.append(_diag("SEQUENCE_TIME_REVERSED", ERROR, loc + "." + end,
+                                         "同一事件的结束早于开始。"))
+            else:
+                spans.append((lo, hi))
+    return spans[0] if len(spans) == 1 else None
+
+
+def _seq_tracks(data, path):
+    diagnostics = []
+    overlaps = []
+    events = {"audio_timeline": {}, "picture_timeline": {}}
+
+    def invalid(loc):
+        diagnostics.append(_diag("SEQUENCE_FIELD_TYPE", ERROR, loc, "请核对序列容器或事件类型。"))
+
+    for field, index in events.items():
+        track = data.get(field, [])
+        loc = f"{path}.{field}"
+        if isinstance(track, dict):
+            for key in ("events", "tracks", "overlaps"):
+                if key in track and not isinstance(track[key], list):
+                    invalid(loc + "." + key)
+            if isinstance(track.get("overlaps"), list):
+                overlaps.extend((row, f"{loc}.overlaps[{i}]") for i, row in enumerate(track["overlaps"]))
+            track = track.get("events", [])
+            loc += ".events"
+        if not isinstance(track, list):
+            continue  # Top-level type handled by _check_sequence_structure.
+        for i, row in enumerate(track):
+            pos = f"{loc}[{i}]"
+            if not isinstance(row, dict):
+                invalid(pos)
+                continue
+            span = _seq_intervals(row, pos, diagnostics)
+            key = row.get("id")
+            if _seq_text(key):
+                index[key] = (row, span) if key not in index else None
+    raw = data.get("audio_overlap", [])
+    if isinstance(raw, dict):
+        overlaps.append((raw, path + ".audio_overlap"))
+    elif isinstance(raw, list):
+        overlaps.extend((row, f"{path}.audio_overlap[{i}]") for i, row in enumerate(raw))
+    else:
+        invalid(path + ".audio_overlap")
+    for row, loc in overlaps:
+        if not isinstance(row, dict):
+            continue  # Legacy overlap notes have no prescribed item shape.
+        kind = _normalize_token(row.get("kind"))
+        if kind not in ("j", "j_cut", "声先入", "l", "l_cut", "声后出"):
+            continue
+        refs = ("audio_id", "from_picture", "to_picture")
+        if not all(_seq_text(row.get(k)) for k in refs):
+            diagnostics.append(_diag("SEQUENCE_OVERLAP_INVALID", ERROR, loc,
+                                     "明确的错剪需要声音事件及前后画面事件编号。"))
+            continue
+        sound, prev, nxt = [events[track].get(row[key]) for track, key in
+                            zip(("audio_timeline", "picture_timeline", "picture_timeline"), refs)]
+        if not all((sound, prev, nxt)):
+            if data.get("edit_complete") is True:
+                diagnostics.append(_diag("SEQUENCE_OVERLAP_INVALID", ERROR, loc,
+                                         "已定剪辑的事件引用缺失或不唯一。"))
+            continue
+        lead = kind in ("j", "j_cut", "声先入")
+        owner = (nxt if lead else prev)[0].get("shot_id")
+        source = sound[0].get("shot_id")
+        wrong = _seq_text(owner) and _seq_text(source) and source != owner
+        if prev[1] and nxt[1] and sound[1] and prev[1][1] == nxt[1][0]:
+            wrong |= not (sound[1][0] < nxt[1][0] < sound[1][1])
+        if wrong or row["from_picture"] == row["to_picture"]:
+            diagnostics.append(_diag("SEQUENCE_OVERLAP_INVALID", ERROR, loc,
+                                     "核对声源所属镜、前后画面及是否实际跨越硬切点。"))
+    return diagnostics
+
+
 def _check_sequence_structure(data, path):
     diagnostics = []
     list_fields = ("beats", "shots", "state_transitions")
@@ -2199,9 +2403,11 @@ def _check_sequence_structure(data, path):
         for index, shot in enumerate(shots):
             if not isinstance(shot, dict):
                 continue
+            loc = f"{path}.shots[{index}]"
+            diagnostics.extend(_check_references(shot, loc, sequence=True))
             nested = shot.get("shot_spec")
             if isinstance(nested, dict):
-                diagnostics.extend(_check_shot_content(nested, f"{path}.shots[{index}].shot_spec"))
+                diagnostics.extend(_check_shot_content(nested, loc + ".shot_spec", sequence=True))
     return diagnostics
 
 
@@ -2226,7 +2432,7 @@ def _check_scene_content(scene, path, source=None):
     return diagnostics
 
 
-def _check_shot_content(shot, path):
+def _check_shot_content(shot, path, *, sequence=False):
     diagnostics = []
     if not isinstance(shot, dict):
         return [
@@ -2240,7 +2446,7 @@ def _check_shot_content(shot, path):
     diagnostics.extend(_check_scale_visibility(shot, path))
     diagnostics.extend(_check_locks(shot, path))
     diagnostics.extend(_check_required_text(shot, path))
-    diagnostics.extend(_check_references(shot, path))
+    diagnostics.extend(_check_references(shot, path, sequence=sequence))
     return diagnostics
 
 
@@ -2252,7 +2458,9 @@ def _check_sequence_content(sequence, path):
         ]
     diagnostics.extend(_check_sequence_structure(sequence, path))
     diagnostics.extend(_check_locks(sequence, path))
-    diagnostics.extend(_check_references(sequence, path))
+    diagnostics.extend(_check_references(sequence, path, sequence=True))
+    diagnostics.extend(_seq_edges(sequence, path))
+    diagnostics.extend(_seq_tracks(sequence, path))
     diagnostics.extend(_check_required_text(sequence, path))
     return diagnostics
 
