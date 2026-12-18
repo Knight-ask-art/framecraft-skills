@@ -1325,6 +1325,23 @@ class ValidatorRegressions(unittest.TestCase):
                 "transfer": False,
                 "intent": "握住文件夹",
             },
+            {
+                "id": "walk_in_jacket_nl_only",
+                "actor": "A",
+                "object": "夹克",
+                "intent": "穿着夹克向前走",
+            },
+            {
+                "id": "walk_with_folder_nl_only",
+                "actor": "A",
+                "object": "文件夹",
+                "intent": "拿着文件夹向门口走",
+            },
+            {
+                "id": "share_goodwill_nl_only",
+                "actor": "A",
+                "intent": "传递善意给别人",
+            },
         ]
         for action in actions:
             with self.subTest(action=action["id"]):
@@ -1380,6 +1397,7 @@ class ValidatorRegressions(unittest.TestCase):
             {"support": "right_hand", "contact_state": "lifted_off_table"},
             {"support": "右手", "contact_state": "离开桌面"},
             {"support": "右手", "contact_state": "已脱离桌面"},
+            {"support": "右手", "contact_state": "已脱离桌面两厘米"},
         ):
             with self.subTest(lifted_from_original_support=action):
                 shot = make_shot()
@@ -1400,11 +1418,13 @@ class ValidatorRegressions(unittest.TestCase):
         for action in (
             {"support": "table", "contact_state": "lifted_off_table"},
             {"support": "table", "contact_state": "lifted off the table"},
+            {"support": "table", "contact_state": "lifted off table but resting on table"},
             {"support": "work_table", "contact_state": "lifted_off_work_table"},
             {"support": "right_hand", "contact_state": "lifted_off_right_hand"},
             {"support": "right_hand", "contact_state": "lifted_off"},
             {"support": "桌面", "contact_state": "离开桌面"},
             {"support": "桌面", "contact_state": "已脱离桌面"},
+            {"support": "桌面", "contact_state": "已脱离桌面两厘米"},
         ):
             with self.subTest(conflicting_support=action):
                 shot = make_shot()

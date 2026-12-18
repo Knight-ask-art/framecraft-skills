@@ -269,8 +269,14 @@ TRANSFER_INTENT_PHRASES_ZH = (
     "喂给",
     "喂到",
 )
+TRANSFER_INTENT_NON_ACTION_ZH = re.compile(
+    r"(?:文件夹|名片夹|纸夹|票夹|证件夹|发夹|衣夹|耳夹|领带夹|夹克|夹子|夹层|夹缝|"
+    r"传递|递增|递减|快递|放假|放松|放心|放送)"
+)
 TRANSFER_INTENT_PATTERN_ZH = re.compile(
-    r"(?:递|夹|端|送|盛|舀|放|塞|藏)[^，。；、,.;\s]{1,10}(?:给|到|向|进|入)"
+    r"(?:递|夹|端|送|盛|舀|放|塞|藏)"
+    r"(?:[一二两三四五六七八九十半几这那该每0-9]+|起|出|过|进|入|着|了)"
+    r"[^，。；、,.;\s]{0,8}(?:给|到|向|进|入)"
 )
 
 WIDE_SHOT_SIZES = {
@@ -841,9 +847,10 @@ def _intent_marks_transfer(value):
         return True
     if TRANSFER_INTENT_PATTERN_EN.search(normalized):
         return True
-    if any(phrase in value for phrase in TRANSFER_INTENT_PHRASES_ZH):
+    masked_zh = TRANSFER_INTENT_NON_ACTION_ZH.sub(" ", value)
+    if any(phrase in masked_zh for phrase in TRANSFER_INTENT_PHRASES_ZH):
         return True
-    return bool(TRANSFER_INTENT_PATTERN_ZH.search(value))
+    return bool(TRANSFER_INTENT_PATTERN_ZH.search(masked_zh))
 
 
 def _action_transfer_reason(action):
@@ -1243,17 +1250,27 @@ _SUPPORT_GENERIC_TARGETS = {
     "支撑",
     "支撑面",
 }
+_SUPPORT_BOUNDARY_WORDS = (
+    "but|and|while|yet|still|now|then|before|after|"
+    "resting|rests|sliding|gliding|supported|leaning|touching|"
+    "in|with|from|to|by|at|above|below|under|over|"
+    "lifted|separated|detached|released|picked|raised|off|on"
+)
+_SUPPORT_TARGET_SEG = rf"(?!(?:{_SUPPORT_BOUNDARY_WORDS})(?:_|$))[a-z0-9]+"
 _OFF_SUPPORT_SPECIFIC_RE = re.compile(
     r"(?:^|_)(?:lifted_off|separated_from|detached_from|released_from|"
-    r"picked_up_from|raised_off|off)_(?:(?:the|a|an)_)?([a-z0-9]+(?:_[a-z0-9]+)*)"
+    rf"picked_up_from|raised_off|off)_(?:(?:the|a|an)_)?({_SUPPORT_TARGET_SEG}(?:_{_SUPPORT_TARGET_SEG}){{0,2}})"
 )
 _ON_SUPPORT_SPECIFIC_RE = re.compile(
     r"(?:^|_)(?:sliding_on|sliding_along|sliding_over|gliding_on|"
     r"resting_on|rests_on|supported_by|leaning_against|touching|"
-    r"in_contact_with|on)_(?:(?:the|a|an)_)?([a-z0-9]+(?:_[a-z0-9]+)*)"
+    rf"in_contact_with|on)_(?:(?:the|a|an)_)?({_SUPPORT_TARGET_SEG}(?:_{_SUPPORT_TARGET_SEG}){{0,2}})"
 )
 _OFF_SUPPORT_ZH_SPECIFIC_RE = re.compile(
     r"(?:已)?(?:离开|脱离|未接触|不接触)([^，。；、,.;\s]{1,12})"
+)
+_ZH_TRAILING_MEASURE_RE = re.compile(
+    r"(?:约|大约|大概|仅|大概有|差不多)?[一二两三四五六七八九十百千万半几0-9\.]+(?:毫米|厘米|公分|分米|米|寸|指|步|cm|mm|m).*$"
 )
 
 
@@ -1272,7 +1289,7 @@ def _extract_zh_off_support(raw):
     masked = raw
 
     def replace_specific(match):
-        suffix = match.group(1).strip()
+        suffix = _ZH_TRAILING_MEASURE_RE.sub("", match.group(1).strip()).strip()
         if suffix:
             norm_suffix = _ref_norm(suffix)
             if not norm_suffix or norm_suffix in _SUPPORT_GENERIC_TARGETS:
