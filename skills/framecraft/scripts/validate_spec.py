@@ -847,7 +847,7 @@ def _intent_marks_transfer(value):
         return True
     if TRANSFER_INTENT_PATTERN_EN.search(normalized):
         return True
-    masked_zh = TRANSFER_INTENT_NON_ACTION_ZH.sub(" ", value)
+    masked_zh = TRANSFER_INTENT_NON_ACTION_ZH.sub("物", value)
     if any(phrase in masked_zh for phrase in TRANSFER_INTENT_PHRASES_ZH):
         return True
     return bool(TRANSFER_INTENT_PATTERN_ZH.search(masked_zh))

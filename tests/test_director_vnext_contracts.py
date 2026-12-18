@@ -1357,6 +1357,8 @@ class ValidatorRegressions(unittest.TestCase):
         for case_id, obj, intent in (
             ("serve_tool", "工具", "把工具夹起递向乙"),
             ("pass_water", "水杯", "递一杯水给同事"),
+            ("pass_jacket", "夹克", "递一件夹克给同事"),
+            ("pass_folder", "文件夹", "把文件夹递给同事"),
             ("pinch_tofu", "豆腐", "夹一块豆腐给孩子"),
             ("delivering_parcel", "parcel", "delivering the parcel"),
             ("transferring_parcel", "parcel", "transferring the parcel"),
