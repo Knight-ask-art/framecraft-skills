@@ -1,7 +1,7 @@
 interface:
   display_name: "角色设定与商业视觉"
-  short_description: "锁定角色三视图、表情表与换装网格的身份比例，或按单一主光链和材质本色落地商业主图、美食与时尚拼版"
-  default_prompt: "用 $character-and-commercial-sheets 把这份角色或商品需求写成可直接使用的提示词，锁死身份比例或主光链与材质，并列清要保留的获准实物。"
+  short_description: "保持角色设定图的身份和比例，从材料、用途与版面设计商品广告和时尚封面"
+  default_prompt: "用 $character-and-commercial-sheets 把这份需求写成可直接使用的提示词。设定图保持角色一致，商业图突出商品特点并保留指定的实物、构图与光线。"
   icon_small: "assets/icon.svg"
   icon_large: "assets/icon.svg"
 policy:

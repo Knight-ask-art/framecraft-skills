@@ -1,0 +1,9 @@
+interface:
+  display_name: "角色参考图库"
+  short_description: "按动作和视角找白模与深度图，单独查穿搭和发型，只借你指定的部分"
+  default_prompt: "用 $character-reference-gallery 为我的个人练习挑选参考，核对原图，只借指定的姿势、服装或发型，保留已定角色和机位。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true

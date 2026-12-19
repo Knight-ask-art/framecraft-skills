@@ -4,6 +4,14 @@
 
 本项目自研代码、提示流程与文档按 GNU GPL version 3 发布，见 [LICENSE](LICENSE)。保留第三方文件中的版权与来源；不授予第三方商标、远程作品或服务的权利。
 
+## 影视参考索引
+
+[帧造影视参考库](skills/framecraft/references/cinema.md) 的术语与作用摘编自 [ksamwang/film-creation](https://github.com/ksamwang/film-creation/tree/02d00c04777a1fadac68eee3c8596d141ad3e1fc)，Copyright (c) 2026 Ethan，附 [MIT 许可](skills/framecraft/assets/cinema/film-creation-LICENSE.txt)。环境索引使用 [Poly Haven API](https://polyhaven.com/our-api) 元数据。剧照观察依据 Blender Foundation 的 [Tears of Steel](https://mango.blender.org/)。图片不随包提供。
+
+## 可选的外部图库
+
+[角色参考图库](skills/character-reference-gallery/SKILL.md) 对接 [Anhao 中文整理的角色图库](https://github.com/anhao/ai-pose-gallery-zh/tree/6d432c1c36c50c3f388bb00c2814dd6e7665ac30)，原图库作者为ギア（@giaaibusi）。检索脚本独立编写。上游目录、图片、技能原文和插件均未随包分发。使用范围与固定版本见[图库来源](skills/character-reference-gallery/SOURCES.md)。
+
 ## 随包保留的上游作品
 
 - [图片反推](skills/image-prompt-reverse/SKILL.md)基于 [LunarXuan/image-prompt-reverse](https://github.com/LunarXuan/image-prompt-reverse)，保留其 [GPLv3 许可](skills/image-prompt-reverse/LICENSE)。2026-12-15 修改交付、验收与模块协作方式。

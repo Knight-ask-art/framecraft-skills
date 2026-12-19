@@ -1,3 +1,17 @@
+# 未发布
+
+# v0.4.0
+
+- 新增角色参考图库，帧造共 26 个技能。可按视角检索姿势和对应深度图，单独查询穿搭与发型。用户自行提供上游目录，安装时不下载图库。
+- 总导演支持按需查询影视参考。可以借用环境光、构图或表演线索，保留用户指定的角色与场景。详见 [来源与使用范围](NOTICES.md)。
+- 单帧创作从人物的互动与物件的用途出发。明确区分换创意、局部修改、原样重用和延续系列。长稿可按原文交付，局改兼顾整体质感与文字辨认。
+- 优化抓拍、多人站位、商业静物、手工美术与 Sunburst 提示组织。保留作者选定的裁切、平光、重复和材质特征。
+- 源码加入跨作品创意多样性评测，分开记录任务完成情况、无依据的重复和系列连续性。普通创作无需加载评测题。
+
+# v0.3.0
+
+- 扩展至 25 个技能，更新导演核心、多镜头调度与音画协同。见 [v0.3.0 发布记录](https://github.com/Knight-ask-art/framecraft-skills/releases/tag/v0.3.0)。
+
 # v0.2.0
 
 - 扩展至 **22 个技能**（帧造总导演 + 21 个专业模块）：新增 `$framecraft` 总导演、`$asset-bible` 资产圣经、`$storyboard-director` 分镜导演、`$costume-design` 服化道造型师、`$stylized-art-direction` 多画风风格化美术、`$graphic-poster-and-typography` 平面海报与版式字体、`$character-and-commercial-sheets` 角色设定与商业视觉、`$action-choreography` 动作编排、`$seedance-director`、`$kling-video`、`$cinematic-sound` 电影声音与 `$video-roughcut-qc` 视频粗剪质检。
