@@ -28,7 +28,7 @@ EXPECTED = VIDEO | {DIRECTOR, "realistic-human-skin", "realistic-photography",
                     "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9",
                     "asset-bible", "cinematic-sound", "storyboard-director",
                     "stylized-art-direction", "graphic-poster-and-typography",
-                    "character-and-commercial-sheets", "costume-design",
+                    "character-and-commercial-sheets", "character-reference-gallery", "costume-design",
                     "set-and-environment-design", "composition-and-blocking",
                     "performance-and-acting"}
 
@@ -82,7 +82,7 @@ class DirectorPackage(unittest.TestCase):
     def test_readme_and_matrix_reach_every_bundled_skill(self):
         self.assertEqual({p.name for p in self.root.iterdir()}, self.expected)
         modules = {p.parent.name for p in self.skills.glob("*/SKILL.md")}
-        self.assertEqual(len(modules), 25)
+        self.assertEqual(len(modules), 26)
         self.assertEqual(modules, EXPECTED)
         self.assertCountEqual(self.entries, [f"framecraft-skills/skills/{m}/SKILL.md" for m in modules])
         for filename in ("README.md", "AGENTS.md"):
@@ -123,7 +123,7 @@ class DirectorPackage(unittest.TestCase):
     def test_new_production_skills_keep_reference_links_local(self):
         for module in ("asset-bible", "cinematic-sound", "storyboard-director",
                        "stylized-art-direction", "graphic-poster-and-typography",
-                       "character-and-commercial-sheets", "costume-design",
+                       "character-and-commercial-sheets", "character-reference-gallery", "costume-design",
                        "set-and-environment-design", "composition-and-blocking",
                        "performance-and-acting"):
             folder = self.skills / module
@@ -213,9 +213,10 @@ class DirectorPackage(unittest.TestCase):
         routing = (self.skills / DIRECTOR / "references/routing-matrix.md").read_text(encoding="utf-8")
         readme = (self.root / "README.md").read_text(encoding="utf-8")
         agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
-        self.assertIn("25 个技能", readme)
-        self.assertIn("v0.2.0", readme)
-        self.assertIn("22 技能", readme)
+        self.assertIn("26 个技能", readme)
+        changelog = (self.root / "CHANGELOG.md").read_text(encoding="utf-8")
+        latest = next(line[2:] for line in changelog.splitlines() if line.startswith("# v"))
+        self.assertIn(f"{latest} 包含 26 个技能", readme)
         for module in trio:
             folder = self.skills / module
             for rel in ("SKILL.md", "SOURCES.md", "agents/openai.yaml", "assets/icon.svg"):

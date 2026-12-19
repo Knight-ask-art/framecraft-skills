@@ -5,7 +5,7 @@ requirements.txt). Works against the public repository layout and can be
 pointed at a snapshot with --root.
 
 Checks:
-  - all 25 expected public skill directories and SKILL.md entries exist;
+  - all 26 expected public skill directories and SKILL.md entries exist;
   - YAML frontmatter parses and `name` matches the directory name;
   - agents/openai.yaml is complete (interface fields, $name default prompt,
     icon files exist, policy.products == [CHAT, CODEX],
@@ -41,6 +41,7 @@ EXPECTED_SKILLS = (
     "action-choreography",
     "asset-bible",
     "character-and-commercial-sheets",
+    "character-reference-gallery",
     "cinematic-sound",
     "clean-concept-lineart",
     "composition-and-blocking",
@@ -79,6 +80,7 @@ EXPECTED_LICENSES = (
 
 EXPECTED_SOURCES = (
     "character-and-commercial-sheets",
+    "character-reference-gallery",
     "cinematic-sound",
     "composition-and-blocking",
     "costume-design",
@@ -417,7 +419,7 @@ def audit(root=None):
                     "warning",
                     "SKILL_UNEXPECTED",
                     _rel(extra_md, root),
-                    f"发现未列入 25 个公开契约的额外技能目录：{extra}。",
+                    f"发现未列入 26 个公开契约的额外技能目录：{extra}。",
                 )
             )
 
