@@ -23,6 +23,16 @@ PREFIX = "framecraft-skills/"
 FILES = ("AGENTS.md", "README.md", "CHANGELOG.md", "NOTICES.md", "LICENSE",
          "requirements.txt")
 
+# Keep test drivers in source and CI. Exclude only audited paths, never user self-tests.
+SOURCE_ONLY = (
+    "skills/midjourney-v9/scripts/test_lint.py",
+    "skills/video-roughcut-qc/scripts/test_roughcut_cadence.py",
+    "skills/video-roughcut-qc/scripts/test_roughcut_color.py",
+    "skills/video-roughcut-qc/scripts/test_roughcut_qc.py",
+    "skills/visual-style-library/scripts/test_export_lut.py",
+    "skills/video-prompt-reverse/scripts/test_video_prompt_reverse.py",
+)
+
 
 def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, env={**os.environ, "TZ": "UTC"},
@@ -49,7 +59,8 @@ def checked_inventory(commit, paths):
         if objects.get(copy) != objects[source]:
             raise ValueError(f"missing or stale copy in HEAD: {copy} (source: {source}); "
                              "review changes, run python tools/sync_shared.py and commit the copies")
-    return {PREFIX + name: oid for name, oid in objects.items() if not name.startswith("shared/")}
+    return {PREFIX + name: oid for name, oid in objects.items()
+            if not name.startswith("shared/") and name not in SOURCE_ONLY}
 
 
 def build(destination):
@@ -62,7 +73,8 @@ def build(destination):
     # Pass one immutable revision to both commands, even if HEAD changes.
     commit = revision.decode("ascii")
     expected = checked_inventory(commit, paths)
-    data = git("archive", "--format=zip", "--prefix=" + PREFIX, commit, "--", *paths)
+    exclusions = [":(exclude,literal)" + name for name in SOURCE_ONLY]
+    data = git("archive", "--format=zip", "--prefix=" + PREFIX, commit, "--", *paths, *exclusions)
     with ZipFile(BytesIO(data)) as archive:
         members = [f for f in archive.infolist() if not f.is_dir()]
         if (archive.comment != revision or len(members) != len(expected) or

@@ -75,7 +75,7 @@ These profiles are compilation guidance, not permanent API truth. Before emittin
 - 复句按常用并列和陈述标点分开，连续感叹号算一个分隔。每句都要能识别为完整的目标混音指令，且至少一句明确禁声或禁对白。“禁止任何配乐”“环境声全程静音”本身不禁人声。脚本只识别常见中文声明；问句、引文、分段静音、“除了对白”等例外和其他自由描述不据此拦截，仍须人工核对声音范围和配乐。
 - **首尾帧用干净的 ID**。ID 本身不要带外层引号或首尾空白，避免把起落幅和同名的仅构图证据混用；画面内招牌等文字的引号不变。图生模式须按计划和回执里指定的实际首尾文件、时间与哈希核对角色，不按图库头尾取图。
 - 运行 `python scripts/compile_prompt.py SPEC.json --target h3 --mode t2v --output-dir OUT`。失败：按错误补齐，旧输出不得当作本次成功。通过：复核 `prompt_native.txt` 六段、首尾、分工、口型和时间窗；确认没有把私密细节、舞台指示或字面对白写错位置，才只复制该文件。双语稿和证据留作核对；不把整包、路径、原片或自动生成的参数交给平台。`--target h3` 不接受 `execution_parameters.h3` 或未检查的原文覆盖。真人身份、语速、素材真实内容和自由描述中的语义矛盾仍需人工核对。
-- 本地检查：`python scripts/test_video_prompt_reverse.py H3HandoffTests`，含中文、逐字双人演法、首尾、两镜阻断和通用海螺对照。六个标题、`<Subject N> (SN)` 与 `<d>…</d>` 是本项目写法，不保证目标解析器识别。
+- 交接时核对中文原句、双人台词归属和首尾条件，分开检查 H3 与通用海螺稿。六个标题、`<Subject N> (SN)` 与 `<d>…</d>` 是本项目写法，不保证目标解析器识别。
 
 ## MiniMax Hailuo (通用海螺 `--target minimax`，非 H3)
 

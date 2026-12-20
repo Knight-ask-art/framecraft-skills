@@ -960,7 +960,7 @@ def concat(args, filters):
 
 
 def self_test():
-    # No binaries or media needed. Real subprocess integration lives in test_roughcut_qc.py.
+    # No binaries or media needed. Media integration tests live in the source checkout.
     log = ("[blackdetect @ 1] black_start:0 black_end:0.96 black_duration:0.96\n"
            "[silencedetect @ 2] silence_start: 0\n[silencedetect @ 2] silence_end: 1.0 | silence_duration: 1\n"
            "Summary:\n  Integrated loudness:\n    I: -20.1 LUFS\n  True peak:\n    Peak: -6.1 dBFS")
@@ -998,7 +998,7 @@ def self_test():
     require(len(checks) == 14 and all(checks), "standard-library self-test failed")
     missing = [t for t in ("ffmpeg", "ffprobe") if not shutil.which(t)]
     return dict(status="pass", logic_checks=len(checks), missing=missing,
-                media="unavailable" if missing else "not_run: use scripts/test_roughcut_qc.py")
+                media="unavailable" if missing else "not_run: logic only, use verify for media")
 
 
 def cli(argv=None):
