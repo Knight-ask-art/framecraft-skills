@@ -1,8 +1,8 @@
 interface:
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
-  display_name: "Sunburst Image Guard"
-  short_description: "Sunburst prompt drafting, edit constraints and review"
+  display_name: "Sunburst 生图与局部编辑"
+  short_description: "整理生图提示词，指定局部修改范围，核对参考图与回图偏差"
   default_prompt: "使用 $gpt-image-26-sunburst 整理我的图像需求与参考职责，并保护指定内容。"
 policy:
   products: [CHAT, CODEX]

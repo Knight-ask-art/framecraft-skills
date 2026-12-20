@@ -8,8 +8,8 @@
 | 真人选角、局部修脸或去胶感 | [人物](skills/realistic-human-skin/SKILL.md)，优先保护已有满意面孔 |
 | 摄影机位、自然成像或现场光 | [摄影](skills/realistic-photography/SKILL.md) 定取景，[光影](skills/lighting-design/SKILL.md) 定光向与受光 |
 | 剧本拆镜或规划多镜头 | [分镜导演](skills/storyboard-director/SKILL.md) 先定构图与切点，批准后另交关键帧计划 |
-| 开机前拆剧本、盘点角色服装或准备试镜 | [资产圣经](skills/asset-bible/SKILL.md) 拆四张清单，分别交出图与表演需求，不混填 |
-| 要查姿势白模、深度图、穿搭或发型图库 | [角色参考图库](skills/character-reference-gallery/SKILL.md) 只查缺少的参考，核图后按指定用途借用。普通造型和已有图局部修复不自动查库 |
+| 开机前拆剧本、盘点角色服装或准备试镜 | [开机前资产清单](skills/asset-bible/SKILL.md) 拆四张清单，分别交出图与表演需求，不混填 |
+| 要查姿势白模、深度图、穿搭或发型图库 | [查角色参考：姿势、穿搭、发型（需自备图库）](skills/character-reference-gallery/SKILL.md) 只查缺少的参考，核图后按指定用途借用。普通造型和已有图局部修复不自动查库 |
 | 无服装参考图做造型、丰富素衣、古今版型层叠、门襟闭合或面料质感增强 | [服化道造型师](skills/costume-design/SKILL.md) 定剪影、层叠、门襟与织物微物理，不擅改已锁定服装 |
 | 无场景参考图怕空/假、已有场景局部置景做旧、同空间反打与多机位核对 | [场景美术与置景设计](skills/set-and-environment-design/SKILL.md) 按剧本因果做四层置景与共用场所记录，不改光向、服装、机位轴线或锁定画风 |
 | 多人走位、权力距离、改画幅或构图诊断 | [构图与场面调度](skills/composition-and-blocking/SKILL.md) 先排走位与人际距离再定机位，保护反常构图，不接管镜头光学与光色 |
@@ -17,11 +17,11 @@
 | 只借画风、反推原图或选配色 | [图片反推](skills/image-prompt-reverse/SKILL.md) 提取获准关系，[风格库](skills/visual-style-library/SKILL.md) 核对承色物 |
 | 2D 动画、水彩油画、水墨、风格化 3D、定格黏土、概念美术或版画漫画 | [风格化美术](skills/stylized-art-direction/SKILL.md) 按需选用材料与造型语言，保留指定的混合技法 |
 | 电影/品牌海报、杂志版式、精确中英文排字或信息图 | [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) 先定文案再构图，锁一主视觉一净区、零虚构字 |
-| 角色三视图、表情表、换装队列或电商器物/美食/时尚大片 | [角色设定与商业模板](skills/character-and-commercial-sheets/SKILL.md) 设定图保留身份与平光，商业图从商品特点选择视点和光线，保留指定实物 |
+| 角色三视图、表情表、换装队列或电商器物/美食/时尚大片 | [做角色三视图／商业视觉](skills/character-and-commercial-sheets/SKILL.md) 设定图保留身份与平光，商业图从商品特点选择视点和光线，保留指定实物 |
 | 明确要环境或人物站位线稿 | [线稿](skills/clean-concept-lineart/SKILL.md)，普通构图不转线稿 |
-| 指定图像平台 | [Sunburst](skills/gpt-image-26-sunburst/SKILL.md) 或 [MJ](skills/midjourney-v9/SKILL.md) 最后合并一次 |
-| 借原片运镜、剪辑节奏或对照原片找偏差 | [视频反推](skills/video-prompt-reverse/SKILL.md) 只提取有证据的部分，不虚构时间码 |
-| 明确指定 H3 的文戏、潜台词、微表情与对白 | [H3 单片段](skills/tudou-single-h3/SKILL.md) 按说话人与节拍编排；只有明确指定 H3 才用其格式 |
+| 指定图像平台 | [Sunburst 生图与局部编辑](skills/gpt-image-26-sunburst/SKILL.md) 或 [MJ](skills/midjourney-v9/SKILL.md) 最后合并一次 |
+| 借原片运镜、剪辑节奏或对照原片找偏差 | [参考视频拆镜与提示词反推](skills/video-prompt-reverse/SKILL.md) 只提取有证据的部分，不虚构时间码 |
+| 明确指定 H3 的文戏、潜台词、微表情与对白 | [MiniMax H3 单片段提示词](skills/tudou-single-h3/SKILL.md) 按说话人与节拍编排；只有明确指定 H3 才用其格式 |
 | 虚构武戏、追逐、双人错身 | [动作编排](skills/action-choreography/SKILL.md) 写屏位、可见后果与反应，制作说明另列 |
 | 即梦 Seedance 正向写词、分镜板转视频或排障 | [Seedance 导演](skills/seedance-director/SKILL.md) 分清六格是六镜还是一镜中的六个时刻 |
 | 可灵 Kling 3.0 短镜、声画剧情或图生视频 | [可灵视频](skills/kling-video/SKILL.md) 有首帧先写运动，不照抄外观 |
@@ -30,7 +30,7 @@
 
 先从这次的人物、地点、事件和用户选择独立设计。只有明确找参考或存在具体缺口时才查库。情绪、职业、题材不绑定固定拍法、五官、动作或灯光。候选顺序不代表推荐。无明确收益时可以一条都不用。尊重指定风格与系列连续性，不为求新而随机改变。
 
-查环境、电影剧照、机位、布光、构图和表演参考时由总导演按需查[影视参考库](skills/framecraft/references/cinema.md)。
+查环境、电影剧照、机位、布光、构图和表演参考时由总导演按需查[影视参考：剧照、环境与拍法](skills/framecraft/references/cinema.md)。
 
 从原片借镜时先取证，按需编排表演，最后只交指定平台的一份稿。未指定平台用自然语言，不因题材代选模型。没有同名模块时保留已确认要求，说明缺口，不假称已调用。
 

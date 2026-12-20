@@ -19,14 +19,19 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-SCRIPTS_DIR = Path(__file__).resolve().parent
-if str(SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS_DIR))
+# The package test keeps this driver outside the ZIP. Resolve imports and CLI
+# invocations against the same extracted scripts, without a source fallback.
+SCRIPTS_DIR = Path(os.environ.get("FRAMECRAFT_TEST_REVERSE_DIR", Path(__file__).parent)).resolve()
+sys.path.insert(0, str(SCRIPTS_DIR))
 
 import closed_loop
 import compile_prompt
 import probe_video
 import validate_spec
+
+for module in (closed_loop, compile_prompt, probe_video, validate_spec):
+    if Path(module.__file__).resolve().parent != SCRIPTS_DIR:
+        raise ImportError(f"{module.__name__} was not loaded from {SCRIPTS_DIR}")
 
 
 def require_media_tools(reason: str = "ffmpeg/ffprobe required") -> None:

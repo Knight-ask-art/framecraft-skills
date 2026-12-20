@@ -3,7 +3,7 @@ name: tudou-single-h3
 description: Use when a creator needs one ready-to-paste MiniMax H3 prompt for a single video clip, with or without reference images. 适用于单片段 H3 提示词、对白语气、声音标签、微表情与多情绪表演编排，支持纯文字需求、参考图和逐镜返工。
 ---
 
-# Tudou Single H3 · 单片段提示词
+# MiniMax H3 单片段提示词
 
 ## 影视包接入 · 短需求、长提示与返工
 

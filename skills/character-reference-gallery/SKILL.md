@@ -6,7 +6,7 @@ description: >-
   Search a pose, depth, outfit or hairstyle reference and transfer only the requested features.
 ---
 
-# 角色参考图库
+# 查角色参考：姿势、穿搭、发型（需自备图库）
 
 先看用户要找图、写词还是修改已有画面。只查缺少的一项。用户给的原件和已经确认的设计优先。上游素材按个人学习与非商用参考处理，来源见 [SOURCES.md](SOURCES.md)。商用项目改用获准素材或独立设计动作与造型，不套用该图库。
 

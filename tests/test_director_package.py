@@ -101,6 +101,31 @@ class DirectorPackage(unittest.TestCase):
             for key in ("icon_small", "icon_large"):
                 self.assertTrue((folder / meta["interface"][key]).is_file())
 
+    def test_creator_labels_match_host_and_project_entry(self):
+        docs = [(self.root / name).read_text(encoding="utf-8") for name in ("README.md", "AGENTS.md")]
+        for module in ("tudou-single-h3", "asset-bible", "character-reference-gallery",
+                       "character-and-commercial-sheets", "gpt-image-26-sunburst", "video-prompt-reverse"):
+            meta = yaml.safe_load((self.skills / module / "agents/openai.yaml").read_bytes())
+            entry = (self.skills / module / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("# " + meta["interface"]["display_name"], entry.splitlines())
+            for doc in docs:
+                self.assertIn(f"[{meta['interface']['display_name']}](skills/{module}/SKILL.md)", doc)
+
+    def test_only_developer_tests_removed_from_skills(self):
+        source = ROOT / "skills"
+
+        def files(root):
+            return {p.relative_to(root) for p in root.rglob("*")
+                    if p.is_file() and p.suffix != ".pyc"
+                    and not any(part.startswith(".") or part == "__pycache__"
+                                for part in p.relative_to(root).parts)}
+
+        drivers = {p.relative_to(source) for p in source.glob("*/scripts/test_*.py")}
+        self.assertTrue(drivers)
+        self.assertEqual(files(self.skills), files(source) - drivers)
+        for page in self.skills.rglob("*.md"):
+            self.assertNotRegex(page.read_text(encoding="utf-8"), r"scripts/test_\w+\.py", page)
+
     def test_entry_links_survive_missing_dev_tree(self):
         for doc in [*self.root.glob("*.md"), *(self.skills / DIRECTOR).rglob("*.md")]:
             for url in re.findall(r"\]\(([^)\n]+)\)", doc.read_text(encoding="utf-8")):
@@ -474,8 +499,15 @@ class DirectorPackage(unittest.TestCase):
         self.assertFalse({"text", "receipt"}.intersection(result))
 
     def test_h3_and_generic_outputs_after_unpacking(self):
-        # Run only the bundled synthetic handoff checks in the isolated ZIP.
-        result = self.cli("video-prompt-reverse", "test_video_prompt_reverse.py", "H3HandoffTests")
+        scripts = self.skills / "video-prompt-reverse/scripts"
+        driver = ROOT / "skills/video-prompt-reverse/scripts/test_video_prompt_reverse.py"
+        self.assertFalse((scripts / driver.name).exists())
+        result = subprocess.run(
+            [sys.executable, "-B", str(driver), "H3HandoffTests"],
+            cwd=self.root, capture_output=True, text=True, encoding="utf-8",
+            env={**os.environ, "FRAMECRAFT_TEST_REVERSE_DIR": str(scripts)},
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("test_h3_text_exact_ratios_match_native_plan_and_receipt", result.stderr)
         self.assertIn("test_professional_speakers_bound_in_order_without_editing_script", result.stderr)
         self.assertNotIn("skipped", result.stderr)

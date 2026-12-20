@@ -8,7 +8,7 @@ description: >-
   and true material colors across multi-panel sheets and e-commerce, food and fashion layouts.
 ---
 
-# 角色设定图与商业视觉模板
+# 做角色三视图／商业视觉
 
 先分清两类任务，不混用规范：**角色与资产设定图**追求可复用的设计信息——同一身份在多个角度与表情里不走形、光影中性可读；**商业与编辑视觉**按用途判断。商品页要让人看清所购物件，封面要让人记住这期人物或主题，品牌创意可以有意偏离日常。用户已点名具体格数、角度或品类时照办；只给文字剧本要做资产盘点时交 `$asset-bible`，只要无光影结构底稿时交 `$clean-concept-lineart`。
 

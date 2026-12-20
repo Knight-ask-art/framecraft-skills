@@ -3,7 +3,7 @@ name: video-prompt-reverse
 description: "Reverse-engineer a supplied video into a shot-by-shot generation specification, timestamped evidence frames, and paired Chinese-English prompt packages (T2V, I2V, FLF2V). Use for requests such as 视频反推提示词, 视频转提示词, 从视频生成提示词, 逐镜头反推, 分镜拆解, 借运镜与剪辑节奏, 根据生成视频修词, or video-to-prompt; supports generic, Seedance (即梦), MiniMax (海螺), Veo, Kling (可灵), Wan (万相), Sora, and both interactive repair and bounded optimization loops. Do not use for ordinary video summaries or basic transcription."
 ---
 
-# Video Prompt Reverse
+# 参考视频拆镜与提示词反推
 
 ## 影视包入口
 
@@ -13,7 +13,7 @@ description: "Reverse-engineer a supplied video into a shot-by-shot generation s
 
 **整包交接**：下面的相对链接只适用于完整技能包。只传所选镜头的依据、获准借用的部分和明确要改的内容。只要反推就停在本模块，不多交一份正向稿。
 
-- 文戏、微表情和对白按证据交 `$performance-and-acting` 对齐节拍。仅明确指定 H3 时交 [H3 单片段](../tudou-single-h3/SKILL.md) 编译，未选平台保留自然语言。
+- 文戏、微表情和对白按证据交 `$performance-and-acting` 对齐节拍。仅明确指定 H3 时交 [MiniMax H3 单片段提示词](../tudou-single-h3/SKILL.md) 编译，未选平台保留自然语言。
 - 虚构武戏、追逐和高速位移交 [动作编排](../action-choreography/SKILL.md) 对齐起始屏位、轨迹、借位和非接触反应。
 - 明确指定即梦 Seedance，交 [Seedance 导演](../seedance-director/SKILL.md) 整理镜头顺序、分镜板时序或排障；明确指定 Kling，交 [可灵视频](../kling-video/SKILL.md) 整理运动变化与声画关系。只按指定平台合并一次。
 - 本地实片的多段合成、规格、黑场、静音或响度检查交 [粗剪质检](../video-roughcut-qc/SKILL.md)，按已确认顺序先预演，不把技术检测当作表演复核。

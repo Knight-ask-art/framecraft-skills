@@ -74,8 +74,8 @@ python scripts/roughcut_qc.py concat H3.mp4 Seedance.mp4 Kling.mp4 -o styled.mp4
 
 ## 自检和来源
 
-`python scripts/test_roughcut_color.py -v` 使用本地合成片核对混标、实际解码色块、灰阶、奇数源片的边缘标记、LUT 摘要与错误成片拒绝发布；另需 FFmpeg 的 colorspace、scale、format、lut3d、setparams、libx264 和奇数源片夹具用的 mpeg4 编码器。色彩流程参考 [kajisho5/color-grading-skill 固定版本的 FFmpeg 接口说明](https://github.com/kajisho5/color-grading-skill/blob/07e40a42ea7ae62d25174fd83cbd732a4f40ff5a/docs/ffmpeg-skill.md) 中的 LUT、单独改标和成片复查；本地独立实现，不调用上游程序。[MIT 原文](../LICENSE) 与下方同作者许可逐字节相同。
+导出后复查色块、灰阶与画面边缘。使用 LUT 时核对文件摘要。色彩流程参考 [kajisho5/color-grading-skill 固定版本的 FFmpeg 接口说明](https://github.com/kajisho5/color-grading-skill/blob/07e40a42ea7ae62d25174fd83cbd732a4f40ff5a/docs/ffmpeg-skill.md) 中的 LUT、单独改标和成片复查；本地独立实现，不调用上游程序。[MIT 原文](../LICENSE) 与下方同作者许可逐字节相同。
 
-`python scripts/roughcut_qc.py --self-test` 仅验证标准库逻辑，不会生成素材。另运行 `python scripts/test_roughcut_qc.py` 验证粗剪与方向，`python scripts/test_roughcut_cadence.py` 验证帧节奏（合成片实测版本 7.1.6，另需 setts 位流滤镜）。均在临时目录中合成短片。缺 FFmpeg/ffprobe 时媒体测试跳过；实测依赖 libx264、AAC、lavfi、blackdetect、silencedetect、ebur128、loudnorm 等组件。未覆盖的系统和编码器版本需另验。
+`python scripts/roughcut_qc.py --self-test` 仅验证标准库逻辑，不会生成素材。实际素材用 `verify` 检查，需 FFmpeg 和 ffprobe。合成片回归和工具依赖见源码中的开发指南。
 
 上游 [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill/tree/041d3f3a8ef97c76a248ea68db72eff2271f3cf9) 固定提交 `041d3f3a8ef97c76a248ea68db72eff2271f3cf9`，参考其 `scripts/join.py` 和 `scripts/loudness.py` 关于流兼容、时间偏移和编码后复测的处理思路。这里独立实现有限的本地流程，不携带或调用上游程序。[原始 MIT 许可](../LICENSE) SHA-256：`7522b29e4d6e90f2a8fab15f07d224b1064c70692a872be9996ac1a88cf474e9`。
