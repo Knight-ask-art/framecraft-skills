@@ -5,6 +5,8 @@
 | 交付目标 | 入口与边界 |
 | --- | --- |
 | 一句话、长稿或跨模块创作 | [帧造总导演](skills/framecraft/SKILL.md) 先分工。尊重点名的单项；宿主不保证隐式优先，可直接使用 `$framecraft` |
+| 带底图局改、去反光 | 先读[总导演局改段](skills/framecraft/references/director-core.md#带底图局改)限定范围，去反光再读[光影](skills/lighting-design/SKILL.md) |
+| 合照选人换场、多图分别取人 | 按[人物选角](skills/realistic-human-skin/references/casting.md#从不同合照分别选人)逐图认人，再按[换场](skills/realistic-human-skin/references/scene-transfer.md#操作顺序)重定光线与姿态 |
 | 真人选角、局部修脸或去胶感 | [人物](skills/realistic-human-skin/SKILL.md)，优先保护已有满意面孔 |
 | 摄影机位、自然成像或现场光 | [摄影](skills/realistic-photography/SKILL.md) 定取景，[光影](skills/lighting-design/SKILL.md) 定光向与受光 |
 | 剧本拆镜或规划多镜头 | [分镜导演](skills/storyboard-director/SKILL.md) 先定构图与切点，批准后另交关键帧计划 |
@@ -14,7 +16,9 @@
 | 无场景参考图怕空/假、已有场景局部置景做旧、同空间反打与多机位核对 | [场景美术与置景设计](skills/set-and-environment-design/SKILL.md) 按剧本因果做四层置景与共用场所记录，不改光向、服装、机位轴线或锁定画风 |
 | 多人走位、权力距离、改画幅或构图诊断 | [构图与场面调度](skills/composition-and-blocking/SKILL.md) 先排走位与人际距离再定机位，保护反常构图，不接管镜头光学与光色 |
 | 文戏情绪空泛、微表情与克制表演 | [文戏表演与微表情导演](skills/performance-and-acting/SKILL.md) 把情绪标签拆成可见因果与微动作，可作纯表演区块嵌入，不写平台格式 |
-| 只借画风、反推原图或选配色 | [图片反推](skills/image-prompt-reverse/SKILL.md) 提取获准关系，[风格库](skills/visual-style-library/SKILL.md) 核对承色物 |
+| 无参考图借画法、媒介或边缘虚实 | 读[风格化美术](skills/stylized-art-direction/SKILL.md)，点名《鬼刀》时看[奇幻叙事插画](skills/stylized-art-direction/references/2d-anime-and-illustration.md#奇幻叙事插画) |
+| 有参考图要反推或复现画风 | [图片反推](skills/image-prompt-reverse/SKILL.md) 只提取获准关系 |
+| 选配色 | [风格库](skills/visual-style-library/SKILL.md) 核对承色物 |
 | 2D 动画、水彩油画、水墨、风格化 3D、定格黏土、概念美术或版画漫画 | [风格化美术](skills/stylized-art-direction/SKILL.md) 按需选用材料与造型语言，保留指定的混合技法 |
 | 电影/品牌海报、杂志版式、精确中英文排字或信息图 | [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) 先定文案再构图，锁一主视觉一净区、零虚构字 |
 | 角色三视图、表情表、换装队列或电商器物/美食/时尚大片 | [做角色三视图／商业视觉](skills/character-and-commercial-sheets/SKILL.md) 设定图保留身份与平光，商业图从商品特点选择视点和光线，保留指定实物 |

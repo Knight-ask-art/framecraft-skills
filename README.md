@@ -2,7 +2,9 @@
 
 把一句想法、参考图或已有长稿交给帧造，拿到可直接用的生图提示词、局部改图指令、分镜或视频方案。也可以带回成片查问题。
 
-**[下载 v0.4.0 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.4.0/framecraft-skills-v0.4.0.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
+**[下载 v0.5.0 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.5.0/framecraft-skills-v0.5.0.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
+
+这一版可以只借一种画法的边缘虚实，保留自己的角色和故事。带图返工时，可以指定只去一处反光，或从几张合照分别选人，换到新场景。若改动区域外必须逐像素一致，需用原图做局部合成。
 
 > $framecraft 雨停了，夜班司机在车里吃早饭。像隔着马路偶然看到的，先只给一条生图提示词。
 
@@ -20,7 +22,7 @@
 
 ## 使用与安装
 
-v0.4.0 包含 26 个技能，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
+v0.5.0 包含 26 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
 
 单独复制技能时，保留 [skills](skills) 下对应子目录的完整结构，以及根目录的 [LICENSE](LICENSE)（GPLv3）和 [NOTICES.md](NOTICES.md)。已有同名技能时先备份。只装总导演不会自动安装其他模块。
 

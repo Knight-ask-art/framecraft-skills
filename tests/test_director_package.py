@@ -145,6 +145,88 @@ class DirectorPackage(unittest.TestCase):
             notice = Path("skills", module, "LICENSE")
             self.assertEqual((self.root / notice).read_bytes(), (ROOT / notice).read_bytes())
 
+    def test_project_routes_reach_specific_guidance_without_a_platform(self):
+        rows = (self.root / "AGENTS.md").read_text(encoding="utf-8").splitlines()
+        for request, targets in (
+            (("带底图局改", "去反光"), (
+                "framecraft/references/director-core.md#带底图局改",
+                "lighting-design/SKILL.md")),
+            (("合照", "选人换场", "多图"), (
+                "realistic-human-skin/references/casting.md#从不同合照分别选人",
+                "realistic-human-skin/references/scene-transfer.md#操作顺序")),
+            (("无参考图", "借画法", "边缘虚实"), (
+                "stylized-art-direction/SKILL.md",
+                "stylized-art-direction/references/2d-anime-and-illustration.md#奇幻叙事插画")),
+        ):
+            with self.subTest(request=request):
+                row = next((line for line in rows if line.startswith("| ")
+                            and all(term in line.split("|")[1] for term in request)), "")
+                for target in targets:
+                    self.assertIn(f"](skills/{target})", row)
+                    path, _, section = target.partition("#")
+                    if section:
+                        page = (self.skills / path).read_text(encoding="utf-8")
+                        self.assertRegex(page, rf"(?m)^#{{2,3}} {re.escape(section)}$")
+                self.assertNotIn("image-prompt-reverse", row)
+
+    def test_borrowed_edge_treatment_stays_local(self):
+        art = self.skills / "stylized-art-direction/references/2d-anime-and-illustration.md"
+        fantasy = art.read_text(encoding="utf-8").split("### 奇幻叙事插画", 1)[1].split("\n## ", 1)[0]
+        self.assertRegex(fantasy, r"边缘虚实.*硬边.*五官.*远景.*大色块.*不.*暗黑奇幻饰品")
+
+    def test_edit_recovery_covers_the_same_protected_details_in_each_route(self):
+        for route in (
+            "framecraft/references/director-core.md",
+            "gpt-image-26-sunburst/SKILL.md",
+            "gpt-image-26-sunburst/references/editing-and-recovery.md",
+            "realistic-human-skin/references/prompt-contract.md",
+            "lighting-design/SKILL.md",
+        ):
+            with self.subTest(route=route):
+                page = (self.skills / route).read_text(encoding="utf-8")
+                # The stop condition and its consequences must be together.
+                rollback = [line for line in page.splitlines() if "退回认可原件" in line]
+                self.assertTrue(any(all(term in line for term in ("身份", "原字", "左右关系", "裁边"))
+                                    for line in rollback), route)
+
+    def test_short_brief_and_long_draft_checks_survive_compilation(self):
+        core = (self.skills / "framecraft/references/director-core.md").read_text(encoding="utf-8")
+        compiler = (self.skills / "gpt-image-26-sunburst/references/prompt-compiler.md").read_text(
+            encoding="utf-8")
+        for page in (core, compiler):
+            self.assertRegex(page, r"短句.*主状态.*互动")
+            self.assertRegex(page, r"长稿.*只动一个变量")
+        self.assertIn("有效部分原样保留", core)
+        draft, edit = core.split("## 带底图局改", 1)
+        self.assertRegex(draft, r"全身.*裁脚.*只改机位句.*保持原机位角度.*退到头顶上方留空.*近脚脚尖外.*地面")
+        self.assertRegex(edit.split("\n## ", 1)[0], r"文字提示不能保证区域外逐像素一致.*局部合成")
+        self.assertIn("不扩写禁裁词", compiler)
+        self.assertRegex(compiler, r"拍摄距离.*头顶.*脚尖.*地面")
+
+    def test_transfer_guidance_is_reachable_and_scoped_in_standalone_skills(self):
+        source = (ROOT / "shared/scene-transfer.md").read_text(encoding="utf-8")
+        self.assertRegex(source, r"日景参考转夜景.*压暗户外天光与远景.*黄昏")
+        for module in ("realistic-human-skin", "realistic-photography"):
+            copy = self.skills / module / "references/scene-transfer.md"
+            self.assertEqual(copy.read_text(encoding="utf-8"), source, module)
+
+        for route, target in (
+            ("realistic-human-skin/references/casting.md", "scene-transfer.md"),
+            ("gpt-image-26-sunburst/SKILL.md", "references/text-and-references.md"),
+        ):
+            with self.subTest(route=route):
+                page = self.skills / route
+                link = re.search(r"\]\(" + re.escape(target) + r"#([^)]+)\)", page.read_text(encoding="utf-8"))
+                self.assertIsNotNone(link)
+                doc = (page.parent / target).read_text(encoding="utf-8")
+                sections = re.split(r"(?m)^## ", doc)[1:]
+                matches = [s for s in sections if s.splitlines()[0].replace("，", "") == link[1]]
+                self.assertEqual(len(matches), 1, link[0])
+                for term in ("单人照", "目标位", "未选同伴", "不能承诺精准隔离",
+                             "旧光源", "暖边光", "原背景", "头颈朝向", "静态摆拍姿态",
+                             "地标", "受光面", "视线"):
+                    self.assertIn(term, matches[0], route)
+
     def test_new_production_skills_keep_reference_links_local(self):
         for module in ("asset-bible", "cinematic-sound", "storyboard-director",
                        "stylized-art-direction", "graphic-poster-and-typography",
@@ -397,6 +479,13 @@ class DirectorPackage(unittest.TestCase):
         self.assertEqual(result["status"], "pass")
         self.assertGreaterEqual(result["logic_checks"], 10)
         self.assertIn(result["media"].split(":")[0], ("not_run", "unavailable"))
+
+    def test_roughcut_preview_and_silence_check_are_distinct(self):
+        qc = (self.skills / "video-roughcut-qc/SKILL.md").read_text(encoding="utf-8")
+        self.assertRegex(qc, r"包根目录.*python skills/video-roughcut-qc/scripts/roughcut_qc\.py")
+        self.assertRegex(qc, r"技能目录.*python scripts/roughcut_qc\.py")
+        self.assertRegex(qc, r"`concat --dry-run`.*预演.*不解码音轨.*静音")
+        self.assertRegex(qc, r"片尾静音.*逐镜.*`verify`.*只读解码")
 
     def test_color_lut_export_from_unpacked_runtime(self):
         with tempfile.TemporaryDirectory(prefix="look-") as path:
