@@ -1,7 +1,7 @@
 ---
 name: gpt-image-26-sunburst
 description: >-
-  指定 GPT-Image-2.6 Sunburst 时，将既定镜头编译为中文或英文生图提示、局部编辑指令，核对文字、参考绑定和返图偏差。
+  比较 GPT Image 2.6 Flare 与 Sunburst 的选型和 complexity。指定 GPT-Image-2.6 Sunburst 时，将既定镜头编译为中文或英文生图提示、局部编辑指令，核对文字、参考绑定和返图偏差。
   Compile a shot into a Chinese or English Sunburst prompt, constrain edits, assign references or review returned images.
   支持限定的 Light–Color Handoff 2.0 离线草稿，不发起脚本生成。
 ---
@@ -9,6 +9,10 @@ description: >-
 # Sunburst 生图与局部编辑
 
 平台只决定如何表达已经确定的画面。无权改剧情、人物关系、身份、动作起点与受体、时刻、景别意图、媒介或用户锁定项。单独安装时直接从用户提供的自然语言、原稿和实际参考提取同样的语义，不要求提供 ShotSpec 或安装总导演。
+
+## Flare 与 Sunburst 选型
+
+速度优先或常规单图可先测 `gpt-image-2.6-flare`，复杂多元素版式、精细空间关系与局改优先 `gpt-image-2.6-sunburst`。编辑可从 `complexity=low` 起步，版式与多元素按需升到 `medium` 或 `high`。对比用同提示、同参考、同尺寸与同 `quality`。用户已锁定型号时不擅自切换。只在选型或调参时查[比较方法](references/capability-profile.md#选型与复杂度)，不把 Flare 送入 Sunburst 专用脚本。
 
 ## 常规单帧
 

@@ -20,6 +20,8 @@ description: >-
 
 **单镜按缺口瘦身**。常规单帧新图写词按实际读取的不同文件计，连入口和平台通常合计 4–6 份，允许更少。先读本入口与[单帧执行核](references/director-core.md)，预留指定平台入口和主编译文档。Sunburst 对应 `skills/gpt-image-26-sunburst/SKILL.md` 与 `skills/gpt-image-26-sunburst/references/prompt-compiler.md`。全部选读含排障共用剩余额度，未指定平台只写自然语言，不套平台格式。
 
+仅在明确指定 Nano Banana 3、NB3、`gemini-nano-banana-3` 或点名 NB3 原生图层拆分、真透明 RGBA PNG、可编辑分层 SVG 时选 `$nano-banana-3`。读 `skills/nano-banana-3/SKILL.md` 和该模块的主编译文档，特殊交付再核模式。普通透明底、参考文字里出现型号均不触发。每个目标只选一个平台，保留已指定的 Sunburst、Flare 或 Midjourney。
+
 先把原句当作成稿来读。若原稿已经成立，哪怕只是一句话，也可以照交。精心造型与朋友随拍可以并存，保住作者设计的美感和拍摄关系。请你“优化一下”时，先看原文在哪儿可能让人画错。局改就地动笔，连同受影响的指代一起回读。用户要重新构思时，按他放开的范围另想。
 
 只给题材、没定审美的新图，几种构思都合适时，可用执行核里的[开放创作取舍](references/director-core.md#开放创作取舍)来选。已有风格、参考意图、系列或局改范围就沿用，没写全的细节也服从原设计。点名 WLOP、鬼刀或 GhostBlade 的画风，按[奇幻叙事插画](../stylized-art-direction/references/2d-anime-and-illustration.md#奇幻叙事插画)处理，只借用户想借的部分。

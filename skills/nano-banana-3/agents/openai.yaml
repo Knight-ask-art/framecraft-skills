@@ -1,0 +1,9 @@
+interface:
+  display_name: "Nano Banana 3 生图与精准编辑"
+  short_description: "编写 NB3 生图与局改指令，核对真透明 PNG、图层与可编辑 SVG"
+  default_prompt: "用 $nano-banana-3 把我的要求写成 Nano Banana 3 提示词，保留指定内容，按交付格式核对结果。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true

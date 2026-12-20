@@ -2,7 +2,7 @@
 
 把一句想法、参考图或已有长稿交给帧造，拿到可直接用的生图提示词、局部改图指令、分镜或视频方案。也可以带回成片查问题。
 
-**[下载 v0.5.0 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.5.0/framecraft-skills-v0.5.0.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
+**[下载 v0.5.1 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.5.1/framecraft-skills-v0.5.1.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
 
 这一版可以只借一种画法的边缘虚实，保留自己的角色和故事。带图返工时，可以指定只去一处反光，或从几张合照分别选人，换到新场景。若改动区域外必须逐像素一致，需用原图做局部合成。
 
@@ -22,7 +22,7 @@
 
 ## 使用与安装
 
-v0.5.0 包含 26 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
+v0.5.1 包含 27 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
 
 单独复制技能时，保留 [skills](skills) 下对应子目录的完整结构，以及根目录的 [LICENSE](LICENSE)（GPLv3）和 [NOTICES.md](NOTICES.md)。已有同名技能时先备份。只装总导演不会自动安装其他模块。
 
@@ -80,7 +80,8 @@ v0.5.0 包含 26 个技能，按[四类创作任务](#按创作任务查找)排�
 | [中性概念线稿](skills/clean-concept-lineart/SKILL.md) | 空间布局、人物站位、动作设计与场景线稿 |
 | [视觉风格库](skills/visual-style-library/SKILL.md) | [下载后本地打开色卡页](skills/visual-style-library/index.html)，选配色与渐变，按需导出本地 BT.709 创意 LUT |
 | [图片反推](skills/image-prompt-reverse/SKILL.md) | 反推提示、借画风、对照片返工 |
-| [Sunburst 生图与局部编辑](skills/gpt-image-26-sunburst/SKILL.md) | 整理图像需求、参考职责与编辑保护项 |
+| [Sunburst 生图与局部编辑](skills/gpt-image-26-sunburst/SKILL.md) | Flare 与 Sunburst 选型、参考职责与编辑保护项 |
+| [Nano Banana 3 生图与精准编辑](skills/nano-banana-3/SKILL.md) | 点名 `$nano-banana-3` 写 NB3 提示词，核对真透明 RGBA PNG、拆层或可编辑分层 SVG |
 | [Midjourney](skills/midjourney-v9/SKILL.md) | 提示词、参考用途、用户提供的风格码与参数检查 |
 
 ### 视频与表演
@@ -89,9 +90,9 @@ v0.5.0 包含 26 个技能，按[四类创作任务](#按创作任务查找)排�
 | --- | --- |
 | [参考视频拆镜与提示词反推](skills/video-prompt-reverse/SKILL.md) | 抽帧、分镜取证、转写镜头与回片修订 |
 | [文戏表演与微表情导演](skills/performance-and-acting/SKILL.md) | 情绪标签转可见微表情、呼吸停顿与手部反应，静态瞬间与单镜表演弧线 |
-| [MiniMax H3 单片段提示词](skills/tudou-single-h3/SKILL.md) | MiniMax H3 文戏、微表情、对白与声音时间线 |
+| [MiniMax H3 单片段提示词](skills/tudou-single-h3/SKILL.md) | MiniMax H3 文戏、微表情、对白、声音时间线与 Omni Reference 分工 |
 | [动作编排](skills/action-choreography/SKILL.md) | 虚构银幕动作、追逐、屏位与受阻反馈，成片词和制作说明分开 |
-| [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、十二类返片排障 |
+| [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 2.0、2.5、2.6 与 2.6 Flash 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、十二类返片排障 |
 | [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 短镜、多人声画与只写运动变化的图生视频 |
 
 ### 剪辑与声音
