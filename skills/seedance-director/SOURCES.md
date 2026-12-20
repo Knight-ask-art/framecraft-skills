@@ -51,3 +51,9 @@
 - 约 **05:18**：结尾复盘按六项组织；查实际有没有重叠、卡顿有无身体证据，以及镜头切换后情绪是否延续。失败在哪一层，就先修那一层。
 
 这些是片内抽看的定位点，不是完整章节表。已对照的画面与字卡、公开作者课文分列，未声称从头到尾多次观看或逐句听写。
+
+## v0.5.1 方法参考
+
+[xianyu110/awesome-seedance-2.5-prompts](https://github.com/xianyu110/awesome-seedance-2.5-prompts) 用于区分 2.5 专项与通用素材，保留原有表演与对白依据。[xianyu110/awesome-seedance-2.6-prompts](https://github.com/xianyu110/awesome-seedance-2.6-prompts) 用于区分动作顺序、参考分工、视频编辑与延长。仅参考模型能力边界与整理方法。中文规则和示例由帧造原创，未复制第三方提示词、外链图片、媒体或案例。索引及所收内容的许可分别归原权利人，未核实再分发授权。
+
+[火山方舟](https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang=zh)、[BytePlus 生成说明](https://docs.byteplus.com/en/docs/ModelArk/seedance-2-6)与 [Flash 型号页](https://ai.byteplus.com/ark/region%3Aap-southeast-1/model/detail?Id=dreamina-seedance-2-6-flash)供复核。渠道上架范围和模型标识可能不同，未做视频生成验证。

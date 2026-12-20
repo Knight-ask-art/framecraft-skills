@@ -23,11 +23,12 @@
 | 电影/品牌海报、杂志版式、精确中英文排字或信息图 | [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) 先定文案再构图，锁一主视觉一净区、零虚构字 |
 | 角色三视图、表情表、换装队列或电商器物/美食/时尚大片 | [做角色三视图／商业视觉](skills/character-and-commercial-sheets/SKILL.md) 设定图保留身份与平光，商业图从商品特点选择视点和光线，保留指定实物 |
 | 明确要环境或人物站位线稿 | [线稿](skills/clean-concept-lineart/SKILL.md)，普通构图不转线稿 |
-| 指定图像平台 | [Sunburst 生图与局部编辑](skills/gpt-image-26-sunburst/SKILL.md) 或 [MJ](skills/midjourney-v9/SKILL.md) 最后合并一次 |
+| 明确指定 Nano Banana 3、NB3、gemini-nano-banana-3 或 NB3 原生拆层、真透明 RGBA PNG、可编辑分层 SVG | [Nano Banana 3 生图与精准编辑](skills/nano-banana-3/SKILL.md)（`$nano-banana-3`）核对模式和原文件，仅选一个平台。普通透明底和未指定平台的请求保留自然语言 |
+| 指定图像平台 | [Sunburst 生图与局部编辑](skills/gpt-image-26-sunburst/SKILL.md) 或 [MJ](skills/midjourney-v9/SKILL.md) 最后合并一次。比较 Flare 与 Sunburst 时可查 Sunburst 入口的选型说明，已定型号不切换 |
 | 借原片运镜、剪辑节奏或对照原片找偏差 | [参考视频拆镜与提示词反推](skills/video-prompt-reverse/SKILL.md) 只提取有证据的部分，不虚构时间码 |
-| 明确指定 H3 的文戏、潜台词、微表情与对白 | [MiniMax H3 单片段提示词](skills/tudou-single-h3/SKILL.md) 按说话人与节拍编排；只有明确指定 H3 才用其格式 |
+| 明确指定 H3 的文戏、对白、多模态参考或首尾帧边界 | [MiniMax H3 单片段提示词](skills/tudou-single-h3/SKILL.md) 按说话人与节拍编排，并先核参考总数与模式互斥；只有明确指定 H3 才用其格式 |
 | 虚构武戏、追逐、双人错身 | [动作编排](skills/action-choreography/SKILL.md) 写屏位、可见后果与反应，制作说明另列 |
-| 即梦 Seedance 正向写词、分镜板转视频或排障 | [Seedance 导演](skills/seedance-director/SKILL.md) 分清六格是六镜还是一镜中的六个时刻 |
+| 即梦 Seedance 正向写词、分镜板转视频、2.6 与 Flash 规格核对或排障 | [Seedance 导演](skills/seedance-director/SKILL.md) 分清六格是六镜还是一镜中的六个时刻，并核对版本规格上限 |
 | 可灵 Kling 3.0 短镜、声画剧情或图生视频 | [可灵视频](skills/kling-video/SKILL.md) 有首帧先写运动，不照抄外观 |
 | 设计对白、配乐、环境、拟音与跨切点声音 | [电影声音](skills/cinematic-sound/SKILL.md) 先给声音交接，不冒充已混音 |
 | 本地成片查黑场、静音、响度或多段合成 | [粗剪质检](skills/video-roughcut-qc/SKILL.md) 查实片，按清单先预演，不自动导出或覆盖 |

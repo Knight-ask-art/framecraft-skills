@@ -1,7 +1,7 @@
 ---
 name: seedance-director
 description: >-
-  为明确指定 Seedance（含 Seedance 2.0）的创作写单镜提示词、多镜时间线、六格分镜转视频稿，处理多参考分工、白模运镜、续写和返片诊断。
+  为明确指定 Seedance（含 Seedance 2.0、2.5、2.6 与 2.6 Flash）的创作写单镜提示词、多镜时间线、六格分镜转视频稿，处理多参考分工、白模运镜、续写和返片诊断。
   Use for Seedance prompt direction, storyboard grids, continuity and retakes.
   未指定模型的普通视频请求、单纯反推或其他平台的任务不默认切到 Seedance。
 ---
@@ -25,6 +25,8 @@ description: >-
 ```
 
 ## 复杂任务按需查阅
+
+- **明确选 Seedance 2.6 或 Seedance 2.6 Flash** 时，先查[版本规格与写法](references/model-directing-laws.md#旗舰与-flash-版本核对)。动作按时间顺序逐句写，区分编辑原片与延长片段，按实际绑定核参考编号。只说 Seedance、指定 2.0 或 2.5 时不套用 2.6 规格。
 
 - **长稿、多人、意外、续写、首尾帧或多参考**：按[导演法则](references/model-directing-laws.md)核对动机和结果、逐切点的连续性、每份素材的用途。保留长稿中成立的节拍；只修指定范围。不能把「她去取信，风吹走信封」改成「她把信封抛出去」。
 - **多镜、分镜板、白模或运镜设计**：按[分镜与六格](references/storyboard-and-grid.md)先排时序与机位。明确要求一镜到底时，格子仅是同一轨迹上的时刻。需要两步成稿才看[旧书店实写样例](references/six-cell-example.md)。

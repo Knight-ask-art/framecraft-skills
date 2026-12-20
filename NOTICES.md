@@ -61,7 +61,14 @@
 
 ## 方法参考
 
-以下仅参考工作方法，不随包复制这些项目的代码、提示词、示例或媒体。链接指向核对过的版本。
+以下仅参考工作方法，不随包复制这些项目的代码、提示词、示例或媒体。固定版本见各条链接。下列五个动态索引按仓库主页登记。
+
+**v0.5.1 平台方法**。仅参考模型能力边界与整理方法。中文规则和示例由帧造原创，未复制第三方提示词、外链图片、媒体或案例。索引及所收内容的许可分别归原权利人，未核实再分发授权。本包许可不授予使用索引中第三方素材的权利。
+
+- [xianyu110/awesome-nano-banana-3-prompts](https://github.com/xianyu110/awesome-nano-banana-3-prompts) 用于 [`$nano-banana-3`](skills/nano-banana-3/SKILL.md) 的输出模式和验收分工，见[方法说明](skills/nano-banana-3/SOURCES.md)。
+- [xianyu110/awesome-gpt-images-2.6](https://github.com/xianyu110/awesome-gpt-images-2.6) 用于 [Flare 与 Sunburst 选型](skills/gpt-image-26-sunburst/SOURCES.md)。
+- [xianyu110/awesome-minimax-h3-prompts](https://github.com/xianyu110/awesome-minimax-h3-prompts) 用于 [H3 参考上限与动作组织](skills/tudou-single-h3/SOURCES.md)。
+- [xianyu110/awesome-seedance-2.5-prompts](https://github.com/xianyu110/awesome-seedance-2.5-prompts) 与 [xianyu110/awesome-seedance-2.6-prompts](https://github.com/xianyu110/awesome-seedance-2.6-prompts) 用于 [Seedance 版本分流、参考职责与编辑方式](skills/seedance-director/SOURCES.md)。
 
 - [DirectorSKILL](https://github.com/wuwangzhang1216/DirectorSKILL/tree/c65ae0d14457053efb1e354c7e7f7e120d97fad1)（Copyright (c) 2026 wangzhang-wu，[MIT](https://github.com/wuwangzhang1216/DirectorSKILL/blob/c65ae0d14457053efb1e354c7e7f7e120d97fad1/LICENSE)）：先看人物走位、受力与遮挡，再决定镜头取景和交付范围。另将其提示编译思路吸收到 [gpt-image-26-sunburst](skills/gpt-image-26-sunburst/SKILL.md)、[de-slop.md](skills/framecraft/references/de-slop.md) 与 [lighting-design](skills/lighting-design/SKILL.md)，涵盖五槽结构与实例约束、成像链路事实、定点微小瑕疵及压暗面不补光；均以中文重写，未复制上游源码、英文模板或示例。
 - [superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195)（Jesse Vincent，[MIT](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/LICENSE)）：用具体反例和修订前后的复核检验工作规则，而不是只检查说明文件是否存在。

@@ -15,7 +15,11 @@ description: Use when a creator needs one ready-to-paste MiniMax H3 prompt for a
 
 **动作预算**：每镜默认至多一个主体核心动作、一个镜头运动、一个环境附属运动，允许留空。逐条交代“从哪儿 → 怎么动 → 最后在哪里或沿何方向继续”。细节从属同一原因；指定的复杂调度分拍复核而不强删。两人分别绑定身份依据、位置、动作与声音；视线和节拍按剧情分开，明确要求同步的表演照办。回片重点查遮挡前后、交接物和尾段，不宣称超过某秒必然衰减。
 
+**紧凑单动作**。先讲清一个核心动作，交代运镜（可固定）、声音、光色与排除项，再放回原有六段。比如「固定近景，暖黄灯下，手指把旧票根沿折痕撕开。只听纸裂声，手停在画内，不切镜、无配乐。」这只是动作写法，正式交付仍保留文戏节拍和完整六段。
+
 **版本核对**：[MiniMax-H3 基础版 V2](https://platform.minimax.io/docs/api-reference/video-generation-v2-create) 为 4–15 整秒；纯文本指定画幅，首尾帧模式按图自适应且不能混用参考模式。不要默认上传；版本未知或创作时长不合时，区分创作要求和可提交范围，先确认，不自动改时长。未指定时长时按动作与对白自然所需在支持范围内选合理值（六段和标签是写作约定）。
+
+**Omni Reference 协作**。基础版横幅可参考原生 2560×1440 / 24fps 同步音画，按实际 API 版本、画幅与模式核实。分类上限为 9 图 + 3 视频 + 3 音频，当前 V2 混合参考合计最多 12 份，不能把三类上限相加当作可用总量。逐项说明身份、运动或声音用途。超限先指出冲突，保留必需项，不自动上传，不与首尾帧模式混用。参考音频不改写已锁台词或静音要求。[方法参考与许可](SOURCES.md)
 
 Turn the user's scene request and any supplied references into one ready-to-paste MiniMax H3 prompt for a single video clip. With reference images, use the reference-based workflow below; with text only, define subjects from the user's description without inventing uploaded references. Do not ask the user to pre-classify references; infer each image's role and preserve the intended identity, wardrobe, location, and visual style.
 

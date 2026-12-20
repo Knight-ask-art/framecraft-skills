@@ -25,7 +25,7 @@ VIDEO = {"video-prompt-reverse", "tudou-single-h3", "action-choreography",
          "seedance-director", "kling-video", "video-roughcut-qc"}
 EXPECTED = VIDEO | {DIRECTOR, "realistic-human-skin", "realistic-photography",
                     "clean-concept-lineart", "image-prompt-reverse", "lighting-design",
-                    "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9",
+                    "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9", "nano-banana-3",
                     "asset-bible", "cinematic-sound", "storyboard-director",
                     "stylized-art-direction", "graphic-poster-and-typography",
                     "character-and-commercial-sheets", "character-reference-gallery", "costume-design",
@@ -82,7 +82,7 @@ class DirectorPackage(unittest.TestCase):
     def test_readme_and_matrix_reach_every_bundled_skill(self):
         self.assertEqual({p.name for p in self.root.iterdir()}, self.expected)
         modules = {p.parent.name for p in self.skills.glob("*/SKILL.md")}
-        self.assertEqual(len(modules), 26)
+        self.assertEqual(len(modules), 27)
         self.assertEqual(modules, EXPECTED)
         self.assertCountEqual(self.entries, [f"framecraft-skills/skills/{m}/SKILL.md" for m in modules])
         for filename in ("README.md", "AGENTS.md"):
@@ -103,13 +103,121 @@ class DirectorPackage(unittest.TestCase):
 
     def test_creator_labels_match_host_and_project_entry(self):
         docs = [(self.root / name).read_text(encoding="utf-8") for name in ("README.md", "AGENTS.md")]
-        for module in ("tudou-single-h3", "asset-bible", "character-reference-gallery",
+        for module in ("tudou-single-h3", "asset-bible", "character-reference-gallery", "nano-banana-3",
                        "character-and-commercial-sheets", "gpt-image-26-sunburst", "video-prompt-reverse"):
             meta = yaml.safe_load((self.skills / module / "agents/openai.yaml").read_bytes())
             entry = (self.skills / module / "SKILL.md").read_text(encoding="utf-8")
             self.assertIn("# " + meta["interface"]["display_name"], entry.splitlines())
             for doc in docs:
                 self.assertIn(f"[{meta['interface']['display_name']}](skills/{module}/SKILL.md)", doc)
+
+    def test_nb3_standalone_links_and_explicit_routing(self):
+        name = "nano-banana-3"
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp).resolve() / name
+            shutil.copytree(self.skills / name, folder, symlinks=True)
+            self.assertFalse(any(p.is_symlink() for p in folder.rglob("*")))
+            entry = (folder / "SKILL.md").read_text(encoding="utf-8")
+            description = yaml.safe_load(entry.split("---", 2)[1])["description"]
+            for term in ("仅在用户明确指定", "Nano Banana 3", "NB3", "gemini-nano-banana-3",
+                         "未指定平台", "不自动切换"):
+                self.assertIn(term, description)
+            self.assertIn("不替代 Sunburst 或 Midjourney", entry)
+            self.assertIn("无需总导演", entry)
+            for rel in ("references/prompt-compiler.md", "references/capabilities-and-modes.md", "SOURCES.md"):
+                self.assertIn(f"]({rel})", entry)
+            for page in folder.rglob("*.md"):
+                content = page.read_text(encoding="utf-8")
+                for url in re.findall(r"\]\(([^)\n]+)\)", content):
+                    if url.startswith("https://"):
+                        continue
+                    path, _, anchor = url.partition("#")
+                    target = (page.parent / path).resolve() if path else page
+                    self.assertIn(folder, target.parents, url)
+                    self.assertTrue(target.is_file(), url)
+                    if anchor:
+                        self.assertRegex(target.read_text(encoding="utf-8"),
+                                         rf"(?m)^## {re.escape(anchor)}$", url)
+        for route in ("SKILL.md", "references/routing-matrix.md"):
+            text = (self.skills / DIRECTOR / route).read_text(encoding="utf-8")
+            self.assertIn("$nano-banana-3", text)
+            self.assertIn("skills/nano-banana-3/SKILL.md", text)
+
+    def test_nb3_modes_and_returned_files(self):
+        refs = self.skills / "nano-banana-3/references"
+        modes = (refs / "capabilities-and-modes.md").read_text(encoding="utf-8")
+        rows, checks = modes.split("## 原文件验收")
+        for model, required in {
+            "gemini-nano-banana-3": ("1K/2K/4K", "8K 超分", "蒙版", "点选"),
+            "gemini-nano-banana-3-transparent": ("完全孤立", "真 Alpha 透明", "假棋盘格", "白底矩形", "边缘碎粒"),
+            "gemini-nano-banana-3-layers": ("3–6 层", "背景、主体、文字", "补全", "原点"),
+            "可编辑分层 SVG": ("<g>", "<text>", "活文字", "无栅格纹理"),
+        }.items():
+            key = f"`{model}`" if model.startswith("gemini") else model
+            row = next(line for line in rows.splitlines() if key in line)
+            for term in required:
+                self.assertIn(term, row, model)
+        for term in ("JPEG", "无 Alpha PNG", "全不透明", "未达标", "不支持拆层", "不能宣称", "待核"):
+            self.assertIn(term, checks)
+        for term in ("background=transparent", "不要把单张透明设置套给所有层", "svg_layering", "image/svg+xml"):
+            self.assertIn(term, rows)
+        compiler = (refs / "prompt-compiler.md").read_text(encoding="utf-8")
+        edit, brand = compiler.split("## 色号与字体")
+        self.assertEqual(re.findall(r"^(\d)\. ", edit, re.M), list("1234"))
+        self.assertIn("局部合成", edit)
+        for term in ("#RRGGBB", "指定字体名", "载体", "写实摄影与未锁色"):
+            self.assertIn(term, brand)
+
+    def test_seedance_26_is_opt_in_and_flash_has_its_own_limits(self):
+        folder = self.skills / "seedance-director"
+        entry = (folder / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("只说 Seedance、指定 2.0 或 2.5 时不套用 2.6 规格", entry)
+        self.assertIn("references/acting-and-dialogue.md", entry)
+        heading = "旗舰与 Flash 版本核对"
+        anchor = heading.lower().replace(" ", "-")
+        self.assertIn(f"references/model-directing-laws.md#{anchor}", entry)
+        laws = (folder / "references/model-directing-laws.md").read_text(encoding="utf-8")
+        section = laws.split("## " + heading, 1)[1].split("\n## ", 1)[0]
+        for suffix, expected in (("", "720p / 1080p / 4K"), ("-flash", "720p / 1080p")):
+            row = next(line for line in section.splitlines() if f"dreamina-seedance-2-6{suffix}-261215" in line)
+            self.assertEqual(row.split("|")[-2].strip(), expected)
+        for term in ("4–30 秒", "24fps", "50 份", "30 图 / 10 视频 / 10 音频", "取消 480p 与样片模式",
+                     "720p 短时长", "时间顺序", "主体全程保持在画面内", "@ImageN", "@VideoN", "@AudioN",
+                     "一号一职", "编辑视频", "增加、删除、修改、替换", "向前延长", "向后延长", "延续、续写"):
+            self.assertIn(term, section)
+
+    def test_flare_and_sunburst_control_comparison(self):
+        for path in ("SKILL.md", "references/capability-profile.md"):
+            doc = (self.skills / "gpt-image-26-sunburst" / path).read_text(encoding="utf-8")
+            for term in ("gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "complexity=low",
+                         "medium", "high", "同提示", "同参考", "同尺寸", "quality"):
+                self.assertIn(term, doc, path)
+        self.assertIn("不擅自切换", (self.skills / "gpt-image-26-sunburst/SKILL.md").read_text(encoding="utf-8"))
+
+    def test_h3_omni_limits_and_six_sections(self):
+        entry = (self.skills / "tudou-single-h3/SKILL.md").read_text(encoding="utf-8")
+        for term in ("Omni Reference", "2560×1440", "24fps", "9 图 + 3 视频 + 3 音频", "合计最多 12 份",
+                     "不自动上传", "不与首尾帧模式混用", "一个核心动作", "声音、光色与排除项"):
+            self.assertIn(term, entry)
+        contract = entry.split("## Output contract", 1)[1].split("```text", 1)[1].split("```", 1)[0]
+        self.assertEqual(contract.strip().splitlines(), [
+            "subject_definitions:", "summary:", "retention_analysis:", "detailed_description:",
+            "overall_soundscape:", "non_diegetic_music:",
+        ])
+
+    def test_platform_index_attribution_in_runtime(self):
+        notices = (self.root / "NOTICES.md").read_text(encoding="utf-8").split("## 方法参考", 1)[1]
+        for module, index in (
+            ("nano-banana-3", "awesome-nano-banana-3-prompts"),
+            ("gpt-image-26-sunburst", "awesome-gpt-images-2.6"),
+            ("tudou-single-h3", "awesome-minimax-h3-prompts"),
+            ("seedance-director", "awesome-seedance-2.5-prompts"),
+            ("seedance-director", "awesome-seedance-2.6-prompts"),
+        ):
+            sources = (self.skills / module / "SOURCES.md").read_text(encoding="utf-8")
+            for page in (notices, sources):
+                self.assertIn(f"https://github.com/xianyu110/{index})", page)
+                self.assertIn("未复制第三方提示词", page)
 
     def test_only_developer_tests_removed_from_skills(self):
         source = ROOT / "skills"
@@ -179,6 +287,7 @@ class DirectorPackage(unittest.TestCase):
             "framecraft/references/director-core.md",
             "gpt-image-26-sunburst/SKILL.md",
             "gpt-image-26-sunburst/references/editing-and-recovery.md",
+            "nano-banana-3/references/prompt-compiler.md",
             "realistic-human-skin/references/prompt-contract.md",
             "lighting-design/SKILL.md",
         ):
@@ -320,10 +429,10 @@ class DirectorPackage(unittest.TestCase):
         routing = (self.skills / DIRECTOR / "references/routing-matrix.md").read_text(encoding="utf-8")
         readme = (self.root / "README.md").read_text(encoding="utf-8")
         agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
-        self.assertIn("26 个技能", readme)
+        self.assertIn("27 个技能", readme)
         changelog = (self.root / "CHANGELOG.md").read_text(encoding="utf-8")
         latest = next(line[2:] for line in changelog.splitlines() if line.startswith("# v"))
-        self.assertIn(f"{latest} 包含 26 个技能", readme)
+        self.assertIn(f"{latest} 包含 27 个技能", readme)
         for module in trio:
             folder = self.skills / module
             for rel in ("SKILL.md", "SOURCES.md", "agents/openai.yaml", "assets/icon.svg"):
