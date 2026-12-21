@@ -29,6 +29,8 @@ class MultiShotGates(unittest.TestCase):
     def setUpClass(cls):
         cls.guide = read(GATES)
         cls.phases = re.split(r"(?m)^## ", cls.guide)[1:]
+        cls.video_core = read("skills/framecraft/references/video-audio-core.md")
+        cls.h3 = entry("tudou-single-h3")
 
     def require(self, section, *terms):
         for term in terms:
@@ -72,7 +74,8 @@ class MultiShotGates(unittest.TestCase):
                                       r"handles?|state_(?:in|out)|硬裁决|锁表|镜卡|J-cut|L-cut")
 
     def test_plain_language_and_adaptive_depth(self):
-        self.assertLessEqual(len(self.guide.splitlines()), 120)
+        # Keep open creation, frame review and voice choice separately scannable.
+        self.assertLessEqual(len(self.guide.splitlines()), 130)
         for doc in (read("AGENTS.md"), entry("framecraft"), self.guide):
             self.require(doc, "大白话", "1–2 件事", "隐藏内部术语", "主动用专业术语就沿用",
                          "明确要求一次列全技术确认项", "才展开全表", "逐项核对", "参考职责",
@@ -106,6 +109,87 @@ class MultiShotGates(unittest.TestCase):
                      "静音范围", "只停环境声", "全静音", "起止与恢复首声")
         self.assertNotRegex(hard.split("- 必答取舍")[1], "默认|推荐")
         self.require(defaults, "色调与媒介转译", "分批数量（3 镜）", "默认答复只适用于这两项")
+
+    def test_open_creation_requires_story_approval_before_full_plan(self):
+        start = self.phases[0].split("**发问即停。**")[0]
+        scripted, open_start = start.split("**无剧本", 1)
+        self.require(scripted, "已有剧本或分镜", "无冲突跳过第一题")
+        branch = open_start.split("1. **")[0]
+        self.require(branch, "只有参考图或题材", "硬冲突仍排第一", "每轮只补 1–2 件事",
+                     "还有空位才问", "后续补问", "首轮答复后", "故事梗概", "大致时长",
+                     "节奏与对白", "未确认这些选择和画面前，禁止进入阶段 1", "不自定镜数")
+        questions = re.findall("“([^”]+？)”", branch)
+        self.assertEqual(len(questions), 3)
+        for question, topic in zip(questions, ("什么事", "多长", "对白或旁白")):
+            self.assertIn(topic, question)
+            self.assert_plain(question)
+        for doc in (read("AGENTS.md"), entry("framecraft")):
+            self.require(doc, "无剧本先确认故事方向", "大致时长与节奏", "是否需要对白")
+
+    def test_mid_flow_platform_and_medium_reads_precede_work(self):
+        for doc in (read("AGENTS.md"), entry("framecraft"), self.guide.split("## 阶段 0")[0]):
+            gate = next(line for line in doc.splitlines() if "阶段 3 中途" in line)
+            self.require(gate, "阶段 2", "选定或更换图像或视频平台、渠道或画风", "立即停下",
+                         "写词、改词、生成或编辑前必读", "平台 `SKILL.md`", "编译与参考文档",
+                         "风格化、2D 或绘画", "必读 `skills/stylized-art-direction/SKILL.md`")
+        self.require(self.guide, "缺必读文档不继续")
+        for doc in (entry("framecraft").split("## 多镜分阶段阅读")[1], self.phases[4]):
+            rule = next(line for line in doc.splitlines() if "prompt-compiler.md" in line)
+            self.require(rule, "Sunburst", "入口", "references/text-and-references.md")
+            self.assertNotIn("跨镜参考", rule)
+
+    def test_review_blocks_visible_defects_before_handoff(self):
+        review = self.phases[2].split("**进入阶段 3 前**")[0]
+        self.require(review, "请用户批准前逐张看实图", "锁定原件", "左右朝向", "看不清标待核")
+        core = read("skills/framecraft/references/director-core.md").split("## 开放创作取舍")[0]
+        self.require(core, "手指", "握点", "持物", "遮挡层次", "停止交接", "退回认可原件")
+        for doc in (review, self.video_core, self.h3.split("## 影视包接入")[0]):
+            self.require(doc, "前镜", "手指", "握持", "道具数量与位置", "服装头饰", "不对称",
+                         "脸", "年龄", "画风", "锁定项偏差或结构畸形", "直报", "阻断", "称一致")
+        for doc in (read("AGENTS.md"), entry("framecraft"), review):
+            self.require(doc, "身份、服装或头饰", "禁止沿错图续改", "退回认可原件", "修复该项并复核")
+
+    def test_approved_frame_overrides_assumptions_and_limits_reveals(self):
+        video = self.phases[3].split("**批末")[0]
+        self.require(video, "写词前重看", "覆盖阶段 1", "与硬锁冲突先停")
+        for doc in (video, self.video_core.split("## 动作和运镜")[0], self.h3.split("## 影视包接入")[0]):
+            self.require(doc, "重看获准实图", "光向", "朝向与可见侧", "画面左右", "景别",
+                         "可见道具覆盖", "冲突推断", "纯首帧无角色参考", "禁止从空镜", "锁定人物",
+                         "近景或中近景", "大幅拉远", "起幅", "尾帧")
+
+    def test_voice_risk_precedes_mode_lock_even_across_batches(self):
+        handoff = self.phases[2].split("**进入阶段 3 前**")[1].split("选定后")[0]
+        self.require(handoff, "先前只选过传图方式也要确认风险取舍")
+        for doc in (handoff, self.video_core, self.h3.split("## 影视包接入")[0]):
+            warning = next(line for line in doc.splitlines() if "同一说话人" in line)
+            self.require(warning, "跨批", "至少两条", "对白或旁白", "锁定输入方式前",
+                         "只传", "声音", "不能保证", "明确选", "接受差异", "后期统一配音",
+                         "支持", "减少说话片段")
+            for quote in re.findall("“([^”]+)”", warning):
+                self.assert_plain(quote)
+
+    def test_delivery_budget_accounts_for_pauses_and_serial_actions(self):
+        self.require(self.phases[1], "按指定语速", "净发声秒数", "停顿、换气", "不能并行的动作",
+                     "先减可选动作", "拆镜或改锁定台词须获准")
+        for doc in (self.video_core, self.h3.split("## Output contract")[0]):
+            budget = next(line for line in doc.splitlines() if "试读" in line)
+            self.require(budget, "发音字数", "除以", "慢速、克制或虚弱", "停顿、换气",
+                         "不能并行的动作", "逐句核时间窗", "可选动作", "拆镜或精简台词")
+
+    def test_final_text_recheck_invalidates_stale_checks(self):
+        batch = self.phases[3].split("**批末必附")[1]
+        for doc in (batch, self.video_core.split("## 一次交付")[1],
+                    self.h3.split("## Quality pass before output")[1]):
+            self.require(doc, "任何改动后", "最终保存稿", "逐条重跑全部", "未核不得勾选",
+                         "六段含 `summary`", "<Subject N> (SN)", "对实图复核光向、朝向与景别",
+                         "detailed_description", "起点小于终点", "前窗终点等于后窗起点",
+                         "无重叠、无空档")
+        self.require(batch, "旧勾选作废", "从零到提交末", "不得只写人名", "复算台词、停顿与动作")
+
+    def test_credentials_and_excluded_files_apply_throughout(self):
+        for doc in (read("AGENTS.md"), self.guide.split("## 阶段 0")[0]):
+            self.require(doc, "API 密钥", "严禁明文写入命令行、脚本、日志或交付物",
+                         "排除的旧文件或目录一律禁读", "包括其中的脚本和配置", "用户明确确认例外")
 
     def test_questions_wait_for_the_relevant_handoff(self):
         plan, images = self.phases[1:3]
