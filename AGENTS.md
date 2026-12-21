@@ -13,6 +13,7 @@
 | 合照选人换场、多图分别取人 | 按[人物选角](skills/realistic-human-skin/references/casting.md#从不同合照分别选人)逐图认人，再按[换场](skills/realistic-human-skin/references/scene-transfer.md#操作顺序)重定光线与姿态 |
 | 真人选角、局部修脸或去胶感 | [人物](skills/realistic-human-skin/SKILL.md)，优先保护已有满意面孔 |
 | 摄影机位、自然成像或现场光 | [摄影](skills/realistic-photography/SKILL.md) 定取景，[光影](skills/lighting-design/SKILL.md) 定光向与受光 |
+| 写故事、小说改编、人物小传、节奏或剧本润色 | [剧作与人物开发](skills/script-development/SKILL.md) 负责戏剧文本。仅排版时逐字保留，单交多场剧本不自动拆镜 |
 | 剧本拆镜或规划多镜头 | 开工确认后由[分镜导演](skills/storyboard-director/SKILL.md) 定构图与切点，镜卡批准后另交关键帧计划 |
 | 开机前拆剧本、盘点角色服装或准备试镜 | [开机前资产清单](skills/asset-bible/SKILL.md) 拆四张清单，分别交出图与表演需求，不混填 |
 | 要查姿势白模、深度图、穿搭或发型图库 | [查角色参考：姿势、穿搭、发型（需自备图库）](skills/character-reference-gallery/SKILL.md) 只查缺少的参考，核图后按指定用途借用。普通造型和已有图局部修复不自动查库 |

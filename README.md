@@ -22,7 +22,7 @@
 
 ## 使用与安装
 
-v0.5.1 包含 27 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
+当前开发版包含 28 个技能，按[四类创作任务](#按创作任务查找)排列。v0.5.1 包含 27 个技能，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
 
 单独复制技能时，保留 [skills](skills) 下对应子目录的完整结构，以及根目录的 [LICENSE](LICENSE)（GPLv3）和 [NOTICES.md](NOTICES.md)。已有同名技能时先备份。只装总导演不会自动安装其他模块。
 
@@ -60,7 +60,8 @@ v0.5.1 包含 27 个技能，按[四类创作任务](#按创作任务查找)排�
 | 技能 | 用途 |
 | --- | --- |
 | [帧造总导演](skills/framecraft/SKILL.md) | 先判断交付，处理长稿冲突、参考分工、跨镜连续和返工止损 |
-| [分镜导演](skills/storyboard-director/SKILL.md) | 先确认分镜骨架，获准后独立规划成片关键帧 |
+| [剧作与人物开发](skills/script-development/SKILL.md) | 从创意、大纲或小说写到可拍剧本，开发人物小传、节奏和对白，也可只整理格式 |
+| [分镜导演](skills/storyboard-director/SKILL.md) | 按故事设计开场与切点，分镜获准后逐帧规划视点、动作和参考 |
 | [开机前资产清单](skills/asset-bible/SKILL.md) | 把剧本拆成场景、角色服装、道具特效和表演声线四份清单，给三视图与试镜各自留出边界 |
 | [服化道造型师](skills/costume-design/SKILL.md) | 无服装参考图时的古今日常/工装/礼服/古装与甲胄造型设计、衣物开合、面料与穿戴痕迹 |
 | [场景美术与置景设计](skills/set-and-environment-design/SKILL.md) | 无场景参考图时的剧本因果、四层置景、场景主图与空间核对图分工、同空间多机位与年代防穿帮 |
@@ -91,7 +92,7 @@ v0.5.1 包含 27 个技能，按[四类创作任务](#按创作任务查找)排�
 | [参考视频拆镜与提示词反推](skills/video-prompt-reverse/SKILL.md) | 抽帧、分镜取证、转写镜头与回片修订 |
 | [文戏表演与微表情导演](skills/performance-and-acting/SKILL.md) | 情绪标签转可见微表情、呼吸停顿与手部反应，静态瞬间与单镜表演弧线 |
 | [MiniMax H3 单片段提示词](skills/tudou-single-h3/SKILL.md) | MiniMax H3 文戏、微表情、对白、声音时间线与 Omni Reference 分工 |
-| [动作编排](skills/action-choreography/SKILL.md) | 虚构银幕动作、追逐、屏位与受阻反馈，成片词和制作说明分开 |
+| [动作编排](skills/action-choreography/SKILL.md) | 虚构打斗、骑战和追逐，选关键瞬间、核碰撞反馈与多人遮挡，制作说明另列 |
 | [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 2.0、2.5、2.6 与 2.6 Flash 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、十二类返片排障 |
 | [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 短镜、多人声画与只写运动变化的图生视频 |
 

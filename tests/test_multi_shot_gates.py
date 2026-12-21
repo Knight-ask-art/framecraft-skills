@@ -149,6 +149,83 @@ class MultiShotGates(unittest.TestCase):
         for doc in (read("AGENTS.md"), entry("framecraft"), review):
             self.require(doc, "身份、服装或头饰", "禁止沿错图续改", "退回认可原件", "修复该项并复核")
 
+    def test_opening_is_optional_and_routed_during_storyboarding(self):
+        route = "references/opening-hooks.md"
+        for page in (entry("storyboard-director"), self.phases[1]):
+            pointer = next(line for line in page.splitlines() if route in line)
+            self.require(pointer, "按需", "首镜", "$action-choreography")
+        self.assertNotIn(route, self.phases[0])
+        hooks = read(f"skills/storyboard-director/{route}")
+        self.require(hooks, "前三秒", "不设统一爆点", "慢开场", "首帧", "0–5 秒", "落点",
+                     "高冲突", "尺度反差", "悬疑", "异常", "生活流", "中断", "史诗", "轮廓",
+                     "获准", "J-cut", "没有前镜", "全静音", "仅画所选瞬间")
+
+    def test_fictional_action_routes_and_impact_order(self):
+        action = entry("action-choreography")
+        self.require(action, "虚构银幕", "不给现实器械用法", "袭击复现")
+        for file in ("fight-design", "screen-impact", "camera-guide"):
+            self.assertIn(f"(references/{file}.md)", action)
+        base = "skills/action-choreography/references/"
+        design = read(base + "fight-design.md")
+        self.require(design, "一拍完成", "起手 → 拆招 → 结果", "不按六段凑镜数", "没有通用默认档",
+                     "写实搏击档", "爽感强化档", "奇幻武侠超能档", "重型长兵器", "骑战", "轻刃",
+                     "徒手近身", "一对多", "蓄力顶点", "运动中段", "撞击回弹", "起幅不挪到高潮")
+        impact = read(base + "screen-impact.md")
+        chain = re.findall(r"(?m)^\d+\. \*\*([^*]+)", impact)
+        self.assertEqual(len(chain), 7)
+        for label, beat in zip(chain, ("预备", "蓄力", "接触", "位移", "距离", "环境", "回弹")):
+            self.assertIn(beat, label)
+        self.require(impact, "不要求逐项切", "镜首构图与运镜", "受力方向与接触部位",
+                     "材质与环境反馈", "静音", "没有破坏依据")
+        camera = read(base + "camera-guide.md")
+        self.require(camera, "同侧过肩", "接点必须看见", "剪影过渡", "画外入招", "格挡或相持",
+                     "归属", "轴线", "纵深", "16:9", "9:16", "刻意平面", "固定镜头")
+
+    def test_opening_and_fight_method_provenance(self):
+        notices = read("NOTICES.md")
+        self.assertNotIn("改编为非接触银幕表演", notices)
+        sources = notices.split("## 方法参考", 1)[1]
+        for repo, license_id, proof in (
+            ("zenstory-ai/drama-skills", "MIT", "LICENSE"),
+            ("CY-CHENYUE/martial-arts-director-cy", "Apache-2.0", "LICENSE"),
+            ("aicontentskills/ai-video-storyboard-skill", "MIT", "README.md#license"),
+        ):
+            url = f"https://github.com/{repo}"
+            line = next(row for row in sources.splitlines() if url in row)
+            commit = re.search(r"/tree/([0-9a-f]{40})\)", line).group(1)
+            self.require(line, license_id, f"{url}/blob/{commit}/{proof}")
+
+    def test_keyframe_design_precedes_attachment_selection(self):
+        cards = read("skills/storyboard-director/references/shot-cards.md")
+        staging = cards.split("## 从现场定关键帧")[1].split("## ")[0]
+        self.require(staging, "轴侧", "视点", "纵深", "前景", "中景", "远景", "透视缩短",
+                     "遮挡", "等距", "重心", "扭转", "余势", "尚未", "剧本", "正侧", "对称")
+        plan = self.phases[2].split("```text")[0]
+        self.require(plan, "镜卡", "景别", "可辨", "必传", "仅分析", "光向", "明暗", "远近")
+        assets = entry("asset-bible").split("## 跨镜交接")[1].split("## ")[0]
+        self.require(assets, "候选", "必传", "画中人物依赖")
+
+    def test_sheet_bindings_and_slot_ownership(self):
+        refs = read("skills/gpt-image-26-sunburst/references/text-and-references.md")
+        sheets = refs.split("## 设定图用于场景关键帧")[1].split("## ")[0]
+        self.require(sheets, "实发图号", "结构", "固有色", "线条", "白底", "正侧", "平光",
+                     "全件展示", "透视缩短", "遮挡", "裁切", "阴影", "必见", "明确指定")
+        compiler = read("skills/gpt-image-26-sunburst/references/prompt-compiler.md")
+        rule = next(line for line in compiler.splitlines() if "装备清单" in line)
+        self.require(rule, "主体与动作", "关键细节与光影成像", "约束", "禁止", "跨槽", "禁裁")
+        style = entry("stylized-art-direction").split("## 人物与环境")[1].split("## ")[0]
+        self.require(style, "设定图", "纸白", "暗部", "远近", "明亮水彩", "平涂")
+
+    def test_whole_frame_failures_block_even_with_correct_parts(self):
+        review = self.phases[2].split("请用户批准前逐张看实图")[1].split("**进入阶段 3 前**")[0]
+        whole, details = review.split("放大查")
+        self.require(whole, "交付尺寸", "设定图", "姿势", "同一平面", "平光", "明暗",
+                     "受力", "余势", "指定", "静止", "极简")
+        self.require(details, "整图失效", "锁定项偏差或结构畸形", "任一", "阻断交接",
+                     "部件齐全", "复核")
+        core = read("skills/framecraft/references/director-core.md")
+        self.assertIn("multi-shot-gates.md", core.split("多镜关键帧送审前")[1].split("放大查")[0])
+
     def test_approved_frame_overrides_assumptions_and_limits_reveals(self):
         video = self.phases[3].split("**批末")[0]
         self.require(video, "写词前重看", "覆盖阶段 1", "与硬锁冲突先停")

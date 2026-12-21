@@ -42,6 +42,7 @@
 | 插画、动画或风格化三维怎样保持媒介？ | `skills/stylized-art-direction/SKILL.md` | 造型、线色和材料的表现规则 |
 | 海报、信息图原字如何与主视觉共存？ | `skills/graphic-poster-and-typography/SKILL.md` | 原文、版面、字级和净区 |
 | 三视图、表情表、换装或商品大片如何交付？ | `skills/character-and-commercial-sheets/SKILL.md` | 视图一致性、展示目的与获准清单 |
+| 如何从点子、小说写到人物小传、分集节拍和剧本，或只修对白与排版？ | `skills/script-development/SKILL.md` | 受授权范围约束的剧情和台词，保留原作锁定内容，不自动拆镜 |
 | 开机前哪些角色、衣装、场地、道具要复用？ | `skills/asset-bible/SKILL.md` | 资产版本、引用和待核项，试镜与出图分开 |
 | 整场如何拆镜、何时切给听者？ | `skills/storyboard-director/SKILL.md` | 节拍、切点与状态承接，获准且要求后再拟关键帧 |
 | 哪些运动与节奏能从原片证实？ | `skills/video-prompt-reverse/SKILL.md` | 可复看的镜头、声音与时间证据 |
