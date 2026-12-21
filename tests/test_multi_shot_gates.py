@@ -1,0 +1,240 @@
+"""Offline contract checks. Actual reading and turn-taking require live tests."""
+from pathlib import Path
+import re
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+GATES = "skills/framecraft/references/multi-shot-gates.md"
+PLATFORMS = {
+    "H3": "tudou-single-h3",
+    "Seedance": "seedance-director",
+    "Kling": "kling-video",
+    "Sunburst": "gpt-image-26-sunburst",
+    "NB3": "nano-banana-3",
+    "MJ": "midjourney-v9",
+}
+
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def entry(name):
+    return read(f"skills/{name}/SKILL.md")
+
+
+class MultiShotGates(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.guide = read(GATES)
+        cls.phases = re.split(r"(?m)^## ", cls.guide)[1:]
+
+    def require(self, section, *terms):
+        for term in terms:
+            with self.subTest(term=term):
+                self.assertIn(term, section)
+
+    def test_single_frame_fast_path_and_staged_budget(self):
+        self.assertEqual([section[:4] for section in self.phases[:4]],
+                         [f"阶段 {i}" for i in range(4)])
+        self.require(self.guide, "≥2 镜", "跨阶段", "普通单帧", "不发问卷",
+                     "单条视频自带的声音段不算另交声音设计")
+        self.require(read("AGENTS.md"), "普通单帧快速直达", "不发问卷")
+        director = entry("framecraft")
+        self.require(director, "](references/multi-shot-gates.md)", "普通单帧",
+                     "不读多镜流程", "4–6 份", "静音范围", "纯色背景边界")
+        matrix = read("skills/framecraft/references/routing-matrix.md")
+        self.require(matrix.split("## 连续镜头")[1], "](multi-shot-gates.md)",
+                     "跨镜跨批复用", "阶段 0", "版本规格")
+        self.assertIn("4–6 份", matrix)
+        for doc in (director, matrix, self.phases[4]):
+            self.assertIn("每阶段重置阅读预算", doc)
+            self.assertNotRegex(doc, "整场共享总入口预算|常规整场最多八份")
+        self.require(self.phases[4], "shot-cards.md", "asset-bible", "cinematic-sound",
+                     "stitch.md", "prompt-compiler.md", "tudou-single-h3")
+
+    def test_preflight_reads_each_named_platform_before_questions(self):
+        for doc in (read("AGENTS.md"), entry("framecraft"), self.phases[0]):
+            self.require(doc, "发问前", "`SKILL.md`", "对应版本规格段", "严禁凭记忆",
+                         "数值", "镜卡、生图词、视频词、声音概述或说明卡", "一次性全出")
+        self.require(read("AGENTS.md"), f"]({GATES})", *PLATFORMS)
+        preflight = self.phases[0].split("**未获用户答复前")[0]
+        self.require(preflight, "发问前必须先读取", "每个图像或视频平台", "渠道", "待核",
+                     "时长", "画幅与分辨率", "输入组合", "参考上限", "输出格式")
+        for label, module in PLATFORMS.items():
+            with self.subTest(platform=label):
+                self.assertIn(f"{label} → `skills/{module}/SKILL.md`", preflight)
+                self.assertIn(f"`{GATES}`", entry(module))
+
+    def assert_plain(self, fragment):
+        self.assertNotRegex(fragment, r"(?i)I2V|Omni Reference|t\s*=\s*0|Cue Sheet|L[1-4]|"
+                                      r"handles?|state_(?:in|out)|硬裁决|锁表|镜卡|J-cut|L-cut")
+
+    def test_plain_language_and_adaptive_depth(self):
+        self.assertLessEqual(len(self.guide.splitlines()), 120)
+        for doc in (read("AGENTS.md"), entry("framecraft"), self.guide):
+            self.require(doc, "大白话", "1–2 件事", "隐藏内部术语", "主动用专业术语就沿用",
+                         "明确要求一次列全技术确认项", "才展开全表", "逐项核对", "参考职责",
+                         "全静音边界", "逐字一致", "模式互斥", "Sunburst 五槽")
+            self.assertNotRegex(doc, "3–5 题|不受题数限制|硬裁决项·必答")
+        for phase in self.phases[:3]:
+            for quote in re.findall("“([^”]+)”", phase):
+                self.assert_plain(quote)
+
+    def test_default_first_turn_has_only_immediate_decisions(self):
+        start, pro = self.phases[0].split("**仅应用户明确要求一次列全技术确认项**")
+        before, stop = start.split("**发问即停。**")
+        self.require(before, "只问不写", "默认最多 2 个问题", "无冲突跳过第一题",
+                     "第一轮严禁输出任何", "归到第 1 题下")
+        questions = re.findall(r"(?m)^\d+\. (.+)$", before)
+        self.assertEqual(len(questions), 2)
+        self.assert_plain("\n".join(questions))
+        self.assertNotRegex(before, "画哪一刻|高潮|传图方式|停声|静音|每批|分批")
+        hard, tone = questions
+        self.assertNotRegex(hard, "默认|推荐")
+        self.require(hard, "镜号", "原要求", "实核数值", "代价", "最少", "A ", "B ", "C ",
+                     "相邻镜", "剪回去", "已核可用平台", "超长", "参考超限", "已指定互斥输入")
+        self.require(tone, "分场明暗", "色调", "实拍或画风", "纯色背景边界", "纯黑或纯白",
+                     "可以吗", "硬锁各案不变", "指定载体", "边界互斥并入第 1 题")
+        self.require(stop, "必须由用户决定的歧义都要明确答复", "严禁标“默认”或“推荐”", "‘全按默认’不能替你选", "逐项指定 A/B/C",
+                     "漏答只追问未决项", "组合仍冲突", "只进阶段 1", "已明确的选择不重复问",
+                     "首轮不问画哪一刻、怎么传图、停声范围或每批几镜", "尾批按余数")
+        hard, defaults = pro.split("- 可设默认项")
+        self.require(hard, "不免除各阶段停等", "平台规格冲突", "模式互斥", "首帧 I2V",
+                     "Omni Reference", "纯文本", "关键帧口径", "t=0", "戏剧高潮", "首尾双帧",
+                     "静音范围", "只停环境声", "全静音", "起止与恢复首声")
+        self.assertNotRegex(hard.split("- 必答取舍")[1], "默认|推荐")
+        self.require(defaults, "色调与媒介转译", "分批数量（3 镜）", "默认答复只适用于这两项")
+
+    def test_questions_wait_for_the_relevant_handoff(self):
+        plan, images = self.phases[1:3]
+        body, handoff = plan.split("**交完必须停，等用户确认。**")
+        self.assertNotIn("？", body)
+        self.require(body, "未决的瞬间、传图方式和停声范围标待确认")
+        self.assertEqual(handoff.count("？"), 2)
+        self.require(handoff, "有歧义", "范围不清才问", "风声、底噪和尾响", "留一点余音",
+                     "确认后把起止与恢复首声写回表中", "要进阶段 2 且瞬间未定才问", "动作开始前", "另外多画一张",
+                     "高潮图不能冒充起幅", "只做分镜或声音到此结束", "仍执行下方进阶段 3 前的确认")
+        self.assertNotIn("传图方式未定时问", plan)
+        batches, mode = images.split("**进入阶段 3 前**")
+        self.assertNotIn("？", batches)
+        self.assertEqual(mode.count("？"), 1)
+        self.require(mode, "全部关键帧获准后", "跳过制帧", "需要视频且传图方式未定时问一句",
+                     "每镜只传一张图", "不传开头图", "角色设定图", "不能混用", "确实互斥", "逐镜回填输入方式", "首尾帧",
+                     "缺必需帧", "纯文本镜头单列，不传图", "未确认不写视频词")
+
+    def test_reusable_examples_leave_platform_limits_in_platform_docs(self):
+        modules = ("framecraft", "asset-bible", "cinematic-sound", "storyboard-director", *PLATFORMS.values())
+        for doc in (self.guide, read("AGENTS.md"), *map(entry, modules)):
+            self.assertNotRegex(doc, r"刘备|华盖|回头立志|百官|群臣|钟磬|\d{2}(?:/\d{2}/|→)\d{2}")
+        self.assertNotRegex(self.phases[0], r"\d+\s*[–-]\s*\d+\s*整?秒|\d+\s*秒")
+
+    def test_standalone_handoffs(self):
+        contracts = {
+            "asset-bible": ("阶段 1", "全局资产与主体锁表", "<Subject N> (SN)", "L1–L4", "跨批"),
+            "storyboard-director": ("首轮默认只问", "色调", "平台时长冲突", "静音范围",
+                                    "严禁用说明卡代替", "t=0", "戏剧高潮", "停等用户确认"),
+            "cinematic-sound": ("阶段 0", "只停环境声", "恢复首声", "不提前问停声", "交完才问", "阶段 1", "cue sheet"),
+            "seedance-director": ("2.6 Flash", "仅旗舰支持 4K", "超过 30 秒", "480p",
+                                  "样片模式", "ModelArk", "原生首尾帧与额外参考互斥"),
+            "kling-video": ("I2V", "纯文本", "多参考", "色调", "时长", "切点"),
+            "nano-banana-3": ("默认每批 3 帧", "RGBA", "拆层", "SVG", "规格", "色调", "瞬间", "纯色背景"),
+            "midjourney-v9": ("系列", "默认每批 3 帧", "--sref", "Edit", "Generation", "色调", "瞬间", "纯色背景"),
+        }
+        for module in ("lighting-design", "visual-style-library"):
+            contracts[module] = ("阶段 0", "全局色调", "调色范围", "纯色背景边界", "获准后逐镜")
+        for module, terms in contracts.items():
+            with self.subTest(module=module):
+                doc = entry(module)
+                self.assertIn(f"`{GATES}`", doc)
+                self.require(doc, *terms)
+        for module in (*PLATFORMS.values(), "storyboard-director", "asset-bible", "cinematic-sound"):
+            with self.subTest(module=module):
+                rule = next(line for line in entry(module).splitlines() if GATES in line)
+                self.require(rule, "阶段 0", "大白话", "1–2 件事")
+                self.assertNotRegex(rule, "3–5 题|阶段 0 遇停声|锁定色调、关键帧瞬间")
+                if module in PLATFORMS.values():
+                    self.require(rule, "发问前", "首轮默认只问", "硬冲突", "色调", "默认每批 3 镜",
+                                 "必要时 4 镜", "批间停等确认")
+                    if module in ("tudou-single-h3", "seedance-director", "kling-video"):
+                        self.require(rule, "阶段 3 前再问未定的传图方式", "四项")
+                    else:
+                        self.require(rule, "阶段 1 交完逐镜安排再问未定的关键帧瞬间", "阶段 2")
+
+    def check_table(self, section, header):
+        rows = [line.strip("|").split("|") for line in section.splitlines() if line.startswith("|")]
+        self.assertEqual([cell.strip() for cell in rows[0]], header.split(" | "))
+        self.assertTrue(all(re.fullmatch(r" *-{3,} *", cell) for cell in rows[1]))
+        self.assertGreaterEqual(len(rows), 3)
+        self.assertTrue(all(len(row) == len(rows[0]) for row in rows))
+
+    def test_approval_requires_shot_cards_and_sound_sheet(self):
+        plan = self.phases[1]
+        _, assets, cards, sound = plan.split("### ")
+        self.require(assets, "人物与主体清单", "<Subject N> (SN)", "规范名", "不按附件重编号")
+        self.check_table(assets, "固定编号 | 统一名称 | 哪段用哪个版本 | 长相或外观依据 | 参考图核对情况")
+        self.assertIn("逐镜画面与声音安排", cards)
+        template = cards.split("```text")[1].split("```")[0]
+        self.assert_plain(template)
+        self.assertEqual([row.split("｜")[0] for row in template.strip().splitlines()],
+                         ["镜号和时间", "交给工具做多久", "哪些不能改", "画哪一刻",
+                          "画面怎么拍", "前后怎么接", "每张图怎么用", "能听见什么"])
+        self.require(template, "全片", "成片", "提交时长", "用什么输入", "片内保留", "纯色背景",
+                     "年龄比例", "原字", "锁定瞬间", "机位", "上一镜结束", "这一镜开头",
+                     "核实情况", "授权", "只取什么", "不抄什么", "逐字台词", "静默起止")
+        self.require(cards, "state_out → state_in", "轴侧", "屏位", "L1–L4", "场内状态", "参考依据")
+        self.assertTrue(sound.startswith("声音时间表"))
+        self.check_table(sound, "镜号和切换时刻 | 跟谁听 | 哪一声或哪段无声 | 全片从几秒到几秒 | 提前或多留几秒 | 让谁先听清、恢复时第一声 | 还要核对什么")
+        self.assert_plain("\n".join(re.findall(r"(?m)^\|.*$", plan)))
+        self.require(plan, "说明卡", "交完必须停", "未批准不写", "每声或静音窗一行", "末段",
+                     "切点减起音", "末音减切点", "不得保留任何环境声", "恢复首声")
+        for doc in (plan, entry("cinematic-sound")):
+            self.require(doc, "听点", "声源", "全片起止秒数", "事件", "J-cut", "L-cut",
+                         "handles", "全静音", "底声", "尾响", "待核", "概述")
+        self.assertNotIn("要声音表才", read("skills/framecraft/references/video-audio-core.md"))
+
+    def test_sunburst_first_line_and_five_slots(self):
+        images = self.phases[2]
+        sunburst = entry("gpt-image-26-sunburst")
+        compiler = read("skills/gpt-image-26-sunburst/references/prompt-compiler.md")
+        for doc in (images, sunburst, compiler):
+            self.require(doc, "首行必须写一句视觉总定调", "对话开场白", "禁止直接以 `场景：` 或 `Scene:` 开头")
+        self.require(images, "禁止出现 H3 的 `<Subject N> (SN)` 编号标签", "非纯色外景镜头")
+        for doc in (sunburst, compiler):
+            self.require(doc, "复杂单帧与多镜关键帧", "五槽")
+        slots = ["场景", "主体与动作", "关键细节与光影成像", "用途与基调", "约束"]
+        lines = images.split("```text\n")[1].split("```")[0].splitlines()
+        self.assertIn("一句视觉总定调", lines[0])
+        self.assertEqual([line.split("：")[0] for line in lines[1:]], slots)
+        for doc in (images, sunburst):
+            self.require(doc, "说明卡", "无槽整段", "逐图", "锁定瞬间", "纯黑", "跨批", "参考职责核对")
+            english = ("Scene:", "Subject:", "Important Details:", "Use Case:", "Constraints:")
+            positions = [doc.rindex(f"`{slot}`") for slot in english]
+            self.assertEqual(positions, sorted(positions))
+        self.require(images, "每批附", "仅分析", "正文外", "是否看过", "用在哪一镜", "只取什么", "不抄什么")
+
+    def test_video_batch_checklist(self):
+        images, video = self.phases[2:4]
+        for doc in (images, video):
+            self.require(doc, "默认每批 3 镜", "必要时 4 镜", "停等确认", "跨批")
+        self.require(video, "输出前逐条自检", "批末必附硬自检清单", "提示词外", "中文需求写中文正文",
+                     "合并镜不跨批拆开", "Seedance、Kling", "H3 保留英文六段头")
+        checks = re.findall(r"(?m)^- \[ \] (.+)$", video)
+        self.assertEqual(len(checks), 4)
+        self.require(checks[0], "提交时长", "保留区间", "全片切点", "总长")
+        self.require(checks[1], "逐字一致", "subject_definitions", "<Subject N> (SN)", "画外声源")
+        self.require(checks[2], "模式零混用", "实际输入")
+        self.require(checks[3], "声音与静音落点已进时间线", "<d>", "detailed_description", "声桥余量", "全静音窗口", "恢复首声", "无配乐段不混写配乐氛围")
+
+    def test_h3_preflight_controls_the_six_section_contract(self):
+        h3 = entry("tudou-single-h3")
+        before_output = h3.split("## Output contract")[0]
+        self.require(before_output, "时长不合立即停问", "4–15 整秒", "短镜低于平台下限", "非整秒",
+                     "合并镜", "合规整秒后裁回", "换模型", "禁止先交越界提示词再加脚注",
+                     "模式互斥", "summary", "retention_analysis", "subject_definitions",
+                     "首帧 I2V 只用首帧或首尾帧", "Omni Reference", "不上传首帧或尾帧",
+                     "纯文本不上传", "全局主体锁表", "每次引用实体都照抄完整",
+                     "<Subject N> (SN)", "detailed_description", "overall_soundscape",
+                     "禁止简写", "群体 (S2)", "画外声源 (S2)", "批末自检另附在六段之外")
+        self.assertNotIn("排除纯分析图以后重新编号", h3)
