@@ -226,6 +226,24 @@ class MultiShotGates(unittest.TestCase):
         core = read("skills/framecraft/references/director-core.md")
         self.assertIn("multi-shot-gates.md", core.split("多镜关键帧送审前")[1].split("放大查")[0])
 
+    def test_handover_edit_loop_and_blank_bg_staging_guards(self):
+        actions = read("skills/framecraft/references/action-relations.md")
+        self.require(actions, "长柄物交接", "握点", "承重", "朝向", "阶段三选一", "连续可追")
+        spatial = read("skills/gpt-image-26-sunburst/references/spatial-and-physical.md")
+        self.require(spatial, "长柄物交接", "两次画不对就换输入", "只借姿势的参考")
+        editing = read("skills/gpt-image-26-sunburst/references/editing-and-recovery.md")
+        self.require(editing, "多轮修图会越修越坏", "只从认可原件出发", "最多两轮",
+                     "返图不作画风参考", "最高质量", "形状必须对上的道具改用合成",
+                     "合成后不再整图送回编辑", "同一处连续两次没改对")
+        sunburst = entry("gpt-image-26-sunburst")
+        self.require(sunburst, "多轮修图会越修越坏", "最多两轮", "返图作新镜画风参考")
+        review = self.phases[2].split("请用户批准前逐张看实图")[1].split("**进入阶段 3 前**")[0]
+        self.require(review, "实际像素和比例", "补白边或黑边", "去掉背景时",
+                     "谁在承重", "刃尖朝向", "连续两次修改仍未改善")
+        cards = read("skills/storyboard-director/references/shot-cards.md")
+        staging = cards.split("## 从现场定关键帧")[1].split("## ")[0]
+        self.require(staging, "去掉环境背景", "浮空立绘", "前景肩背", "纵深斜切", "大块补白")
+
     def test_approved_frame_overrides_assumptions_and_limits_reveals(self):
         video = self.phases[3].split("**批末")[0]
         self.require(video, "写词前重看", "覆盖阶段 1", "与硬锁冲突先停")
