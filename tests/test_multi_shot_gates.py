@@ -75,9 +75,9 @@ class MultiShotGates(unittest.TestCase):
 
     def test_plain_language_and_adaptive_depth(self):
         # Keep open creation, frame review and voice choice separately scannable.
-        self.assertLessEqual(len(self.guide.splitlines()), 130)
+        self.assertLessEqual(len(self.guide.splitlines()), 134)
         for doc in (read("AGENTS.md"), entry("framecraft"), self.guide):
-            self.require(doc, "大白话", "1–2 件事", "隐藏内部术语", "主动用专业术语就沿用",
+            self.require(doc, "大白话", "一次只问一件事", "隐藏内部术语", "主动用专业术语就沿用",
                          "明确要求一次列全技术确认项", "才展开全表", "逐项核对", "参考职责",
                          "全静音边界", "逐字一致", "模式互斥", "Sunburst 五槽")
             self.assertNotRegex(doc, "3–5 题|不受题数限制|硬裁决项·必答")
@@ -88,8 +88,8 @@ class MultiShotGates(unittest.TestCase):
     def test_default_first_turn_has_only_immediate_decisions(self):
         start, pro = self.phases[0].split("**仅应用户明确要求一次列全技术确认项**")
         before, stop = start.split("**发问即停。**")
-        self.require(before, "只问不写", "默认最多 2 个问题", "无冲突跳过第一题",
-                     "第一轮严禁输出任何", "归到第 1 题下")
+        self.require(before, "只问不写", "每轮只问一个尚未解决的问题", "无冲突跳过第一题",
+                     "第一轮严禁输出任何", "每次只问最先影响当前段落的一处")
         questions = re.findall(r"(?m)^\d+\. (.+)$", before)
         self.assertEqual(len(questions), 2)
         self.assert_plain("\n".join(questions))
@@ -108,23 +108,40 @@ class MultiShotGates(unittest.TestCase):
                      "Omni Reference", "纯文本", "关键帧口径", "t=0", "戏剧高潮", "首尾双帧",
                      "静音范围", "只停环境声", "全静音", "起止与恢复首声")
         self.assertNotRegex(hard.split("- 必答取舍")[1], "默认|推荐")
-        self.require(defaults, "色调与媒介转译", "分批数量（3 镜）", "默认答复只适用于这两项")
+        self.require(defaults, "色调与媒介转译", "分批数量（1 镜）", "默认答复只适用于这两项")
 
     def test_open_creation_requires_story_approval_before_full_plan(self):
         start = self.phases[0].split("**发问即停。**")[0]
         scripted, open_start = start.split("**无剧本", 1)
         self.require(scripted, "已有剧本或分镜", "无冲突跳过第一题")
         branch = open_start.split("1. **")[0]
-        self.require(branch, "只有参考图或题材", "硬冲突仍排第一", "每轮只补 1–2 件事",
-                     "还有空位才问", "后续补问", "首轮答复后", "故事梗概", "大致时长",
-                     "节奏与对白", "未确认这些选择和画面前，禁止进入阶段 1", "不自定镜数")
+        self.require(branch, "只有参考图或题材", "硬冲突仍排第一", "创作意图", "已有答案就跳过",
+                     "首轮答复后", "本段故事梗概", "大致时长", "节奏与对白",
+                     "未确认这段发生什么前", "不自定镜数", "不铺写台词")
         questions = re.findall("“([^”]+？)”", branch)
-        self.assertEqual(len(questions), 3)
-        for question, topic in zip(questions, ("什么事", "多长", "对白或旁白")):
-            self.assertIn(topic, question)
+        self.assertEqual(len(questions), 1)
+        for question in questions:
+            self.assertIn("记住什么", question)
             self.assert_plain(question)
         for doc in (read("AGENTS.md"), entry("framecraft")):
             self.require(doc, "无剧本先确认故事方向", "大致时长与节奏", "是否需要对白")
+
+    def test_confirm_the_event_before_the_camera_and_pause_on_corrections(self):
+        for doc in (read("AGENTS.md"), entry("framecraft")):
+            self.require(doc, "只试一镜", "助手建议不当用户决定", "用户改口就停在当前步")
+        self.require(entry("script-development"), "只写当前一小段", "不顺手排镜头")
+        self.require(entry("storyboard-director"), "已有定稿就跳过", "认可前不写下一镜")
+        prelude, plan = self.phases[1].split("**本段动作**")
+        event, plan = plan.split("**本镜拍法**")
+        shot, summary = plan.split("**汇总**")
+        self.require(prelude, "最新明确要求优先", "喊停时不推进", "退回待确认", "只回答问题时不改稿")
+        self.require(event, "先不排机位", "指定某镜返工直接回该镜")
+        self.require(shot, "动作获准后", "只试一镜", "认可动作不等于认可拍法", "不代表全片通过",
+                     "未同意不写下一镜")
+        self.require(summary, "只汇总已确认范围", "逐镜讨论时内部维护")
+        self.require(self.video_core, "只记当前镜的声音", "不预排未确认的后文", "只交已确认范围")
+        for doc in (self.guide, read("AGENTS.md"), entry("framecraft"), *map(entry, PLATFORMS.values())):
+            self.assertNotRegex(doc, "默认每批 3 [镜帧]|1–2 件事|默认最多 2 个问题")
 
     def test_mid_flow_platform_and_medium_reads_precede_work(self):
         for doc in (read("AGENTS.md"), entry("framecraft"), self.guide.split("## 阶段 0")[0]):
@@ -312,14 +329,14 @@ class MultiShotGates(unittest.TestCase):
     def test_standalone_handoffs(self):
         contracts = {
             "asset-bible": ("阶段 1", "全局资产与主体锁表", "<Subject N> (SN)", "L1–L4", "跨批"),
-            "storyboard-director": ("首轮默认只问", "色调", "平台时长冲突", "静音范围",
+            "storyboard-director": ("优先解决平台硬冲突", "色调", "平台时长冲突", "静音范围",
                                     "严禁用说明卡代替", "t=0", "戏剧高潮", "停等用户确认"),
             "cinematic-sound": ("阶段 0", "只停环境声", "恢复首声", "不提前问停声", "交完才问", "阶段 1", "cue sheet"),
             "seedance-director": ("2.6 Flash", "仅旗舰支持 4K", "超过 30 秒", "480p",
                                   "样片模式", "ModelArk", "原生首尾帧与额外参考互斥"),
             "kling-video": ("I2V", "纯文本", "多参考", "色调", "时长", "切点"),
-            "nano-banana-3": ("默认每批 3 帧", "RGBA", "拆层", "SVG", "规格", "色调", "瞬间", "纯色背景"),
-            "midjourney-v9": ("系列", "默认每批 3 帧", "--sref", "Edit", "Generation", "色调", "瞬间", "纯色背景"),
+            "nano-banana-3": ("默认每批 1 帧", "RGBA", "拆层", "SVG", "规格", "色调", "瞬间", "纯色背景"),
+            "midjourney-v9": ("系列", "默认每批 1 帧", "--sref", "Edit", "Generation", "色调", "瞬间", "纯色背景"),
         }
         for module in ("lighting-design", "visual-style-library"):
             contracts[module] = ("阶段 0", "全局色调", "调色范围", "纯色背景边界", "获准后逐镜")
@@ -331,11 +348,11 @@ class MultiShotGates(unittest.TestCase):
         for module in (*PLATFORMS.values(), "storyboard-director", "asset-bible", "cinematic-sound"):
             with self.subTest(module=module):
                 rule = next(line for line in entry(module).splitlines() if GATES in line)
-                self.require(rule, "阶段 0", "大白话", "1–2 件事")
+                self.require(rule, "阶段 0", "大白话", "一次只问一件事")
                 self.assertNotRegex(rule, "3–5 题|阶段 0 遇停声|锁定色调、关键帧瞬间")
                 if module in PLATFORMS.values():
-                    self.require(rule, "发问前", "首轮默认只问", "硬冲突", "色调", "默认每批 3 镜",
-                                 "必要时 4 镜", "批间停等确认")
+                    self.require(rule, "发问前", "优先解决平台硬冲突", "硬冲突", "色调", "默认每批 1 镜",
+                                 "用户指定多镜同看才合批", "批间停等确认")
                     if module in ("tudou-single-h3", "seedance-director", "kling-video"):
                         self.require(rule, "阶段 3 前再问未定的传图方式", "四项")
                     else:
@@ -396,7 +413,7 @@ class MultiShotGates(unittest.TestCase):
     def test_video_batch_checklist(self):
         images, video = self.phases[2:4]
         for doc in (images, video):
-            self.require(doc, "默认每批 3 镜", "必要时 4 镜", "停等确认", "跨批")
+            self.require(doc, "默认每批 1 镜", "用户指定多镜同看才合批", "停等确认", "跨批")
         self.require(video, "输出前逐条自检", "批末必附硬自检清单", "提示词外", "中文需求写中文正文",
                      "合并镜不跨批拆开", "Seedance、Kling", "H3 保留英文六段头")
         checks = re.findall(r"(?m)^- \[ \] (.+)$", video)

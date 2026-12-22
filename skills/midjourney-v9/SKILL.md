@@ -6,7 +6,7 @@ description: Create and refine Midjourney V9 prompts, choose generation versus E
 
 ## 影视包接入 · 短需求、长提示与返工
 
-多镜、系列多帧或跨阶段创作按整包 `skills/framecraft/references/multi-shot-gates.md` 执行。阶段 0 发问前查[参数表](references/v9-parameters.md)，核对 Generation 与 Edit 路线及 `--sref` 适用性。首轮默认只问眼前 1–2 件事，用大白话确认平台硬冲突（如有）与色调、纯色背景边界。阶段 1 交完逐镜安排再问未定的关键帧瞬间。获准后阶段 2 默认每批 3 镜，必要时 4 镜，系列单帧图同样默认每批 3 帧，必要时 4 帧，逐帧独立写词，批间停等确认。
+多镜、系列多帧或跨阶段创作按整包 `skills/framecraft/references/multi-shot-gates.md` 执行。阶段 0 发问前查[参数表](references/v9-parameters.md)，核对 Generation 与 Edit 路线及 `--sref` 适用性。用大白话，一次只问一件事。优先解决平台硬冲突，再按需确认色调或纯色背景边界。阶段 1 交完逐镜安排再问未定的关键帧瞬间。获准后阶段 2 默认每批 1 镜，用户指定多镜同看才合批，系列单帧图同样默认每批 1 帧，逐帧独立写词，批间停等确认。
 
 按[风格码选用规则](references/sref.md)处理用户提供的代码或公开样例。此版未附第三方索引，无法核实的号码不要猜。
 
