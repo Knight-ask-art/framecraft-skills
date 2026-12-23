@@ -29,7 +29,7 @@
 | --- | --- | --- |
 | 行为像情绪标签，听者为何此刻反应？ | `skills/performance-and-acting/SKILL.md` | 目的与主动行动，必要时检查掩饰、时序或表演尺度 |
 | 谁能看见桌下动作，换画幅会裁到谁？ | `skills/composition-and-blocking/SKILL.md` | 位置、视路、轴线、屏位与视觉顺序 |
-| 空间如何使用，无人时怎样看出刚发生的事？ | `skills/set-and-environment-design/SKILL.md` | 固定设施、功能动线、事件残留与材质依据 |
+| 空间如何使用，无人时怎样看出刚发生的事？ | `skills/set-and-environment-design/SKILL.md` | 固定设施、功能动线、事件残留、材质依据与三维白模定位 |
 | 追逐、虚构武戏或接触为何缺乏因果？ | `skills/action-choreography/SKILL.md` | 动作路径、借位、接触后果和回应，制作说明另列 |
 | 换场后人脸、年龄或肤质漂移？ | `skills/realistic-human-skin/SKILL.md` | 稳定身份与临时表面状态 |
 | 已选视点能否合焦、曝光或记录运动？ | `skills/realistic-photography/SKILL.md` | 成像条件与不可读风险，不改景别意图 |
@@ -53,7 +53,7 @@
 | 指定 Midjourney V9，如何选码或编译？ | `skills/midjourney-v9/SKILL.md` | 模式、参考版本、参数与原字 |
 | 明确要 H3 单片段，怎样安放对白和表演？ | `skills/tudou-single-h3/SKILL.md` | 说话人、原句、停顿与指定交付，仅说 MiniMax 不推定 H3 |
 | 指定 Seedance，分镜板表示多镜还是连续时刻？ | `skills/seedance-director/SKILL.md` | 按实际要求编排镜头、动作、参考与声音。明确选 Seedance 2.6 或 2.6 Flash 才核该版规格与编辑、延长分工 |
-| 指定可灵 Kling，首帧后怎么动？ | `skills/kling-video/SKILL.md` | 起始状态、运动次序和声画关系 |
+| 指定可灵 Kling，首帧后怎么动？ | `skills/kling-video/SKILL.md` | 起始状态、运动次序、声画关系、长单条多镜余量与跨幕续接 |
 
 例如观众与角色分看同一动作，先分清缺的是动作归属、遮挡还是掩饰动机。只查最影响结果的一处，拿回决定后停下。无人事件若已能由物态读懂，无需再查置景。
 

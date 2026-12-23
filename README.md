@@ -96,7 +96,7 @@
 | [MiniMax H3 单片段提示词](skills/tudou-single-h3/SKILL.md) | MiniMax H3 文戏、微表情、对白、声音时间线与 Omni Reference 分工 |
 | [动作编排](skills/action-choreography/SKILL.md) | 虚构打斗、骑战和追逐，选关键瞬间、核碰撞反馈与多人遮挡，制作说明另列 |
 | [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 2.0、2.5、2.6 与 2.6 Flash 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、十二类返片排障 |
-| [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 短镜、多人声画与只写运动变化的图生视频 |
+| [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 / 4.5 短镜、长单条多镜与跨幕续接、多人声画与只写运动变化的图生视频 |
 
 ### 剪辑与声音
 

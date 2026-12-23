@@ -434,3 +434,41 @@ class MultiShotGates(unittest.TestCase):
                      "<Subject N> (SN)", "detailed_description", "overall_soundscape",
                      "禁止简写", "群体 (S2)", "画外声源 (S2)", "批末自检另附在六段之外")
         self.assertNotIn("排除纯分析图以后重新编号", h3)
+
+    def test_production_blockout_kling45_and_choreography_guards(self):
+        # P0: 3D blockout positioning, two-step anatomy/style recovery, Kling 4.5 long multi-shot.
+        env = read("skills/set-and-environment-design/references/multiview-and-continuity.md")
+        self.require(env, "三维白模定位重绘", "纯白或浅灰", "连续光滑网格", "木偶关节缝",
+                     "写实中间稿仅限该镜转绘", "严禁顺手沿用为后续镜头的画风基准")
+        sunburst_refs = read("skills/gpt-image-26-sunburst/references/text-and-references.md")
+        self.require(sunburst_refs, "图序即权重", "提升为图 1", "白模定位图作参考",
+                     "input_fidelity: low", "input_fidelity: high", "单人参考扩群像防克隆",
+                     "核对拼图禁直接传模型")
+        stylized = entry("stylized-art-direction")
+        self.require(stylized, "解剖与画风两步法防串味", "写实中间稿")
+        kling = entry("kling-video")
+        self.require(kling, "4.5", "长单条多镜", "跨幕续接", "多资产汇总核对拼图")
+        kling_motion = read("skills/kling-video/references/18-motion-and-continuity.md")
+        self.require(kling_motion, "长单条多镜与跨幕续接", "实核当前线路能力与计费",
+                     "0.8–1.5 秒", "弦乐铺底", "露嘴的可见动作窗", "徒手接刃", "上下分屏",
+                     "上一幕实片末帧", "禁止重说上一幕末句")
+        self.require(self.video_core, "0.8–1.5 秒", "弦乐铺底", "正面露嘴", "上一幕实片末帧",
+                     "多资产汇总核对拼图")
+        self.require(entry("cinematic-sound"), "弦乐铺底", "0.8 秒")
+
+        # P1: live-frame selection, shot/reverse-shot, original-art turnaround reset, non-turn-based fight & impact frames.
+        cards = read("skills/storyboard-director/references/shot-cards.md")
+        self.require(cards, "供视频起幅优先选活帧", "脱手定格", "正反打", "正面居中", "回头／不回头")
+        sheets = read("skills/character-and-commercial-sheets/references/character-sheets.md")
+        self.require(sheets, "原画转目标画风三视图的止损", "整体单步重绘")
+        fight = read("skills/action-choreography/references/fight-design.md")
+        self.require(fight, "抢拍叠进", "轮流过招", "视觉母题复用与反转")
+        impact = read("skills/action-choreography/references/screen-impact.md")
+        self.require(impact, "风格化冲击帧与高危接触边界", "6–8 帧", "兵器交叉接点", "上下分屏")
+
+        # P2: platform-neutral core rules, channel/state guardrails, single-frame breathing room.
+        core = read("skills/framecraft/references/director-core.md")
+        self.require(core, "空间卡壳与多图纠偏", "白模定位图", "升回第一参考位",
+                     "单人参考扩群像", "呼吸感与偶然性")
+        for doc in (read("AGENTS.md"), self.guide.split("## 阶段 0")[0]):
+            self.require(doc, "新渠道", "路由计费", "参考", "不自动换线或重试", "分目录留档")
