@@ -520,3 +520,29 @@ class MultiShotGates(unittest.TestCase):
         self.require(poster_entry, "references/poster-and-key-art.md#成片抽帧重绘发布封面")
         self.require(poster_ref, "成片抽帧重绘发布封面", "双帧分职", "跳过原帧的肢体穿帮",
                      "去除血痕", "关键笔画结构", "横竖双版分别重构构图")
+
+    def test_short_form_recipes_mj_lighting_and_defect_triage(self):
+        recipes = read("skills/framecraft/references/short-form-recipes.md")
+        self.require(entry("framecraft"), "references/short-form-recipes.md", "先看样片", "直接交付")
+        self.require(read("AGENTS.md"), "skills/framecraft/references/short-form-recipes.md", "先看样片")
+        self.require(recipes, "情绪留白单镜", "声音先行人物志", "音乐驱动高燃动作片",
+                     "先看样片", "直接交付", "逐镜精修", "融光不融画风",
+                     "防游戏塑料光", "Style Reference", "--sref", "21:9")
+        self.require(entry("stylized-art-direction"), "跨次元同框：融光不融画风", "共同物理证据", "塑料人偶")
+        self.require(entry("lighting-design"), "跨媒介同场共光", "references/style-modes.md")
+        self.require(read("skills/lighting-design/references/style-modes.md"),
+                     "高对比空气光束与防游戏塑料光", "跨媒介同场共光", "审美疲劳")
+        self.require(entry("midjourney-v9"), "visual-craft.md", "动作余量", "防塑料光")
+        self.require(read("skills/midjourney-v9/references/visual-craft.md"),
+                     "Video keyframe craft", "Framing headroom for motion",
+                     "without plastic CG sheen", "Cross-dimensional mixed-media fusion",
+                     "Series consistency without visual fatigue")
+        self.require(read("skills/performance-and-acting/references/behavioral-timing.md"),
+                     "情绪单镜动作停止规则", "到位即止", "叫醒沉睡同伴")
+        self.require(read("skills/storyboard-director/references/shot-cards.md"),
+                     "声音先行人物志与蒙太奇选画四问", "因果核查", "音乐高燃动作片的节奏呼吸", "全景阵型停顿")
+        self.require(entry("cinematic-sound"), "Audio-First", "物证或远景承载")
+        self.require(read("skills/action-choreography/references/fight-design.md"),
+                     "去色可辨的运动区分与特效分级", "看清站位 → 看清出手 → 看清结果")
+        self.require(read("skills/video-roughcut-qc/references/qc-standards.md"),
+                     "回片缺陷三层分级与有效秒数记录", "必须修", "优先修", "可容忍", "最终采用有效秒数")

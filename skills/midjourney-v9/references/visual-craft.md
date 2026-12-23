@@ -37,6 +37,15 @@ Use these as optional semantic building blocks, not mandatory keywords. Choose o
 - Define mark-making, shape language, rendering/material, line behavior, shading approach, palette and compositional rhythm. Preserve stylized proportions; do not add camera metadata unless intentional. V9 can depict illustration; Niji is a separate model only when selected.
 - Describe visual properties of references rather than relying on named-artist shorthand or invented style codes.
 
+## Video keyframe craft (cinematic light & mixed-media stills)
+
+Use this section when generating Midjourney V9 stills meant to animate cleanly in downstream I2V models (such as Kling, Seedance or H3):
+
+- **Framing headroom for motion**: Leave clean negative space in the exact direction of planned movement (headroom above a seated character who will look up, lead room ahead of a moving rider or runner) and keep active hands or key props away from the extreme frame border so downstream animation does not clip the top of the head or distort edge fingers.
+- **Exquisite cinematic lighting without plastic CG sheen**: Build dramatic depth from one motivated light source cutting through airborne dust, mist or foliage, dark unlit foreground framing elements (doorframe, tree branch, table edge, silhouette crowd), deep unlifted shadows, and restrained warm practical highlights. Pair dramatic light with tactile matte surfaces (coarse linen, worn wood, damp stone, unretouched natural skin texture) and avoid empty quality buzzwords (`8k`, `masterpiece`, `ultra-smooth`) that push faces into waxy game-trailer sheen.
+- **Cross-dimensional mixed-media fusion in one frame**: When a brief explicitly pairs a real-world photographic subject/setting with a 2D or 2.5D illustrated character, bind each rendering medium strictly to its own subject/zone, then write one unified physical light-and-contact clause spanning both (same side-window sunbeam, dappled leaf shadows crossing both sleeves and shared tabletop, hair casting a directional shadow onto real paper, sleeves pressing flat against real pages, matched depth of field and subtle halation). Keep the illustrated face stylized rather than waxy 3D skin.
+- **Series consistency without visual fatigue**: For a multi-shot character montage, lock one approved hero still as a Style Reference (`Styles` / verified `--sref`) with moderate `--sw` so lighting and palette stay cohesive while new compositions remain free; switch to Edit Model only when strict face/prop identity must stay fixed. Across different episodes, vary the motivated light direction and accent hue so every episode does not collapse into the same teal-shadow and gold-beam formula.
+
 ## Product / advertising / typography
 
 - Lock geometry, proportions, color, branding, orientation and label text before aesthetic choices. Describe materials and physically coherent reflection shapes. For transparent/glossy products use intentional backdrop and reflection control; do not demand both mirror finish and diffuse matte appearance on the same surface.

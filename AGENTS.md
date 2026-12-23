@@ -6,10 +6,12 @@
 2. **多镜（≥2 镜）或跨阶段创作**先读[分阶段确认](skills/framecraft/references/multi-shot-gates.md)。默认一次只问一件事，用大白话接住用户原话。阶段 0 发问前读点名平台（H3、Seedance、Kling、Sunburst、NB3、MJ）的 `SKILL.md` 及对应版本规格段，冲突报实核数值，严禁凭记忆猜。无剧本先确认故事方向，再按需分轮确认大致时长与节奏、是否需要对白。即使要求“一次性全出”，开工未确认前不出镜卡、生图词、视频词、声音概述或说明卡。
 3. **先定这段发生什么，再定这一镜怎么看。** 默认只提当前一小段，认可后只试一镜，等反馈。用户改口就停在当前步，只改受影响处。已定内容不重问，助手建议不当用户决定。
 4. **普通单帧快速直达**。仅限单张图或单条合规视频，且意图、基调清楚、无平台硬冲突时，读取对应 `SKILL.md` 直接给可用成品，不发问卷。没有生成工具或实际附件时说明限制，不声称已出图或已保留身份。
+5. **短视频按成片形态分流**。小白做情绪留白单镜、声音先行人物志、音乐高燃动作片，或用 MJ 配视频模型追求电影感与跨次元精美光影时，先由总导演查[短视频成片形态与小白快车道](skills/framecraft/references/short-form-recipes.md)，优先「先看样片」验证最关键的首帧、声音草稿或短节奏段，把工艺与资产清单前置到批量制图之前；需要严格逐镜精修的连续长剧仍走[分阶段确认](skills/framecraft/references/multi-shot-gates.md)。
 
 | 交付目标 | 入口与边界 |
 | --- | --- |
 | 一句话、长稿或跨模块创作 | [帧造总导演](skills/framecraft/SKILL.md) 先分工。尊重点名的单项；宿主不保证隐式优先，可直接使用 `$framecraft` |
+| 短视频选赛道、小白起手、MJ 配视频模型出精美光影 | [短视频成片形态与小白快车道](skills/framecraft/references/short-form-recipes.md) 按情绪单镜、人物志、高燃动作分流，先交最小试样再批量推进 |
 | 带底图局改、去反光 | 先读[总导演局改段](skills/framecraft/references/director-core.md#带底图局改)限定范围，去反光再读[光影](skills/lighting-design/SKILL.md) |
 | 合照选人换场、多图分别取人 | 按[人物选角](skills/realistic-human-skin/references/casting.md#从不同合照分别选人)逐图认人，再按[换场](skills/realistic-human-skin/references/scene-transfer.md#操作顺序)重定光线与姿态 |
 | 真人选角、局部修脸或去胶感 | [人物](skills/realistic-human-skin/SKILL.md)，优先保护已有满意面孔 |
