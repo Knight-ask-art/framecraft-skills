@@ -2,11 +2,13 @@
 
 把一句想法、参考图或已有长稿交给帧造，拿到可直接用的生图提示词、局部改图指令、分镜或视频方案。也可以带回成片查问题。
 
-**[下载 v0.5.1 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.5.1/framecraft-skills-v0.5.1.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
+**[下载 v0.6.0 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.0/framecraft-skills-v0.6.0.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
 
-这一版可以只借一种画法的边缘虚实，保留自己的角色和故事。带图返工时，可以指定只去一处反光，或从几张合照分别选人，换到新场景。若改动区域外必须逐像素一致，需用原图做局部合成。
+这一版新增剧作开发、多镜分步协作、三维白模定位重绘、可灵 4.5 长单条多镜与跨幕净尾续接，以及多幕成片收尾和成片抽帧封面流程。带图返工仍支持单点去反光、合照选人换场与局部合成边界。
 
 > $framecraft 雨停了，夜班司机在车里吃早饭。像隔着马路偶然看到的，先只给一条生图提示词。
+
+**一起做分镜**　直接说“我想拍一段副官给吕布递戟的戏，想跟你慢慢磨”。助手会先听你想突出什么，接着只写这一小段动作。你点头后，再看第一个镜头。随时可以说“先别往下写”“只换这个动作”或“接下来两镜一起看”。有现成剧本也可以直接指定从哪一镜开始。
 
 ## 同题实图对照
 
@@ -22,7 +24,7 @@
 
 ## 使用与安装
 
-v0.5.1 包含 27 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
+v0.6.0 包含 28 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
 
 单独复制技能时，保留 [skills](skills) 下对应子目录的完整结构，以及根目录的 [LICENSE](LICENSE)（GPLv3）和 [NOTICES.md](NOTICES.md)。已有同名技能时先备份。只装总导演不会自动安装其他模块。
 
@@ -60,7 +62,8 @@ v0.5.1 包含 27 个技能，按[四类创作任务](#按创作任务查找)排�
 | 技能 | 用途 |
 | --- | --- |
 | [帧造总导演](skills/framecraft/SKILL.md) | 先判断交付，处理长稿冲突、参考分工、跨镜连续和返工止损 |
-| [分镜导演](skills/storyboard-director/SKILL.md) | 先确认分镜骨架，获准后独立规划成片关键帧 |
+| [剧作与人物开发](skills/script-development/SKILL.md) | 从创意、大纲或小说写到可拍剧本，开发人物小传、节奏和对白，也可只整理格式 |
+| [分镜导演](skills/storyboard-director/SKILL.md) | 按故事设计开场与切点，分镜获准后逐帧规划视点、动作和参考 |
 | [开机前资产清单](skills/asset-bible/SKILL.md) | 把剧本拆成场景、角色服装、道具特效和表演声线四份清单，给三视图与试镜各自留出边界 |
 | [服化道造型师](skills/costume-design/SKILL.md) | 无服装参考图时的古今日常/工装/礼服/古装与甲胄造型设计、衣物开合、面料与穿戴痕迹 |
 | [场景美术与置景设计](skills/set-and-environment-design/SKILL.md) | 无场景参考图时的剧本因果、四层置景、场景主图与空间核对图分工、同空间多机位与年代防穿帮 |
@@ -91,9 +94,9 @@ v0.5.1 包含 27 个技能，按[四类创作任务](#按创作任务查找)排�
 | [参考视频拆镜与提示词反推](skills/video-prompt-reverse/SKILL.md) | 抽帧、分镜取证、转写镜头与回片修订 |
 | [文戏表演与微表情导演](skills/performance-and-acting/SKILL.md) | 情绪标签转可见微表情、呼吸停顿与手部反应，静态瞬间与单镜表演弧线 |
 | [MiniMax H3 单片段提示词](skills/tudou-single-h3/SKILL.md) | MiniMax H3 文戏、微表情、对白、声音时间线与 Omni Reference 分工 |
-| [动作编排](skills/action-choreography/SKILL.md) | 虚构银幕动作、追逐、屏位与受阻反馈，成片词和制作说明分开 |
+| [动作编排](skills/action-choreography/SKILL.md) | 虚构打斗、骑战和追逐，选关键瞬间、核碰撞反馈与多人遮挡，制作说明另列 |
 | [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 2.0、2.5、2.6 与 2.6 Flash 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、十二类返片排障 |
-| [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 短镜、多人声画与只写运动变化的图生视频 |
+| [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 / 4.5 短镜、长单条多镜与跨幕续接、多人声画与只写运动变化的图生视频 |
 
 ### 剪辑与声音
 

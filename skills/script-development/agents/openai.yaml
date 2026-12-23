@@ -1,0 +1,9 @@
+interface:
+  display_name: "剧作与人物开发"
+  short_description: "从故事到可拍剧本，打磨人物、节奏与对白"
+  default_prompt: "用 $script-development 将这段故事写成可拍的场戏，保留原有情节和指定台词，让人物的选择在行动中显出来。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products: [CHAT, CODEX]
+  allow_implicit_invocation: true

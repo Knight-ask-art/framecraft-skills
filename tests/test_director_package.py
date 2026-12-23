@@ -26,7 +26,7 @@ VIDEO = {"video-prompt-reverse", "tudou-single-h3", "action-choreography",
 EXPECTED = VIDEO | {DIRECTOR, "realistic-human-skin", "realistic-photography",
                     "clean-concept-lineart", "image-prompt-reverse", "lighting-design",
                     "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9", "nano-banana-3",
-                    "asset-bible", "cinematic-sound", "storyboard-director",
+                    "asset-bible", "cinematic-sound", "script-development", "storyboard-director",
                     "stylized-art-direction", "graphic-poster-and-typography",
                     "character-and-commercial-sheets", "character-reference-gallery", "costume-design",
                     "set-and-environment-design", "composition-and-blocking",
@@ -82,7 +82,7 @@ class DirectorPackage(unittest.TestCase):
     def test_readme_and_matrix_reach_every_bundled_skill(self):
         self.assertEqual({p.name for p in self.root.iterdir()}, self.expected)
         modules = {p.parent.name for p in self.skills.glob("*/SKILL.md")}
-        self.assertEqual(len(modules), 27)
+        self.assertEqual(len(modules), 28)
         self.assertEqual(modules, EXPECTED)
         self.assertCountEqual(self.entries, [f"framecraft-skills/skills/{m}/SKILL.md" for m in modules])
         for filename in ("README.md", "AGENTS.md"):
@@ -103,7 +103,7 @@ class DirectorPackage(unittest.TestCase):
 
     def test_creator_labels_match_host_and_project_entry(self):
         docs = [(self.root / name).read_text(encoding="utf-8") for name in ("README.md", "AGENTS.md")]
-        for module in ("tudou-single-h3", "asset-bible", "character-reference-gallery", "nano-banana-3",
+        for module in ("tudou-single-h3", "asset-bible", "script-development", "character-reference-gallery", "nano-banana-3",
                        "character-and-commercial-sheets", "gpt-image-26-sunburst", "video-prompt-reverse"):
             meta = yaml.safe_load((self.skills / module / "agents/openai.yaml").read_bytes())
             entry = (self.skills / module / "SKILL.md").read_text(encoding="utf-8")
@@ -337,7 +337,7 @@ class DirectorPackage(unittest.TestCase):
                     self.assertIn(term, matches[0], route)
 
     def test_new_production_skills_keep_reference_links_local(self):
-        for module in ("asset-bible", "cinematic-sound", "storyboard-director",
+        for module in ("asset-bible", "cinematic-sound", "script-development", "storyboard-director",
                        "stylized-art-direction", "graphic-poster-and-typography",
                        "character-and-commercial-sheets", "character-reference-gallery", "costume-design",
                        "set-and-environment-design", "composition-and-blocking",
@@ -429,10 +429,9 @@ class DirectorPackage(unittest.TestCase):
         routing = (self.skills / DIRECTOR / "references/routing-matrix.md").read_text(encoding="utf-8")
         readme = (self.root / "README.md").read_text(encoding="utf-8")
         agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
-        self.assertIn("27 个技能", readme)
         changelog = (self.root / "CHANGELOG.md").read_text(encoding="utf-8")
         latest = next(line[2:] for line in changelog.splitlines() if line.startswith("# v"))
-        self.assertIn(f"{latest} 包含 27 个技能", readme)
+        self.assertIn(f"{latest} 包含 {len(EXPECTED)} 个技能", readme)
         for module in trio:
             folder = self.skills / module
             for rel in ("SKILL.md", "SOURCES.md", "agents/openai.yaml", "assets/icon.svg"):

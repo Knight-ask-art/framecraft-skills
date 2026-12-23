@@ -5,7 +5,7 @@ requirements.txt). Works against the public repository layout and can be
 pointed at a snapshot with --root.
 
 Checks:
-  - all 27 expected public skill directories and SKILL.md entries exist;
+  - all 28 expected public skill directories and SKILL.md entries exist;
   - YAML frontmatter parses and `name` matches the directory name;
   - agents/openai.yaml is complete (interface fields, $name default prompt,
     icon files exist, policy.products == [CHAT, CODEX],
@@ -57,6 +57,7 @@ EXPECTED_SKILLS = (
     "performance-and-acting",
     "realistic-human-skin",
     "realistic-photography",
+    "script-development",
     "seedance-director",
     "set-and-environment-design",
     "storyboard-director",
@@ -89,6 +90,7 @@ EXPECTED_SOURCES = (
     "graphic-poster-and-typography",
     "nano-banana-3",
     "performance-and-acting",
+    "script-development",
     "seedance-director",
     "set-and-environment-design",
     "storyboard-director",

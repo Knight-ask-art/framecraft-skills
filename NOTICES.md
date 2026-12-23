@@ -28,9 +28,9 @@
 [技能入口](skills/action-choreography/SKILL.md) · [本目录两份 MIT 全文](skills/action-choreography/LICENSE)
 
 - [irenerachel/fight-prompt-director](https://github.com/irenerachel/fight-prompt-director/tree/fee4387b4c53a4b282efa67e143ac9b54d964150) · [MIT](https://github.com/irenerachel/fight-prompt-director/blob/fee4387b4c53a4b282efa67e143ac9b54d964150/LICENSE) · Copyright (c) 2026 fight-prompt-director contributors
-  - 将角色差异、动作因果和三档切镜改编为非接触银幕表演，分别交给 Seedance 连续整秒稿与 H3 单片段时间线。
+  - 参考角色动作差异、交锋因果与剪辑节奏，改编为虚构银幕动作设计，按需交给 Seedance 连续整秒稿与 H3 单片段时间线。
 - [ZzzAloong/fight-scene-director](https://github.com/ZzzAloong/fight-scene-director/tree/6265df37ae701449ef672f46db65ab15c4af9fc2) · [MIT](https://github.com/ZzzAloong/fight-scene-director/blob/6265df37ae701449ef672f46db65ab15c4af9fc2/LICENSE.txt) · Copyright (c) 2026 AIZAO Aloong
-  - 将起幅与轨迹分开，按需接入人景线稿。标注副本用于读出屏幕位移，不混入干净首帧。
+  - 参考空间推进、重击前后的反应与镜头任务。将起幅与轨迹分开，标注副本用于读出屏幕位移，不混入干净首帧。
 
 ### Seedance 导演
 
@@ -62,6 +62,17 @@
 ## 方法参考
 
 以下仅参考工作方法，不随包复制这些项目的代码、提示词、示例或媒体。固定版本见各条链接。下列五个动态索引按仓库主页登记。
+
+**剧作与人物开发**。见[方法分工](skills/script-development/SOURCES.md)，仅借鉴写作方法，不复制剧本或模板。
+
+- [zenstory-ai/drama-skills](https://github.com/zenstory-ai/drama-skills/tree/14bc7302948990ceb1fcde4f7ae6b7c9cee6d9fa) · [MIT](https://github.com/zenstory-ai/drama-skills/blob/14bc7302948990ceb1fcde4f7ae6b7c9cee6d9fa/LICENSE)。参考 `short-drama-develop` 与 `short-drama-write` 的创作意图、分类型冲突、可拍分场、集尾与原文排版。
+- [jtydhr88/screenwriting-skills](https://github.com/jtydhr88/screenwriting-skills/tree/81110874ee98d4415f86efb8310e06b0e778e2d9) · [MIT](https://github.com/jtydhr88/screenwriting-skills/blob/81110874ee98d4415f86efb8310e06b0e778e2d9/LICENSE)。参考人物小传、场内转折、潜台词与声音区分。
+
+**开场与虚构动作**。仅借鉴叙事、构图和节奏方法，中文规则与场景示例独立撰写。
+
+- [zenstory-ai/drama-skills](https://github.com/zenstory-ai/drama-skills/tree/14bc7302948990ceb1fcde4f7ae6b7c9cee6d9fa) · [MIT](https://github.com/zenstory-ai/drama-skills/blob/14bc7302948990ceb1fcde4f7ae6b7c9cee6d9fa/LICENSE)。参考 `genre-and-hook-playbook.md` 的分类型开场和 `fight-craft.md` 的交锋节拍、遮挡与烈度选择。
+- [CY-CHENYUE/martial-arts-director-cy](https://github.com/CY-CHENYUE/martial-arts-director-cy/tree/65c7c1dd35fcf4a01bfc1372ab506b60e2d0d26d) · [Apache-2.0](https://github.com/CY-CHENYUE/martial-arts-director-cy/blob/65c7c1dd35fcf4a01bfc1372ab506b60e2d0d26d/LICENSE)。参考 `choreography-beats.md` 与 `martial-arts-systems.md` 的起落组织与动作风格区分，不收录招式库。
+- [aicontentskills/ai-video-storyboard-skill](https://github.com/aicontentskills/ai-video-storyboard-skill/tree/93f8a6d6935858bc4acd7ff3bbea2411edf88caa) · [MIT（README 声明）](https://github.com/aicontentskills/ai-video-storyboard-skill/blob/93f8a6d6935858bc4acd7ff3bbea2411edf88caa/README.md#license)。参考首镜观看任务与后续揭示的衔接。该版本无单独许可文件。
 
 **v0.5.1 平台方法**。仅参考模型能力边界与整理方法。中文规则和示例由帧造原创，未复制第三方提示词、外链图片、媒体或案例。索引及所收内容的许可分别归原权利人，未核实再分发授权。本包许可不授予使用索引中第三方素材的权利。
 

@@ -5,13 +5,29 @@ description: Use when a creator needs one ready-to-paste MiniMax H3 prompt for a
 
 # MiniMax H3 单片段提示词
 
+## 写六段前先核对
+
+多镜或跨阶段创作按整包 `skills/framecraft/references/multi-shot-gates.md` 执行。阶段 0 发问前核下方版本与模式。用大白话，一次只问一件事。优先解决平台硬冲突，有剧本再问色调、纯色背景边界，无剧本先确认故事、时长节奏与对白。硬冲突严禁标“默认”或“推荐”。逐镜安排与声音时间表获准后，阶段 3 前再问未定的传图方式。默认每批 1 镜，用户指定多镜同看才合批，批间停等确认，四项批末自检另附在六段之外。单条也必须过以下检查。
+
+1. **时长不合立即停问**。H3 基础版 V2 每条提交只收 4–15 整秒。短镜低于平台下限、超长或非整秒时，先列冲突，等用户明确选择合并镜、补至合规整秒后裁回、换模型等可行方案（超长可拆段）。禁止先交越界提示词再加脚注。「全按默认」不能替代裁决。获准裁切后六段覆盖完整提交时长，另记成片保留区间。
+2. **模式互斥**。逐镜选一种，`summary`、`retention_analysis`、`subject_definitions` 三处必须一致。混用、缺必需帧或参考超限就停问，禁止带冲突写稿。
+   - 首帧 I2V 只用首帧或首尾帧，写起止画面与片内实体。禁止称「参考图 1」或分配额外上传参考、保留等级。
+   - Omni Reference 只按所选参考素材逐项绑定，不上传首帧或尾帧。下文参考图分工和保留等级仅适用此模式。
+   - 纯文本不上传素材，只定义文字实体，在 `retention_analysis` 明示无上传参考。
+   - **锁定输入方式前跨批查声线**。同一说话人在至少两条有对白或旁白，先告诉用户“只传开头图，没有声音样本，分开做不能保证每条都像同一个人的声音。”让用户明确选择接受差异、后期统一配音、改用支持音频的 Omni Reference（放弃首尾帧）或减少说话片段。未确认不继续。
+3. **逐字绑定**。多镜沿用全局主体锁表，单镜先在 `subject_definitions` 定义。六段中每次引用实体都照抄完整 `<Subject N> (SN)`，包括 `summary`，禁止只写人名。逐条查 `detailed_description` 和 `overall_soundscape`。例如 `<Subject 2> (S2)` 的规范名为群体，画外仅描述声源位置，禁止简写为 `群体 (S2)` 或改名为 `画外声源 (S2)`。不改台词或画内原字。
+4. **有关键帧才核图**。多镜关键帧送审前对照原件与前镜查手指握持、道具数量与位置、服装头饰和不对称细节、脸与年龄、画风、左右朝向。锁定项偏差或结构畸形逐镜直报并阻断，不能称一致。编译前重看获准实图，用光向、朝向与可见侧、画面左右、景别、可见道具覆盖旧案的冲突推断，六段同步改。分清朝哪边与露哪侧脸，看不清不猜。
+5. **检查起幅能否支撑动作**。纯首帧无角色参考，禁止从空镜补出锁定人物，禁止从近景或中近景大幅拉远补全未见空间和人群。换含人物或更宽的起幅，或获准后补合适尾帧、改用独立参考模式，不能混传。
+
 ## 影视包接入 · 短需求、长提示与返工
 
 短需求先抓一个可拍的变化。例如“她笑着说狠话”可让礼貌笑容维持，目光先停住，语气转冷。只在用户给出台词或允许创作对白时安排具体话语。近景靠眼口与声音，远景靠可见姿态，别为展示细节擅自切镜。
 
-长提示先在内部对齐时长、切点、说话人、逐字台词、禁音项和每张素材的职责。把对白和必要动作排进时间线后再分配停顿与余波。若慢速台词超时，先删可选动作；硬要求仍冲突时只问可改时长还是演法。构图图若同时是指定人物来源，保留其身份职责。排除纯分析图以后重新编号。接收光色或表演建议时融入同一时间线。返工只改指定节拍，核对前后的视线、声音与动作接续，交付仍用下方六段。
+长提示先在内部对齐时长、切点、说话人、逐字台词、禁音项和每张素材的职责。构图图若同时是指定人物来源，保留其身份职责。排除纯分析图后只重排附件序号，主体编号不变。接收光色或表演建议时融入同一时间线。返工只改指定节拍，核对前后的视线、声音与动作接续，交付仍用下方六段。
 
-**反推交接**：只接收选定片段和授权编辑要求。把起幅、动作轨迹、机位、落幅与时间窗核对到同镜证据；听不清的原声不补词。反推模块的 `--target h3` 只编译已核对的中文连续单镜，六段见 `prompt_native.txt`。通用 `--target minimax` 不是 H3。不要把双语分析稿、素材路径或证据图集当成最终输入。多切点、跨语言或多参考由本技能另行编排，不把两条片段合并成一条。
+**反推交接**。只接收选定片段和授权编辑要求。把起幅、动作轨迹、机位、落幅与时间窗核对到同镜证据，听不清的原声不补词。反推模块的 `--target h3` 只编译已核对的中文连续单镜，六段见 `prompt_native.txt`。通用 `--target minimax` 不是 H3。不要把双语分析稿、素材路径或证据图集当成最终输入。多切点、跨语言或多参考由本技能另行编排，未经确认不合并片段。
+
+**先算能否演完**。按要求逐句试读，或用发音字数除以预计每秒字数估算净发声时间。慢速、克制或虚弱时按实际气口保守估算。加上停顿、换气、反应和不能并行的动作，逐句核时间窗，再核成片保留区间。超时先减可选动作，仍超就报缺几秒，请用户决定拆镜或精简台词，禁偷加速或改锁定原句。
 
 **动作预算**：每镜默认至多一个主体核心动作、一个镜头运动、一个环境附属运动，允许留空。逐条交代“从哪儿 → 怎么动 → 最后在哪里或沿何方向继续”。细节从属同一原因；指定的复杂调度分拍复核而不强删。两人分别绑定身份依据、位置、动作与声音；视线和节拍按剧情分开，明确要求同步的表演照办。回片重点查遮挡前后、交接物和尾段，不宣称超过某秒必然衰减。
 
@@ -21,7 +37,7 @@ description: Use when a creator needs one ready-to-paste MiniMax H3 prompt for a
 
 **Omni Reference 协作**。基础版横幅可参考原生 2560×1440 / 24fps 同步音画，按实际 API 版本、画幅与模式核实。分类上限为 9 图 + 3 视频 + 3 音频，当前 V2 混合参考合计最多 12 份，不能把三类上限相加当作可用总量。逐项说明身份、运动或声音用途。超限先指出冲突，保留必需项，不自动上传，不与首尾帧模式混用。参考音频不改写已锁台词或静音要求。[方法参考与许可](SOURCES.md)
 
-Turn the user's scene request and any supplied references into one ready-to-paste MiniMax H3 prompt for a single video clip. With reference images, use the reference-based workflow below; with text only, define subjects from the user's description without inventing uploaded references. Do not ask the user to pre-classify references; infer each image's role and preserve the intended identity, wardrobe, location, and visual style.
+After confirmation, deliver one ready-to-paste prompt per approved clip. Only Omni Reference uses the image-role workflow below. Infer roles within the selected mode and preserve the intended identity, wardrobe, location, and visual style.
 
 ## Scope and defaults
 
@@ -29,11 +45,11 @@ Turn the user's scene request and any supplied references into one ready-to-past
 - A single clip may contain cuts when the user requests them. Otherwise prefer one continuous shot with a clear action progression; do not impose a three-shot structure.
 - Follow the requested genre, visual style, performance, and audio. Do not default to Japanese settings, winter, romance, prayer, photorealism, or music-video treatment.
 - If timing is unspecified, pick a natural planning duration within the supported range (for example 4–15 seconds) that fits the requested action and dialogue pace, using 6 seconds only as a fallback when there are no other timing cues, and identify it as the assumed duration in `summary` rather than a claimed H3 platform limit. Do not invent supported resolutions, durations, or API parameters. Leave aspect ratio unspecified unless supplied or reasonably inferable.
-- Ask only when essential missing input prevents a faithful result. If an explicitly required image is unavailable, request it rather than inventing its contents.
+- For a standalone single shot, ask only when essential missing input prevents a faithful result. If an explicitly required image is unavailable, request it rather than inventing its contents.
 
 ## Output contract
 
-Output only one complete prompt using these six headings in this exact order:
+For each approved clip, output one complete prompt using these six headings in this exact order:
 
 ```text
 subject_definitions:
@@ -44,7 +60,7 @@ overall_soundscape:
 non_diegetic_music:
 ```
 
-Use `<Subject 1>`, `<Subject 2>`, and onward consistently. Write the prompt in the user's requested language; for a Chinese-language request without a stated preference, write Chinese. Keep dialogue and visible text in the user's original language. Do not add a preface, explanation, prompt fragments, or a second alternative unless requested.
+Copy each complete token such as `<Subject 2> (S2)` from the definitions on every mention. Write the prompt in the user's requested language; for a Chinese-language request without a stated preference, write Chinese. Keep dialogue and visible text in the user's original language. Do not add a preface, explanation, prompt fragments, or a second alternative unless requested.
 
 Use a compact production-prompt structure: subject definitions first, then a one-paragraph summary stating duration, format, story beat, and reference-role separation; then a per-subject retention analysis; then a global visual lock followed by timed `[Shot 1]`, `[Shot 2]`, and onward blocks.
 
@@ -56,9 +72,8 @@ Classify every supplied image before writing:
 - An environment, building, or location image becomes a fully preserved scene subject.
 - A cinematic screenshot becomes an attribute-transfer-only style subject when separate images already establish the target characters or setting, or when the screenshot primarily communicates lighting, grading, lens quality, or atmosphere rather than a reusable subject.
 - A composition, staging, pose, or action screenshot becomes an **extraction-only analysis source** when separate images already establish the target characters and setting. Inspect it, extract its camera angle, framing, spatial proportions, left/right placement, depth layers, and action geometry, then **exclude it from the final H3 reference-image upload set**.
-- A supplied first-frame image becomes the visual starting state. Preserve its immediately visible people, positions, framing, wardrobe, and environment unless the requested action requires a later change.
 
-Honor any roles named by the user over automatic inference. If a role is ambiguous, make the least disruptive assumption and state it in `retention_analysis`; do not pause for clarification. When character cards and scene assets coexist with a cinematic frame, favor treating that frame as a pure visual-style reference so it cannot overwrite the supplied identities, wardrobe, setting, or blocking.
+Honor the user's approved roles. Stop for conflicting modes or required bindings. For minor ambiguity within Omni Reference, state the least disruptive assumption in `retention_analysis`. When character cards and scene assets coexist with a cinematic frame, favor treating that frame as a pure visual-style reference so it cannot overwrite the supplied identities, wardrobe, setting, or blocking.
 
 ## Composition-reference extraction rule
 
@@ -66,13 +81,13 @@ When the user provides a separate image only to communicate composition, person 
 
 1. Classify it internally as `extraction_only`; do not create a `<Subject N>` for it and do not mention it as a H3 reference image in the final prompt.
 2. Translate its useful visual information into direct text constraints: camera angle and height; shot size and crop; frame percentages; screen-left/screen-right placement; foreground, middle-ground, and background layers; scale relationships; gaze lines; pose; hand placement; and action timing.
-3. Explicitly bind identity, wardrobe, and environment only to the uploaded character and scene references. For example: `must use <Subject 2>'s male identity and <Subject 3>'s female identity`; never rely on a composition image to supply either person.
+3. Bind identity, wardrobe, and environment to the designated character and scene references. Keep the full tokens, e.g. `<Subject 2> (S2)` and `<Subject 3> (S3)`.
 4. Exclude every recognizable element from the composition source: faces, hair, wardrobe, accessories, scene, architecture, lighting, grading, captions, and visible text. Preserve only the abstract spatial/action rule in words.
 5. Exception: if the same image is the user's only source for a character, location, or required first frame, it is not extraction-only; classify it using the ordinary character, environment, or first-frame rules instead.
 
 For a reference set containing scene + target character cards + a composition screenshot, the final H3 upload set normally contains only the scene and character cards. The composition screenshot stays outside H3; its extracted constraints appear only in `detailed_description`.
 
-Number uploaded references in their final upload order after excluding extraction-only sources, and use that mapping consistently. For text-only prompts, `<Subject N>` identifies a described subject, not an uploaded image; state that no reference images were supplied in `retention_analysis`.
+Map final upload positions to the locked subject tokens explicitly. Excluding analysis sources changes attachment positions only. Never renumber subjects to match upload order.
 
 With an actual first frame, keep only the subject bindings and essential visible locks in the six sections. Continue the supplied pose, grip, layout and light from the first instant. Describe timed changes and how they reach any supplied end frame. In a director handoff, preserve the agreed beats, listening position, contact cues and silence windows. Without a first frame, establish the visible opening state, including distinguishing traits, wardrobe, placement and relevant surroundings.
 
@@ -81,7 +96,7 @@ With an actual first frame, keep only the subject bindings and essential visible
 When an image is a style-only reference, define it strictly as an attribute transfer matching the reference's actual medium, never as source content. List only attributes that genuinely belong to that medium (for live-action: cinematography, lens character, lighting, grading, bokeh/grain when present; for 2D animation, ink wash, or stylized art: linework, brushwork, shading method, palette, texture — never inject `bokeh`, `grain`, or `skin tone` into non-photographic or people-free media). The block below is a live-action example — adapt or drop photographic terms for other media:
 
 ```text
-<Subject N> is reference image N used solely as a visual-style reference. Transfer only its medium-appropriate visual language (for example, artistic direction, color palette, color-temperature relationship, contrast, lighting logic, material rendering, and — if live-action — lens character, depth of field, grain, and highlight roll-off). Do not transfer any recognizable people, faces, hairstyle, wardrobe, objects, architecture, text, composition, camera angle, pose, or action from <Subject N>.
+<Subject N> (SN) uses reference image K solely for visual style. Transfer only its medium-appropriate visual language (for example, artistic direction, color palette, color-temperature relationship, contrast, lighting logic, material rendering, and — if live-action — lens character, depth of field, grain, and highlight roll-off). Do not transfer any recognizable people, faces, hairstyle, wardrobe, objects, architecture, text, composition, camera angle, pose, or action from <Subject N> (SN).
 ```
 
 In `retention_analysis`, label that subject `attribute_transfer`; label characters and locations `fully_preserved`.
@@ -89,7 +104,7 @@ In `retention_analysis`, label that subject `attribute_transfer`; label characte
 In `detailed_description`, begin with a direct separation between content and style. State that the style reference controls **how the video is rendered/photographed and graded**, while character, wardrobe, scene, blocking, and action come only from the fully preserved subjects. Then use an adaptable continuity lock tailored to the actual medium (the example below shows live-action terms; replace with linework/shading/brushwork continuity for 2D or stylized media, and keep weather, particles, or bokeh only when the requested scene and medium actually use them):
 
 ```text
-All shots must continuously retain <Subject N>'s overall color system, color-temperature relationship, luminance distribution, contrast, lighting logic, material rendering, and artistic medium. Cuts must not cause a jump in palette, lighting ratio, rendering texture, or (when applicable) focal feel and skin rendering. Preserve only scene-appropriate weather and environmental depth cues fitting the chosen medium.
+All shots must continuously retain the overall color system, color-temperature relationship, luminance distribution, contrast, lighting logic, material rendering, and artistic medium of <Subject N> (SN). Cuts must not cause a jump in palette, lighting ratio, rendering texture, or (when applicable) focal feel and skin rendering. Preserve only scene-appropriate weather and environmental depth cues fitting the chosen medium.
 ```
 
 A visual-style reference is optional. If none is supplied, follow the user's written style instructions and derive restrained continuity constraints from available content references. If neither provides a style, use neutral visual language without inventing a genre-specific direction. Apply style-reference separation only when such a reference exists.
@@ -162,7 +177,7 @@ When a clip involves dialogue, vocal performance, or facial acting, read [演员
 | “跑到门口，喘着气说话” | 按台词间隙放置 `<pant>` 或 `<catches breath>`，给恢复呼吸留时间 | 将喘气直接解释为害怕，或在同一瞬间安排持续说话与吸气 |
 | 只有“你真的要走吗？” | 保留询问语义，使用自然语气；等待上下文决定更具体演法 | 仅因“走”或问号就指定悲伤、哭腔或挽留动作 |
 
-- Bind each speaking character once in `subject_definitions`, using `<Subject N> (SN)` with the same subject number throughout. Do not assign speaker identities to environment or style references. Maintain the character's voice across cuts.
+- Bind each speaking character once in `subject_definitions`, using `<Subject N> (SN)` with the same subject number throughout. Do not assign speaker identities to environment or style references. Keep the intended delivery consistent across cuts without promising identical timbre across independent clips.
 - In timed `detailed_description` blocks, place language and delivery cues plus dialogue and vocal tags inside `<d>...</d>`. Keep the speaker label, facial movements, body acting, and camera instructions outside it. Preserve the user's actual dialogue and language; translate descriptive prose only as requested. Tags retain their exact spelling.
 - Convert each emotional beat into a visible sequence: trigger → localized facial change → spoken or silent reaction → release or hold. Specify amplitude, duration, gaze target, and the relation to speech when useful. Word-triggered reactions must follow an actual word in the supplied dialogue; do not change dialogue merely to fit an example.
 - Coordinate speech, breathing, and visible movement on one timeline. Allow enough time for the line, pauses, and reactions. Avoid simultaneous contradictory actions such as closed lips during speech, an inhale during a sustained utterance, or a smile held while its disappearance is requested. Sequential beat windows may contain naturally synchronized audio and visual actions.
@@ -181,13 +196,18 @@ In `overall_soundscape`, describe ambience, action sounds, voice quality, and mi
 
 ## Quality pass before output
 
+任何改动后（包括只改 `summary`）旧勾选作废。重新打开最终保存稿或回读最终聊天正文，逐条重跑全部检查，未核不得勾选。
+
+- `detailed_description` 按原文顺序逐对核时间窗，从 `00:00.000` 到完整提交末，起点小于终点，前窗终点等于后窗起点，无重叠、无空档。同步声画写进同一窗，跨窗续写动作，不重复台词。
+- 六段含 `summary` 逐处对照 `subject_definitions`，主体引用须完整 `<Subject N> (SN)`，不可只写人名。重算台词、停顿和动作时长，有帧时对实图复核光向、朝向与景别。
+
 Check that:
 
 - all attached references have a defined role;
 - every extraction-only composition/action source is omitted from the final H3 reference-image upload set, omitted from `subject_definitions`, and represented only by text constraints in `detailed_description`;
-- uploaded scene and character references, not extraction-only sources, are the sole basis for generated identity, wardrobe, and environment;
-- each subject keeps the same label in every section;
-- the timeline covers exactly the user's duration or the clearly stated planning default;
+- frame inputs, Omni Reference assets and text-only mode remain mutually exclusive throughout all six sections;
+- each subject mention matches the complete token and canonical name in the approved definitions;
+- the timeline covers the approved submission duration and preserves the cut, sound bridges, silence boundaries and restart cues after trimming;
 - every cut has a clear pre-cut and post-cut framing;
 - when a style-only reference exists, it controls visual treatment, never source content;
 - when a scene genuinely calls for delicate micro-expression acting, the selected visible changes are ordered chronologically with clear cause and outcome;
