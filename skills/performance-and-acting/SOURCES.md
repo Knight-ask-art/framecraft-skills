@@ -6,6 +6,7 @@
 
 - [zhouwei713/facial-expression-prompting](https://github.com/zhouwei713/facial-expression-prompting/tree/a3236cc9b8972ce3dab998c438bfbb51542a411b) · MIT · Copyright (c) 2026 zhouwei713 · [LICENSE](https://github.com/zhouwei713/facial-expression-prompting/blob/a3236cc9b8972ce3dab998c438bfbb51542a411b/LICENSE)（参考 `SKILL.md` 与 `references/facial-action-language.md`、`performance-camera-language.md`、`performance-recipes.md` 的由内而外表演因果链、面部解剖微动作与强度控制方法、纯表演区块插入思路，以及静态图截取情绪瞬间与常见崩坏纠偏方向；去除英文成品模板、动作单元编号标签与固定秒数配方，改写为帧造自然语言规则）
 - [jijiutong/ai-visual-director](https://github.com/jijiutong/ai-visual-director/tree/b47f664ca00c50539c5365109e9360f82170972d) · MIT · Copyright (c) 2026 AI Visual Director Contributors · [LICENSE](https://github.com/jijiutong/ai-visual-director/blob/b47f664ca00c50539c5365109e9360f82170972d/LICENSE)（参考 `knowledge/directing-performance.md`、`knowledge/micro-expressions.md`、`knowledge/body-language.md`、`knowledge/dialogue-rhythm.md`、`knowledge/emotion-curves.md` 中视线设计、听者反应、停顿与呼吸节奏、手部与肩颈动作、情绪递进与克制释放的思路；未采用其编号速查格式与固定时长／镜数配比表）
+- [liangdabiao/kling-extreme-performance](https://github.com/liangdabiao/kling-extreme-performance/tree/4679720ea26178937171f54cf13eacb01e1b9e30) · MIT · Copyright (c) 2026 FS Design · [LICENSE](https://github.com/liangdabiao/kling-extreme-performance/blob/4679720ea26178937171f54cf13eacb01e1b9e30/LICENSE)（参考多层微表情逐级放大、受限发声姿态与喜剧急停冷场的方法，去平台化后独立重写为按需选项；未复制上游提示词或案例）
 
 ## 独立编写部分
 

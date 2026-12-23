@@ -19,3 +19,9 @@
 [固定提交](https://github.com/wuwangzhang1216/DirectorSKILL/tree/c65ae0d14457053efb1e354c7e7f7e120d97fad1) · [MIT](https://github.com/wuwangzhang1216/DirectorSKILL/blob/c65ae0d14457053efb1e354c7e7f7e120d97fad1/LICENSE) · Copyright (c) 2026 wangzhang-wu
 
 改编 `references/sound-and-dialogue.md` 与 `references/editing-and-assembly.md` 的听点、连续环境底、声画错剪与素材余量方法。按声音归属和实际切点验算，保护指定原声和口型；不沿用固定响度、统一时长阈值或默认剥离原声的做法。
+
+## 4. liangdabiao/kling-extreme-performance（仅方法参考）
+
+[固定提交](https://github.com/liangdabiao/kling-extreme-performance/tree/4679720ea26178937171f54cf13eacb01e1b9e30) · [MIT](https://github.com/liangdabiao/kling-extreme-performance/blob/4679720ea26178937171f54cf13eacb01e1b9e30/LICENSE) · Copyright (c) 2026 FS Design
+
+参考冲击前声场抽空、喜剧冷场抽空与连续同材质拟音音高递进的方法，独立改写进 `references/cues.md` 作为按需技法；未复制上游提示词或配乐模板。

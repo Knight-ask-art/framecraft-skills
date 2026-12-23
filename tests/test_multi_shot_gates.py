@@ -463,16 +463,30 @@ class MultiShotGates(unittest.TestCase):
         self.require(sheets, "原画转目标画风三视图的止损", "整体单步重绘")
         fight = read("skills/action-choreography/references/fight-design.md")
         self.require(fight, "抢拍叠进", "轮流过招", "发力链与速度曲线", "撞实瞬间立刻收清",
-                     "视觉母题复用与反转", "人物性格化打法与持续战损", "留出一处缺口", "高、中、低三层")
+                     "全片慢镜配额与零站桩", "1–2 处升格", "视觉母题复用与反转",
+                     "人物性格化打法、持续战损与地标收账", "留出一处缺口", "高、中、低三层")
         impact = read("skills/action-choreography/references/screen-impact.md")
-        self.require(impact, "风格化冲击帧与高危接触边界", "贴身重击四要素", "Hitstop",
+        self.require(impact, "碰撞分级与分画风冲击规则", "轻碰撞", "重碰撞", "大招爆发",
+                     "分画风冲击色彩规则", "主题色过曝", "贴身重击四要素", "Hitstop",
                      "速度残影只跟兵刃、拳路与飞沙", "人物与坐骑始终保持单一实形",
                      "4–8 帧", "严禁拖成数秒动态漫画", "兵器交叉接点", "上下分屏")
         camera = read("skills/action-choreography/references/camera-guide.md")
-        self.require(camera, "高能动作运镜与速度控制", "俯拍限短", "追错对象",
-                     "撞前稳住、撞开再跟", "180°–270°", "高潮帧避开前景遮脸")
+        self.require(camera, "1.0–1.8 秒", "高能动作运镜与速度控制", "俯拍限短", "追错对象",
+                     "撞前稳住、撞开再跟", "180°–270°", "高潮帧避开前景遮脸", "转场遮镜链")
         diag = read("skills/action-choreography/references/diagnostics.md")
         self.require(diag, "像绕圈散步", "裂出多个分身", "冲锋追击方向读反", "动态漫画", "高潮挡脸")
+        kling_play = read("skills/kling-video/references/24-kling45-playbook.md")
+        self.require(kling, "references/24-kling45-playbook.md")
+        self.require(kling_play, "状态时间表与隐藏特征", "必写锁定态表现", "首尾帧三窗口",
+                     "同色系换装", "混介质帧率分层", "审美类否定正向转译", "draftId")
+        self.require(read("skills/performance-and-acting/references/dialogue-and-i2v-continuity.md"),
+                     "物理受限状态说话", "不作通用默认")
+        self.require(read("skills/performance-and-acting/references/facial-and-body-language.md"),
+                     "多阶段递进与喜剧急停", "多层微表情逐级放大", "喜剧急停与延迟反应")
+        self.require(read("skills/cinematic-sound/references/cues.md"),
+                     "声场抽空与连续拟音递进", "0.05–0.15 秒", "音高逐记略升")
+        self.require(read("NOTICES.md"), "liangdabiao/kling-extreme-performance",
+                     "4679720ea26178937171f54cf13eacb01e1b9e30", "Copyright (c) 2026 FS Design")
 
         # P2: platform-neutral core rules, channel/state guardrails, single-frame breathing room.
         core = read("skills/framecraft/references/director-core.md")
