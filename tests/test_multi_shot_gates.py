@@ -478,7 +478,8 @@ class MultiShotGates(unittest.TestCase):
         kling_play = read("skills/kling-video/references/24-kling45-playbook.md")
         self.require(kling, "references/24-kling45-playbook.md")
         self.require(kling_play, "状态时间表与隐藏特征", "必写锁定态表现", "首尾帧三窗口",
-                     "同色系换装", "混介质帧率分层", "审美类否定正向转译", "draftId")
+                     "同色系换装", "混介质帧率分层", "审美类否定正向转译", "完全由使用者",
+                     "不作为默认或强制流程", "draftId")
         self.require(read("skills/performance-and-acting/references/dialogue-and-i2v-continuity.md"),
                      "物理受限状态说话", "不作通用默认")
         self.require(read("skills/performance-and-acting/references/facial-and-body-language.md"),
