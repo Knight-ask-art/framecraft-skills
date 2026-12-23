@@ -429,10 +429,9 @@ class DirectorPackage(unittest.TestCase):
         routing = (self.skills / DIRECTOR / "references/routing-matrix.md").read_text(encoding="utf-8")
         readme = (self.root / "README.md").read_text(encoding="utf-8")
         agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
-        self.assertIn(f"当前开发版包含 {len(EXPECTED)} 个技能", readme)
         changelog = (self.root / "CHANGELOG.md").read_text(encoding="utf-8")
         latest = next(line[2:] for line in changelog.splitlines() if line.startswith("# v"))
-        self.assertIn(f"{latest} 包含 27 个技能", readme)
+        self.assertIn(f"{latest} 包含 {len(EXPECTED)} 个技能", readme)
         for module in trio:
             folder = self.skills / module
             for rel in ("SKILL.md", "SOURCES.md", "agents/openai.yaml", "assets/icon.svg"):

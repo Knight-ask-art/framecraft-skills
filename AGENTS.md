@@ -26,7 +26,7 @@
 | 有参考图要反推或复现画风 | [图片反推](skills/image-prompt-reverse/SKILL.md) 只提取获准关系 |
 | 选配色 | [风格库](skills/visual-style-library/SKILL.md) 核对承色物 |
 | 2D 动画、水彩油画、水墨、风格化 3D、定格黏土、概念美术或版画漫画 | [风格化美术](skills/stylized-art-direction/SKILL.md) 按需选用材料与造型语言，保留指定的混合技法 |
-| 电影/品牌海报、杂志版式、精确中英文排字或信息图 | [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) 先定文案再构图，锁一主视觉一净区、零虚构字 |
+| 电影/品牌海报、成片抽帧发布封面、杂志版式、精确中英文排字或信息图 | [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) 先定文案再构图，锁一主视觉一净区、零虚构字，横竖双封面分别重排 |
 | 角色三视图、表情表、换装队列或电商器物/美食/时尚大片 | [做角色三视图／商业视觉](skills/character-and-commercial-sheets/SKILL.md) 设定图保留身份与平光，商业图从商品特点选择视点和光线，保留指定实物 |
 | 明确要环境或人物站位线稿 | [线稿](skills/clean-concept-lineart/SKILL.md)，普通构图不转线稿 |
 | 明确指定 Nano Banana 3、NB3、gemini-nano-banana-3 或 NB3 原生拆层、真透明 RGBA PNG、可编辑分层 SVG | [Nano Banana 3 生图与精准编辑](skills/nano-banana-3/SKILL.md)（`$nano-banana-3`）核对模式和原文件，仅选一个平台。普通透明底和未指定平台的请求保留自然语言 |
@@ -37,7 +37,7 @@
 | 即梦 Seedance 正向写词、分镜板转视频、2.6 与 Flash 规格核对或排障 | [Seedance 导演](skills/seedance-director/SKILL.md) 分清六格是六镜还是一镜中的六个时刻，并核对版本规格上限 |
 | 可灵 Kling 3.0 / 4.5 短镜、长单条多镜、跨幕续接、声画剧情或图生视频 | [可灵视频](skills/kling-video/SKILL.md) 有首帧先写运动，长单条留片尾余量、二次禁配乐并先核线路能力 |
 | 设计对白、配乐、环境、拟音与跨切点声音 | [电影声音](skills/cinematic-sound/SKILL.md) 先给声音交接，不冒充已混音 |
-| 本地成片查黑场、静音、响度或多段合成 | [粗剪质检](skills/video-roughcut-qc/SKILL.md) 查实片，按清单先预演，不自动导出或覆盖 |
+| 本地成片查黑场、静音、响度、片尾吐图净尾或多幕合成收尾 | [粗剪质检](skills/video-roughcut-qc/SKILL.md) 查实片与净尾，按清单先预演，跨幕对齐保护冲击段，不自动导出或覆盖 |
 
 先从这次的人物、地点、事件和用户选择独立设计。只有明确找参考或存在具体缺口时才查库。情绪、职业、题材不绑定固定拍法、五官、动作或灯光。候选顺序不代表推荐。无明确收益时可以一条都不用。尊重指定风格与系列连续性，不为求新而随机改变。
 

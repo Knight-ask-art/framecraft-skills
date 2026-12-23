@@ -2,13 +2,13 @@
 
 把一句想法、参考图或已有长稿交给帧造，拿到可直接用的生图提示词、局部改图指令、分镜或视频方案。也可以带回成片查问题。
 
-**[下载 v0.5.1 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.5.1/framecraft-skills-v0.5.1.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
+**[下载 v0.6.0 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.0/framecraft-skills-v0.6.0.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
 
-这一版可以只借一种画法的边缘虚实，保留自己的角色和故事。带图返工时，可以指定只去一处反光，或从几张合照分别选人，换到新场景。若改动区域外必须逐像素一致，需用原图做局部合成。
+这一版新增剧作开发、多镜分步协作、三维白模定位重绘、可灵 4.5 长单条多镜与跨幕净尾续接，以及多幕成片收尾和成片抽帧封面流程。带图返工仍支持单点去反光、合照选人换场与局部合成边界。
 
 > $framecraft 雨停了，夜班司机在车里吃早饭。像隔着马路偶然看到的，先只给一条生图提示词。
 
-**一起做分镜（本地开发版）**　直接说“我想拍一段副官给吕布递戟的戏，想跟你慢慢磨”。助手会先听你想突出什么，接着只写这一小段动作。你点头后，再看第一个镜头。随时可以说“先别往下写”“只换这个动作”或“接下来两镜一起看”。有现成剧本也可以直接指定从哪一镜开始。
+**一起做分镜**　直接说“我想拍一段副官给吕布递戟的戏，想跟你慢慢磨”。助手会先听你想突出什么，接着只写这一小段动作。你点头后，再看第一个镜头。随时可以说“先别往下写”“只换这个动作”或“接下来两镜一起看”。有现成剧本也可以直接指定从哪一镜开始。
 
 ## 同题实图对照
 
@@ -24,7 +24,7 @@
 
 ## 使用与安装
 
-当前开发版包含 28 个技能，按[四类创作任务](#按创作任务查找)排列。v0.5.1 包含 27 个技能，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
+v0.6.0 包含 28 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
 
 单独复制技能时，保留 [skills](skills) 下对应子目录的完整结构，以及根目录的 [LICENSE](LICENSE)（GPLv3）和 [NOTICES.md](NOTICES.md)。已有同名技能时先备份。只装总导演不会自动安装其他模块。
 

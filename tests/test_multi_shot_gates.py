@@ -451,8 +451,8 @@ class MultiShotGates(unittest.TestCase):
         kling_motion = read("skills/kling-video/references/18-motion-and-continuity.md")
         self.require(kling_motion, "长单条多镜与跨幕续接", "实核当前线路能力与计费",
                      "0.8–1.5 秒", "弦乐铺底", "露嘴的可见动作窗", "徒手接刃", "上下分屏",
-                     "上一幕实片末帧", "禁止重说上一幕末句")
-        self.require(self.video_core, "0.8–1.5 秒", "弦乐铺底", "正面露嘴", "上一幕实片末帧",
+                     "上一幕净尾实片末帧", "禁止重说上一幕末句")
+        self.require(self.video_core, "0.8–1.5 秒", "弦乐铺底", "正面露嘴", "净尾版再取末帧",
                      "多资产汇总核对拼图")
         self.require(entry("cinematic-sound"), "弦乐铺底", "0.8 秒")
 
@@ -462,9 +462,17 @@ class MultiShotGates(unittest.TestCase):
         sheets = read("skills/character-and-commercial-sheets/references/character-sheets.md")
         self.require(sheets, "原画转目标画风三视图的止损", "整体单步重绘")
         fight = read("skills/action-choreography/references/fight-design.md")
-        self.require(fight, "抢拍叠进", "轮流过招", "视觉母题复用与反转")
+        self.require(fight, "抢拍叠进", "轮流过招", "发力链与速度曲线", "撞实瞬间立刻收清",
+                     "视觉母题复用与反转", "人物性格化打法与持续战损", "留出一处缺口", "高、中、低三层")
         impact = read("skills/action-choreography/references/screen-impact.md")
-        self.require(impact, "风格化冲击帧与高危接触边界", "6–8 帧", "兵器交叉接点", "上下分屏")
+        self.require(impact, "风格化冲击帧与高危接触边界", "贴身重击四要素", "Hitstop",
+                     "速度残影只跟兵刃、拳路与飞沙", "人物与坐骑始终保持单一实形",
+                     "4–8 帧", "严禁拖成数秒动态漫画", "兵器交叉接点", "上下分屏")
+        camera = read("skills/action-choreography/references/camera-guide.md")
+        self.require(camera, "高能动作运镜与速度控制", "俯拍限短", "追错对象",
+                     "撞前稳住、撞开再跟", "180°–270°", "高潮帧避开前景遮脸")
+        diag = read("skills/action-choreography/references/diagnostics.md")
+        self.require(diag, "像绕圈散步", "裂出多个分身", "冲锋追击方向读反", "动态漫画", "高潮挡脸")
 
         # P2: platform-neutral core rules, channel/state guardrails, single-frame breathing room.
         core = read("skills/framecraft/references/director-core.md")
@@ -472,3 +480,28 @@ class MultiShotGates(unittest.TestCase):
                      "单人参考扩群像", "呼吸感与偶然性")
         for doc in (read("AGENTS.md"), self.guide.split("## 阶段 0")[0]):
             self.require(doc, "新渠道", "路由计费", "参考", "不自动换线或重试", "分目录留档")
+
+        # v0.6.0 full-film retrospective guards: 1+N+1 anchor strategy, clean-tail check,
+        # solo frontal portraits for video, frontal dialogue shots, post-production & dual covers.
+        self.require(self.phases[2], "长单条多镜工艺", "独立单人正面定妆")
+        self.require(entry("asset-bible"), "多视角三视图用于生图锁造型", "独立单人正面定妆图")
+        self.require(read("skills/asset-bible/references/asset-isolation-rules.md"),
+                     "独立单人正面定妆图", "角色分身")
+        self.require(kling_motion, "1 张衔接帧", "独立单人正面定妆", "最后 12–24 帧",
+                     "净尾版", "独立单人正面居中", "空鞍无骑手且出画", "不直接塞多视角三视图")
+        self.require(read("skills/kling-video/references/09-shot-and-sound.md"),
+                     "独立单人正面居中腰上镜头", "说完闭口再切回动作方位")
+        self.require(self.video_core, "最后 12–24 帧", "净尾版", "独立单人正面定妆图",
+                     "空鞍无骑手且出画")
+        qc_doc = read("skills/video-roughcut-qc/references/qc-standards.md")
+        self.require(entry("video-roughcut-qc"), "references/qc-standards.md#多幕成片收尾与净尾核对")
+        self.require(qc_doc, "多幕成片收尾与净尾核对", "最后 12–24 帧", "净尾版",
+                     "线条修复与超分", "黑白水墨与低彩度冲击段", "无字幕母版")
+        score = read("skills/cinematic-sound/references/score.md")
+        self.require(score, "多幕合剪后期补乐与尾声错峰淡出", "不硬叠第二首配乐",
+                     "配乐淡出起点设在原声淡出之前", "发布署名")
+        poster_entry = entry("graphic-poster-and-typography")
+        poster_ref = read("skills/graphic-poster-and-typography/references/poster-and-key-art.md")
+        self.require(poster_entry, "references/poster-and-key-art.md#成片抽帧重绘发布封面")
+        self.require(poster_ref, "成片抽帧重绘发布封面", "双帧分职", "跳过原帧的肢体穿帮",
+                     "去除血痕", "关键笔画结构", "横竖双版分别重构构图")
