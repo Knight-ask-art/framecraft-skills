@@ -714,3 +714,15 @@ class MultiShotGates(unittest.TestCase):
                      "才写试段生图与视频词并请示付费授权", "6–15 秒节奏块")
         self.require(kling_motion, "单条长镜头密度控制", "15 个以上",
                      "6–10 个清晰叙事拍", "6–15 秒高爆节奏块")
+
+    def test_multi_combat_anchor_comic_bridge_and_climax_three_beat(self):
+        fight = read("skills/action-choreography/references/fight-design.md")
+        camera = read("skills/action-choreography/references/camera-guide.md")
+        diag = read("skills/action-choreography/references/diagnostics.md")
+        cues = read("skills/cinematic-sound/references/cues.md")
+        self.require(fight, "高潮三拍", "失败 → 代价特写 → 破局", "切镜后自动完好复原",
+                     "阵营色码与移动空间锚点", "实体中心坐标", "动作喜剧停顿")
+        self.require(camera, "极短漫画分屏过渡桥与锚点回正", "0.4–0.8 秒",
+                     "高反差多格漫画分屏", "核心载体或护送目标反应镜")
+        self.require(diag, "战损特写切镜后突然复原", "漂浮小黑点")
+        self.require(cues, "阵营音色与语言分工", "单凭听觉即可分清敌我")
