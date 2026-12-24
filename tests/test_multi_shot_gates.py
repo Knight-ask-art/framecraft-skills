@@ -681,3 +681,17 @@ class MultiShotGates(unittest.TestCase):
         self.require(self.video_core, "HappyWan")
         self.require(read("AGENTS.md"), "skills/happywan-video/SKILL.md", "HappyWan")
         self.require(read("README.md"), "29 个技能", "skills/happywan-video/SKILL.md")
+
+    def test_guided_beginner_mode_issue11_contracts(self):
+        guided = read("skills/framecraft/references/guided-beginner-mode.md")
+        self.require(entry("framecraft"), "references/guided-beginner-mode.md", "一页非执行路线", "双代表镜")
+        self.require(read("AGENTS.md"), "skills/framecraft/references/guided-beginner-mode.md", "大白话操作卡")
+        self.require(self.guide.split("## 阶段 0")[0], "guided-beginner-mode.md", "带我做模式")
+        self.require(read("skills/framecraft/references/short-form-recipes.md"), "guided-beginner-mode.md")
+        self.require(guided, "非执行制作路线", "20–30 秒", "一次只问一个实质选择",
+                     "代表镜 1（近景人物与材质定调）", "代表镜 2（空间尺度镜）",
+                     "沿用什么 / 本镜变什么 / 上传哪张已获准图",
+                     "1 条最易上手路线 + 1 条可选替代", "严禁编造实时价格",
+                     "大白话操作卡", "用什么工具", "传哪几张图", "输出文件名", "怎么验成功",
+                     "不自动扩张审批范围", "不懂模型", "无法上传参考", "只有文字宿主", "临时中断再恢复",
+                     "文字独立于随机生图", "连续两次单变量返工仍无改善", "同条件常规 LLM 提示词盲测对照")
