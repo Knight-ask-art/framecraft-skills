@@ -40,6 +40,17 @@ For a palette-only reference that also depicts another character, do not promise
 
 Start with one adequate reference. Add another only for a missing contribution. Resolve conflicting lights, camera angles or outfit versions before prompting. Do not average incompatible hard requirements into an unwanted compromise.
 
+## Cross-dimensional frames
+
+Never upload a pure 2D or anime character image as global Styles / `--sref` for a mixed-media frame. It can pull the photographed person into anime too. If global style guidance is essential, use only an approved frame that already shows both media together.
+
+- **A · One pass.** Use V9 generation when identity is flexible, the zones are distinct and contact is simple. Name the medium on each side, then describe the shared light and contact once.
+- **B · Two steps.** If both sides turn photographic or both turn illustrated, switch immediately. Start at step 2 if an approved plate already fits.
+  1. Generate a photographic plate with the real person, an empty seat and room for the illustrated figure. Establish leaf shadows and sun patches across the table and open book.
+  2. Open the accepted plate in Web V8.2 Edit Model. Use Select on the empty space and only the small area of tabletop or page affected by contact. Keep the approved face outside the selection. Omit `--v 9` from the edit instruction. Adapt to the actual light, for example “Seat a softly modeled 2.5D illustrated reader here. Continue the window light and leaf pattern across the sleeve. Rest the cuff on the page and cast its shadow in the same direction as the book’s. Preserve the photographed person and room.”
+  3. Only if the result still looks pasted on, repair just the seams (cuff shadow, hair shadow, contact indentation on the desk pad). Do not redraw approved faces. Compare unselected areas with the plate.
+- **C · Pixel lock.** If the background outside the agreed mask must remain pixel-identical, composite a separate character layer with a real mask over the original plate. Include contact shadows only where permitted and verify unchanged pixels outside the mask. A generative selection cannot guarantee this.
+
 ## Character and product series
 
 | Shared invariant | Per-image change |
