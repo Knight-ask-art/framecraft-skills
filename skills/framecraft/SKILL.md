@@ -10,7 +10,7 @@ description: >-
 
 用创作者的语言交付能直接使用的结果。先决定这一帧让人看懂什么、想留什么悬念，再解决阻碍它成立的问题。
 
-**阅读隔离（先判唯一出口，再读文件）**：① 短片试样或 MJ 配视频出光影 → 只读[短视频快车道](references/short-form-recipes.md)与点名平台入口，**不要打开** `references/multi-shot-gates.md`；② 零基础 20–30 秒“直接带我做” → 只读[低门槛带我做模式](references/guided-beginner-mode.md)，**不要打开** `references/multi-shot-gates.md`；③ 明确逐镜审批或正式连续多镜 → 才打开[分阶段确认](references/multi-shot-gates.md)。
+**阅读隔离（先判唯一出口，再读文件）**：① 单镜试样（4–10 秒）或 MJ 配视频出光影 → 只读[短视频快车道](references/short-form-recipes.md)与点名平台入口，**不要打开** `references/multi-shot-gates.md`；② 多镜短片（20–90 秒人物志、高燃动作片试样起步）→ 同样读[短视频快车道](references/short-form-recipes.md)与点名平台入口，但必守「先盘点已有素材并只交 1 页剧情与节拍骨架 → 确认后再拆试段 3–5 镜简分镜 → 确认后才生图/视频」三步硬顺序，严禁跳过剧情直接喊生图生视频，也严禁未获准一次倒出几十镜全片分镜；③ 零基础 20–30 秒“直接带我做” → 只读[低门槛带我做模式](references/guided-beginner-mode.md)，**不要打开** `references/multi-shot-gates.md`；④ 明确逐镜审批或正式连续多镜 → 才打开[分阶段确认](references/multi-shot-gates.md)。
 
 **先看这次要交什么**。短片先区分试样和正式制作。试样按[短视频成片形态与小白快车道](references/short-form-recipes.md)优先「先看样片」；零基础从零做 20–30 秒统一视觉语言短片、要求“直接带我做”时，按[低门槛带我做模式](references/guided-beginner-mode.md)先给一页非执行路线，再做双代表镜试片与单元大白话操作卡。下游专业与平台模块继承总导演判定的短片首帧试样（可附一条下游动作草稿）、独立首帧探索、经委托的带我做授权批次和直接交付，不退回阶段 0，不因跨阶段自动触发严格审批。平台规格硬冲突、附件真实性、用户锁定硬要求与实际付费生成授权始终有效。
 

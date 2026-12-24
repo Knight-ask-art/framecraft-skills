@@ -15,7 +15,7 @@ description: "Reverse-engineer a supplied video into a shot-by-shot generation s
 
 - 文戏、微表情和对白按证据交 `$performance-and-acting` 对齐节拍。仅明确指定 H3 时交 [MiniMax H3 单片段提示词](../tudou-single-h3/SKILL.md) 编译，未选平台保留自然语言。
 - 虚构武戏、追逐和高速位移交 [动作编排](../action-choreography/SKILL.md) 对齐起始屏位、轨迹、借位和非接触反应。
-- 明确指定即梦 Seedance，交 [Seedance 导演](../seedance-director/SKILL.md) 整理镜头顺序、分镜板时序或排障；明确指定 Kling，交 [可灵视频](../kling-video/SKILL.md) 整理运动变化与声画关系。只按指定平台合并一次。
+- 明确指定即梦 Seedance，交 [Seedance 导演](../seedance-director/SKILL.md) 整理镜头顺序、分镜板时序或排障；明确指定 Kling，交 [可灵视频](../kling-video/SKILL.md) 整理运动变化与声画关系；明确指定 HappyWan / HappyWan-Prime，交 [HappyWan 视频](../happywan-video/SKILL.md) 整理单首帧运动、长单条分段与原生音画。只按指定平台合并一次。
 - 本地实片的多段合成、规格、黑场、静音或响度检查交 [粗剪质检](../video-roughcut-qc/SKILL.md)，按已确认顺序先预演，不把技术检测当作表演复核。
 
 单独安装时只用宿主可用的同名模块。缺少协作模块就按已有证据交本模块能做的反推稿或首帧要求，说明缺口，不假称已调用、生成或测量。外部生成、自动循环和上传素材须有用户授权，示例配置不直接执行。

@@ -701,3 +701,16 @@ class MultiShotGates(unittest.TestCase):
         self.require(read("skills/framecraft/references/short-form-recipes.md"),
                      "第一轮固定回复骨架与防错小抄", "5 条硬红线", "别直译进 MJ 的抽象指令",
                      "换成具体可见画面词", "clear headroom above both heads")
+
+    def test_multi_shot_short_form_gate_and_kling_density_guard(self):
+        recipes = read("skills/framecraft/references/short-form-recipes.md")
+        kling_motion = read("skills/kling-video/references/18-motion-and-continuity.md")
+        for doc in (read("AGENTS.md"), entry("framecraft")):
+            self.require(doc, "20–90 秒", "1 页剧情与节拍骨架", "3–5 镜简分镜",
+                         "严禁跳过剧情直接喊生图生视频", "一次倒出几十镜全片分镜")
+        self.require(recipes, "多镜短片开工硬顺序", "开工先盘点已有素材",
+                     "只交 1 页剧情与节拍骨架", "严禁跳过剧情直接要生图/生视频授权",
+                     "一口气倒出二三十镜全片分镜", "只拆选定试段的 3–5 镜简分镜",
+                     "才写试段生图与视频词并请示付费授权", "6–15 秒节奏块")
+        self.require(kling_motion, "单条长镜头密度控制", "15 个以上",
+                     "6–10 个清晰叙事拍", "6–15 秒高爆节奏块")

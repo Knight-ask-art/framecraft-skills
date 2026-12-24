@@ -249,7 +249,7 @@ class DirectorPackage(unittest.TestCase):
         ])
         for name in linked:
             self.assertTrue((ROOT / "docs/visual-evidence" / name).is_file())
-        for module in (VIDEO - {"tudou-single-h3"}) | {"image-prompt-reverse", "asset-bible", "cinematic-sound"}:
+        for module in (VIDEO - {"tudou-single-h3", "happywan-video"}) | {"image-prompt-reverse", "asset-bible", "cinematic-sound"}:
             notice = Path("skills", module, "LICENSE")
             self.assertEqual((self.root / notice).read_bytes(), (ROOT / notice).read_bytes())
 

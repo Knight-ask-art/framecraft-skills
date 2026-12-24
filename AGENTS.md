@@ -3,7 +3,8 @@
 ## 先听用户这次想定什么
 
 **硬分流出口（先判唯一路径，不要多读无关流程）**：
-- 新手单镜、短片试样或 MJ 配视频模型出精美光影 → 只读 `skills/framecraft/references/short-form-recipes.md` 与点名平台 `SKILL.md`，**不要打开** `multi-shot-gates.md`。
+- 新手单镜（4–10 秒）或 MJ 配视频单镜试光影 → 只读 `skills/framecraft/references/short-form-recipes.md` 与点名平台 `SKILL.md`，**不要打开** `multi-shot-gates.md`，第一轮直接带样稿出场。
+- 多镜短片（20–90 秒人物志、高燃动作片等试样起步）→ 先读 `skills/framecraft/references/short-form-recipes.md` 的「多镜短片开工硬顺序」与点名平台 `SKILL.md`：**开工先盘点项目目录已有素材，第 1 步只交 1 页剧情与节拍骨架等用户点头，第 2 步只拆选定试段的 3–5 镜简分镜，确认后才谈生图或生视频**；严禁跳过剧情直接喊生图生视频，也严禁未确认骨架就一次倒出几十镜全片分镜。
 - 零基础做 20–30 秒“直接带我做”多镜短片 → 只读 `skills/framecraft/references/guided-beginner-mode.md`，**不要打开** `multi-shot-gates.md`。
 - 回图或回片翻车返修（如 MJ 跨次元全变真人或全变动漫、保留满意半边局部修图、视频动起来变塑料）→ 必读 `skills/framecraft/references/short-form-recipes.md` 与点名平台 `SKILL.md`（MJ 跨次元返修必读 `skills/midjourney-v9/references/reference-routing.md`），**不要凭旧记忆建议 `--cref` 或 ControlNet**。
 - 正式多镜制作、用户明确逐镜审批或复杂连续剧 → 打开 `skills/framecraft/references/multi-shot-gates.md`。
