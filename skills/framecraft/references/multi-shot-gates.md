@@ -14,7 +14,7 @@ API 密钥等凭据严禁明文写入命令行、脚本、日志或交付物。�
 
 **发问前必须先读取用户点名的每个图像或视频平台的 `SKILL.md` 及对应版本规格段，严禁凭记忆猜测。** 图像和视频分别核对，沿入口读取所选版本、渠道与模式的专项。逐镜比对提交时长（区分成片镜长与单次提交）、画幅与分辨率、输入组合、参考上限及输出格式，并在冲突项中写出所核文档的具体数值，禁止用“通常有限制”含糊带过。缺文档或入口不明标待核，影响可行性就问清，不套其他版本。
 
-- H3 → `skills/tudou-single-h3/SKILL.md`，Seedance → `skills/seedance-director/SKILL.md`，Kling → `skills/kling-video/SKILL.md`。
+- H3 → `skills/tudou-single-h3/SKILL.md`，Seedance → `skills/seedance-director/SKILL.md`，Kling → `skills/kling-video/SKILL.md`，HappyWan → `skills/happywan-video/SKILL.md`。
 - Sunburst → `skills/gpt-image-26-sunburst/SKILL.md`，NB3 → `skills/nano-banana-3/SKILL.md`，MJ → `skills/midjourney-v9/SKILL.md`。
 
 **未获用户答复前，第一轮严禁输出任何镜卡、生图词、视频词、声音概述或说明卡。** “一次性全出”也一样。已有剧本或分镜先沿用原稿。下面是判断顺序，每轮只问一个尚未解决的问题，无冲突跳过第一题。都写清了就只确认从哪一段开始，用户已点名且已确认的段落直接接续。

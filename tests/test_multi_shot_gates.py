@@ -10,6 +10,7 @@ PLATFORMS = {
     "H3": "tudou-single-h3",
     "Seedance": "seedance-director",
     "Kling": "kling-video",
+    "HappyWan": "happywan-video",
     "Sunburst": "gpt-image-26-sunburst",
     "NB3": "nano-banana-3",
     "MJ": "midjourney-v9",
@@ -335,6 +336,7 @@ class MultiShotGates(unittest.TestCase):
             "seedance-director": ("2.6 Flash", "仅旗舰支持 4K", "超过 30 秒", "480p",
                                   "样片模式", "ModelArk", "原生首尾帧与额外参考互斥"),
             "kling-video": ("I2V", "纯文本", "多参考", "色调", "时长", "切点"),
+            "happywan-video": ("I2V", "首尾帧", "纯文本", "多模态参考", "色调", "时长"),
             "nano-banana-3": ("默认每批 1 帧", "RGBA", "拆层", "SVG", "规格", "色调", "瞬间", "纯色背景"),
             "midjourney-v9": ("系列", "默认每批 1 帧", "--sref", "Edit", "Generation", "色调", "瞬间", "纯色背景"),
         }
@@ -353,7 +355,7 @@ class MultiShotGates(unittest.TestCase):
                 if module in PLATFORMS.values():
                     self.require(rule, "发问前", "优先解决平台硬冲突", "硬冲突", "色调", "默认每批 1 镜",
                                  "用户指定多镜同看才合批", "批间停等确认")
-                    if module in ("tudou-single-h3", "seedance-director", "kling-video"):
+                    if module in ("tudou-single-h3", "seedance-director", "kling-video", "happywan-video"):
                         self.require(rule, "阶段 3 前再问未定的传图方式", "四项")
                     else:
                         self.require(rule, "阶段 1 交完逐镜安排再问未定的关键帧瞬间", "阶段 2")
@@ -663,3 +665,19 @@ class MultiShotGates(unittest.TestCase):
                      "去色可辨的运动区分与特效分级", "看清站位 → 看清出手 → 看清结果")
         self.require(read("skills/video-roughcut-qc/references/qc-standards.md"),
                      "回片缺陷三层分级与有效秒数记录", "必须修", "优先修", "可容忍", "最终采用有效秒数")
+
+    def test_happywan_video_module_contracts(self):
+        hw = entry("happywan-video")
+        specs = read("skills/happywan-video/references/specs-and-modes.md")
+        sources = read("skills/happywan-video/SOURCES.md")
+        self.require(hw, "HappyWan", "HappyWan-Prime", "直接继承该模式", "不退回阶段 0",
+                     "references/specs-and-modes.md", "单首帧图生视频", "首尾帧",
+                     "长单条分段", "0.8–1.5 秒", "无背景音乐", "不作为默认或强制要求")
+        self.require(specs, "2–45 整秒", "480P / 720P / 1080P", "24 fps", "21:9",
+                     "高质感首帧进 I2V 防退化", "纹身光斑", "双媒介",
+                     "低分辨率试拍", "常见回片排障", "原生音擅自加了廉价背景音乐")
+        self.require(sources, "阿里云百炼", "HappyWan", "以当前实际界面和接口回执为准")
+        self.require(entry("framecraft"), "$happywan-video")
+        self.require(self.video_core, "HappyWan")
+        self.require(read("AGENTS.md"), "skills/happywan-video/SKILL.md", "HappyWan")
+        self.require(read("README.md"), "29 个技能", "skills/happywan-video/SKILL.md")

@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DIRECTOR = "framecraft"
 PIN = "f5d5be7c3b865c60b527f03d02595d871234dd5f"
 VIDEO = {"video-prompt-reverse", "tudou-single-h3", "action-choreography",
-         "seedance-director", "kling-video", "video-roughcut-qc"}
+         "seedance-director", "kling-video", "happywan-video", "video-roughcut-qc"}
 EXPECTED = VIDEO | {DIRECTOR, "realistic-human-skin", "realistic-photography",
                     "clean-concept-lineart", "image-prompt-reverse", "lighting-design",
                     "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9", "nano-banana-3",
@@ -82,7 +82,7 @@ class DirectorPackage(unittest.TestCase):
     def test_readme_and_matrix_reach_every_bundled_skill(self):
         self.assertEqual({p.name for p in self.root.iterdir()}, self.expected)
         modules = {p.parent.name for p in self.skills.glob("*/SKILL.md")}
-        self.assertEqual(len(modules), 28)
+        self.assertEqual(len(modules), 29)
         self.assertEqual(modules, EXPECTED)
         self.assertCountEqual(self.entries, [f"framecraft-skills/skills/{m}/SKILL.md" for m in modules])
         for filename in ("README.md", "AGENTS.md"):

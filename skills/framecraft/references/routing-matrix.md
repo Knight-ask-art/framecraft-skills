@@ -54,6 +54,7 @@
 | 明确要 H3 单片段，怎样安放对白和表演？ | `skills/tudou-single-h3/SKILL.md` | 说话人、原句、停顿与指定交付，仅说 MiniMax 不推定 H3 |
 | 指定 Seedance，分镜板表示多镜还是连续时刻？ | `skills/seedance-director/SKILL.md` | 按实际要求编排镜头、动作、参考与声音。明确选 Seedance 2.6 或 2.6 Flash 才核该版规格与编辑、延长分工 |
 | 指定可灵 Kling，首帧后怎么动？ | `skills/kling-video/SKILL.md` | 起始状态、运动次序、声画关系、长单条多镜余量与跨幕续接 |
+| 指定 HappyWan，首帧保质感、首尾帧或长单条怎么写？ | `skills/happywan-video/SKILL.md` | 单首帧运动与光斑媒介保护、首尾帧可达性、分段节拍、原生音画与入口核对 |
 
 例如观众与角色分看同一动作，先分清缺的是动作归属、遮挡还是掩饰动机。只查最影响结果的一处，拿回决定后停下。无人事件若已能由物态读懂，无需再查置景。
 

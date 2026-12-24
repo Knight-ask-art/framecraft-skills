@@ -29,7 +29,7 @@ description: >-
 
 - 单帧只交一个时刻的表演。视频从实际首帧的朝向、手位与持物接续，按触发事件排变化。逐字保留指定说话人和台词，不加对白。要求纯表演区块时只交可嵌入的行为与获准声音，不重写场景。
 - 长稿和回片先查最早偏离的触发、行动、时刻或可见性。只诊断就报告证据，只改反应就保护身份、位置、机位和光线。无实片时不宣称验证动态。
-- 身份与皮肤交 `$realistic-human-skin`，站位与视路交 `$composition-and-blocking`，武戏受力交 `$action-choreography`。指定视频平台时由 `$tudou-single-h3`、`$seedance-director` 或 `$kling-video` 编译一次。独立使用直接交自然语言，不上传或生成。
+- 身份与皮肤交 `$realistic-human-skin`，站位与视路交 `$composition-and-blocking`，武戏受力交 `$action-choreography`。指定视频平台时由 `$tudou-single-h3`、`$seedance-director`、`$kling-video` 或 `$happywan-video` 编译一次。独立使用直接交自然语言，不上传或生成。
 
 ## 兼容参考
 
