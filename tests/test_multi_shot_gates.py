@@ -694,4 +694,10 @@ class MultiShotGates(unittest.TestCase):
                      "1 条最易上手路线 + 1 条可选替代", "严禁编造实时价格",
                      "大白话操作卡", "用什么工具", "传哪几张图", "输出文件名", "怎么验成功",
                      "不自动扩张审批范围", "不懂模型", "无法上传参考", "只有文字宿主", "临时中断再恢复",
-                     "文字独立于随机生图", "连续两次单变量返工仍无改善", "同条件常规 LLM 提示词盲测对照")
+                     "文字独立于随机生图", "连续两次单变量返工仍无改善", "同条件常规 LLM 提示词盲测对照",
+                     "第一轮固定填空骨架", "严禁列出 29 个技能名")
+        self.require(read("AGENTS.md"), "硬分流出口", "不要打开", "multi-shot-gates.md")
+        self.require(entry("framecraft"), "阅读隔离", "不要打开")
+        self.require(read("skills/framecraft/references/short-form-recipes.md"),
+                     "第一轮固定回复骨架与防错小抄", "5 条硬红线", "别直译进 MJ 的抽象指令",
+                     "换成具体可见画面词", "clear headroom above both heads")

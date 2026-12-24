@@ -18,6 +18,28 @@ MJ V9 配视频模型时，第一轮只给切题的一组，按以下顺序交�
 
 提示词带 `--` 参数时，在回复结尾、可复制代码块之外，用一两句大白话逐个解释本次实际出现的参数及其作用，不贴参数大全。用户明确说“只给提示词”时省略解释。例如下面的阅览室样稿可在结尾补一句“`--ar 4:3` 让画面宽四份、高三份，`--v 9` 选第九版模型，`--raw` 减少自动修饰，`--s 60` 控制风格化程度，先用这个值试画。”
 
+### 第一轮固定回复骨架与防错小抄
+
+写第一轮回复时直接按下面 6 项填空，总长度控制在 1 屏内，不要扩写成教程长文：
+
+- **画面方向**：1 句说清谁做什么、观众第一眼看哪。
+- **MJ V9 首帧提示词**：放进单独纯英文代码块，单行无中文、无注释、无“待上传”占位。
+- **参数大白话**：写在代码块外面，只解释上方实际出现的每个 `--` 参数。
+- **怎么用**：1 句说明怎么贴进 MJ、选图后再送哪个视频入口，未生成不宣称已出图。
+- **三条选片淘汰线**：针对本题写 3 条一眼可判的淘汰条件。
+- **5–10 秒视频动作或声音预案**：情绪留白单镜只让一人完成一次微转向，同伴保持沉睡或未察觉，不主动加叫醒、对视或微笑；附 1 句轻换题口（告诉用户想换场景直接说即可按同光影秒换）。
+
+**5 条硬红线**：① V9 统一写 `--v 9 --raw`，严禁沿用旧版双词 raw 写法、旧版 v6、已废弃角色参考参数或虚构 `--4k`；② 禁编造 `--sref` 数字码或假链接；③ 禁把参数解释塞进代码块；④ 禁未调用接口就声称已生成；⑤ 禁把抽象规则直译进 MJ 正文，且软塑形 2.5D（`luminous painted shadows`）不与 `flat cel` 混写，必须按表换成具体可见画面词：
+
+| 别直译进 MJ 的抽象指令 | 换成具体可见画面词 |
+| --- | --- |
+| avoid plastic / CGI look | `matte cotton fabric, unretouched skin texture, diffuse cheek light` |
+| leave headroom for animation | `clear headroom above both heads, hands well inside frame` |
+| beautiful dappled sunlight | `hard afternoon sun from left window casting broad and tiny leaf shadows across sleeves and desk` |
+| soft cinematic glow | `restrained glow confined to the brightest sunlit window edge` |
+| mixed-media anime and real | `photographed ordinary adult on the left, softly modeled 2.5D illustrated character on the right` |
+| dark cinematic lighting | `two dark foreground gateposts framing a narrow shaft of side light through thin dust` |
+
 ## 按题材挑一个试段
 
 以下为原创文字示范，未经本次实测渲染。换题时按需调整场景、机位和动作，保留用户指定的系列关系、平光或刻意裁切。选片标准也要相应调整。
