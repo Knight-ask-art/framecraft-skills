@@ -2,9 +2,9 @@
 
 把一句想法、参考图或已有长稿交给帧造，拿到可直接用的生图提示词、局部改图指令、分镜或视频方案。也可以带回成片查问题。
 
-**[下载 v0.6.2 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.2/framecraft-skills-v0.6.2.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
+**[下载 v0.6.3 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.3/framecraft-skills-v0.6.3.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
 
-v0.6.2 新增 HappyWan 视频提示词与回片诊断。第一次做短片可以说“带我做”，先看故事与节奏，再试关键镜头。已有成片可以按帧核对交接动作和片尾残影，也可以用本地台账核算素材采用率与成本。
+v0.6.3 加强单镜动作和动态效果的连续性。比如你说“镜头别动，等两人都点头，手里的灯才亮”，帧造会先确认哪些东西保持原样、什么时候亮、各自照到哪里。只要静帧时只画指定的瞬间。
 
 > $framecraft 雨停了，夜班司机在车里吃早饭。像隔着马路偶然看到的，先只给一条生图提示词。
 
@@ -24,7 +24,7 @@ v0.6.2 新增 HappyWan 视频提示词与回片诊断。第一次做短片可以
 
 ## 使用与安装
 
-v0.6.2 包含 29 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
+v0.6.3 包含 29 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
 
 单独复制技能时，保留 [skills](skills) 下对应子目录的完整结构，以及根目录的 [LICENSE](LICENSE)（GPLv3）和 [NOTICES.md](NOTICES.md)。已有同名技能时先备份。只装总导演不会自动安装其他模块。
 
@@ -78,14 +78,14 @@ v0.6.2 包含 29 个技能，按[四类创作任务](#按创作任务查找)排�
 | [写实摄影](skills/realistic-photography/SKILL.md) | 机位、曝光、焦点、生活照与胶片质感 |
 | [光影设计](skills/lighting-design/SKILL.md) | 布光、色调、材质响应和重照明边界 |
 | [构图与场面调度](skills/composition-and-blocking/SKILL.md) | 走位、人际距离与权力几何、单镜构图选型、改画幅重心、多镜轴线与构图诊断 |
-| [风格化美术](skills/stylized-art-direction/SKILL.md) | 2D 动画赛璐璐、水彩水粉、厚涂油画、国风水墨、风格化 3D、定格黏土、概念美术与版画漫画的材料、造型和画面表达 |
+| [风格化美术](skills/stylized-art-direction/SKILL.md) | 2D 动作原画与赛璐璐、水彩水粉、厚涂油画、国风水墨、风格化 3D、定格黏土、概念美术与版画漫画的材料、造型和画面表达 |
 | [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) | 电影/品牌海报、杂志版式、精确中英文排字、结构化信息图与多格拼版 |
 | [中性概念线稿](skills/clean-concept-lineart/SKILL.md) | 空间布局、人物站位、动作设计与场景线稿 |
 | [视觉风格库](skills/visual-style-library/SKILL.md) | [下载后本地打开色卡页](skills/visual-style-library/index.html)，选配色与渐变，按需导出本地 BT.709 创意 LUT |
 | [图片反推](skills/image-prompt-reverse/SKILL.md) | 反推提示、借画风、对照片返工 |
 | [Sunburst 生图与局部编辑](skills/gpt-image-26-sunburst/SKILL.md) | Flare 与 Sunburst 选型、参考职责与编辑保护项 |
 | [Nano Banana 3 生图与精准编辑](skills/nano-banana-3/SKILL.md) | 点名 `$nano-banana-3` 写 NB3 提示词，核对真透明 RGBA PNG、拆层或可编辑分层 SVG |
-| [Midjourney](skills/midjourney-v9/SKILL.md) | 提示词、参考用途、用户提供的风格码与参数检查 |
+| [Midjourney](skills/midjourney-v9/SKILL.md) | 提示词、远景人数、系列首帧、参考用途、用户提供的风格码与参数检查 |
 
 ### 视频与表演
 
@@ -94,8 +94,8 @@ v0.6.2 包含 29 个技能，按[四类创作任务](#按创作任务查找)排�
 | [参考视频拆镜与提示词反推](skills/video-prompt-reverse/SKILL.md) | 按区间或片尾逐帧取证、核对短动作、转写镜头与回片修订 |
 | [文戏表演与微表情导演](skills/performance-and-acting/SKILL.md) | 情绪标签转可见微表情、呼吸停顿与手部反应，静态瞬间与单镜表演弧线 |
 | [MiniMax H3 单片段提示词](skills/tudou-single-h3/SKILL.md) | MiniMax H3 文戏、微表情、对白、声音时间线与 Omni Reference 分工 |
-| [动作编排](skills/action-choreography/SKILL.md) | 虚构打斗、骑战和追逐，把角色动机、接触、受力和脱险结果接到下一镜，制作说明另列 |
-| [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 2.0、2.5、2.6 与 2.6 Flash 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、十二类返片排障 |
+| [动作编排](skills/action-choreography/SKILL.md) | 虚构打斗、骑战和追逐，把角色动机、多人站位、道具显露、接触、受力和脱险结果接到下一镜，制作说明另列 |
+| [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 2.0、2.5、2.6 与 2.6 Flash 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、静帧微动与十二类返片排障 |
 | [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 / 4.5 短镜、按实际参考槽位规划长单条与跨幕续接、多人声画与只写运动变化的图生视频 |
 | [HappyWan 视频](skills/happywan-video/SKILL.md) | HappyWan / HappyWan-Prime 单首帧保质感图生视频、首尾帧、分段长单条与原生音画提示词，规格按入口核实 |
 
