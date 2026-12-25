@@ -83,7 +83,7 @@ description: >-
 
 单条单镜视频和试样的下游动作草稿读本入口与[视频与声音执行核](references/video-audio-core.md)。单镜只做声音直达 `$cinematic-sound`。借原片先取证，查实片直接质检，不顺带创作。
 
-单条含声通常共 4–6 份。取 `$cinematic-sound` 入口，指定平台再取其入口和必需专项。余位按缺口选 `skills/performance-and-acting/references/dialogue-and-i2v-continuity.md`、`$action-choreography` 或声音专题。中立稿省出平台位置，不凑数。
+单条含声通常共 4–6 份。取 `$cinematic-sound` 入口，指定平台再取其入口和必需专项。余位按缺口选 `skills/performance-and-acting/references/dialogue-and-i2v-continuity.md`、`$action-choreography` 或声音专题。明确要求动态环境联动、带原因的手持回正、多层发光或多主体特效归属时，可在同一预算内改选[动态画面与视效状态](references/dynamic-look-and-effects.md)，不当作默认风格预读。中立稿省出平台位置，不凑数。
 
 严格流程的多镜声音或连续片段按[分阶段确认](references/multi-shot-gates.md)读。阶段 1 跨刀必取 `skills/cinematic-sound/references/stitch.md`，阶段 3 继承镜卡与声音表，读视频与声音执行核、指定平台入口与必需专项。每阶段通常不超过 8 份，路由也计数，先减选读，不省必读。
 
