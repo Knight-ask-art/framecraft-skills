@@ -8,7 +8,9 @@ description: >-
 
 # 可灵视频提示词
 
-多镜或跨阶段创作按整包 `skills/framecraft/references/multi-shot-gates.md` 执行。阶段 0 发问前先核[模式边界](references/18-motion-and-continuity.md)，按版本和入口查首帧 I2V、纯文本、多参考或长单条多镜的可用条件、时长、分辨率、切点与路由计费。用大白话，一次只问一件事。优先解决平台硬冲突，再按需确认色调或纯色背景边界。逐镜安排与声音时间表获准后，阶段 3 前再问未定的传图方式。默认每批 1 镜，用户指定多镜同看才合批，批间停等确认，批末另附四项自检。
+继承总导演的单镜试样、多镜试样和带我做模式，按当前获准范围交付，不退回阶段 0。未分流时整包先按 `skills/framecraft/SKILL.md` 判断，单独安装只做已委托的部分。
+
+仅严格流程按整包 `skills/framecraft/references/multi-shot-gates.md` 执行。阶段 0 发问前先核[模式边界](references/18-motion-and-continuity.md)，按版本和入口查首帧 I2V、纯文本、多参考或长单条多镜的可用条件、时长、分辨率、切点与路由计费。用大白话，一次只问一件事。优先解决平台硬冲突，再按需确认色调或纯色背景边界。逐镜安排与声音时间表获准后，阶段 3 前再问未定的传图方式。默认每批 1 镜，用户指定多镜同看才合批，批间停等确认，批末另附四项自检。
 
 交付一份能直接使用的提示词，不让创作者选模板。用用户的语言，保持指定台词和画面文字原样。四段、五层是本地写作方法，不是可灵接口字段，也不保证生成效果。
 
@@ -22,8 +24,8 @@ description: >-
 
 接到导演时间线时只编译已定的运动、切点、听点和对白，核实各帧附件职责，不加第二套设计。首帧与声音并存先走运动路线，五层只核遗漏，已有决定不重复展开。
 
-1. **有指定首帧，先走图生视频。** 按[运动与接续](references/18-motion-and-continuity.md)从动作和变化开始写，交代方向、落点与镜头响应。静态外观通常省略，必要时保留简短身份、原字或构图约束。首尾帧和只借角色不是同一种输入。
-2. **多人、对白、长单条多镜或声画同步，走五层。** 按[声画编排](references/09-shot-and-sound.md)对齐场景、角色、动作、镜头、声音与风格。先锁逐字原句、发声顺序和停顿，未授权创作对白就不补词。兼有首帧时仍以运动开头，只补必要的角色和声音关系。长单条（如 4.5 的 25–45 秒多镜连拍）与跨幕续接另核[长单条多镜与跨幕续接](references/18-motion-and-continuity.md#长单条多镜与跨幕续接)。
+1. **有指定首帧，先走图生视频。** 按[运动与接续](references/18-motion-and-continuity.md)从动作和变化开始写，交代方向、落点与镜头响应。静态外观通常省略，必要时保留简短身份、原字或构图约束。首尾帧和只借角色不是同一种输入。 多图先核该入口能否区分身份与落点，若曾在片尾还原附件，制图前按[实际线路与接续](references/18-motion-and-continuity.md#长单条多镜与跨幕续接)检查。
+2. **多人、对白、长单条多镜或声画同步，走五层。** 按[声画编排](references/09-shot-and-sound.md)对齐场景、角色、动作、镜头、声音与风格。先锁逐字原句、发声顺序和停顿，未授权创作对白就不补词。兼有首帧时仍以运动开头，只补必要的角色和声音关系。长单条（如 4.5 的 25–45 秒多镜连拍）与跨幕续接另核[长单条多镜与跨幕续接](references/18-motion-and-continuity.md#长单条多镜与跨幕续接)；需要状态时间表、首尾帧三窗口、混介质帧率分层或高频边界规避时，按需查[Kling 4.5 进阶控制](references/24-kling45-playbook.md)。
 3. **其余短单镜，走四段。** 按[短镜示例](references/09-shot-and-sound.md)把主体、动作、环境、拍法写成自然的一段。一个明确变化能讲清，就不靠额外切镜或音效堆气氛。
 
 情绪抽象或需要检查回片时，读[可见表演与复核](references/04-visible-performance.md)。若有配套技能，人物辨识、接触与遮挡可借 `$realistic-human-skin`，光向和材质连续性可借 `$lighting-design`；从原片反推先用 `$video-prompt-reverse` 核对选定镜头与证据。只接收确认过的约束，没有相应模块就按本页处理，不声称已调用。
@@ -34,4 +36,4 @@ description: >-
 
 ## 来源
 
-2026-12-16 据 [cclank/lanshu-awesome-ai-video-kit 固定版本](https://github.com/cclank/lanshu-awesome-ai-video-kit/tree/f4c1bbd09800a0002a169465d14060e3b6a88f1e) 的 `skills/kling-prompter/SKILL.md` 与 `methodology/` 下的 `09-kling-公式.md`、`18-kling-masterclass.md`、`04-情绪外化表.md` 选编改写。保留上游 Copyright (c) 2026 lanshu 与完整 [MIT 许可](LICENSE)。示例及图标为本地新作，未收录教程原词或媒体。
+2026-12-16 据 [cclank/lanshu-awesome-ai-video-kit 固定版本](https://github.com/cclank/lanshu-awesome-ai-video-kit/tree/f4c1bbd09800a0002a169465d14060e3b6a88f1e) 的 `skills/kling-prompter/SKILL.md` 与 `methodology/` 下的 `09-kling-公式.md`、`18-kling-masterclass.md`、`04-情绪外化表.md` 选编改写。保留上游 Copyright (c) 2026 lanshu 与完整 [MIT 许可](LICENSE)。示例及图标为本地新作，未收录教程原词或媒体。2026-12-24 另参考 [liangdabiao/kling-extreme-performance 固定版本](https://github.com/liangdabiao/kling-extreme-performance/tree/4679720ea26178937171f54cf13eacb01e1b9e30)（MIT，Copyright (c) 2026 FS Design）的状态时间表、首尾帧三窗口、否定词分流与边界规避方法，独立重写为按需专题 `references/24-kling45-playbook.md`，未复制上游提示词或案例素材。

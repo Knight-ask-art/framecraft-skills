@@ -10,6 +10,7 @@ PLATFORMS = {
     "H3": "tudou-single-h3",
     "Seedance": "seedance-director",
     "Kling": "kling-video",
+    "HappyWan": "happywan-video",
     "Sunburst": "gpt-image-26-sunburst",
     "NB3": "nano-banana-3",
     "MJ": "midjourney-v9",
@@ -335,6 +336,7 @@ class MultiShotGates(unittest.TestCase):
             "seedance-director": ("2.6 Flash", "仅旗舰支持 4K", "超过 30 秒", "480p",
                                   "样片模式", "ModelArk", "原生首尾帧与额外参考互斥"),
             "kling-video": ("I2V", "纯文本", "多参考", "色调", "时长", "切点"),
+            "happywan-video": ("I2V", "首尾帧", "纯文本", "多模态参考", "色调", "时长"),
             "nano-banana-3": ("默认每批 1 帧", "RGBA", "拆层", "SVG", "规格", "色调", "瞬间", "纯色背景"),
             "midjourney-v9": ("系列", "默认每批 1 帧", "--sref", "Edit", "Generation", "色调", "瞬间", "纯色背景"),
         }
@@ -353,7 +355,7 @@ class MultiShotGates(unittest.TestCase):
                 if module in PLATFORMS.values():
                     self.require(rule, "发问前", "优先解决平台硬冲突", "硬冲突", "色调", "默认每批 1 镜",
                                  "用户指定多镜同看才合批", "批间停等确认")
-                    if module in ("tudou-single-h3", "seedance-director", "kling-video"):
+                    if module in ("tudou-single-h3", "seedance-director", "kling-video", "happywan-video"):
                         self.require(rule, "阶段 3 前再问未定的传图方式", "四项")
                     else:
                         self.require(rule, "阶段 1 交完逐镜安排再问未定的关键帧瞬间", "阶段 2")
@@ -450,11 +452,11 @@ class MultiShotGates(unittest.TestCase):
         self.require(kling, "4.5", "长单条多镜", "跨幕续接", "多资产汇总核对拼图")
         kling_motion = read("skills/kling-video/references/18-motion-and-continuity.md")
         self.require(kling_motion, "长单条多镜与跨幕续接", "实核当前线路能力与计费",
-                     "0.8–1.5 秒", "弦乐铺底", "露嘴的可见动作窗", "徒手接刃", "上下分屏",
+                     "末尾建议留 1–1.5 秒", "弦乐铺底", "露嘴的可见动作窗", "画外对白", "徒手接刃", "上下分屏",
                      "上一幕净尾实片末帧", "禁止重说上一幕末句")
-        self.require(self.video_core, "0.8–1.5 秒", "弦乐铺底", "正面露嘴", "净尾版再取末帧",
+        self.require(self.video_core, "末尾建议留 1–1.5 秒", "弦乐铺底", "正面露嘴", "净尾版再取末帧",
                      "多资产汇总核对拼图")
-        self.require(entry("cinematic-sound"), "弦乐铺底", "0.8 秒")
+        self.require(entry("cinematic-sound"), "弦乐铺底", "末尾建议留 1–1.5 秒")
 
         # P1: live-frame selection, shot/reverse-shot, original-art turnaround reset, non-turn-based fight & impact frames.
         cards = read("skills/storyboard-director/references/shot-cards.md")
@@ -463,16 +465,31 @@ class MultiShotGates(unittest.TestCase):
         self.require(sheets, "原画转目标画风三视图的止损", "整体单步重绘")
         fight = read("skills/action-choreography/references/fight-design.md")
         self.require(fight, "抢拍叠进", "轮流过招", "发力链与速度曲线", "撞实瞬间立刻收清",
-                     "视觉母题复用与反转", "人物性格化打法与持续战损", "留出一处缺口", "高、中、低三层")
+                     "全片慢镜配额与零站桩", "1–2 处升格", "视觉母题复用与反转",
+                     "人物性格化打法、持续战损与地标收账", "留出一处缺口", "高、中、低三层")
         impact = read("skills/action-choreography/references/screen-impact.md")
-        self.require(impact, "风格化冲击帧与高危接触边界", "贴身重击四要素", "Hitstop",
+        self.require(impact, "碰撞分级与分画风冲击规则", "轻碰撞", "重碰撞", "大招爆发",
+                     "分画风冲击色彩规则", "主题色过曝", "贴身重击四要素", "Hitstop",
                      "速度残影只跟兵刃、拳路与飞沙", "人物与坐骑始终保持单一实形",
                      "4–8 帧", "严禁拖成数秒动态漫画", "兵器交叉接点", "上下分屏")
         camera = read("skills/action-choreography/references/camera-guide.md")
-        self.require(camera, "高能动作运镜与速度控制", "俯拍限短", "追错对象",
-                     "撞前稳住、撞开再跟", "180°–270°", "高潮帧避开前景遮脸")
+        self.require(camera, "1.0–1.8 秒", "高能动作运镜与速度控制", "俯拍限短", "追错对象",
+                     "撞前稳住、撞开再跟", "180°–270°", "高潮帧避开前景遮脸", "转场遮镜链")
         diag = read("skills/action-choreography/references/diagnostics.md")
         self.require(diag, "像绕圈散步", "裂出多个分身", "冲锋追击方向读反", "动态漫画", "高潮挡脸")
+        kling_play = read("skills/kling-video/references/24-kling45-playbook.md")
+        self.require(kling, "references/24-kling45-playbook.md")
+        self.require(kling_play, "状态时间表与隐藏特征", "必写锁定态表现", "首尾帧三窗口",
+                     "同色系换装", "混介质帧率分层", "审美类否定正向转译", "完全由使用者",
+                     "不作为默认或强制流程", "draftId")
+        self.require(read("skills/performance-and-acting/references/dialogue-and-i2v-continuity.md"),
+                     "物理受限状态说话", "不作通用默认")
+        self.require(read("skills/performance-and-acting/references/facial-and-body-language.md"),
+                     "多阶段递进与喜剧急停", "多层微表情逐级放大", "喜剧急停与延迟反应")
+        self.require(read("skills/cinematic-sound/references/cues.md"),
+                     "声场抽空与连续拟音递进", "0.05–0.15 秒", "音高逐记略升")
+        self.require(read("NOTICES.md"), "liangdabiao/kling-extreme-performance",
+                     "4679720ea26178937171f54cf13eacb01e1b9e30", "Copyright (c) 2026 FS Design")
 
         # P2: platform-neutral core rules, channel/state guardrails, single-frame breathing room.
         core = read("skills/framecraft/references/director-core.md")
@@ -505,3 +522,269 @@ class MultiShotGates(unittest.TestCase):
         self.require(poster_entry, "references/poster-and-key-art.md#成片抽帧重绘发布封面")
         self.require(poster_ref, "成片抽帧重绘发布封面", "双帧分职", "跳过原帧的肢体穿帮",
                      "去除血痕", "关键笔画结构", "横竖双版分别重构构图")
+
+    def test_optional_examples_preserve_locked_choices(self):
+        fight = read("skills/action-choreography/references/fight-design.md")
+        camera = read("skills/action-choreography/references/camera-guide.md")
+        play = read("skills/kling-video/references/24-kling45-playbook.md")
+        self.require(fight, "不设统一时限", "仅在配色可调时", "保留单色", "不新增护送目标")
+        self.assertNotRegex(fight, "须先锁三层|所有攻击在|蓄力不超过")
+        self.require(camera, "仅当作品允许漫画分屏", "禁止切镜时", "固定机位和刻意静置照留")
+        self.require(play, "指定原字逐字保留", "示例最短需 9 秒", "静音")
+        self.require(self.video_core, "画外对白、旁白和跨切延续", "按锁定节奏调整")
+        self.require(read("skills/video-roughcut-qc/references/qc-standards.md"),
+                     "费用不明标待核", "采用为零时不计算单价")
+
+    def test_routes_have_one_order_and_downstream_exceptions(self):
+        routes = []
+        for doc in (read("AGENTS.md"), entry("framecraft")):
+            section = doc.split("首个命中即停", 1)[1].split("非严格流程", 1)[0]
+            rows = re.findall(r"(?m)^\d+\. \*\*(.+?)\*\*。(.+)$", section)
+            self.assertEqual([key for key, _ in rows],
+                             ["严格流程", "带我做", "多镜试样", "单镜试样"])
+            for (_, row), guide in zip(rows, ("multi-shot-gates", "guided-beginner-mode",
+                                              "short-form-recipes", "short-form-recipes")):
+                self.assertIn(guide + ".md", row)
+            routes.append(section.replace("skills/framecraft/", ""))
+        self.assertEqual(*routes)
+        for module in (*PLATFORMS.values(), "storyboard-director", "asset-bible",
+                       "cinematic-sound", "lighting-design", "visual-style-library"):
+            with self.subTest(module=module):
+                before = entry(module).split(GATES, 1)[0]
+                self.require(before, "多镜试样", "带我做", "不退回阶段 0", "仅严格流程")
+                self.assertNotRegex(before, "多镜或跨阶段创作按整包|≥2 镜或跨阶段")
+        recipes = read("skills/framecraft/references/short-form-recipes.md")
+        self.require(recipes, "两者都不叠加", "已获准的步骤直接沿用", "排除项禁读",
+                     "不能为凑数硬切", "未获准不执行")
+        self.assertNotIn("凡目标为", recipes)
+        guided = read("skills/framecraft/references/guided-beginner-mode.md")
+        self.require(guided, "本模式不叠加", "未委托合批时逐镜确认", "故事待确认")
+
+    def test_happywan_handoff_does_not_relabel_wan(self):
+        for doc in (entry("costume-design"), entry("performance-and-acting"),
+                    entry("action-choreography"), self.phases[3],
+                    read("skills/costume-design/references/narrative-arc-and-motion.md")):
+            self.assertIn("happywan", doc.lower())
+        self.require(entry("video-prompt-reverse"), "不使用 `--target wan`", "HappyWan 跳过本节 CLI")
+        self.require(read("skills/happywan-video/references/specs-and-modes.md"),
+                     "以下数值均待核", "15 秒起建议", "末尾建议留 1–1.5 秒")
+        self.require(read("NOTICES.md"), "skills/happywan-video/SOURCES.md")
+
+    def test_director_mode_precedes_downstream_stage_zero(self):
+        scope = self.guide.split("## 阶段 0")[0]
+        matrix = read("skills/framecraft/references/routing-matrix.md").split("## 连续镜头")[1]
+        director = entry("framecraft")
+        for doc in (scope, read("AGENTS.md"), director, matrix):
+            self.require(doc, "正式多镜制作", "明确要求逐镜精修", "必须逐级锁定的复杂连续性项目",
+                         "平台规格硬冲突", "附件真实性", "用户锁定硬要求", "实际付费生成授权")
+            self.assertNotRegex(doc, r"多镜或跨阶段(?:创作)?先|独立交付两项以上，从阶段 0 开始")
+        mj = entry("midjourney-v9").split(GATES)[0]
+        for doc in (scope, read("AGENTS.md"), director, matrix, mj):
+            rule = next(line for line in doc.splitlines() if "短片首帧试样" in line)
+            self.require(rule, "继承", "可附一条下游动作草稿", "独立首帧探索", "直接交付",
+                         "不退回阶段 0", "不因跨阶段自动触发严格审批")
+        self.require(mj, "下段仅限严格流程")
+        self.require(director, "本节仅限严格流程", "仅严格流程按[阶段 0", "试样的下游动作草稿")
+
+    def test_mixed_media_reference_and_repair_routes(self):
+        routing = read("skills/midjourney-v9/references/reference-routing.md")
+        mixed = routing.split("## Cross-dimensional frames")[1].split("\n## ")[0]
+        craft = read("skills/midjourney-v9/references/visual-craft.md")
+        for doc in (mixed, craft):
+            self.assertRegex(doc, r"Never (?:upload|use) a pure 2D or anime character image as global Styles / `--sref`")
+            self.assertNotRegex(doc, r"\d+\s*%|Edit Model only when")
+        guard, one, two, mask = mixed.split("- **")
+        self.require(guard, "approved frame", "both media")
+        self.require(one, "identity is flexible", "zones are distinct", "contact is simple")
+        self.require(two, "both sides turn photographic or both turn illustrated", "photographic plate",
+                     "empty seat", "sun patches", "Web V8.2 Edit Model", "Select", "tabletop or page",
+                     "Omit `--v 9`", "2.5D", "same direction", "seams", "Do not redraw approved faces")
+        self.require(mask, "pixel-identical", "separate character layer", "real mask", "outside the mask")
+        self.require(craft, "local insertion", "protection of an approved background")
+
+    def test_i2v_light_motion_grain_and_qc(self):
+        section = self.video_core.split("### I2V 高质感首帧交接")[1].split("\n## ")[0]
+        self.require(section, "必须保持", "窗位", "两侧媒介", "主明暗层次", "可以变化", "发尾轻动",
+                     "变化后必须联动", "受光面自然过渡", "发丝与衣料投影", "纹身光斑", "光源和树叶",
+                     "桌面和书页的光斑大体留在原处", "脸经过明暗边界", "禁止光斑贴在脸上跟着转动",
+                     "物理光向", "漫反射", "高光形状必须在首帧建立", "保留并提示动态闪烁风险")
+        self.check_table(section, "风险 | 看得见的变化 | 先怎么试")
+        risks = re.findall(r"(?m)^\| (低|中|高|极高) \| (.+)$", section)
+        self.assertEqual([level for level, _ in risks], ["低", "中", "高", "极高"])
+        for (_, row), cue in zip(risks, ("停笔", "仍可见原双眼", "交叉遮挡", "拆开验证")):
+            self.assertIn(cue, row)
+        self.assertNotRegex(section, r"\d+\s*(?:%|°|度)")
+        steps = ["保纹理超分", "极微柔化", "最上层叠加物理胶片颗粒", "颗粒上不做模糊", "调电影反差曲线"]
+        offsets = [section.index(step) for step in steps]
+        self.assertEqual(offsets, sorted(offsets))
+        qc = read("skills/video-roughcut-qc/references/qc-standards.md").split("回片缺陷三层分级")[1]
+        self.require(qc, "光斑随脸漂移", "插画角色真人化", "暗部整体抬亮变平光", "发丝与衣料纹理闪烁涂抹")
+
+    def test_short_form_first_turn_and_feedback(self):
+        recipes = read("skills/framecraft/references/short-form-recipes.md")
+        first, feedback = recipes.split("## 第二轮故障分流")
+        self.assertNotRegex(first, r"\d+\s*%|--style raw")
+        self.require(first, "先验首帧加最小运动", "优先验高风险段", "第一轮带样稿出场",
+                     "题材明确或已点名氛围标杆", "反差很大的方向", "待实测的试验起点", "非官方定值",
+                     "想换地点或人物", "未经本次实测渲染", "I2V 动作稿", "声音试段")
+        items = re.findall(r"(?m)^\d+\. (.+)$", first)
+        self.assertEqual(len(items), 6)
+        self.require(items[-1], "参数大白话", "回复结尾", "只要词时省略")
+        self.require(first, "指定 4 秒就写 4 秒", "画内中文原字", "局部编辑", "不加 `--v 9`")
+        self.require(items[0], "一句画面方向")
+        self.require(items[1], "一条可直接复制的原创 MJ V9 首帧提示词")
+        self.require(items[2], "一句操作说明")
+        self.require(items[3], "三条审美选片淘汰标准", "①", "②", "③")
+        self.require(items[4], "5–10 秒最小动作或声音试段")
+        prompts = re.findall(r"```text\n(.*?)\n```", first, re.S)
+        self.assertEqual(len(prompts), 2)
+        for prompt in prompts:
+            self.assertRegex(prompt, r"--ar \d+:\d+ --v 9 --raw --s \d+$")
+        self.check_table(feedback, "用户反馈 | 这轮只做什么")
+        rows = dict(re.findall(r"(?m)^\| (.+?) \| (.+?) \|$", feedback))
+        for symptom, remedy in (("光对了", "认可原图"), ("全变真或全变动漫", "两步法"),
+                                ("像网游塑料", "铁刃"), ("暗得看不清", "物证"),
+                                ("动起来不如原图", "首次漂移"), ("只要首帧", "停在图像环节"),
+                                ("要逐镜控制", "严格流程")):
+            self.assertIn(remedy, rows[symptom])
+
+    def test_mj_parameter_notes_stay_outside_copyable_prompt(self):
+        recipes = read("skills/framecraft/references/short-form-recipes.md")
+
+        def parameter_note(doc):
+            prose = re.sub(r"```.*?```", "", doc, flags=re.S)
+            note = next(line for line in prose.splitlines() if "提示词带 `--` 参数时" in line)
+            self.require(note, "回复结尾", "可复制代码块之外", "一两句大白话",
+                         "逐个解释本次实际出现的参数", "不贴参数大全", "“只给提示词”时省略解释")
+            return note
+
+        self.require(parameter_note(entry("midjourney-v9")), "--sref", "--sw")
+        note = parameter_note(recipes)
+        example = recipes.split("```text\n", 1)[1].split("```", 1)[0]
+        flags = r"--[a-z]+(?: [0-9:]+)?"
+        self.assertEqual(re.findall(flags, example), re.findall(flags, note))
+        self.assertNotRegex(example, r"[\u4e00-\u9fff]")
+
+    def test_portrait_timing_and_composition(self):
+        recipes = read("skills/framecraft/references/short-form-recipes.md")
+        bio = recipes.split("### 声音先行人物志")[1].split("### 音乐驱动")[0]
+        self.require(bio, "声音时间线反算", "故事节拍数", "视觉设计数", "实际首帧数", "视频提交任务数",
+                     "成片剪辑镜数", "最短 4 秒", "2 秒成片镜", "合并或裁切")
+        cuts = re.findall(r"([AB]) [前后] (\d+) 秒", bio)
+        self.assertEqual(len(cuts), 4)
+        self.assertEqual([sum(int(t) for key, t in cuts if key == source) for source in "AB"], [6, 6])
+        self.assertEqual(sum(int(t) for _, t in cuts), 12)
+        cards = read("skills/storyboard-director/references/shot-cards.md")
+        frames = cards.split("## 人物志的五种叙事构图")[1].split("\n## ")[0]
+        self.check_table(frames, "构图 | 这一拍要看清什么")
+        self.require(frames, "缩略图第一眼能找见叙事核心", "前景暗框露亮区", "贴地仰拍双腿托物证",
+                     "高位俯视孤立主体", "逆光背影开大空间", "极近景局部接反应")
+        self.require(read("skills/framecraft/references/director-core.md"),
+                     "前景暗框", "明确叙事用途", "辨认窗口", "保留这一有意构图")
+
+    def test_medium_and_surface_specific_light(self):
+        self.require(entry("stylized-art-direction"), "视觉完成度", "日常不完美", "软塑形 2.5D",
+                     "flat cel shading", "硬边平涂赛璐璐")
+        self.require(read("skills/lighting-design/references/style-modes.md"), "粗麻纤维凸起吃侧光",
+                     "褶皱深处仍暗", "积水反出窗光", "干石保持哑光", "铁刃", "断续窄亮线",
+                     "局部反射", "漫反射", "多尺度树影光斑", "避开眼口", "微溢散只限最亮受光边缘")
+
+    def test_short_form_recipes_mj_lighting_and_defect_triage(self):
+        recipes = read("skills/framecraft/references/short-form-recipes.md")
+        self.require(entry("framecraft"), "references/short-form-recipes.md", "先看样片", "直接交付")
+        self.require(read("AGENTS.md"), "skills/framecraft/references/short-form-recipes.md", "先看样片")
+        self.require(recipes, "情绪留白单镜", "声音先行人物志", "音乐驱动高燃动作片",
+                     "先看样片", "直接交付", "逐镜精修", "融光不融画风",
+                     "防游戏塑料光", "Style Reference", "--sref", "21:9")
+        self.require(entry("stylized-art-direction"), "跨次元同框：融光不融画风", "共同物理证据", "塑料人偶")
+        self.require(entry("lighting-design"), "跨媒介同场共光", "references/style-modes.md")
+        self.require(read("skills/lighting-design/references/style-modes.md"),
+                     "高对比空气光束与防游戏塑料光", "跨媒介同场共光", "审美疲劳")
+        self.require(entry("midjourney-v9"), "visual-craft.md", "动作余量", "防塑料光")
+        self.require(read("skills/midjourney-v9/references/visual-craft.md"),
+                     "Video keyframe craft", "Framing headroom for motion",
+                     "without plastic CG sheen", "Cross-dimensional mixed-media fusion",
+                     "Series consistency without visual fatigue")
+        self.require(read("skills/performance-and-acting/references/behavioral-timing.md"),
+                     "情绪单镜动作停止规则", "到位即止", "叫醒沉睡同伴")
+        self.require(read("skills/storyboard-director/references/shot-cards.md"),
+                     "声音先行人物志与蒙太奇选画四问", "因果核查", "音乐高燃动作片的节奏呼吸", "全景阵型停顿")
+        self.require(entry("cinematic-sound"), "Audio-First", "物证或远景承载")
+        self.require(read("skills/action-choreography/references/fight-design.md"),
+                     "去色可辨的运动区分与特效分级", "看清站位 → 看清出手 → 看清结果")
+        self.require(read("skills/video-roughcut-qc/references/qc-standards.md"),
+                     "回片缺陷三层分级与有效秒数记录", "必须修", "优先修", "可容忍", "最终采用有效秒数")
+
+    def test_happywan_video_module_contracts(self):
+        hw = entry("happywan-video")
+        specs = read("skills/happywan-video/references/specs-and-modes.md")
+        sources = read("skills/happywan-video/SOURCES.md")
+        self.require(hw, "HappyWan", "HappyWan-Prime", "直接继承该模式", "不退回阶段 0",
+                     "references/specs-and-modes.md", "单首帧图生视频", "首尾帧",
+                     "长单条分段", "末尾建议留 1–1.5 秒", "无配乐", "不作为默认或强制要求")
+        self.require(specs, "2–45 整秒", "480P / 720P / 1080P", "24 fps", "21:9",
+                     "高质感首帧进 I2V 防退化", "纹身光斑", "双媒介",
+                     "低分辨率试拍", "常见回片排障", "原生音擅自加了廉价背景音乐")
+        self.require(sources, "阿里云百炼", "HappyWan", "以当前实际界面和接口回执为准")
+        self.require(entry("framecraft"), "$happywan-video")
+        self.require(self.video_core, "HappyWan")
+        self.require(read("AGENTS.md"), "skills/happywan-video/SKILL.md", "HappyWan")
+        self.require(read("README.md"), "29 个技能", "skills/happywan-video/SKILL.md")
+
+    def test_guided_beginner_mode_issue11_contracts(self):
+        guided = read("skills/framecraft/references/guided-beginner-mode.md")
+        self.require(entry("framecraft"), "references/guided-beginner-mode.md", "一页非执行路线", "双代表镜")
+        self.require(read("AGENTS.md"), "skills/framecraft/references/guided-beginner-mode.md", "大白话操作卡")
+        self.require(self.guide.split("## 阶段 0")[0], "guided-beginner-mode.md", "带我做模式")
+        self.require(read("skills/framecraft/references/short-form-recipes.md"), "guided-beginner-mode.md")
+        self.require(guided, "非执行制作路线", "20–30 秒", "一次只问一个实质选择",
+                     "代表镜 1（近景人物与材质定调）", "代表镜 2（空间尺度镜）",
+                     "沿用什么 / 本镜变什么 / 上传哪张已获准图",
+                     "1 条最易上手路线 + 1 条可选替代", "严禁编造实时价格",
+                     "大白话操作卡", "用什么工具", "传哪几张图", "输出文件名", "怎么验成功",
+                     "不自动扩张审批范围", "不懂模型", "无法上传参考", "只有文字宿主", "临时中断再恢复",
+                     "文字独立于随机生图", "连续两次单变量返工仍无改善", "同条件常规 LLM 提示词盲测对照",
+                     "第一轮固定填空骨架", "严禁列出 29 个技能名")
+        self.require(read("AGENTS.md"), "硬分流出口", "不要打开", "multi-shot-gates.md")
+        self.require(entry("framecraft"), "阅读隔离", "不要打开")
+        self.require(read("skills/framecraft/references/short-form-recipes.md"),
+                     "第一轮固定回复骨架与防错小抄", "5 条硬红线", "别直译进 MJ 的抽象指令",
+                     "换成具体可见画面词", "clear headroom above both heads")
+
+    def test_multi_shot_short_form_gate_and_kling_density_guard(self):
+        recipes = read("skills/framecraft/references/short-form-recipes.md")
+        kling_motion = read("skills/kling-video/references/18-motion-and-continuity.md")
+        for doc in (read("AGENTS.md"), entry("framecraft")):
+            self.require(doc, "20–90 秒", "1 页剧情与节拍骨架", "3–5 镜简分镜",
+                         "严禁跳过剧情直接喊生图生视频", "一次倒出几十镜全片分镜")
+        self.require(recipes, "多镜短片开工硬顺序", "开工先盘点已有素材",
+                     "只交 1 页剧情与节拍骨架", "严禁跳过剧情直接要生图/生视频授权",
+                     "一口气倒出二三十镜全片分镜", "只拆选定试段的 3–5 镜简分镜",
+                     "才写试段生图与视频词", "仅要词到此停止", "付费授权", "6–15 秒节奏块")
+        self.require(kling_motion, "单条长镜头密度控制", "15 镜平均 2 秒", "15 镜平均 3 秒",
+                     "6–10 个清晰叙事拍", "6–15 秒高爆节奏块")
+
+    def test_multi_combat_anchor_comic_bridge_and_climax_three_beat(self):
+        fight = read("skills/action-choreography/references/fight-design.md")
+        camera = read("skills/action-choreography/references/camera-guide.md")
+        diag = read("skills/action-choreography/references/diagnostics.md")
+        cues = read("skills/cinematic-sound/references/cues.md")
+        self.require(fight, "高潮三拍", "失败 → 代价特写 → 破局", "切镜后自动完好复原",
+                     "阵营色码与移动空间锚点", "实体中心坐标", "动作喜剧停顿")
+        self.require(camera, "极短漫画分屏过渡桥与锚点回正", "0.4–0.8 秒",
+                     "高反差多格漫画分屏", "核心载体或护送目标反应镜")
+        self.require(diag, "战损特写切镜后突然复原", "漂浮小黑点")
+        self.require(cues, "阵营音色与语言分工", "单凭听觉即可分清敌我")
+
+    def test_anime_spectacle_short_clip_and_backdrop_lessons(self):
+        fight = read("skills/action-choreography/references/fight-design.md")
+        recipes = read("skills/framecraft/references/short-form-recipes.md")
+        kling_motion = read("skills/kling-video/references/18-motion-and-continuity.md")
+        self.require(fight, "区分廉价光污染与动漫视觉奇观", "一刀切禁止大尺度视觉奇观",
+                     "严格保留用户要求", "打斗思维：如何把动作拍出", "招牌大招构图",
+                     "极端尺度与景别跳切", "动作签名", "大动势", "标志性短台词")
+        self.require(recipes, "长单条与短片碎剪分工", "0.8–1.5 秒",
+                     "4–10 秒高清短片段分段生成", "极简纯色底与实景纵深各自怎么打",
+                     "极端景别跳切", "分幕气象与色温切换")
+        self.require(kling_motion, "通道能力严重缩水", "严禁带病硬跑剩余预算",
+                     "0.8–1.5 秒的动漫高燃踩点混剪")

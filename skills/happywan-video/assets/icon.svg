@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="HappyWan 视频提示词">
+  <rect width="64" height="64" rx="14" fill="#1C2340"/>
+  <rect x="9" y="15" width="46" height="34" rx="6" fill="none" stroke="#F6E9D2" stroke-width="3"/>
+  <path d="M17 41c4-11 9-16 14-16s7 8 11 8 6-6 9-11" fill="none" stroke="#8BD3FF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="22" cy="24" r="3" fill="#FFD17A"/>
+  <path d="M40 33 50 38.5 40 44Z" fill="#FFD17A"/>
+</svg>

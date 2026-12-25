@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DIRECTOR = "framecraft"
 PIN = "f5d5be7c3b865c60b527f03d02595d871234dd5f"
 VIDEO = {"video-prompt-reverse", "tudou-single-h3", "action-choreography",
-         "seedance-director", "kling-video", "video-roughcut-qc"}
+         "seedance-director", "kling-video", "happywan-video", "video-roughcut-qc"}
 EXPECTED = VIDEO | {DIRECTOR, "realistic-human-skin", "realistic-photography",
                     "clean-concept-lineart", "image-prompt-reverse", "lighting-design",
                     "visual-style-library", "gpt-image-26-sunburst", "midjourney-v9", "nano-banana-3",
@@ -82,7 +82,7 @@ class DirectorPackage(unittest.TestCase):
     def test_readme_and_matrix_reach_every_bundled_skill(self):
         self.assertEqual({p.name for p in self.root.iterdir()}, self.expected)
         modules = {p.parent.name for p in self.skills.glob("*/SKILL.md")}
-        self.assertEqual(len(modules), 28)
+        self.assertEqual(len(modules), 29)
         self.assertEqual(modules, EXPECTED)
         self.assertCountEqual(self.entries, [f"framecraft-skills/skills/{m}/SKILL.md" for m in modules])
         for filename in ("README.md", "AGENTS.md"):
@@ -249,7 +249,7 @@ class DirectorPackage(unittest.TestCase):
         ])
         for name in linked:
             self.assertTrue((ROOT / "docs/visual-evidence" / name).is_file())
-        for module in (VIDEO - {"tudou-single-h3"}) | {"image-prompt-reverse", "asset-bible", "cinematic-sound"}:
+        for module in (VIDEO - {"tudou-single-h3", "happywan-video"}) | {"image-prompt-reverse", "asset-bible", "cinematic-sound"}:
             notice = Path("skills", module, "LICENSE")
             self.assertEqual((self.root / notice).read_bytes(), (ROOT / notice).read_bytes())
 
@@ -429,9 +429,19 @@ class DirectorPackage(unittest.TestCase):
         routing = (self.skills / DIRECTOR / "references/routing-matrix.md").read_text(encoding="utf-8")
         readme = (self.root / "README.md").read_text(encoding="utf-8")
         agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        # Development snapshots can include skills absent from the last release.
         changelog = (self.root / "CHANGELOG.md").read_text(encoding="utf-8")
-        latest = next(line[2:] for line in changelog.splitlines() if line.startswith("# v"))
-        self.assertIn(f"{latest} 包含 {len(EXPECTED)} 个技能", readme)
+        pending, latest, released = re.split(r"(?m)^# (v\d+\.\d+\.\d+)$", changelog, maxsplit=1)
+        release_notes = released.split("\n# ", 1)[0]
+        count = int(re.search(r"共 (\d+) 个技能", release_notes).group(1))
+        self.assertIn(f"{latest} 包含 {count} 个技能", readme)
+        self.assertIn(f"releases/download/{latest}/framecraft-skills-{latest}.zip", readme)
+        if pending.strip():
+            self.assertTrue(pending.startswith("# 未发布\n"))
+            self.assertIn(f"开发树共 {len(EXPECTED)} 个技能", pending)
+            self.assertIn(f"当前开发树包含 {len(EXPECTED)} 个技能", readme)
+        else:
+            self.assertEqual(count, len(EXPECTED))
         for module in trio:
             folder = self.skills / module
             for rel in ("SKILL.md", "SOURCES.md", "agents/openai.yaml", "assets/icon.svg"):

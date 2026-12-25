@@ -1,4 +1,4 @@
-"""Offline portability, licence and CLI contracts for the four standalone skills."""
+"""Offline portability, licence and CLI contracts for standalone video skills."""
 from hashlib import sha256
 import json
 import os
@@ -68,7 +68,7 @@ class VideoModules(unittest.TestCase):
                 self.assertIn(f"(https://github.com/{repo}/blob/{commit}/{filename})", section)
 
     def test_isolated_metadata_icons_and_local_links(self):
-        for name in LICENSES:
+        for name in (*LICENSES, "happywan-video"):
             with self.subTest(skill=name), tempfile.TemporaryDirectory() as temp:
                 folder = Path(temp).resolve() / name
                 shutil.copytree(ROOT / "skills" / name, folder, symlinks=True,
@@ -113,7 +113,10 @@ class VideoModules(unittest.TestCase):
                 if link.fragment:
                     heads = re.findall(r"^#+\s+(.+)$", target.read_text(encoding="utf-8"), re.M)
                     self.assertIn(unquote(link.fragment), [h.lower().replace(" ", "-") for h in heads])
-        self.assertIn(folder / "LICENSE", seen)
+        if folder.name in LICENSES:
+            self.assertIn(folder / "LICENSE", seen)
+        else:
+            self.assertIn(folder / "SOURCES.md", seen)
         self.assertTrue(set((folder / "references").glob("*.md")) <= seen)
 
     def test_qc_without_media_tools_or_site_packages(self):

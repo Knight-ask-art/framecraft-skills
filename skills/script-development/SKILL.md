@@ -28,6 +28,6 @@ description: >-
 
 ## 交接
 
-单交剧本可含多场，不自动拆镜。只有另要制作时才交接已定稿的场次、原话、状态变化与待核项。资产提取和三视图需求交 `$asset-bible`，镜头表、开场视听设计和切点交 `$storyboard-director`，图像或视频提示词交指定平台技能。涉及多镜或跨阶段制作时先按整包 `skills/framecraft/references/multi-shot-gates.md` 确认，不越阶段代写。独立使用只交所需文本，不假称已调用下游。
+单交剧本可含多场，不自动拆镜。只有另要制作时才交接已定稿的场次、原话、状态变化与待核项。资产提取和三视图需求交 `$asset-bible`，镜头表、开场视听设计和切点交 `$storyboard-director`，图像或视频提示词交指定平台技能。多镜试样和带我做模式沿用总导演的确认范围，仅严格流程按整包 `skills/framecraft/references/multi-shot-gates.md` 确认，不越阶段代写。独立使用只交所需文本，不假称已调用下游。
 
 [方法来源](SOURCES.md)

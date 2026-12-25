@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -915,6 +916,22 @@ def select_analysis_frames(
     return sorted(endpoints + spread(sorted(regular - set(endpoints)), max_frames - len(endpoints)))
 
 
+def review_window(count: int, bounds: list[int] | None, tail: int | None, limit: int) -> range | None:
+    """Select decoded frames, including flashes. Never thin an explicit interval."""
+    if tail is not None:
+        if tail <= 0:
+            raise ValueError("--tail-frames must be positive")
+        bounds = [max(0, count - tail), count]
+    if bounds is None:
+        return None
+    first, stop = bounds
+    if not 0 <= first < stop <= count:
+        raise ValueError(f"expected 0 <= FIRST < STOP <= {count} decoded frames")
+    if stop - first > limit:
+        raise ValueError(f"window needs {stop - first} frames; raise --max-frames or narrow the window")
+    return range(first, stop)
+
+
 def extract_analysis_frames(
     ffmpeg: str, video: Path, frames_dir: Path, timestamps: list[float], indices: list[int],
     display_size: tuple[int, int] | None = None,
@@ -941,7 +958,7 @@ def extract_analysis_frames(
             destination = frames_dir / f"frame_{number:04d}_{timestamp:010.3f}s.jpg"
             digest = sha256_file(staged)
             staged.replace(destination)
-            extracted.append({"timestamp": timestamp, "path": str(destination), "sha256": digest})
+            extracted.append({"source_index": index, "timestamp": timestamp, "path": str(destination), "sha256": digest})
         return extracted
 
 
@@ -996,6 +1013,10 @@ def build_contact_sheets(
     per_sheet = cols * rows
     sheets: list[dict] = []
 
+    # Windows FFmpeg builds can have drawtext but no default fontconfig setup.
+    font = Path(os.environ.get("SystemRoot", "C:/Windows")) / "Fonts/arial.ttf"
+    font_arg = (f"fontfile='{_escape_drawtext(font.as_posix())}':"
+                if os.name == "nt" and font.is_file() else "")
     with tempfile.TemporaryDirectory(prefix="vpr_sheet_") as tmp_name:
         tmp_dir = Path(tmp_name)
         drawtext_supported = True
@@ -1007,12 +1028,13 @@ def build_contact_sheets(
             for local_idx, frame in enumerate(chunk, start=1):
                 src = Path(frame["path"])
                 tile_out = tmp_dir / f"s{sheet_num:02d}_t{local_idx:03d}.jpg"
-                label = _escape_drawtext(f"#{sheet_index + local_idx:02d} {float(frame['timestamp']):06.2f}s")
+                tag = f"f{frame['source_index']}" if "source_index" in frame else f"#{sheet_index + local_idx:02d}"
+                label = _escape_drawtext(f"{tag} {float(frame['timestamp']):06.3f}s")
                 scale_expr = f"scale={tile_width}:-2:force_original_aspect_ratio=decrease"
                 if drawtext_supported:
                     vf = (
                         f"{scale_expr},"
-                        f"drawtext=text='{label}':x=10:y=10:fontsize=20:fontcolor=white:"
+                        f"drawtext={font_arg}text='{label}':x=10:y=10:fontsize=20:fontcolor=white:"
                         f"box=1:boxcolor=black@0.65:boxborderw=5"
                     )
                     res = run(
@@ -1073,7 +1095,12 @@ def main() -> int:
     )
     parser.add_argument("video", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--interval", type=float, default=1.0, help="Regular sampling interval in seconds")
+    sampling = parser.add_mutually_exclusive_group()
+    sampling.add_argument("--interval", type=float, default=1.0, help="Regular sampling interval in seconds")
+    sampling.add_argument("--frame-range", type=int, nargs=2, metavar=("FIRST", "STOP"),
+                          help="Only extract decoded frames FIRST through STOP-1 (zero-based, includes flashes)")
+    sampling.add_argument("--tail-frames", type=int, metavar="N",
+                          help="Extract the final N decoded frames, or the full clip if shorter")
     parser.add_argument("--scene-threshold", type=float, default=0.30, help="FFmpeg scene-change threshold")
     parser.add_argument(
         "--min-shot-duration",
@@ -1202,7 +1229,9 @@ def main() -> int:
         if sar != "1:1" and geometry["display_aspect_ratio"] != video_stream.get("display_aspect_ratio"):
             raise ValueError("conflicting stream geometry; check display and sample aspect ratios")
         source["verified_geometry"] = geometry
-    indices = select_analysis_frames(frame_times, scene_times, duration, flashes, args.interval, args.max_frames)
+    window = review_window(len(frame_times), args.frame_range, args.tail_frames, args.max_frames)
+    indices = (list(window) if window is not None else
+               select_analysis_frames(frame_times, scene_times, duration, flashes, args.interval, args.max_frames))
     frames_dir = output_dir / "frames"
     frames_dir.mkdir(parents=True, exist_ok=True)
     extracted = extract_analysis_frames(ffmpeg, video, frames_dir, frame_times, indices, display_size)
@@ -1230,7 +1259,9 @@ def main() -> int:
         "manifest_version": "1.2",
         "source": source,
         "sampling": {
-            "interval_seconds": args.interval,
+            "interval_seconds": args.interval if window is None else None,
+            "decoded_frame_count": len(frame_times),
+            "frame_range": [window.start, window.stop] if window is not None else None,
             "scene_threshold": args.scene_threshold,
             "min_shot_duration": args.min_shot_duration,
             "flash_corr_threshold": args.flash_corr_threshold,

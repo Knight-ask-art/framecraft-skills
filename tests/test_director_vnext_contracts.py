@@ -2034,8 +2034,8 @@ class KnowledgeAuditTool(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stdout[-2000:] + run.stderr)
         data = json.loads(run.stdout)
         self.assertTrue(data["ok"])
-        self.assertEqual(data["skill_count"], 28)
-        self.assertEqual(data["expected_skill_count"], 28)
+        self.assertEqual(data["skill_count"], 29)
+        self.assertEqual(data["expected_skill_count"], 29)
         self.assertEqual(data["summary"]["errors"], 0)
         self.assertIsInstance(data["findings"], list)
         self.assertIsInstance(data["errors"], list)
@@ -2060,16 +2060,16 @@ class KnowledgeAuditTool(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             empty_report = AUDIT.audit(root)
-            self.assertEqual(empty_report["expected_skill_count"], 28)
+            self.assertEqual(empty_report["expected_skill_count"], 29)
             self.assertEqual(empty_report["skill_count"], 0)
             self.assertFalse(empty_report["ok"])
 
             self.build_clean_fixture(root)
-            self.assertEqual(AUDIT.audit(root)["skill_count"], 28)
+            self.assertEqual(AUDIT.audit(root)["skill_count"], 29)
 
             shutil.rmtree(root / "skills" / "asset-bible")
             partial = AUDIT.audit(root)
-            self.assertEqual(partial["skill_count"], 27)
+            self.assertEqual(partial["skill_count"], 28)
             missing = [item for item in partial["skills"] if item["name"] == "asset-bible"]
             self.assertEqual(len(missing), 1)
             self.assertFalse(missing[0]["present"])
@@ -2088,7 +2088,7 @@ class KnowledgeAuditTool(unittest.TestCase):
             data = json.loads(clean.stdout)
             self.assertTrue(data["ok"])
             self.assertTrue(data["strict_ok"])
-            self.assertEqual(data["skill_count"], 28)
+            self.assertEqual(data["skill_count"], 29)
 
             # Introduce a broken link, CRLF, BOM, name mismatch, incomplete yaml, missing license.
             target = root / "skills" / "framecraft"

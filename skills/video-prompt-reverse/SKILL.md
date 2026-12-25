@@ -1,6 +1,6 @@
 ---
 name: video-prompt-reverse
-description: "Reverse-engineer a supplied video into a shot-by-shot generation specification, timestamped evidence frames, and paired Chinese-English prompt packages (T2V, I2V, FLF2V). Use for requests such as 视频反推提示词, 视频转提示词, 从视频生成提示词, 逐镜头反推, 分镜拆解, 借运镜与剪辑节奏, 根据生成视频修词, or video-to-prompt; supports generic, Seedance (即梦), MiniMax (海螺), Veo, Kling (可灵), Wan (万相), Sora, and both interactive repair and bounded optimization loops. Do not use for ordinary video summaries or basic transcription."
+description: "Reverse-engineer a supplied video into a shot-by-shot generation specification, timestamped evidence frames, and paired Chinese-English prompt packages (T2V, I2V, FLF2V). Use for requests such as 视频反推提示词, 视频转提示词, 从视频生成提示词, 连续抽帧核对短动作与片尾、逐镜头反推, 分镜拆解, 借运镜与剪辑节奏, 根据生成视频修词, or video-to-prompt; supports generic, Seedance (即梦), MiniMax (海螺), Veo, Kling (可灵), Wan (万相), Sora, with HappyWan via handoff only, and both interactive repair and bounded optimization loops. Do not use for ordinary video summaries or basic transcription."
 ---
 
 # 参考视频拆镜与提示词反推
@@ -11,11 +11,22 @@ description: "Reverse-engineer a supplied video into a shot-by-shot generation s
 
 长稿对照源片逐镜核验，分别记录看见的事实、听见的声音和用户想改的部分。不能访问音轨时不得猜台词。未提供必要源片时索取素材，不编造时间戳。抽帧、生成接触表前检查本地 Python、FFmpeg 和 ffprobe。只有静帧时仅分析静态内容。回片修词按动作事件对齐时间，不把整体延迟误判成每镜动作错误。
 
+短动作与片尾叠影先在原速定位，再对照前后连续帧。速览没有拍到松手、抓握或火星离开，不能据此判漏演。分别核起点、接触对象、相对位移、脱离与下一镜状态。仅诊断就给证据和最小修复建议，不继续编译双语提示词。
+
+在本技能目录使用 [probe_video.py](scripts/probe_video.py)，每次给新目录。以下两种抽法任选，均保留闪白帧。只限制抽图窗口，场景分析和可选音轨仍覆盖全片。
+
+```sh
+python scripts/probe_video.py clip.mp4 --output-dir detail --frame-range 96 120 --contact-sheet
+python scripts/probe_video.py clip.mp4 --output-dir end-check --tail-frames 24 --contact-sheet
+```
+
+从 0 起按解码显示顺序取帧，前例含 f96 至 f119。按 `video_manifest.json` 的 `frames[].source_index` 与 `timestamp` 查源帧号和时间，文件序号仅为本次抽取次序。片尾不足指定帧数则取全片。超出预算时缩小区间或明确提高 `--max-frames`，不稀疏抽取。区间外镜头可能没有配图。变帧率看实际时间戳，几何信息不明先核实来源，不擅自指定像素比例。
+
 **整包交接**：下面的相对链接只适用于完整技能包。只传所选镜头的依据、获准借用的部分和明确要改的内容。只要反推就停在本模块，不多交一份正向稿。
 
 - 文戏、微表情和对白按证据交 `$performance-and-acting` 对齐节拍。仅明确指定 H3 时交 [MiniMax H3 单片段提示词](../tudou-single-h3/SKILL.md) 编译，未选平台保留自然语言。
 - 虚构武戏、追逐和高速位移交 [动作编排](../action-choreography/SKILL.md) 对齐起始屏位、轨迹、借位和非接触反应。
-- 明确指定即梦 Seedance，交 [Seedance 导演](../seedance-director/SKILL.md) 整理镜头顺序、分镜板时序或排障；明确指定 Kling，交 [可灵视频](../kling-video/SKILL.md) 整理运动变化与声画关系。只按指定平台合并一次。
+- 明确指定即梦 Seedance，交 [Seedance 导演](../seedance-director/SKILL.md) 整理镜头顺序、分镜板时序或排障；明确指定 Kling，交 [可灵视频](../kling-video/SKILL.md) 整理运动变化与声画关系；明确指定 HappyWan / HappyWan-Prime，交 [HappyWan 视频](../happywan-video/SKILL.md) 整理单首帧运动、长单条分段与原生音画。只按指定平台合并一次。
 - 本地实片的多段合成、规格、黑场、静音或响度检查交 [粗剪质检](../video-roughcut-qc/SKILL.md)，按已确认顺序先预演，不把技术检测当作表演复核。
 
 单独安装时只用宿主可用的同名模块。缺少协作模块就按已有证据交本模块能做的反推稿或首帧要求，说明缺口，不假称已调用、生成或测量。外部生成、自动循环和上传素材须有用户授权，示例配置不直接执行。
@@ -26,7 +37,7 @@ Turn a reference video into an executable, evidence-linked generation package. D
 
 ## Invocation cues
 
-Treat “视频反推提示词” and equivalents (“视频转提示词”, “从视频生成提示词”, “视频逆向提示词”, “逐镜头反推”, “分镜拆解并生成提示词”, “借运镜/节奏”, “对照生成视频修词”, “video-to-prompt”) as direct requests to use this skill. The user may specify a target model (`seedance`/即梦, `minimax`/通用海螺, `h3`/中文单镜, `veo`, `kling`/可灵, `wan`/万相, `sora`, or `generic`) and a generation mode (`t2v`, `i2v`, or `flf2v`).
+Treat “视频反推提示词” and equivalents (“视频转提示词”, “从视频生成提示词”, “视频逆向提示词”, “逐镜头反推”, “分镜拆解并生成提示词”, “借运镜/节奏”, “对照生成视频修词”, “video-to-prompt”) as direct requests to use this skill. The user may specify a target model (`seedance`/即梦, `minimax`/通用海螺, `h3`/中文单镜, `veo`, `kling`/可灵, `wan`/万相, `sora`, or `generic`) and a generation mode (`t2v`, `i2v`, or `flf2v`). HappyWan / HappyWan-Prime 仅走整包交接，取证后交 `$happywan-video`，不使用 `--target wan` 或编造 `--target happywan`。
 
 ## Choose the intent & generation mode
 
@@ -74,7 +85,7 @@ The probe follows decoded frame timestamps, including for variable-frame-rate so
 
 ## Compile the deliverables
 
-Read [references/model-adapters.md](references/model-adapters.md) only for requested target models (`generic`, `seedance`, `minimax`, `h3`, `veo`, `kling`, `wan`, `sora`). Run:
+HappyWan 跳过本节 CLI 编译。Read [references/model-adapters.md](references/model-adapters.md) only for requested target models (`generic`, `seedance`, `minimax`, `h3`, `veo`, `kling`, `wan`, `sora`). Run:
 
 ```text
 python scripts/compile_prompt.py SPEC.json --target generic --mode t2v --output-dir OUTPUT

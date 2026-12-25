@@ -2,9 +2,9 @@
 
 把一句想法、参考图或已有长稿交给帧造，拿到可直接用的生图提示词、局部改图指令、分镜或视频方案。也可以带回成片查问题。
 
-**[下载 v0.6.0 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.0/framecraft-skills-v0.6.0.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
+**[下载 v0.6.2 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.2/framecraft-skills-v0.6.2.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
 
-这一版新增剧作开发、多镜分步协作、三维白模定位重绘、可灵 4.5 长单条多镜与跨幕净尾续接，以及多幕成片收尾和成片抽帧封面流程。带图返工仍支持单点去反光、合照选人换场与局部合成边界。
+v0.6.2 新增 HappyWan 视频提示词与回片诊断。第一次做短片可以说“带我做”，先看故事与节奏，再试关键镜头。已有成片可以按帧核对交接动作和片尾残影，也可以用本地台账核算素材采用率与成本。
 
 > $framecraft 雨停了，夜班司机在车里吃早饭。像隔着马路偶然看到的，先只给一条生图提示词。
 
@@ -24,7 +24,7 @@
 
 ## 使用与安装
 
-v0.6.0 包含 28 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
+v0.6.2 包含 29 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
 
 单独复制技能时，保留 [skills](skills) 下对应子目录的完整结构，以及根目录的 [LICENSE](LICENSE)（GPLv3）和 [NOTICES.md](NOTICES.md)。已有同名技能时先备份。只装总导演不会自动安装其他模块。
 
@@ -91,23 +91,24 @@ v0.6.0 包含 28 个技能，按[四类创作任务](#按创作任务查找)排�
 
 | 技能 | 用途 |
 | --- | --- |
-| [参考视频拆镜与提示词反推](skills/video-prompt-reverse/SKILL.md) | 抽帧、分镜取证、转写镜头与回片修订 |
+| [参考视频拆镜与提示词反推](skills/video-prompt-reverse/SKILL.md) | 按区间或片尾逐帧取证、核对短动作、转写镜头与回片修订 |
 | [文戏表演与微表情导演](skills/performance-and-acting/SKILL.md) | 情绪标签转可见微表情、呼吸停顿与手部反应，静态瞬间与单镜表演弧线 |
 | [MiniMax H3 单片段提示词](skills/tudou-single-h3/SKILL.md) | MiniMax H3 文戏、微表情、对白、声音时间线与 Omni Reference 分工 |
-| [动作编排](skills/action-choreography/SKILL.md) | 虚构打斗、骑战和追逐，选关键瞬间、核碰撞反馈与多人遮挡，制作说明另列 |
+| [动作编排](skills/action-choreography/SKILL.md) | 虚构打斗、骑战和追逐，把角色动机、接触、受力和脱险结果接到下一镜，制作说明另列 |
 | [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 2.0、2.5、2.6 与 2.6 Flash 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、十二类返片排障 |
-| [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 / 4.5 短镜、长单条多镜与跨幕续接、多人声画与只写运动变化的图生视频 |
+| [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 / 4.5 短镜、按实际参考槽位规划长单条与跨幕续接、多人声画与只写运动变化的图生视频 |
+| [HappyWan 视频](skills/happywan-video/SKILL.md) | HappyWan / HappyWan-Prime 单首帧保质感图生视频、首尾帧、分段长单条与原生音画提示词，规格按入口核实 |
 
 ### 剪辑与声音
 
 | 技能 | 用途 |
 | --- | --- |
-| [粗剪质检](skills/video-roughcut-qc/SKILL.md) | 本地核对规格、首尾黑场与静音、综合响度，按顺序预演或导出新片 |
+| [粗剪质检](skills/video-roughcut-qc/SKILL.md) | 本地核对规格、首尾黑场与静音、综合响度，复核片尾叠影，按顺序预演或导出新片，核算[素材采用率与成本](skills/video-roughcut-qc/references/usage-ledger.md) |
 | [电影声音](skills/cinematic-sound/SKILL.md) | 给对白、配乐、环境底和拟音分工，设计声音先入或延后的切点 |
 
 只借运镜时先看原片。文戏看谁在说、谁在听，动作戏看谁先动、谁后回应。最后按你选的平台整理一份稿。没指定模型就用自然语言。
 
-拿到回片后可用[粗剪命令与阈值](skills/video-roughcut-qc/references/qc-standards.md)核对参数与画面。`concat` 默认只预演，导出需明确加 `--execute`，只写新文件。转码、补静音和响度处理需单独确认。检测到黑场或停顿先复看。
+拿到回片后可用[粗剪命令与阈值](skills/video-roughcut-qc/references/qc-standards.md)核对参数与画面。`concat` 默认只预演，导出需明确加 `--execute`，只写新文件。转码、补静音和响度处理需单独确认。检测到黑场或停顿先复看。 例如“只查交接时有没有松手，末尾像是多了一只手，别改片”。可用[连续抽帧](skills/video-prompt-reverse/SKILL.md#影视包入口)核对动作和[最后一个可用画面](skills/video-roughcut-qc/references/qc-standards.md#多幕成片收尾与净尾核对)。
 
 ## 怎么核对结果
 

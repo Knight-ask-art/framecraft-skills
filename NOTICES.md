@@ -4,6 +4,10 @@
 
 本项目自研代码、提示流程与文档按 GNU GPL version 3 发布，见 [LICENSE](LICENSE)。保留第三方文件中的版权与来源；不授予第三方商标、远程作品或服务的权利。
 
+## 原创平台适配
+
+[HappyWan 视频](skills/happywan-video/SKILL.md) 为本项目原创，适用根目录许可。见[来源与待核规格](skills/happywan-video/SOURCES.md)。
+
 ## 影视参考索引
 
 [帧造影视参考库](skills/framecraft/references/cinema.md) 的术语与作用摘编自 [ksamwang/film-creation](https://github.com/ksamwang/film-creation/tree/02d00c04777a1fadac68eee3c8596d141ad3e1fc)，Copyright (c) 2026 Ethan，附 [MIT 许可](skills/framecraft/assets/cinema/film-creation-LICENSE.txt)。环境索引使用 [Poly Haven API](https://polyhaven.com/our-api) 元数据。剧照观察依据 Blender Foundation 的 [Tears of Steel](https://mango.blender.org/)。图片不随包提供。
@@ -73,6 +77,7 @@
 - [zenstory-ai/drama-skills](https://github.com/zenstory-ai/drama-skills/tree/14bc7302948990ceb1fcde4f7ae6b7c9cee6d9fa) · [MIT](https://github.com/zenstory-ai/drama-skills/blob/14bc7302948990ceb1fcde4f7ae6b7c9cee6d9fa/LICENSE)。参考 `genre-and-hook-playbook.md` 的分类型开场和 `fight-craft.md` 的交锋节拍、遮挡与烈度选择。
 - [CY-CHENYUE/martial-arts-director-cy](https://github.com/CY-CHENYUE/martial-arts-director-cy/tree/65c7c1dd35fcf4a01bfc1372ab506b60e2d0d26d) · [Apache-2.0](https://github.com/CY-CHENYUE/martial-arts-director-cy/blob/65c7c1dd35fcf4a01bfc1372ab506b60e2d0d26d/LICENSE)。参考 `choreography-beats.md` 与 `martial-arts-systems.md` 的起落组织与动作风格区分，不收录招式库。
 - [aicontentskills/ai-video-storyboard-skill](https://github.com/aicontentskills/ai-video-storyboard-skill/tree/93f8a6d6935858bc4acd7ff3bbea2411edf88caa) · [MIT（README 声明）](https://github.com/aicontentskills/ai-video-storyboard-skill/blob/93f8a6d6935858bc4acd7ff3bbea2411edf88caa/README.md#license)。参考首镜观看任务与后续揭示的衔接。该版本无单独许可文件。
+- [liangdabiao/kling-extreme-performance](https://github.com/liangdabiao/kling-extreme-performance/tree/4679720ea26178937171f54cf13eacb01e1b9e30) · [MIT](https://github.com/liangdabiao/kling-extreme-performance/blob/4679720ea26178937171f54cf13eacb01e1b9e30/LICENSE) · Copyright (c) 2026 FS Design。仅借鉴方法并独立重写：将碰撞三级配方、慢镜配额、分画风冲击色彩规则、地标战损收账与转场遮镜链吸收进 [动作编排](skills/action-choreography/SKILL.md)；将状态时间表与锁定态表现、首尾帧三窗口与同色系换装、混介质帧率分层、审美类否定正向转译及可选的 480p 样片试拍思路吸收进 [可灵视频](skills/kling-video/SKILL.md)（按需专题 `references/24-kling45-playbook.md`）；将多层微表情递进、受限含糊发音与喜剧急停吸收进 [文戏表演与微表情导演](skills/performance-and-acting/SKILL.md)；将声场抽空与连续拟音音高递进吸收进 [电影声音](skills/cinematic-sound/SKILL.md)。未复制上游提示词、案例正文、图解或媒体。
 
 **v0.5.1 平台方法**。仅参考模型能力边界与整理方法。中文规则和示例由帧造原创，未复制第三方提示词、外链图片、媒体或案例。索引及所收内容的许可分别归原权利人，未核实再分发授权。本包许可不授予使用索引中第三方素材的权利。
 
