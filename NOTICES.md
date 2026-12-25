@@ -4,6 +4,10 @@
 
 本项目自研代码、提示流程与文档按 GNU GPL version 3 发布，见 [LICENSE](LICENSE)。保留第三方文件中的版权与来源；不授予第三方商标、远程作品或服务的权利。
 
+## 原创平台适配
+
+[HappyWan 视频](skills/happywan-video/SKILL.md) 为本项目原创，适用根目录许可。见[来源与待核规格](skills/happywan-video/SOURCES.md)。
+
 ## 影视参考索引
 
 [帧造影视参考库](skills/framecraft/references/cinema.md) 的术语与作用摘编自 [ksamwang/film-creation](https://github.com/ksamwang/film-creation/tree/02d00c04777a1fadac68eee3c8596d141ad3e1fc)，Copyright (c) 2026 Ethan，附 [MIT 许可](skills/framecraft/assets/cinema/film-creation-LICENSE.txt)。环境索引使用 [Poly Haven API](https://polyhaven.com/our-api) 元数据。剧照观察依据 Blender Foundation 的 [Tears of Steel](https://mango.blender.org/)。图片不随包提供。

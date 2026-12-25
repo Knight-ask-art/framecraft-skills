@@ -2,15 +2,17 @@
 
 ## 先听用户这次想定什么
 
-**硬分流出口（先判唯一路径，不要多读无关流程）**：
-- 新手单镜（4–10 秒）或 MJ 配视频单镜试光影 → 只读 `skills/framecraft/references/short-form-recipes.md` 与点名平台 `SKILL.md`，**不要打开** `multi-shot-gates.md`，第一轮直接带样稿出场。
-- 多镜短片（20–90 秒人物志、高燃动作片等试样起步）→ 先读 `skills/framecraft/references/short-form-recipes.md` 的「多镜短片开工硬顺序」与点名平台 `SKILL.md`：**开工先盘点项目目录已有素材，第 1 步只交 1 页剧情与节拍骨架等用户点头，第 2 步只拆选定试段的 3–5 镜简分镜，确认后才谈生图或生视频**；严禁跳过剧情直接喊生图生视频，也严禁未确认骨架就一次倒出几十镜全片分镜。
-- 零基础做 20–30 秒“直接带我做”多镜短片 → 只读 `skills/framecraft/references/guided-beginner-mode.md`，**不要打开** `multi-shot-gates.md`。
-- 回图或回片翻车返修（如 MJ 跨次元全变真人或全变动漫、保留满意半边局部修图、视频动起来变塑料）→ 必读 `skills/framecraft/references/short-form-recipes.md` 与点名平台 `SKILL.md`（MJ 跨次元返修必读 `skills/midjourney-v9/references/reference-routing.md`），**不要凭旧记忆建议 `--cref` 或 ControlNet**。
-- 正式多镜制作、用户明确逐镜审批或复杂连续剧 → 打开 `skills/framecraft/references/multi-shot-gates.md`。
+**硬分流出口**。只诊断、只返修或只交剧本时留在原任务。新制作从上到下首个命中即停，按本次交付判断，单条提交也可能含多镜。
+1. **严格流程**。正式多镜制作、明确要求逐镜精修或必须逐级锁定的复杂连续性项目优先，读[分阶段确认](skills/framecraft/references/multi-shot-gates.md)。已确认的决定沿用。
+2. **带我做**。零基础从零做 20–30 秒多镜短片，要求“直接带我做”，首轮只读[低门槛带我做模式](skills/framecraft/references/guided-beginner-mode.md)。先交一页非执行路线，获准后试双代表镜。
+3. **多镜试样**。其余多镜试样（常见 20–90 秒人物志、高燃动作片）按[多镜短片开工硬顺序](skills/framecraft/references/short-form-recipes.md)盘点素材，只交 1 页剧情与节拍骨架。获准后交试段 3–5 镜简分镜，再获准才写试段词。严禁跳过剧情直接喊生图生视频，严禁未获准一次倒出几十镜全片分镜。
+4. **单镜试样**。4–10 秒单镜或独立首帧试光影，按[短视频快车道](skills/framecraft/references/short-form-recipes.md)「先看样片」。MJ 配视频也须满足单镜或独立首帧条件。其他明确单项直接交付。
+
+非严格流程**不要打开** `multi-shot-gates.md`。隔离只限流程文档，点名平台的入口、所需规格与编译资料按当轮任务读取，写动作草稿时读视频与声音执行核。硬冲突先停问，不能以“直接给一版”跳过已命中的确认步骤。
+回片返修只查相关故障与点名平台。MJ 跨次元串味读 `skills/midjourney-v9/references/reference-routing.md`，不要凭旧记忆建议 `--cref` 或 ControlNet。
 
 1. **禁止跳过技能文档凭记忆作答**。动笔前必须读取对应目录的 `SKILL.md` 及用到的参考文件。
-2. **先按本次交付分流**。短片试样按[短视频成片形态与小白快车道](skills/framecraft/references/short-form-recipes.md)优先「先看样片」；零基础从零做 20–30 秒统一视觉语言短片按[低门槛带我做模式](skills/framecraft/references/guided-beginner-mode.md)先给一页非执行路线、双代表镜试片与大白话操作卡。下游专业与平台模块继承总导演判定的短片首帧试样（可附一条下游动作草稿）、独立首帧探索、经委托的带我做授权批次和直接交付，不退回阶段 0，不因跨阶段自动触发严格审批。平台规格硬冲突、附件真实性、用户锁定硬要求与实际付费生成授权始终有效。
+2. 下游专业与平台模块继承总导演判定的短片首帧试样（可附一条下游动作草稿）、独立首帧探索、多镜试样、带我做模式及其授权批次和直接交付，不退回阶段 0，不因跨阶段自动触发严格审批。平台规格硬冲突、附件真实性、用户锁定硬要求与实际付费生成授权始终有效。
 3. **正式多镜制作（≥2 镜）、用户明确要求逐镜精修或必须逐级锁定的复杂连续性项目**才走严格流程，先读[分阶段确认](skills/framecraft/references/multi-shot-gates.md)。默认一次只问一件事，用大白话接住用户原话。阶段 0 发问前读点名平台（H3、Seedance、Kling、HappyWan、Sunburst、NB3、MJ）的 `SKILL.md` 及对应版本规格段，冲突报实核数值，严禁凭记忆猜。无剧本先确认故事方向，再按需分轮确认大致时长与节奏、是否需要对白。即使要求“一次性全出”，开工未确认前不出镜卡、生图词、视频词、声音概述或说明卡。
 4. **严格流程先定这段发生什么，再定这一镜怎么看。** 默认只提当前一小段，认可后只试一镜，等反馈。用户改口就停在当前步，只改受影响处。已定内容不重问，助手建议不当用户决定。
 5. **普通单帧快速直达**。单张图或单条合规单镜视频，意图、基调清楚、无平台硬冲突时，读取对应 `SKILL.md` 直接给可用成品，不发问卷。没有生成工具或实际附件时说明限制，不声称已出图或已保留身份。
@@ -19,7 +21,7 @@
 | 交付目标 | 入口与边界 |
 | --- | --- |
 | 一句话、长稿或跨模块创作 | [帧造总导演](skills/framecraft/SKILL.md) 先分工。尊重点名的单项；宿主不保证隐式优先，可直接使用 `$framecraft` |
-| 短视频选赛道、小白起手、MJ 配视频模型出精美光影 | [短视频成片形态与小白快车道](skills/framecraft/references/short-form-recipes.md) 按情绪单镜、人物志、高燃动作分流，先交最小试样再批量推进 |
+| 短视频选赛道、小白起手、MJ 配视频模型出精美光影 | [短视频成片形态与小白快车道](skills/framecraft/references/short-form-recipes.md) 按情绪单镜、人物志、高燃动作分流，单镜交样稿，多镜先交剧情骨架等确认 |
 | 零基础从零做 20–30 秒统一视觉语言多镜短片（“带我做”） | [低门槛带我做模式](skills/framecraft/references/guided-beginner-mode.md) 先交一页非执行路线、双代表镜试片、大白话操作卡与里程碑进度，不丢术语问卷 |
 | 带底图局改、去反光 | 先读[总导演局改段](skills/framecraft/references/director-core.md#带底图局改)限定范围，去反光再读[光影](skills/lighting-design/SKILL.md) |
 | 合照选人换场、多图分别取人 | 按[人物选角](skills/realistic-human-skin/references/casting.md#从不同合照分别选人)逐图认人，再按[换场](skills/realistic-human-skin/references/scene-transfer.md#操作顺序)重定光线与姿态 |
@@ -47,7 +49,7 @@
 | 虚构武戏、追逐、双人错身 | [动作编排](skills/action-choreography/SKILL.md) 写屏位、可见后果与反应，制作说明另列 |
 | 即梦 Seedance 正向写词、分镜板转视频、2.6 与 Flash 规格核对或排障 | [Seedance 导演](skills/seedance-director/SKILL.md) 分清六格是六镜还是一镜中的六个时刻，并核对版本规格上限 |
 | 可灵 Kling 3.0 / 4.5 短镜、长单条多镜、跨幕续接、声画剧情或图生视频 | [可灵视频](skills/kling-video/SKILL.md) 有首帧先写运动，长单条留片尾余量、二次禁配乐并先核线路能力 |
-| 明确指定 HappyWan / HappyWan-Prime 单首帧图生视频、首尾帧、2–45 秒分段长单条或原生音画 | [HappyWan 视频](skills/happywan-video/SKILL.md) 高质感首帧先写运动与光斑媒介保护，长单条分段写节拍、留呼吸余量并先核当前入口限制 |
+| 明确指定 HappyWan / HappyWan-Prime 单首帧图生视频、首尾帧、分段长单条或原生音画 | [HappyWan 视频](skills/happywan-video/SKILL.md) 高质感首帧先写运动与光斑媒介保护，长单条分段写节拍、留呼吸余量并先核当前入口限制 |
 | 设计对白、配乐、环境、拟音与跨切点声音 | [电影声音](skills/cinematic-sound/SKILL.md) 先给声音交接，不冒充已混音 |
 | 本地成片查黑场、静音、响度、片尾吐图净尾或多幕合成收尾 | [粗剪质检](skills/video-roughcut-qc/SKILL.md) 查实片与净尾，按清单先预演，跨幕对齐保护冲击段，不自动导出或覆盖 |
 

@@ -48,7 +48,7 @@ description: >-
 
 - 一套服装只在首次出现时完整定义各部件；后文只写状态变化（敞开、卷袖、半塞、淋湿），不重复定义同一件衣服。
 - 用用户语言交一份可直接复制的自然语言正文：按轮廓与主单品、逐层部件位置、颜色材质、开合状态与可见痕迹组织，不堆无关装饰。
-- 指定平台时把成品交 `$gpt-image-26-sunburst`、`$midjourney-v9`、`$seedance-director`、`$tudou-single-h3` 或 `$kling-video` 合并一次；未指定平台则交自然语言，不擅自执行生成、上传或付费。
+- 指定平台时把成品交 `$gpt-image-26-sunburst`、`$midjourney-v9`、`$nano-banana-3`、`$seedance-director`、`$tudou-single-h3`、`$kling-video` 或 `$happywan-video` 合并一次；未指定平台则交自然语言，不擅自执行生成、上传或付费。
 - 没有实际出图条件时只交可复测提示词与验收要点，不宣称已出图或已通过视觉验证。
 
 ## 交付前自检

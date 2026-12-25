@@ -4,7 +4,7 @@
 
 **[下载 v0.6.0 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.0/framecraft-skills-v0.6.0.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
 
-这一版新增剧作开发、多镜分步协作、三维白模定位重绘、可灵 4.5 长单条多镜与跨幕净尾续接，以及多幕成片收尾和成片抽帧封面流程。带图返工仍支持单点去反光、合照选人换场与局部合成边界。
+已发布的 v0.6.0新增剧作开发、多镜分步协作、三维白模定位重绘、可灵 4.5 长单条多镜与跨幕净尾续接，以及多幕成片收尾和成片抽帧封面流程。带图返工仍支持单点去反光、合照选人换场与局部合成边界。
 
 > $framecraft 雨停了，夜班司机在车里吃早饭。像隔着马路偶然看到的，先只给一条生图提示词。
 
@@ -24,7 +24,7 @@
 
 ## 使用与安装
 
-当前开发树包含 29 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
+当前开发树包含 29 个技能（尚未发布），已发布的 v0.6.0 包含 28 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
 
 单独复制技能时，保留 [skills](skills) 下对应子目录的完整结构，以及根目录的 [LICENSE](LICENSE)（GPLv3）和 [NOTICES.md](NOTICES.md)。已有同名技能时先备份。只装总导演不会自动安装其他模块。
 
@@ -97,7 +97,7 @@
 | [动作编排](skills/action-choreography/SKILL.md) | 虚构打斗、骑战和追逐，选关键瞬间、核碰撞反馈与多人遮挡，制作说明另列 |
 | [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 2.0、2.5、2.6 与 2.6 Flash 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、十二类返片排障 |
 | [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 / 4.5 短镜、长单条多镜与跨幕续接、多人声画与只写运动变化的图生视频 |
-| [HappyWan 视频](skills/happywan-video/SKILL.md) | HappyWan / HappyWan-Prime 单首帧保质感图生视频、首尾帧、2–45 秒分段长单条与原生音画提示词 |
+| [HappyWan 视频](skills/happywan-video/SKILL.md) | HappyWan / HappyWan-Prime 单首帧保质感图生视频、首尾帧、分段长单条与原生音画提示词，规格按入口核实 |
 
 ### 剪辑与声音
 

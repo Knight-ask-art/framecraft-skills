@@ -1,6 +1,6 @@
 ---
 name: video-prompt-reverse
-description: "Reverse-engineer a supplied video into a shot-by-shot generation specification, timestamped evidence frames, and paired Chinese-English prompt packages (T2V, I2V, FLF2V). Use for requests such as 视频反推提示词, 视频转提示词, 从视频生成提示词, 逐镜头反推, 分镜拆解, 借运镜与剪辑节奏, 根据生成视频修词, or video-to-prompt; supports generic, Seedance (即梦), MiniMax (海螺), Veo, Kling (可灵), Wan (万相), Sora, and both interactive repair and bounded optimization loops. Do not use for ordinary video summaries or basic transcription."
+description: "Reverse-engineer a supplied video into a shot-by-shot generation specification, timestamped evidence frames, and paired Chinese-English prompt packages (T2V, I2V, FLF2V). Use for requests such as 视频反推提示词, 视频转提示词, 从视频生成提示词, 逐镜头反推, 分镜拆解, 借运镜与剪辑节奏, 根据生成视频修词, or video-to-prompt; supports generic, Seedance (即梦), MiniMax (海螺), Veo, Kling (可灵), Wan (万相), Sora, with HappyWan via handoff only, and both interactive repair and bounded optimization loops. Do not use for ordinary video summaries or basic transcription."
 ---
 
 # 参考视频拆镜与提示词反推
@@ -26,7 +26,7 @@ Turn a reference video into an executable, evidence-linked generation package. D
 
 ## Invocation cues
 
-Treat “视频反推提示词” and equivalents (“视频转提示词”, “从视频生成提示词”, “视频逆向提示词”, “逐镜头反推”, “分镜拆解并生成提示词”, “借运镜/节奏”, “对照生成视频修词”, “video-to-prompt”) as direct requests to use this skill. The user may specify a target model (`seedance`/即梦, `minimax`/通用海螺, `h3`/中文单镜, `veo`, `kling`/可灵, `wan`/万相, `sora`, or `generic`) and a generation mode (`t2v`, `i2v`, or `flf2v`).
+Treat “视频反推提示词” and equivalents (“视频转提示词”, “从视频生成提示词”, “视频逆向提示词”, “逐镜头反推”, “分镜拆解并生成提示词”, “借运镜/节奏”, “对照生成视频修词”, “video-to-prompt”) as direct requests to use this skill. The user may specify a target model (`seedance`/即梦, `minimax`/通用海螺, `h3`/中文单镜, `veo`, `kling`/可灵, `wan`/万相, `sora`, or `generic`) and a generation mode (`t2v`, `i2v`, or `flf2v`). HappyWan / HappyWan-Prime 仅走整包交接，取证后交 `$happywan-video`，不使用 `--target wan` 或编造 `--target happywan`。
 
 ## Choose the intent & generation mode
 
@@ -74,7 +74,7 @@ The probe follows decoded frame timestamps, including for variable-frame-rate so
 
 ## Compile the deliverables
 
-Read [references/model-adapters.md](references/model-adapters.md) only for requested target models (`generic`, `seedance`, `minimax`, `h3`, `veo`, `kling`, `wan`, `sora`). Run:
+HappyWan 跳过本节 CLI 编译。Read [references/model-adapters.md](references/model-adapters.md) only for requested target models (`generic`, `seedance`, `minimax`, `h3`, `veo`, `kling`, `wan`, `sora`). Run:
 
 ```text
 python scripts/compile_prompt.py SPEC.json --target generic --mode t2v --output-dir OUTPUT

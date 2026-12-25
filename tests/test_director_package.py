@@ -429,9 +429,19 @@ class DirectorPackage(unittest.TestCase):
         routing = (self.skills / DIRECTOR / "references/routing-matrix.md").read_text(encoding="utf-8")
         readme = (self.root / "README.md").read_text(encoding="utf-8")
         agents = (self.root / "AGENTS.md").read_text(encoding="utf-8")
+        # Development snapshots can include skills absent from the last release.
         changelog = (self.root / "CHANGELOG.md").read_text(encoding="utf-8")
-        latest = next(line[2:] for line in changelog.splitlines() if line.startswith("# v"))
-        self.assertIn(f"{latest} 包含 {len(EXPECTED)} 个技能", readme)
+        pending, latest, released = re.split(r"(?m)^# (v\d+\.\d+\.\d+)$", changelog, maxsplit=1)
+        release_notes = released.split("\n# ", 1)[0]
+        count = int(re.search(r"共 (\d+) 个技能", release_notes).group(1))
+        self.assertIn(f"{latest} 包含 {count} 个技能", readme)
+        self.assertIn(f"releases/download/{latest}/framecraft-skills-{latest}.zip", readme)
+        if pending.strip():
+            self.assertTrue(pending.startswith("# 未发布\n"))
+            self.assertIn(f"开发树共 {len(EXPECTED)} 个技能", pending)
+            self.assertIn(f"当前开发树包含 {len(EXPECTED)} 个技能", readme)
+        else:
+            self.assertEqual(count, len(EXPECTED))
         for module in trio:
             folder = self.skills / module
             for rel in ("SKILL.md", "SOURCES.md", "agents/openai.yaml", "assets/icon.svg"):

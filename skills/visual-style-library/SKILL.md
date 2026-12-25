@@ -5,7 +5,9 @@ description: 从一句想法、长提示或参考图选择、提炼、制作和�
 
 # 视觉风格库
 
-多镜或跨阶段创作按整包 `skills/framecraft/references/multi-shot-gates.md` 在阶段 0 先锁全局色调、分场明暗、调色范围与纯色背景边界。获准后逐镜写词，风格卡只作用于指定承色物。
+继承总导演的单镜试样、多镜试样和带我做模式，按当前获准范围交付，不退回阶段 0。未分流时整包先按 `skills/framecraft/SKILL.md` 判断，单独安装只做已委托的部分。
+
+仅严格流程按整包 `skills/framecraft/references/multi-shot-gates.md` 在阶段 0 先锁全局色调、分场明暗、调色范围与纯色背景边界。获准后逐镜写词，风格卡只作用于指定承色物。
 
 ## 先选一个动作
 
