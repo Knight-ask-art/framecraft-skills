@@ -49,7 +49,7 @@ description: >-
 
 按命中的媒介只读所需一份，不把四份拼成一份大杂烩：
 
-- 二维动画、角色原画、半写实数字厚涂、水彩水粉、布面油画与水墨工笔按需读[二维手绘与绘画媒介](references/2d-anime-and-illustration.md)。点名 WLOP、鬼刀或 GhostBlade 可直接看[奇幻叙事插画](references/2d-anime-and-illustration.md#奇幻叙事插画)，只借用户开放的部分，保留指定的交付形式。
+- 二维动画、动作原画（静帧只选一拍）、角色原画、半写实数字厚涂、水彩水粉、布面油画与水墨工笔按需读[二维手绘与绘画媒介](references/2d-anime-and-illustration.md)。点名 WLOP、鬼刀或 GhostBlade 可直接看[奇幻叙事插画](references/2d-anime-and-illustration.md#奇幻叙事插画)，只借用户开放的部分，保留指定的交付形式。
 - 院线级风格化与国风三维 CG、定格黏土与羊毛毡微缩、科幻奇幻建筑概念与等距设定：读[风格化三维与概念美术](references/3d-stylized-and-concept.md)。
 - 木刻版画与浮世绘、铜版蚀刻、孔版 Risograph 与丝网拼贴、黑白与彩色漫画：读[版画、孔版与漫画](references/print-and-comic.md)。
 

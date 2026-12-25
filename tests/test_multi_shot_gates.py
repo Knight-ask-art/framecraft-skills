@@ -178,6 +178,26 @@ class MultiShotGates(unittest.TestCase):
                      "高冲突", "尺度反差", "悬疑", "异常", "生活流", "中断", "史诗", "轮廓",
                      "获准", "J-cut", "没有前镜", "全静音", "仅画所选瞬间")
 
+    def test_event_order_is_reachable_from_short_video_entries(self):
+        self.require(self.video_core, "原状 → 触发 → 结果", "(dynamic-look-and-effects.md)")
+        for skill in ("seedance-director", "kling-video", "happywan-video"):
+            with self.subTest(skill=skill):
+                intro = entry(skill).split("## 交付前", 1)[0]
+                self.require(intro, "触发", "固定机位")
+        laws = read("skills/seedance-director/references/model-directing-laws.md")
+        self.require(laws, "固定或只准画内运动", "获准运镜", "已有或明确要落叶")
+
+    def test_action_examples_keep_scope_and_visible_contact(self):
+        base = "skills/action-choreography/references/"
+        design = read(base + "fight-design.md")
+        crowd = next(line for line in design.splitlines() if line.startswith("| 一对多 |"))
+        self.assertLess(crowd.index("不补人"), crowd.index("1–3 人"))
+        self.require(crowd, "指定同步", "固定镜头")
+        self.require(read(base + "camera-guide.md"), "接点全程避开遮挡", "不能用空镜跳过")
+        self.require(read(base + "screen-impact.md"), "首次露出", "首帧已半开")
+        self.require(read("skills/stylized-art-direction/references/2d-anime-and-illustration.md"),
+                     "静帧只选一个瞬间", "接触帧")
+
     def test_fictional_action_routes_and_impact_order(self):
         action = entry("action-choreography")
         self.require(action, "虚构银幕", "不给现实器械用法", "袭击复现")
