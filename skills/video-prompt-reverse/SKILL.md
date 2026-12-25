@@ -1,6 +1,6 @@
 ---
 name: video-prompt-reverse
-description: "Reverse-engineer a supplied video into a shot-by-shot generation specification, timestamped evidence frames, and paired Chinese-English prompt packages (T2V, I2V, FLF2V). Use for requests such as 视频反推提示词, 视频转提示词, 从视频生成提示词, 逐镜头反推, 分镜拆解, 借运镜与剪辑节奏, 根据生成视频修词, or video-to-prompt; supports generic, Seedance (即梦), MiniMax (海螺), Veo, Kling (可灵), Wan (万相), Sora, with HappyWan via handoff only, and both interactive repair and bounded optimization loops. Do not use for ordinary video summaries or basic transcription."
+description: "Reverse-engineer a supplied video into a shot-by-shot generation specification, timestamped evidence frames, and paired Chinese-English prompt packages (T2V, I2V, FLF2V). Use for requests such as 视频反推提示词, 视频转提示词, 从视频生成提示词, 连续抽帧核对短动作与片尾、逐镜头反推, 分镜拆解, 借运镜与剪辑节奏, 根据生成视频修词, or video-to-prompt; supports generic, Seedance (即梦), MiniMax (海螺), Veo, Kling (可灵), Wan (万相), Sora, with HappyWan via handoff only, and both interactive repair and bounded optimization loops. Do not use for ordinary video summaries or basic transcription."
 ---
 
 # 参考视频拆镜与提示词反推
@@ -10,6 +10,17 @@ description: "Reverse-engineer a supplied video into a shot-by-shot generation s
 先区分“从视频提取什么”和“最终交给哪个模型”。只借运镜时交付镜头起止、移动相对方向、速度变化、遮挡和切点，把新人物动作对齐节奏。没有新主体时提供可替换模板。只给台词或摘要的任务不启动反推。用户只要中文或只要单镜时，保留完整内部证据，面向用户只交对应部分。
 
 长稿对照源片逐镜核验，分别记录看见的事实、听见的声音和用户想改的部分。不能访问音轨时不得猜台词。未提供必要源片时索取素材，不编造时间戳。抽帧、生成接触表前检查本地 Python、FFmpeg 和 ffprobe。只有静帧时仅分析静态内容。回片修词按动作事件对齐时间，不把整体延迟误判成每镜动作错误。
+
+短动作与片尾叠影先在原速定位，再对照前后连续帧。速览没有拍到松手、抓握或火星离开，不能据此判漏演。分别核起点、接触对象、相对位移、脱离与下一镜状态。仅诊断就给证据和最小修复建议，不继续编译双语提示词。
+
+在本技能目录使用 [probe_video.py](scripts/probe_video.py)，每次给新目录。以下两种抽法任选，均保留闪白帧。只限制抽图窗口，场景分析和可选音轨仍覆盖全片。
+
+```sh
+python scripts/probe_video.py clip.mp4 --output-dir detail --frame-range 96 120 --contact-sheet
+python scripts/probe_video.py clip.mp4 --output-dir end-check --tail-frames 24 --contact-sheet
+```
+
+从 0 起按解码显示顺序取帧，前例含 f96 至 f119。按 `video_manifest.json` 的 `frames[].source_index` 与 `timestamp` 查源帧号和时间，文件序号仅为本次抽取次序。片尾不足指定帧数则取全片。超出预算时缩小区间或明确提高 `--max-frames`，不稀疏抽取。区间外镜头可能没有配图。变帧率看实际时间戳，几何信息不明先核实来源，不擅自指定像素比例。
 
 **整包交接**：下面的相对链接只适用于完整技能包。只传所选镜头的依据、获准借用的部分和明确要改的内容。只要反推就停在本模块，不多交一份正向稿。
 

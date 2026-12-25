@@ -97,7 +97,7 @@ description: >-
 4. **专业检查**。按执行核核对动作、物件、视线与可见尺度。看不清先调整可动部分，硬要求互斥才问取舍。
 5. **连续性与剪辑**。单帧只核同一瞬间及已给前态。[同一场景换机位](references/same-scene-views.md)保留世界布局。多镜才由 `$storyboard-director` 核对前后状态、轴线与切点。借原片先交 `$video-prompt-reverse` 取证，虚构武戏按需交 `$action-choreography`。
 6. **纯平台编译**。只选用户指定的目标合并一次，未指定用自然语言。视频按点名交 `$tudou-single-h3`、`$seedance-director`、`$kling-video` 或 `$happywan-video`。平台只能组织表达与绑定，不能改故事或锁定项。缺模块或能力时说明缺口，不假称调用。
-7. **交付与反馈**。只要词就只交词，只问诊断就指出证据和修复点。本地查片交 `$video-roughcut-qc`。未经授权不上传、不付费、不重抽或导出。对照实际提交与回片按[11 类失败归因](references/director-core.md#失败归因)定位最早偏差，按[返工](references/de-slop.md#返工)保留认可版本。
+7. **交付与反馈**。只要词就只交词，只问诊断就指出证据和修复点。本地查片、净尾和采用率交 `$video-roughcut-qc`。短动作或渐变边界需要连续帧证据时用 `$video-prompt-reverse` 的区间取证。未经授权不上传、不付费、不重抽或导出。对照实际提交与回片按[11 类失败归因](references/director-core.md#失败归因)定位最早偏差，按[返工](references/de-slop.md#返工)保留认可版本。
 
 ## 深度专题与排障（默认不预读）
 
