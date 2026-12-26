@@ -64,7 +64,7 @@ v0.6.3 包含 29 个技能，按[四类创作任务](#按创作任务查找)排�
 | [帧造总导演](skills/framecraft/SKILL.md) | 先判断交付，处理长稿冲突、已有设定、附件分工、动作终点、跨镜连续和返工止损 |
 | [剧作与人物开发](skills/script-development/SKILL.md) | 从创意、大纲或小说写到可拍剧本，开发人物小传、节奏和对白，也可只整理格式 |
 | [分镜导演](skills/storyboard-director/SKILL.md) | 按故事设计开场与切点，分镜获准后逐帧规划视点、动作和参考 |
-| [开机前资产清单](skills/asset-bible/SKILL.md) | 把剧本拆成场景、角色服装、道具特效和表演声线四份清单，给三视图与试镜各自留出边界 |
+| [开机前资产清单](skills/asset-bible/SKILL.md) | 分列场景、角色服装、道具特效和表演声线。区分同片新角与同人换装，按镜核对换版和缺件 |
 | [服化道造型师](skills/costume-design/SKILL.md) | 无服装参考图时的古今日常/工装/礼服/古装与甲胄造型设计、衣物开合、面料与穿戴痕迹 |
 | [场景美术与置景设计](skills/set-and-environment-design/SKILL.md) | 无场景参考图时的剧本因果、四层置景、场景主图与空间核对图分工、同空间多机位与年代防穿帮 |
 

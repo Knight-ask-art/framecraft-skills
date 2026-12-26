@@ -38,6 +38,21 @@ class MultiShotGates(unittest.TestCase):
             with self.subTest(term=term):
                 self.assertIn(term, section)
 
+    def test_new_cast_and_existing_identity_have_distinct_reference_paths(self):
+        rules = read("skills/asset-bible/references/asset-isolation-rules.md")
+        self.require(rules, "同人换装", "双胞胎", "不带人脸", "正面、侧面、背面和放大头像",
+                     "目标景别", "同稿多抽")
+        sheets = read("skills/character-and-commercial-sheets/references/character-sheets.md")
+        self.require(sheets, "放大头像独立取景", "相近尺度", "保留指定相似度")
+        self.assertNotIn("仅以同片已定稿角色图作画风与版式参考", sheets)
+        self.require(entry("gpt-image-26-sunburst"), "同片另造新角", "同一人换装")
+        self.require(entry("asset-bible"), "人物与持物", "实图和硬设定")
+        self.require(self.guide, "逐镜查缺件")
+
+    def test_edit_boundaries_are_not_automatically_action_evidence(self):
+        self.require(entry("video-prompt-reverse"), "等距中帧只作抽样", "保留原剪辑帧界",
+                     "原片所见与改编目标", "段内清晰锚点")
+
     def test_single_frame_fast_path_and_staged_budget(self):
         self.assertEqual([section[:4] for section in self.phases[:4]],
                          [f"阶段 {i}" for i in range(4)])
