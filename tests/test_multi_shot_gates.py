@@ -190,7 +190,7 @@ class MultiShotGates(unittest.TestCase):
                 body = entry(PLATFORMS[platform])
                 self.assertIn(rule, body[:body.index("短镜同义限制只说一次")])
                 self.assertEqual(body.count(rule), 1)
-        self.require(self.video_core, "指定起点", "不另换地点", "可见承接面", "俯仰方向")
+        self.require(self.video_core, "指定起点", "从当前进度直接到目标", "不另换地点", "可见承接面", "俯仰方向")
 
     def test_event_order_is_reachable_from_short_video_entries(self):
         self.require(self.video_core, "原状 → 触发 → 结果", "(dynamic-look-and-effects.md)")
