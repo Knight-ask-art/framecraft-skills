@@ -196,10 +196,35 @@ class MultiShotGates(unittest.TestCase):
         for platform in ("H3", "Seedance", "Kling", "HappyWan"):
             with self.subTest(platform=platform):
                 self.require(entry(PLATFORMS[platform]), "画外的手", "间隙变化",
-                             "不列声源", "平台必填格式")
-        self.require(self.video_core, "固定边", "移动边", "画外手", "只调整允许变动")
-        self.require(entry("action-choreography"), "到接点的路径", "共同站位")
-        self.require(entry("composition-and-blocking"), "支撑面", "画外肢体")
+                             "不列声源", "平台必填格式", "显式禁项", "具体受光表面", "唯一动作顺序")
+        self.require(self.video_core, "固定边", "移动边", "画外手", "只调整允许变动",
+                     "显式禁项", "具体表面", "唯一路径")
+        self.require(entry("stylized-art-direction"), "同一位置词", "不附多余自检清单")
+        self.require(entry("action-choreography"), "到接点的路径", "共同站位",
+                     "摄影机视角", "不塞长台词", "刀鞘")
+        self.require(entry("composition-and-blocking"), "支撑面", "画外肢体",
+                     "位移先于特写", "手部大特写", "同类核心家具")
+        self.require(entry("lighting-design"), "唯一主光源", "平光资产参考图")
+
+    def test_happywan_and_h3_field_guardrails_and_provenance(self):
+        hw = entry("happywan-video")
+        self.require(hw, "位移先于特写", "双人同侧避过肩", "手部特写", "同类核心家具",
+                     "references/specs-and-modes.md#多模态参考、原生符号与多镜防穿帮")
+        hw_spec = read("skills/happywan-video/references/specs-and-modes.md")
+        self.require(hw_spec, "单一方位权威", "待按实际", "不强加固定机位占比上限")
+        h3 = entry("tudou-single-h3")
+        self.require(h3, "references/h3-field-guardrails.md", "partially_preserved",
+                     "门外敲门", "全蹲", "落地放置式", "不省图")
+        h3_ref = read("skills/tudou-single-h3/references/h3-field-guardrails.md")
+        self.require(h3_ref, "H3-Base-FL2VA", "H3-Base-Ref2VA", "<scenetrans>", "<cutoff>",
+                     "四维排查树", "三层分工", "不强加烟雾")
+        notices = read("NOTICES.md")
+        for repo, commit in (
+            ("lixiaoxiao9888-create/happywan-director", "52536a460d412cfd29f7d8f5f08a5503603f0dd7"),
+            ("lixiaoxiao9888-create/forest-laoli-h3", "b7618696e8fa699585842a0aeead87c64207fdaa"),
+        ):
+            url = f"https://github.com/{repo}"
+            self.require(notices, f"{url}/tree/{commit}", f"{url}/blob/{commit}/LICENSE", "MIT")
 
     def test_event_order_is_reachable_from_short_video_entries(self):
         self.require(self.video_core, "原状 → 触发 → 结果", "(dynamic-look-and-effects.md)")
