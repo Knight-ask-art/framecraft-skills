@@ -178,6 +178,20 @@ class MultiShotGates(unittest.TestCase):
                      "高冲突", "尺度反差", "悬疑", "异常", "生活流", "中断", "史诗", "轮廓",
                      "获准", "J-cut", "没有前镜", "全静音", "仅画所选瞬间")
 
+    def test_direct_video_entries_keep_the_director_default(self):
+        # Standalone installs may never see the director or the shared reference.
+        start = "已定但没写明的细节"
+        end = "不预设首帧或原视频。"
+        director = entry("framecraft")
+        rule = director[director.index(start):director.index(end) + len(end)]
+        self.require(rule, "保留原话", "其他不变")
+        for platform in ("H3", "Seedance", "Kling", "HappyWan"):
+            with self.subTest(platform=platform):
+                body = entry(PLATFORMS[platform])
+                self.assertIn(rule, body[:body.index("短镜同义限制只说一次")])
+                self.assertEqual(body.count(rule), 1)
+        self.require(self.video_core, "指定起点", "不另换地点", "可见承接面", "俯仰方向")
+
     def test_event_order_is_reachable_from_short_video_entries(self):
         self.require(self.video_core, "原状 → 触发 → 结果", "(dynamic-look-and-effects.md)")
         for skill in ("seedance-director", "kling-video", "happywan-video"):

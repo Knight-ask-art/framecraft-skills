@@ -61,7 +61,7 @@ v0.6.3 包含 29 个技能，按[四类创作任务](#按创作任务查找)排�
 
 | 技能 | 用途 |
 | --- | --- |
-| [帧造总导演](skills/framecraft/SKILL.md) | 先判断交付，处理长稿冲突、参考分工、跨镜连续和返工止损 |
+| [帧造总导演](skills/framecraft/SKILL.md) | 先判断交付，处理长稿冲突、已有设定、附件分工、动作终点、跨镜连续和返工止损 |
 | [剧作与人物开发](skills/script-development/SKILL.md) | 从创意、大纲或小说写到可拍剧本，开发人物小传、节奏和对白，也可只整理格式 |
 | [分镜导演](skills/storyboard-director/SKILL.md) | 按故事设计开场与切点，分镜获准后逐帧规划视点、动作和参考 |
 | [开机前资产清单](skills/asset-bible/SKILL.md) | 把剧本拆成场景、角色服装、道具特效和表演声线四份清单，给三视图与试镜各自留出边界 |
@@ -97,7 +97,7 @@ v0.6.3 包含 29 个技能，按[四类创作任务](#按创作任务查找)排�
 | [动作编排](skills/action-choreography/SKILL.md) | 虚构打斗、骑战和追逐，把角色动机、多人站位、道具显露、接触、受力和脱险结果接到下一镜，制作说明另列 |
 | [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 2.0、2.5、2.6 与 2.6 Flash 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、静帧微动与十二类返片排障 |
 | [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 / 4.5 短镜、按实际参考槽位规划长单条与跨幕续接、多人声画与只写运动变化的图生视频 |
-| [HappyWan 视频](skills/happywan-video/SKILL.md) | HappyWan / HappyWan-Prime 单首帧保质感图生视频、首尾帧、分段长单条与原生音画提示词，规格按入口核实 |
+| [HappyWan 视频](skills/happywan-video/SKILL.md) | HappyWan / HappyWan-Prime 单首帧保质感图生视频、首尾帧、多道具归属与局部受光、分段长单条与原生音画提示词，规格按入口核实 |
 
 ### 剪辑与声音
 
