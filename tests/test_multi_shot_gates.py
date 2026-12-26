@@ -192,6 +192,15 @@ class MultiShotGates(unittest.TestCase):
                 self.assertEqual(body.count(rule), 1)
         self.require(self.video_core, "指定起点", "从当前进度直接到目标", "不另换地点", "可见承接面", "俯仰方向")
 
+    def test_short_shot_reach_and_output_constraints(self):
+        for platform in ("H3", "Seedance", "Kling", "HappyWan"):
+            with self.subTest(platform=platform):
+                self.require(entry(PLATFORMS[platform]), "画外的手", "间隙变化",
+                             "不列声源", "平台必填格式")
+        self.require(self.video_core, "固定边", "移动边", "画外手", "只调整允许变动")
+        self.require(entry("action-choreography"), "到接点的路径", "共同站位")
+        self.require(entry("composition-and-blocking"), "支撑面", "画外肢体")
+
     def test_event_order_is_reachable_from_short_video_entries(self):
         self.require(self.video_core, "原状 → 触发 → 结果", "(dynamic-look-and-effects.md)")
         for skill in ("seedance-director", "kling-video", "happywan-video"):

@@ -77,7 +77,7 @@ v0.6.3 包含 29 个技能，按[四类创作任务](#按创作任务查找)排�
 | [人物真人化](skills/realistic-human-skin/SKILL.md) | 选角、去塑料感、参考图分工、局部修脸与身份保护 |
 | [写实摄影](skills/realistic-photography/SKILL.md) | 机位、曝光、焦点、生活照与胶片质感 |
 | [光影设计](skills/lighting-design/SKILL.md) | 布光、色调、材质响应和重照明边界 |
-| [构图与场面调度](skills/composition-and-blocking/SKILL.md) | 走位、人际距离与权力几何、单镜构图选型、改画幅重心、多镜轴线与构图诊断 |
+| [构图与场面调度](skills/composition-and-blocking/SKILL.md) | 走位、人际距离与权力几何、单镜构图选型、改画幅重心、多镜轴线与构图诊断，复核操作空间、取景裁切和接点可达性 |
 | [风格化美术](skills/stylized-art-direction/SKILL.md) | 2D 动作原画与赛璐璐、水彩水粉、厚涂油画、国风水墨、风格化 3D、定格黏土、概念美术与版画漫画的材料、造型和画面表达 |
 | [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) | 电影/品牌海报、杂志版式、精确中英文排字、结构化信息图与多格拼版 |
 | [中性概念线稿](skills/clean-concept-lineart/SKILL.md) | 空间布局、人物站位、动作设计与场景线稿 |
