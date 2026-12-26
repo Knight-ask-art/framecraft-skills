@@ -209,15 +209,18 @@ class MultiShotGates(unittest.TestCase):
     def test_happywan_and_h3_field_guardrails_and_provenance(self):
         hw = entry("happywan-video")
         self.require(hw, "位移先于特写", "双人同侧避过肩", "手部特写", "同类核心家具",
-                     "references/specs-and-modes.md#多模态参考、原生符号与多镜防穿帮")
+                     "references/specs-and-modes.md#多模态参考、原生符号与多镜防穿帮",
+                     "叠写成一串")
         hw_spec = read("skills/happywan-video/references/specs-and-modes.md")
-        self.require(hw_spec, "单一方位权威", "待按实际", "不强加固定机位占比上限")
+        self.require(hw_spec, "单一方位权威", "待按实际", "不强加固定机位占比上限", "三连堆叠")
+        self.require(self.video_core, "同句不连写")
         h3 = entry("tudou-single-h3")
         self.require(h3, "references/h3-field-guardrails.md", "partially_preserved",
-                     "门外敲门", "全蹲", "落地放置式", "不省图")
+                     "门外敲门", "全蹲", "落地放置式", "不省图",
+                     "同步清出 `summary`", "不得残留前情表述")
         h3_ref = read("skills/tudou-single-h3/references/h3-field-guardrails.md")
         self.require(h3_ref, "H3-Base-FL2VA", "H3-Base-Ref2VA", "<scenetrans>", "<cutoff>",
-                     "四维排查树", "三层分工", "不强加烟雾")
+                     "四维排查树", "三层分工", "不强加烟雾", "前情从句残留")
         notices = read("NOTICES.md")
         for repo, commit in (
             ("lixiaoxiao9888-create/happywan-director", "52536a460d412cfd29f7d8f5f08a5503603f0dd7"),

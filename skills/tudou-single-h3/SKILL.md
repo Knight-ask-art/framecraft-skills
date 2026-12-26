@@ -43,7 +43,7 @@ description: Use when a creator needs one ready-to-paste MiniMax H3 prompt for a
 
 **Omni Reference 协作**。基础版横幅可参考原生 2560×1440 / 24fps 同步音画，按实际 API 版本、画幅与模式核实。分类上限为 9 图 + 3 视频 + 3 音频，当前 V2 混合参考合计最多 12 份，不能把三类上限相加当作可用总量。逐项说明身份、运动或声音用途；多段项目全片图槽顺序一次钉死不省图，防 `Picture N` 前移错位。超限先指出冲突，保留必需项，不自动上传，不与首尾帧模式混用。参考音频不改写已锁台词或静音要求。
 
-**真机防崩与双模式参考**。涉及穿门/开窗、画外敲门、低姿态窄缝、跨人递物、同性别多说话人、跨切点对白（`<scenetrans>`/`<cutoff>`）、FL2VA 三字段接口、平光参考图补氛围或生成卡死排障时，按需读[实测防崩与格式排障](references/h3-field-guardrails.md)。核心五条防线：人绝不直接穿过门窗帘洞（防半透明融化，改停在门内扶门或拍门合上）；段内发生门窗或抽屉开闭时，场景在 `retention_analysis` 标 `partially_preserved` 且变化前各镜维持闭合态（防单扇门分裂双扇门）；门外敲门/脚步等画外声源动作不写入画面正文，正文只写门内可见受迫反馈（防屋里主角代演敲门）；避开全蹲低机位与薄物穿极窄缝过程（改弯腰与地面静置结果态防冻帧）；段内无走位不换依托物与左右屏位，双人同框第二人只写静止锚定不写旁观动词（防左右双分身），跨人递物改落地放置式（防穿模）。门外全程不入画角色不挂 `<Subject N>` 标签。[方法参考与许可](SOURCES.md)
+**真机防崩与双模式参考**。涉及穿门/开窗、画外敲门、低姿态窄缝、跨人递物、同性别多说话人、跨切点对白（`<scenetrans>`/`<cutoff>`）、FL2VA 三字段接口、平光参考图补氛围或生成卡死排障时，按需读[实测防崩与格式排障](references/h3-field-guardrails.md)。核心五条防线：人绝不直接穿过门窗帘洞（防半透明融化，改停在门内扶门或拍门合上）；段内发生门窗或抽屉开闭时，场景在 `retention_analysis` 标 `partially_preserved` 且变化前各镜维持闭合态（防单扇门分裂双扇门）；门外敲门/脚步等画外声源动作不写入画面正文，正文只写门内可见受迫反馈（防屋里主角代演敲门）；避开全蹲低机位与薄物穿极窄缝过程（改弯腰与地面静置结果态防冻帧）；段内无走位不换依托物与左右屏位，双人同框第二人只写静止锚定不写旁观动词（防左右双分身），跨人递物改落地放置式（防穿模）。门外全程不入画角色不挂 `<Subject N>` 标签。已改写删掉的高危过程（穿门跨槛、门底缝塞物、全蹲、画外人物敲门动作、手对手直递）同步清出 `summary` 与正文全文，不在 `summary` 里以前情从句回写原过程。[方法参考与许可](SOURCES.md)
 
 After confirmation, deliver one ready-to-paste prompt per approved clip. Only Omni Reference uses the image-role workflow below. Infer roles within the selected mode and preserve the intended identity, wardrobe, location, and visual style.
 
@@ -208,6 +208,7 @@ In `overall_soundscape`, describe ambience, action sounds, voice quality, and mi
 
 - `detailed_description` 按原文顺序逐对核时间窗，从 `00:00.000` 到完整提交末，起点小于终点，前窗终点等于后窗起点，无重叠、无空档。同步声画写进同一窗，跨窗续写动作，不重复台词。
 - 六段含 `summary` 逐处对照 `subject_definitions`，主体引用须完整 `<Subject N> (SN)`，不可只写人名。重算台词、停顿和动作时长，有帧时对实图复核光向、朝向与景别。
+- 核对 `summary` 与 `detailed_description` 一致：凡已为防崩改写掉的高危过程（如门缝塞物、跨门槛、全蹲、画外人敲门动作），`summary` 中同样不得残留前情表述。
 
 Check that:
 
