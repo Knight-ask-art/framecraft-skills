@@ -193,6 +193,33 @@ class MultiShotGates(unittest.TestCase):
                      "高冲突", "尺度反差", "悬疑", "异常", "生活流", "中断", "史诗", "轮廓",
                      "获准", "J-cut", "没有前镜", "全静音", "仅画所选瞬间")
 
+    def test_opening_reaches_writing_directing_and_review(self):
+        guide = "skills/storyboard-director/references/opening-hooks.md"
+        for path in ("AGENTS.md", "skills/framecraft/SKILL.md",
+                     "skills/framecraft/references/routing-matrix.md",
+                     "skills/video-roughcut-qc/SKILL.md"):
+            with self.subTest(path=path):
+                route = next(line for line in read(path).splitlines() if guide in line)
+                self.assertIn("前三秒", route)
+        hooks = read(guide)
+        self.require(hooks, "原稿可胜", "信息顺序", "下一拍", "首帧", "原速",
+                     "声先行", "第一个必须保留", "不能推断实际留存率")
+        self.assertLess(hooks.index("发起者、受体与时机"), hooks.index("有设计权才比开法"))
+        self.require(read("skills/script-development/references/pacing-and-beats.md"),
+                     "前三秒", "保密点", "不加镜头表")
+        self.require(read("skills/framecraft/references/short-form-recipes.md"),
+                     "前三秒", "不另起片头")
+        self.require(read("skills/framecraft/references/guided-beginner-mode.md"),
+                     "第一句", "第二句接住")
+
+    def test_single_clip_work_does_not_always_need_a_hook(self):
+        self.require(self.video_core, "固定首帧", "慢开场", "推迟揭示", "保真测试")
+        for platform in ("H3", "Seedance", "Kling", "HappyWan"):
+            with self.subTest(platform=platform):
+                opening = next(line for line in entry(PLATFORMS[platform]).splitlines()
+                               if "前三秒" in line)
+                self.require(opening, "片头", "中段", "保真测试", "指定动作")
+
     def test_direct_video_entries_keep_the_director_default(self):
         # Standalone installs may never see the director or the shared reference.
         start = "已定但没写明的细节"
