@@ -23,12 +23,14 @@ python scripts/cinema.py 机位 过肩
 python scripts/cinema.py 构图 视线留白
 python scripts/cinema.py 布光 窗光
 python scripts/cinema.py 运镜 后拉揭示
+python scripts/cinema.py 运镜 视差
+python scripts/cinema.py 运镜 首尾帧
 ```
 
-环境查中文常用词、英文地点或编号。时段缺失就保留未知，不用“室内”猜夜晚。剧照查可见关系。术语查标题，意图和表演查主题。结果中的 observed 为入库读图笔记，labels 为目录标签，preview 为公开预览链接，只有实际访问链接才需联网。链接失效时不要猜图。
+环境查中文常用词、英文地点或编号。时段缺失就保留未知，不用“室内”猜夜晚。剧照查可见关系。运镜可查术语名或物理运动与交付关键词（如 `揭示`、`视差`、`越障`、`穿越`、`复合运镜`、`首尾帧`、`后期`），返回可能效果、落地路径（`execution`）、结构写法（`prompt_cue`）与避坑（`watch_out`），仍不按情绪词反向推荐；系统运镜编排见 `skills/storyboard-director/references/camera-movement.md`。其余术语查标题，意图和表演查主题。结果中的 observed 为入库读图笔记，labels 为目录标签，preview 为公开预览链接，只有实际访问链接才需联网。链接失效时不要猜图。
 
 ## 来源与适用范围
 
 - [Poly Haven](https://polyhaven.com/hdris) 提供环境素材。[API 条款](https://github.com/Poly-Haven/Public-API/blob/master/ToS.md)与[素材许可](https://polyhaven.com/license)分开。索引采用 2026-12-19 获取的 1,004 条环境元数据及帧造补充的中文检索词。展示来源时注明 Poly Haven。仅素材本身按 CC0，目录与预览不额外宣称为 CC0。
 - [Tears of Steel](https://mango.blender.org/) · Blender Foundation，[项目说明](https://mango.blender.org/about/)。8 条剧照为帧造读图笔记和原站链接。用于研究画面关系，不将演员肖像用作新角色身份或广告代言。未收录电影文件或剧照原件。
-- [Ethan 的 film-creation](https://github.com/ksamwang/film-creation/tree/02d00c04777a1fadac68eee3c8596d141ad3e1fc)，Copyright (c) 2026 Ethan，保留 [MIT 全文](../assets/cinema/film-creation-LICENSE.txt)。提取 camera 下四份 lexicon 的术语和作用，形成 174 条查询记录。取 intent 主题另写 22 个问题，参考双人对话与互动章节另写 6 个表演问题。未引入上游的推荐组合、固定镜头时长、示例提示或可靠性评级。
+- [Ethan 的 film-creation](https://github.com/ksamwang/film-creation/tree/02d00c04777a1fadac68eee3c8596d141ad3e1fc)，Copyright (c) 2026 Ethan，保留 [MIT 全文](../assets/cinema/film-creation-LICENSE.txt)。提取 camera 下四份 lexicon 的术语和作用，形成 174 条查询记录，并对其 52 条运镜另用结构化中文补充落地路径、运动句写法与避坑条件。取 intent 主题另写 22 个问题，参考双人对话与互动章节另写 6 个表演问题。未引入上游的情绪推荐组合、固定镜头时长或故事示例提示。

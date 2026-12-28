@@ -10,7 +10,7 @@
 
 ## 影视参考索引
 
-[帧造影视参考库](skills/framecraft/references/cinema.md) 的术语与作用摘编自 [ksamwang/film-creation](https://github.com/ksamwang/film-creation/tree/02d00c04777a1fadac68eee3c8596d141ad3e1fc)，Copyright (c) 2026 Ethan，附 [MIT 许可](skills/framecraft/assets/cinema/film-creation-LICENSE.txt)。环境索引使用 [Poly Haven API](https://polyhaven.com/our-api) 元数据。剧照观察依据 Blender Foundation 的 [Tears of Steel](https://mango.blender.org/)。图片不随包提供。
+[帧造影视参考库](skills/framecraft/references/cinema.md) 的术语与作用摘编自 [ksamwang/film-creation](https://github.com/ksamwang/film-creation/tree/02d00c04777a1fadac68eee3c8596d141ad3e1fc)，Copyright (c) 2026 Ethan，附 [MIT 许可](skills/framecraft/assets/cinema/film-creation-LICENSE.txt)。其中 52 条运镜的落地路径、结构写法与避坑条件，以及[运镜设计](skills/storyboard-director/references/camera-movement.md)中的六项运动句、直出/首尾帧/后期分流、禁叠组合与 I2V 首帧约束均参考同一上游并由帧造以中文独立重写，未复制上游故事示例。环境索引使用 [Poly Haven API](https://polyhaven.com/our-api) 元数据。剧照观察依据 Blender Foundation 的 [Tears of Steel](https://mango.blender.org/)。图片不随包提供。
 
 ## 可选的外部图库
 

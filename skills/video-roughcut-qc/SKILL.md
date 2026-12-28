@@ -9,7 +9,7 @@ description: "检查本地回片、片尾残影与跨幕净尾，核算采用率
 
 查短动作、片尾回吐或接缝时直接看[多幕成片收尾与净尾核对](references/qc-standards.md#多幕成片收尾与净尾核对)。先给必要动作是否完成、首次异常与候选剪点，未核实就标待查。核算采用率和成本时用[本地台账](references/usage-ledger.md)，由助手整理回执，不让创作者填表。
 
-专查开场留不住人时，按交付画幅和声音原速看前三秒，再看下一拍。指出最早看不清、没有进展或后文接不上的位置。保留有意慢开场。整包按需查 `skills/storyboard-director/references/opening-hooks.md`，没有真实观众数据不报留存率。
+专查开场留不住人时，按交付画幅和声音原速看前三秒，再看下一拍。指出最早看不清、没有进展或后文接不上的位置。保留有意慢开场。整包按需查 `skills/storyboard-director/references/opening-hooks.md`，没有真实观众数据不报留存率。专查运镜漂移、误加慢推、穿墙溶化或高瞬态运镜失控时，指出最早偏差帧并区分该改提示词、补首尾帧还是交后期剪辑，整包按需查 `skills/storyboard-director/references/camera-movement.md`。专查特效塑料光污染、贴纸悬浮感、粒子遮脸或退去无留痕时，定位首次偏差并区分改词、补过渡首尾帧或转后期合成，整包按需查 `skills/framecraft/references/dynamic-look-and-effects.md`。
 
 从包根目录运行 `python skills/video-roughcut-qc/scripts/roughcut_qc.py verify A.mp4`，进入技能目录后用 `python scripts/roughcut_qc.py verify A.mp4`。示例中的片名换成实际路径。
 

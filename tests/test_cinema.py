@@ -53,3 +53,23 @@ class Cinema(unittest.TestCase):
         self.assertEqual(json.loads(data)["matches"][0]["source"], "Poly Haven")
         self.assertIn("2026 Ethan", (cinema.INDEX.parent / "film-creation-LICENSE.txt").read_text(encoding="utf-8"))
         self.assertEqual(len({r["source"] for r in ROWS if r["group"] == "环境"}), 1004)
+
+    def test_camera_moves_carry_execution_guidance_without_mood_recipes(self):
+        moves = [r for r in ROWS if r["group"] == "运镜"]
+        self.assertEqual(len(moves), 52)
+        for row in moves:
+            for field in ("tags", "execution", "prompt_cue"):
+                self.assertTrue(row.get(field), (row["name"], field))
+        reveal = self.query("运镜", "揭示")
+        self.assertIn("后拉揭示 Pull-back reveal", {m["name"] for m in reveal})
+        for match in reveal:
+            self.assertIn("possible_effect", match)
+            self.assertIn("execution", match)
+            self.assertIn("prompt_cue", match)
+        flf = self.query("运镜", "首尾帧")
+        self.assertIn("越过障碍的升镜 Crane over obstacle", {m["name"] for m in flf})
+        post = self.query("运镜", "后期")
+        self.assertIn("甩镜 Whip pan", {m["name"] for m in post})
+        self.assertIn("希区柯克变焦 Dolly zoom", {m["name"] for m in post})
+        for mood in ("压迫感", "压迫", "孤独", "威胁", "浪漫", "悲伤", "恐惧"):
+            self.assertEqual(self.query("运镜", mood), [], mood)
