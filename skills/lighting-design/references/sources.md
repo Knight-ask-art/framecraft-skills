@@ -29,3 +29,8 @@ v0.2仍是研究候选；保留原双模式全部资源，新加16个回归计�
 ## v0.3 研究扩展
 
 本轮已完成深度研究报告的来源与落实范围集中在 v03-research（历史研究资料未随运行包提供）。新增的光源归属、联合分区、感知层、参考分解和动态状态均为语义控制；不声称运行外部论文方法。实际视觉回归待执行。
+
+## 2026-12-26 视频跨景别主光与平光参考图补充
+
+- [lixiaoxiao9888-create/happywan-director](https://github.com/lixiaoxiao9888-create/happywan-director/tree/52536a460d412cfd29f7d8f5f08a5503603f0dd7)（MIT，Copyright (c) 2026 漫剧老李）：参考跨景别唯一主光源锁（切特写不自动补面光）。
+- [lixiaoxiao9888-create/forest-laoli-h3](https://github.com/lixiaoxiao9888-create/forest-laoli-h3/tree/b7618696e8fa699585842a0aeead87c64207fdaa)（MIT，Copyright (c) 2026 H3 Short-Drama Director contributors）：参考平光参考图进视频时的外形/空间/氛围三层分工判据，按帧造规范改为按题材触发，不强加烟雾或前景遮挡。

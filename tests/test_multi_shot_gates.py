@@ -38,6 +38,21 @@ class MultiShotGates(unittest.TestCase):
             with self.subTest(term=term):
                 self.assertIn(term, section)
 
+    def test_new_cast_and_existing_identity_have_distinct_reference_paths(self):
+        rules = read("skills/asset-bible/references/asset-isolation-rules.md")
+        self.require(rules, "同人换装", "双胞胎", "不带人脸", "正面、侧面、背面和放大头像",
+                     "目标景别", "同稿多抽")
+        sheets = read("skills/character-and-commercial-sheets/references/character-sheets.md")
+        self.require(sheets, "放大头像独立取景", "相近尺度", "保留指定相似度")
+        self.assertNotIn("仅以同片已定稿角色图作画风与版式参考", sheets)
+        self.require(entry("gpt-image-26-sunburst"), "同片另造新角", "同一人换装")
+        self.require(entry("asset-bible"), "人物与持物", "实图和硬设定")
+        self.require(self.guide, "逐镜查缺件")
+
+    def test_edit_boundaries_are_not_automatically_action_evidence(self):
+        self.require(entry("video-prompt-reverse"), "等距中帧只作抽样", "保留原剪辑帧界",
+                     "原片所见与改编目标", "段内清晰锚点")
+
     def test_single_frame_fast_path_and_staged_budget(self):
         self.assertEqual([section[:4] for section in self.phases[:4]],
                          [f"阶段 {i}" for i in range(4)])
@@ -177,6 +192,84 @@ class MultiShotGates(unittest.TestCase):
         self.require(hooks, "前三秒", "不设统一爆点", "慢开场", "首帧", "0–5 秒", "落点",
                      "高冲突", "尺度反差", "悬疑", "异常", "生活流", "中断", "史诗", "轮廓",
                      "获准", "J-cut", "没有前镜", "全静音", "仅画所选瞬间")
+
+    def test_opening_reaches_writing_directing_and_review(self):
+        guide = "skills/storyboard-director/references/opening-hooks.md"
+        for path in ("AGENTS.md", "skills/framecraft/SKILL.md",
+                     "skills/framecraft/references/routing-matrix.md",
+                     "skills/video-roughcut-qc/SKILL.md"):
+            with self.subTest(path=path):
+                route = next(line for line in read(path).splitlines() if guide in line)
+                self.assertIn("前三秒", route)
+        hooks = read(guide)
+        self.require(hooks, "原稿可胜", "信息顺序", "下一拍", "首帧", "原速",
+                     "声先行", "第一个必须保留", "不能推断实际留存率")
+        self.assertLess(hooks.index("发起者、受体与时机"), hooks.index("有设计权才比开法"))
+        self.require(read("skills/script-development/references/pacing-and-beats.md"),
+                     "前三秒", "保密点", "不加镜头表")
+        self.require(read("skills/framecraft/references/short-form-recipes.md"),
+                     "前三秒", "不另起片头")
+        self.require(read("skills/framecraft/references/guided-beginner-mode.md"),
+                     "第一句", "第二句接住")
+
+    def test_single_clip_work_does_not_always_need_a_hook(self):
+        self.require(self.video_core, "固定首帧", "慢开场", "推迟揭示", "保真测试")
+        for platform in ("H3", "Seedance", "Kling", "HappyWan"):
+            with self.subTest(platform=platform):
+                opening = next(line for line in entry(PLATFORMS[platform]).splitlines()
+                               if "前三秒" in line)
+                self.require(opening, "片头", "中段", "保真测试", "指定动作")
+
+    def test_direct_video_entries_keep_the_director_default(self):
+        # Standalone installs may never see the director or the shared reference.
+        start = "已定但没写明的细节"
+        end = "不预设首帧或原视频。"
+        director = entry("framecraft")
+        rule = director[director.index(start):director.index(end) + len(end)]
+        self.require(rule, "保留原话", "其他不变")
+        for platform in ("H3", "Seedance", "Kling", "HappyWan"):
+            with self.subTest(platform=platform):
+                body = entry(PLATFORMS[platform])
+                self.assertIn(rule, body[:body.index("短镜同义限制只说一次")])
+                self.assertEqual(body.count(rule), 1)
+        self.require(self.video_core, "指定起点", "从当前进度直接到目标", "不另换地点", "可见承接面", "俯仰方向")
+
+    def test_short_shot_reach_and_output_constraints(self):
+        for platform in ("H3", "Seedance", "Kling", "HappyWan"):
+            with self.subTest(platform=platform):
+                self.require(entry(PLATFORMS[platform]), "画外的手", "间隙变化",
+                             "不列声源", "平台必填格式", "显式禁项", "具体受光表面", "唯一动作顺序")
+        self.require(self.video_core, "固定边", "移动边", "画外手", "只调整允许变动",
+                     "显式禁项", "具体表面", "唯一路径")
+        self.require(entry("stylized-art-direction"), "同一位置词", "不附多余自检清单")
+        self.require(entry("action-choreography"), "到接点的路径", "共同站位",
+                     "摄影机视角", "不塞长台词", "刀鞘")
+        self.require(entry("composition-and-blocking"), "支撑面", "画外肢体",
+                     "位移先于特写", "手部大特写", "同类核心家具")
+        self.require(entry("lighting-design"), "唯一主光源", "平光资产参考图")
+
+    def test_happywan_and_h3_field_guardrails_and_provenance(self):
+        hw = entry("happywan-video")
+        self.require(hw, "位移先于特写", "双人同侧避过肩", "手部特写", "同类核心家具",
+                     "references/specs-and-modes.md#多模态参考、原生符号与多镜防穿帮",
+                     "叠写成一串")
+        hw_spec = read("skills/happywan-video/references/specs-and-modes.md")
+        self.require(hw_spec, "单一方位权威", "待按实际", "不强加固定机位占比上限", "三连堆叠")
+        self.require(self.video_core, "同句不连写")
+        h3 = entry("tudou-single-h3")
+        self.require(h3, "references/h3-field-guardrails.md", "partially_preserved",
+                     "门外敲门", "全蹲", "落地放置式", "不省图",
+                     "同步清出 `summary`", "不得残留前情表述")
+        h3_ref = read("skills/tudou-single-h3/references/h3-field-guardrails.md")
+        self.require(h3_ref, "H3-Base-FL2VA", "H3-Base-Ref2VA", "<scenetrans>", "<cutoff>",
+                     "四维排查树", "三层分工", "不强加烟雾", "前情从句残留")
+        notices = read("NOTICES.md")
+        for repo, commit in (
+            ("lixiaoxiao9888-create/happywan-director", "52536a460d412cfd29f7d8f5f08a5503603f0dd7"),
+            ("lixiaoxiao9888-create/forest-laoli-h3", "b7618696e8fa699585842a0aeead87c64207fdaa"),
+        ):
+            url = f"https://github.com/{repo}"
+            self.require(notices, f"{url}/tree/{commit}", f"{url}/blob/{commit}/LICENSE", "MIT")
 
     def test_event_order_is_reachable_from_short_video_entries(self):
         self.require(self.video_core, "原状 → 触发 → 结果", "(dynamic-look-and-effects.md)")

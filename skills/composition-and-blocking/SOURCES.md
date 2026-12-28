@@ -6,6 +6,7 @@
 
 - [wuwangzhang1216/DirectorSKILL](https://github.com/wuwangzhang1216/DirectorSKILL/tree/c65ae0d14457053efb1e354c7e7f7e120d97fad1) · MIT · Copyright (c) 2026 wangzhang-wu · [LICENSE](https://github.com/wuwangzhang1216/DirectorSKILL/blob/c65ae0d14457053efb1e354c7e7f7e120d97fad1/LICENSE)（参考 `references/blocking-and-staging.md` 的走位先于构图、人际距离四区与距离变化的叙事作用、权力几何九法、视线引导、前景纵深、出入画与典型调度几何结构，以及 `references/cinematic-language.md` 的轴线、景别与画幅衔接思路；全部改写为中文自然语言，未采用其平台适配与视频参数内容）
 - [TimTsung/cinematic-composition-skill](https://github.com/TimTsung/cinematic-composition-skill/tree/b80f6e25f8ea32f153a10981ca782045137122df) · MIT · Copyright (c) 2026 TimTsung · [LICENSE](https://github.com/TimTsung/cinematic-composition-skill/blob/b80f6e25f8ea32f153a10981ca782045137122df/LICENSE)（参考 `cinematic-composition/SKILL.md` 的“一个主构图加至多一层辅助、单镜 ≤3 技法”选型原则、`cinematic-composition/references/07-film-theory.md` 的视觉强度曲线、景别阶梯、轴线与场面调度理论，以及 `cinematic-composition/references/09-qc-repair.md` 的固定诊断顺序；未搬入任何生成模型公式、平台适配或英文模板）
+- [lixiaoxiao9888-create/happywan-director](https://github.com/lixiaoxiao9888-create/happywan-director/tree/52536a460d412cfd29f7d8f5f08a5503603f0dd7) · MIT · Copyright (c) 2026 漫剧老李 (lixiaoxiao9888-create) · [LICENSE](https://github.com/lixiaoxiao9888-create/happywan-director/blob/52536a460d412cfd29f7d8f5f08a5503603f0dd7/LICENSE)（2026-12-26 参考 `references/blocking-and-spatial.md` 的位移先于特写、同侧纵深避过肩、手部大特写交代另一只手去向、禁借同类核心家具作前景、后景配角错峰反应与段首单一方位权威方法，独立改写进通用场面调度，未搬入平台固定机位配额或提示模板）
 
 ## 独立编写部分
 

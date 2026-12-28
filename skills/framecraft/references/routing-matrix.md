@@ -45,6 +45,9 @@
 | 如何从点子、小说写到人物小传、分集节拍和剧本，或只修对白与排版？ | `skills/script-development/SKILL.md` | 受授权范围约束的剧情和台词，保留原作锁定内容，不自动拆镜 |
 | 开机前哪些角色、衣装、场地、道具要复用？ | `skills/asset-bible/SKILL.md` | 资产版本、引用和待核项，试镜与出图分开 |
 | 整场如何拆镜、何时切给听者？ | `skills/storyboard-director/SKILL.md` | 节拍、切点与状态承接，获准且要求后再拟关键帧 |
+| 前三秒怎么抓人、首镜平淡或片头接不回原戏？ | `skills/storyboard-director/references/opening-hooks.md` | 第一眼的依据与下一拍的承接，只改获准范围 |
+| 运镜呆板、漂移、穿墙，或需要设计高级运镜、复合运动与一镜到底？ | `skills/storyboard-director/references/camera-movement.md` | 观看任务选型、六项运动句、直出/首尾帧/后期分流与禁叠检查，保留锁定固定机位 |
+| 视频需要火焰、雷电、水冰、能量、变形、消散或科幻全息特效，或回片光污染/贴纸感？ | `skills/framecraft/references/dynamic-look-and-effects.md` | 按媒介选物理词法、直出/首尾帧/后期合成分流、实景四层联动与特效排障，禁特效照留 |
 | 哪些运动与节奏能从原片证实？ | `skills/video-prompt-reverse/SKILL.md` | 可复看的镜头、声音与时间证据 |
 | 对白、环境、拟音与配乐如何跨切点？ | `skills/cinematic-sound/SKILL.md` | 声音进入、退让和接续，不冒充已混音 |
 | 实片有黑场、静音、响度问题或需要合成？ | `skills/video-roughcut-qc/SKILL.md` | 实测区间和按清单预演的顺序，导出另核权限 |

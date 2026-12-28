@@ -24,6 +24,8 @@ def search(rows, group, words):
             fields.extend([item["tags"], key])
         elif group == "剧照":
             fields.extend([key, item["note"]])
+        elif group == "运镜" and "tags" in item:
+            fields.append(item["tags"])
         haystack = " ".join(fields).casefold()
         if not all(term in haystack for term in terms):
             continue
@@ -39,6 +41,11 @@ def search(rows, group, words):
                           observed=item["note"])
         elif group in ("意图", "表演"):
             result["question"] = item["note"]
+        elif group == "运镜":
+            result.update(possible_effect=item["note"], source=METHOD)
+            for field in ("execution", "prompt_cue", "watch_out"):
+                if field in item:
+                    result[field] = item[field]
         else:
             result.update(possible_effect=item["note"], source=METHOD)
         yield result

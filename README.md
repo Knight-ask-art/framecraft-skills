@@ -2,9 +2,9 @@
 
 把一句想法、参考图或已有长稿交给帧造，拿到可直接用的生图提示词、局部改图指令、分镜或视频方案。也可以带回成片查问题。
 
-**[下载 v0.6.3 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.3/framecraft-skills-v0.6.3.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
+**[下载 v0.6.4 运行包](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.4/framecraft-skills-v0.6.4.zip)** · [其他版本](https://github.com/Knight-ask-art/framecraft-skills/releases)。展开压缩包，用支持项目指令的助手打开含 [AGENTS.md](AGENTS.md) 和 [skills](skills) 的文件夹。AGENTS.md 由助手读取，你只需说想做什么。GitHub 的 Source code ZIP 是开发源码。
 
-v0.6.3 加强单镜动作和动态效果的连续性。比如你说“镜头别动，等两人都点头，手里的灯才亮”，帧造会先确认哪些东西保持原样、什么时候亮、各自照到哪里。只要静帧时只画指定的瞬间。
+v0.6.4 补齐视频运镜与特效的设计、分流和排障能力：新增六项运动句与 52 种运镜落地检索，补全七类特效分媒介词法、直出/首尾帧/后期合成分流与实景四层联动，并同步强化短片前三秒承接、同片新角身份隔离、单镜短表述护栏与 HappyWan / H3 真机防崩。
 
 > $framecraft 雨停了，夜班司机在车里吃早饭。像隔着马路偶然看到的，先只给一条生图提示词。
 
@@ -24,7 +24,7 @@ v0.6.3 加强单镜动作和动态效果的连续性。比如你说“镜头别�
 
 ## 使用与安装
 
-v0.6.3 包含 29 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
+v0.6.4 包含 29 个技能，按[四类创作任务](#按创作任务查找)排列，原调用名继续有效，见[变更记录](CHANGELOG.md)。整包会按需求分工，宿主未自动选中时可直接点名 `$framecraft`。明确点名的专业技能优先。
 
 单独复制技能时，保留 [skills](skills) 下对应子目录的完整结构，以及根目录的 [LICENSE](LICENSE)（GPLv3）和 [NOTICES.md](NOTICES.md)。已有同名技能时先备份。只装总导演不会自动安装其他模块。
 
@@ -61,10 +61,10 @@ v0.6.3 包含 29 个技能，按[四类创作任务](#按创作任务查找)排�
 
 | 技能 | 用途 |
 | --- | --- |
-| [帧造总导演](skills/framecraft/SKILL.md) | 先判断交付，处理长稿冲突、参考分工、跨镜连续和返工止损 |
+| [帧造总导演](skills/framecraft/SKILL.md) | 先判断交付，处理长稿冲突、已有设定、附件分工、动作终点、[视频特效](skills/framecraft/references/dynamic-look-and-effects.md)、跨镜连续和返工止损 |
 | [剧作与人物开发](skills/script-development/SKILL.md) | 从创意、大纲或小说写到可拍剧本，开发人物小传、节奏和对白，也可只整理格式 |
-| [分镜导演](skills/storyboard-director/SKILL.md) | 按故事设计开场与切点，分镜获准后逐帧规划视点、动作和参考 |
-| [开机前资产清单](skills/asset-bible/SKILL.md) | 把剧本拆成场景、角色服装、道具特效和表演声线四份清单，给三视图与试镜各自留出边界 |
+| [分镜导演](skills/storyboard-director/SKILL.md) | 设计[前三秒钩子](skills/storyboard-director/references/opening-hooks.md)、[运镜设计](skills/storyboard-director/references/camera-movement.md)和切点，修复片头与后文脱节，分镜获准后逐帧规划视点、动作和参考 |
+| [开机前资产清单](skills/asset-bible/SKILL.md) | 分列场景、角色服装、道具特效和表演声线。区分同片新角与同人换装，按镜核对换版和缺件 |
 | [服化道造型师](skills/costume-design/SKILL.md) | 无服装参考图时的古今日常/工装/礼服/古装与甲胄造型设计、衣物开合、面料与穿戴痕迹 |
 | [场景美术与置景设计](skills/set-and-environment-design/SKILL.md) | 无场景参考图时的剧本因果、四层置景、场景主图与空间核对图分工、同空间多机位与年代防穿帮 |
 
@@ -77,7 +77,7 @@ v0.6.3 包含 29 个技能，按[四类创作任务](#按创作任务查找)排�
 | [人物真人化](skills/realistic-human-skin/SKILL.md) | 选角、去塑料感、参考图分工、局部修脸与身份保护 |
 | [写实摄影](skills/realistic-photography/SKILL.md) | 机位、曝光、焦点、生活照与胶片质感 |
 | [光影设计](skills/lighting-design/SKILL.md) | 布光、色调、材质响应和重照明边界 |
-| [构图与场面调度](skills/composition-and-blocking/SKILL.md) | 走位、人际距离与权力几何、单镜构图选型、改画幅重心、多镜轴线与构图诊断 |
+| [构图与场面调度](skills/composition-and-blocking/SKILL.md) | 走位、人际距离与权力几何、单镜构图选型、改画幅重心、多镜轴线与构图诊断，复核操作空间、取景裁切和接点可达性 |
 | [风格化美术](skills/stylized-art-direction/SKILL.md) | 2D 动作原画与赛璐璐、水彩水粉、厚涂油画、国风水墨、风格化 3D、定格黏土、概念美术与版画漫画的材料、造型和画面表达 |
 | [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) | 电影/品牌海报、杂志版式、精确中英文排字、结构化信息图与多格拼版 |
 | [中性概念线稿](skills/clean-concept-lineart/SKILL.md) | 空间布局、人物站位、动作设计与场景线稿 |
@@ -97,7 +97,7 @@ v0.6.3 包含 29 个技能，按[四类创作任务](#按创作任务查找)排�
 | [动作编排](skills/action-choreography/SKILL.md) | 虚构打斗、骑战和追逐，把角色动机、多人站位、道具显露、接触、受力和脱险结果接到下一镜，制作说明另列 |
 | [Seedance 导演](skills/seedance-director/SKILL.md) | Seedance 2.0、2.5、2.6 与 2.6 Flash 单镜与多镜、[六格分镜转视频](skills/seedance-director/references/six-cell-example.md)、[表演与对白](skills/seedance-director/references/acting-and-dialogue.md)、静帧微动与十二类返片排障 |
 | [可灵视频](skills/kling-video/SKILL.md) | Kling 3.0 / 4.5 短镜、按实际参考槽位规划长单条与跨幕续接、多人声画与只写运动变化的图生视频 |
-| [HappyWan 视频](skills/happywan-video/SKILL.md) | HappyWan / HappyWan-Prime 单首帧保质感图生视频、首尾帧、分段长单条与原生音画提示词，规格按入口核实 |
+| [HappyWan 视频](skills/happywan-video/SKILL.md) | HappyWan / HappyWan-Prime 单首帧保质感图生视频、首尾帧、多道具归属与局部受光、分段长单条与原生音画提示词，规格按入口核实 |
 
 ### 剪辑与声音
 
