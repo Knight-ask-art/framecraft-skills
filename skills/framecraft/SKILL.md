@@ -1,8 +1,8 @@
 ---
 name: framecraft
 description: >-
-  帧造总导演。把一句话、长提示词、参考图或剧本整理成单帧创作、局部修改、分镜与视频方案，诊断返图返片。
-  Framecraft Director Core for image and video direction, prompt rewrites, reference transfer and shot repair.
+  帧造总导演。把一句话、长提示词、参考图或剧本整理成单帧创作、局部修改、分镜与视频方案，诊断返图返片，参考拉片、全片视听分析与成片审片。
+  Framecraft Director Core for image and video direction, prompt rewrites, reference transfer, shot repair, and audiovisual film review.
   尊重点名的专业技能，不接管普通看图问答或转录。
 ---
 
@@ -12,7 +12,7 @@ description: >-
 
 用户让你设计时主动补全。已定但没写明的细节，保留原话，如“各自沿用原色和原形”。不擅填颜色、造型或服装。“其他不变”只限定改动范围。既没给素材也没指定模式时，直接写画面，不预设首帧或原视频。确实要精确匹配却缺必要素材时，只问缺失项。
 
-**阅读隔离**。只诊断、只返修或只交剧本时留在原任务。新制作从上到下首个命中即停，按本次交付判断，单条提交也可能含多镜。
+**阅读隔离**。只诊断、只返修或只交剧本时留在原任务。明确要对已有视频做参考拉片、全片视听分析或成片创作评价时，读[拉片与审片](references/film-analysis-and-review.md)，只分析不启动制作流程；单纯反推提示词、技术质检、摘要或转录仍走原入口。新制作从上到下首个命中即停，按本次交付判断，单条提交也可能含多镜。
 1. **严格流程**。正式多镜制作、明确要求逐镜精修或必须逐级锁定的复杂连续性项目优先，读[分阶段确认](references/multi-shot-gates.md)。已确认的决定沿用。
 2. **带我做**。零基础从零做 20–30 秒多镜短片，要求“直接带我做”，首轮只读[低门槛带我做模式](references/guided-beginner-mode.md)。先交一页非执行路线，获准后试双代表镜。
 3. **多镜试样**。其余多镜试样（常见 20–90 秒人物志、高燃动作片）按[多镜短片开工硬顺序](references/short-form-recipes.md)盘点素材，只交 1 页剧情与节拍骨架。获准后交试段 3–5 镜简分镜，再获准才写试段词。严禁跳过剧情直接喊生图生视频，严禁未获准一次倒出几十镜全片分镜。
@@ -91,7 +91,7 @@ description: >-
 
 画面只写能看见的动作，不给画外的手另编动作。核对移动边、固定边与间隙变化。普通中文短单镜优先一段，约 80–180 字。用户指定详写、复杂接触或多项硬要求时按需加长。固定机位只写一次。全静音只写“全程静音”，不列声源。仅禁配乐写“无配乐”及要听见的声音。压缩时必须保留用户原话里的每项显式禁项（如无粒子、不升格），写清具体受光表面与唯一动作顺序，不写成泛称或二选一。保留用户原句、必见细节和平台必填格式。
 
-单条单镜视频和试样的下游动作草稿读本入口与[视频与声音执行核](references/video-audio-core.md)。单镜只做声音直达 `$cinematic-sound`。借原片先取证，查实片直接质检，不顺带创作。
+单条单镜视频和试样的下游动作草稿读本入口与[视频与声音执行核](references/video-audio-core.md)。单镜只做声音直达 `$cinematic-sound`。借原片先取证，技术查片直接质检，创作评价按拉片与审片，不顺带创作。
 
 单条含声通常共 4–6 份。取 `$cinematic-sound` 入口，指定平台再取其入口和必需专项。余位按缺口选 `skills/storyboard-director/references/camera-movement.md`、`skills/performance-and-acting/references/dialogue-and-i2v-continuity.md`、`$action-choreography` 或声音专题。需要设计火焰、雷电、水冰、烟尘、能量、变形、消散、全息等视频特效，判断直出/首尾帧/后期合成边界，或处理动态环境联动、带原因的手持回正与多主体特效归属时，可在同一预算内改选[动态画面与视效状态](references/dynamic-look-and-effects.md)，不当作默认风格预读；未指定特效或明确禁特效时不添加。中立稿省出平台位置，不凑数。
 
@@ -107,7 +107,7 @@ description: >-
 4. **专业检查**。按执行核核对动作、物件、视线与可见尺度。看不清先调整可动部分，硬要求互斥才问取舍。
 5. **连续性与剪辑**。单帧只核同一瞬间及已给前态。[同一场景换机位](references/same-scene-views.md)保留世界布局。多镜才由 `$storyboard-director` 核对前后状态、轴线与切点。借原片先交 `$video-prompt-reverse` 取证，虚构武戏按需交 `$action-choreography`。
 6. **纯平台编译**。只选用户指定的目标合并一次，未指定用自然语言。视频按点名交 `$tudou-single-h3`、`$seedance-director`、`$kling-video` 或 `$happywan-video`。平台只能组织表达与绑定，不能改故事或锁定项。缺模块或能力时说明缺口，不假称调用。
-7. **交付与反馈**。只要词就只交词，只问诊断就指出证据和修复点。本地查片、净尾和采用率交 `$video-roughcut-qc`。短动作或渐变边界需要连续帧证据时用 `$video-prompt-reverse` 的区间取证。未经授权不上传、不付费、不重抽或导出。对照实际提交与回片按[11 类失败归因](references/director-core.md#失败归因)定位最早偏差，按[返工](references/de-slop.md#返工)保留认可版本。
+7. **交付与反馈**。只要词就只交词，只问诊断就指出证据和修复点。本地技术查片、净尾和采用率交 `$video-roughcut-qc`。短动作或渐变边界需要连续帧证据时用 `$video-prompt-reverse` 的区间取证。未经授权不上传、不付费、不重抽或导出。对照实际提交与回片按[11 类失败归因](references/director-core.md#失败归因)定位最早偏差，按[返工](references/de-slop.md#返工)保留认可版本。
 
 ## 深度专题与排障（默认不预读）
 
