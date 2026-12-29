@@ -2,6 +2,7 @@
 from decimal import Decimal as D
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -76,6 +77,32 @@ class Export(unittest.TestCase):
                 export("new.cube", "sequence", "--strength", bad, code=2)
             self.assertEqual((Path(temp) / "色卡.cube").read_bytes(), raw)
             self.assertEqual(len(list(Path(temp).iterdir())), 2)
+
+    def test_path_validation_never_interprets_protocols_or_overwrites(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            for bad in ("https://example.invalid/x.cube", "file:x.cube", "//network/x.cube",
+                        r"\\network\share\x.cube"):
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    lut.publish(bad, b"test")
+            if os.name == "nt":
+                with self.assertRaises(ValueError):
+                    lut.publish(str(folder / "look:v1.cube"), b"test")
+            else:
+                (folder / "00:01").mkdir()
+                path = folder / "00:01/look:v1.cube"
+                lut.publish(str(path), b"original")
+                self.assertEqual(path.read_bytes(), b"original")
+                with self.assertRaises(ValueError):
+                    lut.publish(str(path), b"replacement")
+                self.assertEqual(path.read_bytes(), b"original")
+                # Real CLI; "./" makes the colon-bearing basename an explicit local path.
+                p = subprocess.run([sys.executable, "-B", "-S", lut.__file__, "--card", "sequence",
+                                    "--size", "17", "-o", "./look:v1.cube"], cwd=temp,
+                                   capture_output=True, encoding="utf-8")
+                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+                self.assertEqual(json.loads(p.stdout)["status"], "written")
+                self.assertTrue((folder / "look:v1.cube").is_file())
 
     def test_hardlink_permission_falls_back_to_create_only_publish(self):
         payload = lut.cube(lut.palette("sequence"), 17, D("0.6"))

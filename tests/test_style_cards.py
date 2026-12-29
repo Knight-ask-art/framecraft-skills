@@ -1,5 +1,7 @@
 """Exercise the local card builder and the downloadable palette library."""
 import json
+import importlib.util
+from unittest.mock import patch, Mock
 from pathlib import Path
 import subprocess
 import sys
@@ -49,6 +51,43 @@ class StyleCards(unittest.TestCase):
             self.assertEqual(flat.getpixel((249, 0)), (38, 53, 68))
             self.assertEqual(flat.getpixel((250, 0)), (130, 159, 166))
             self.assertEqual(flat.getpixel((800, 0)), (228, 229, 219))
+
+    def test_alpha_swatches_are_rgb_in_flat_and_tone_exports(self):
+        self.build([dict(SAMPLE, colors=["#00000001", "rgba(255,255,255,127)"], weights=[50, 50])])
+        with Image.open(self.dest / "sample-v1.png") as flat, Image.open(self.dest / "sample-v1-tone.png") as tone:
+            self.assertEqual(flat.mode, "RGB")
+            self.assertEqual(tone.mode, "RGB")
+            for im in (flat, tone):
+                self.assertEqual(im.getpixel((0, 0)), (0, 0, 0))
+                self.assertEqual(im.getpixel((999, 0)), (255, 255, 255))
+                self.assertEqual(len(im.getpixel((499, 0))), 3)
+            self.assertEqual(tone.getpixel((499, 0)), (185,) * 3)
+
+    def test_import_render_does_not_reconfigure_host_streams(self):
+        spec = importlib.util.spec_from_file_location("render_import_test", SKILL / "scripts/render.py")
+        module = importlib.util.module_from_spec(spec)
+        with patch.object(sys, "stdout", Mock()) as stdout, patch.object(sys, "stderr", Mock()) as stderr:
+            spec.loader.exec_module(module)
+            stdout.reconfigure.assert_not_called()
+            stderr.reconfigure.assert_not_called()
+
+    def test_windows_device_names_rejected_before_writing_on_all_platforms(self):
+        for key in ("con", "prn", "nul", "aux", "com1", "com9", "lpt1", "lpt9"):
+            with self.subTest(key=key):
+                error = self.build([SAMPLE, dict(SAMPLE, id=key)], code=2)
+                self.assertIn("reserved Windows device name", error)
+                self.assertFalse(self.dest.exists())
+        self.build([dict(SAMPLE, id="con-tone")])
+
+    def test_relative_luminance_requires_exact_rgb_hex(self):
+        spec = importlib.util.spec_from_file_location("selection_color_test", SKILL / "scripts/selection.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual(module.relative_luminance("#000000"), 0)
+        self.assertAlmostEqual(module.relative_luminance("#FFFFFF"), 1)
+        for color in ("FF0000", "#FFF", "#FF000000", "#00 000", "#GG0000", " #123456", None, 123):
+            with self.subTest(color=color), self.assertRaisesRegex(ValueError, "RRGGBB"):
+                module.relative_luminance(color)
 
     def test_flat_and_tone_output_names_must_be_distinct(self):
         pair = [SAMPLE, dict(SAMPLE, id="sample-v1-tone")]

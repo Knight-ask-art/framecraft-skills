@@ -47,9 +47,9 @@ def catalog(kind, root):
 
 def eligible(kind, row):
     if kind == "upper":
-        return row["分类"] == "可爱系"
+        return row.get("分类") == "可爱系"
     if kind == "full":
-        return row["体系"] == "全身单人・标准系"
+        return row.get("体系") == "全身单人・标准系"
     return True
 
 
@@ -63,13 +63,16 @@ def asset(root, relative):
 
 def search(rows, kind, words, view=None, section=None, exact=None, root=None):
     for row in rows:
+        # A short CSV row can omit optional fields, but never invent its asset identity.
+        if not row.get("id") or not row.get("图片"):
+            continue
         if not eligible(kind, row) or (exact and row["id"] != exact):
             continue
         if view and row.get("角度") != view:
             continue
         if section and row.get("分区") != section:
             continue
-        fields = {k: v for k, v in row.items() if k not in ("图片", "热门")}
+        fields = {k: v or "" for k, v in row.items() if k is not None and k not in ("图片", "热门")}
         text = " ".join(fields.values()).casefold()
         if not all(word.casefold() in text for word in words):
             continue
@@ -139,5 +142,6 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     main()

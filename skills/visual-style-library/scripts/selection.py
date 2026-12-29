@@ -1,5 +1,6 @@
 """Deterministic constraints and diagnostics for the bundled palette selector."""
 import json
+import re
 
 
 TERM_GROUPS = {"intents", "locks", "facts", "effects"}
@@ -57,6 +58,8 @@ def brief(data, tasks, media, terms):
 
 
 def relative_luminance(color):
+    if not isinstance(color, str) or not re.fullmatch(r"#[0-9A-Fa-f]{6}", color):
+        raise ValueError("expected an #RRGGBB swatch")
     s = [int(color[i:i+2], 16) / 255 for i in (1, 3, 5)]
     channels = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in s]
     return sum(w * v for w, v in zip((0.2126, 0.7152, 0.0722), channels))
