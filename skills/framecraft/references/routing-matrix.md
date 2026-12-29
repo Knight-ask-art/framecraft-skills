@@ -48,6 +48,7 @@
 | 前三秒怎么抓人、首镜平淡或片头接不回原戏？ | `skills/storyboard-director/references/opening-hooks.md` | 第一眼的依据与下一拍的承接，只改获准范围 |
 | 运镜呆板、漂移、穿墙，或需要设计高级运镜、复合运动与一镜到底？ | `skills/storyboard-director/references/camera-movement.md` | 观看任务选型、六项运动句、直出/首尾帧/后期分流与禁叠检查，保留锁定固定机位 |
 | 视频需要火焰、雷电、水冰、能量、变形、消散或科幻全息特效，或回片光污染/贴纸感？ | `skills/framecraft/references/dynamic-look-and-effects.md` | 按媒介选物理词法、直出/首尾帧/后期合成分流、实景四层联动与特效排障，禁特效照留 |
+| 已有视频为何成立、全片视听怎样递进、成片哪里值得修？ | `skills/framecraft/references/film-analysis-and-review.md` | 镜头证据、全片观看进程与最小修复/复验，不自动编译或制作 |
 | 哪些运动与节奏能从原片证实？ | `skills/video-prompt-reverse/SKILL.md` | 可复看的镜头、声音与时间证据 |
 | 对白、环境、拟音与配乐如何跨切点？ | `skills/cinematic-sound/SKILL.md` | 声音进入、退让和接续，不冒充已混音 |
 | 实片有黑场、静音、响度问题或需要合成？ | `skills/video-roughcut-qc/SKILL.md` | 实测区间和按清单预演的顺序，导出另核权限 |
