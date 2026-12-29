@@ -753,14 +753,18 @@ class H3HandoffTests(unittest.TestCase):
         shot = self.spec["shots"][0]
         first["id"] = shot["opening_frame"] = "OPEN_A"
         last["id"] = shot["ending_frame"] = "END_B"
-        for mode, field, item, alias in (
-            ("i2v", "opening_frame", first, "E01 "), ("flf2v", "ending_frame", last, "“E02”"),
+        for mode, field, item, alias, hint in (
+            # Whitespace is now rejected at the portable filename ID boundary.
+            ("i2v", "opening_frame", first, "E01 ", "visual_evidence[1].id is not a safe filename ID"),
+            # Quoted aliases remain syntactically valid IDs but cannot condition endpoints.
+            ("i2v", "opening_frame", first, "“E01”", "opening_frame"),
+            ("flf2v", "ending_frame", last, "“E02”", "ending_frame"),
         ):
             canonical = item["id"]
-            with self.subTest(mode=mode):
+            with self.subTest(mode=mode, alias=alias):
                 self.out = self.root / mode
                 item["id"] = shot[field] = alias
-                self.blocked(field, "--mode", mode)
+                self.blocked(hint, "--mode", mode)
             item["id"] = shot[field] = canonical
         self.out = self.root / "out"
         for mode, count in (("i2v", 1), ("flf2v", 2)):
