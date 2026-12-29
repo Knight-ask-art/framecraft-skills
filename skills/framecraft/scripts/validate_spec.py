@@ -1,7 +1,7 @@
 """Lightweight, standard-library-only checks for Framecraft Director Core vNext specs.
 
-The optional enhanced runtime performs mechanical checks on SceneSpec, ShotSpec
-and SequenceSpec without deciding aesthetics or adding style preferences.
+The optional enhanced runtime performs mechanical checks on SceneSpec, ShotSpec,
+SequenceSpec and reference bindings without deciding aesthetics or adding style preferences.
 
 Public API (all return a JSON-serializable report dict):
     validate_scene(data, source=None)
@@ -61,6 +61,7 @@ Checks:
 CLI:
     python validate_spec.py --scene scene.json --shot shot.json --json
     python validate_spec.py --sequence sequence.json
+    python validate_spec.py --reference reference.json --json
 Exit codes: 0 = no errors (warnings allowed), 1 = validation errors,
 2 = usage / IO / JSON decoding error.
 """
@@ -2859,7 +2860,7 @@ def validate_document(kind, data, source=None):
 
 
 def _load_json(path):
-    with Path(path).open("r", encoding="utf-8") as handle:
+    with Path(path).open("r", encoding="utf-8-sig") as handle:
         return json.load(handle)
 
 
@@ -2885,22 +2886,23 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description=(
             "Lightweight standard-library validator for Framecraft vNext "
-            "SceneSpec / ShotSpec / SequenceSpec contracts."
+            "SceneSpec / ShotSpec / SequenceSpec / reference binding contracts."
         )
     )
     parser.add_argument("--scene", action="append", default=[], metavar="FILE", help="SceneSpec JSON file (repeatable)")
     parser.add_argument("--shot", action="append", default=[], metavar="FILE", help="ShotSpec JSON file (repeatable)")
     parser.add_argument("--sequence", action="append", default=[], metavar="FILE", help="SequenceSpec JSON file (repeatable)")
+    parser.add_argument("--reference", action="append", default=[], metavar="FILE", help="Reference binding object or array JSON file (repeatable)")
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON report")
     args = parser.parse_args(argv)
 
     inputs = []
-    for kind, paths in (("scene", args.scene), ("shot", args.shot), ("sequence", args.sequence)):
+    for kind, paths in (("scene", args.scene), ("shot", args.shot), ("sequence", args.sequence), ("reference", args.reference)):
         for path in paths:
             inputs.append((kind, path))
 
     if not inputs:
-        parser.error("at least one of --scene, --shot or --sequence is required")
+        parser.error("at least one of --scene, --shot, --sequence or --reference is required")
 
     all_diagnostics = []
     file_reports = []

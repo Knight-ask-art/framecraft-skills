@@ -84,9 +84,9 @@ def run(argv, *, cwd=None):
     return p
 
 
-def preflight():
+def preflight(tools=("ffprobe", "ffmpeg")):
     versions = {}
-    for tool in ("ffprobe", "ffmpeg"):
+    for tool in tools:
         path = shutil.which(tool)
         require(path, f"missing {tool} on PATH; supply a local FFmpeg installation")
         first = run([path, "-version"]).stdout.splitlines()
@@ -110,10 +110,16 @@ def capabilities(option):
     return parse_capabilities(option, listing)
 
 
+# Exact nine-decimal RGB rows occupy 36 bytes each; 65³ needs 9,886,500
+# bytes plus the short fixed header. Keep a bounded read even after stat.
+MAX_LUT_BYTES = 10_000_000
+
+
 def local(name, *, output=False, listing=False, lut=False, base=None):
     require(isinstance(name, str) and name.strip() and not any(c in name for c in "\x00\r\n")
             and not name.replace("\\", "/").startswith("//") and "://" not in name
-            and ":" not in name[len(Path(name).drive):],
+            and (":" not in name[len(Path(name).drive):] if os.name == "nt"
+                 else not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", name)),
             "use a local file, not a URL, network share or multiline path")
     p = Path(name)
     if base is not None and not p.is_absolute():
@@ -121,7 +127,10 @@ def local(name, *, output=False, listing=False, lut=False, base=None):
         p = base / p
     # Never follow the destination leaf: even a broken symlink is occupied.
     if output:
-        p = p.parent.resolve(strict=True) / p.name
+        try:
+            p = p.parent.resolve(strict=True) / p.name
+        except FileNotFoundError:
+            raise Hold("output parent folder does not exist; create it first", parent=str(p.parent))
         require(p.parent.is_dir() and p.suffix.lower() == ".mp4", "choose a new .mp4 in a local folder")
         require(not os.path.lexists(p), "destination already exists (possibly an input or alias)")
     else:
@@ -130,8 +139,8 @@ def local(name, *, output=False, listing=False, lut=False, base=None):
             require(p.is_file() and p.suffix.lower() == ".json" and p.stat().st_size <= 262144,
                     "expected a local .json manifest up to 256 KiB")
         elif lut:
-            require(p.is_file() and p.suffix.lower() == ".cube" and p.stat().st_size <= 1_300_000,
-                    "expected one local Framecraft .cube up to 1300000 bytes")
+            require(p.is_file() and p.suffix.lower() == ".cube" and p.stat().st_size <= MAX_LUT_BYTES,
+                    f"expected one local Framecraft .cube up to {MAX_LUT_BYTES} bytes")
         else:
             require(p.is_file() and p.suffix.lower() in (".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi"),
                     "expected a local MP4/M4V/MOV/MKV/WebM/AVI video")
@@ -619,18 +628,19 @@ def manifest(paths):
 
 
 def read_lut(names, pins):
-    # Accept only the bundled exporter's narrow SDR subset. Freeze these exact
+    # Accept only the Framecraft v1 narrow SDR format (including 65³ inputs). Freeze these exact
     # bytes for the render; never interpolate user paths into a filtergraph.
     require(len(names) == 1 and (not pins or len(pins) == 1), "supply one global LUT and at most one digest")
     path = local(names[0], lut=True)
     with path.open("rb") as f:
-        payload = f.read(1_300_001)
+        payload = f.read(MAX_LUT_BYTES + 1)
+    require(len(payload) <= MAX_LUT_BYTES, f"LUT exceeds {MAX_LUT_BYTES} bytes")
     digest = hashlib.sha256(payload).hexdigest()
     require(not pins or pins[0] == digest, "LUT differs from approved SHA-256", actual=digest)
     rows = payload.decode("utf-8").split("\n")
-    require(len(payload) <= 1_300_000 and len(rows) >= 6 and rows[-1] == ""
+    require(len(rows) >= 6 and rows[-1] == ""
             and rows[0] == "# Framecraft v1 BT709 RGB full"
-            and rows[2] in ("LUT_3D_SIZE 17", "LUT_3D_SIZE 33")
+            and rows[2] in ("LUT_3D_SIZE 17", "LUT_3D_SIZE 33", "LUT_3D_SIZE 65")
             and rows[3:5] == ["DOMAIN_MIN 0 0 0", "DOMAIN_MAX 1 1 1"],
             "expected a Framecraft v1 full-range BT.709 RGB cube in UTF-8/LF")
     title = re.fullmatch(r'TITLE "([a-z][a-z0-9_-]{0,63}) (0\.[0-9]{3}|1\.000)"', rows[1])
@@ -767,7 +777,7 @@ def normalized_inputs(clips, canvas, fps, audio, lufs, *, bt709=False, lut=False
             labels.append(f"[a{i}]")
     ending = f"concat=n={len(clips)}:v=1:a={int(audio)}[v]"
     if audio:
-        ending += "[mix];[mix]loudnorm=I=-14:TP=-2:LRA=11,aresample=48000[a]" if lufs else "[a]"
+        ending += f"[mix];[mix]loudnorm=I={lufs}:TP=-2:LRA=11,aresample=48000[a]" if lufs else "[a]"
     graph.append("".join(labels) + ending)
     cmd = [*inputs, "-filter_complex", ";".join(graph), "-map", "[v]", "-c:v", "libx264",
            "-crf", "18", "-r", str(fps)]
@@ -861,7 +871,7 @@ def plan(args, clips, filters, *, apply_lut=False):
         expected["display_size"] = canvas
     return dict(mode="normalize" if args.normalize else "stream_copy", argv=argv, ffconcat=script,
                 inputs=infos, expected=expected, silent_fill_clips=missing if audio else [],
-                loudness_target="single-pass loudnorm, -14 LUFS (rough cut only)" if args.lufs else None)
+                loudness_target=f"single-pass loudnorm, {args.lufs} LUFS (rough cut only)" if args.lufs else None)
 
 
 def publish_new_file(staged, dest):
@@ -952,8 +962,8 @@ def concat(args, filters):
         if args.lufs:
             meter = checked["loudness"]
             value, peak = meter["integrated_lufs"], meter["true_peak_dbtp"]
-            if value is None or abs(value + 14) > 1 or peak is None or peak > -1:
-                failed["loudness"] = "-14 ±1 LUFS and <= -1 dBTP after encoding"
+            if value is None or abs(value - args.lufs) > 1 or peak is None or peak > -1:
+                failed["loudness"] = f"{args.lufs} ±1 LUFS and <= -1 dBTP after encoding"
         require(not failed, "postcheck failed; output not published", expected=failed, measured=checked)
         publish_new_file(staged, dest)
         return dict(result, status="written", postcheck=checked)
@@ -1035,7 +1045,7 @@ def cli(argv=None):
     join.add_argument("--canvas", type=size, metavar="WIDTHxHEIGHT")
     join.add_argument("--fps", type=rate, help="e.g. 25 or 30000/1001")
     join.add_argument("--fill-silence", action="store_true", help="allow silent inserts at missing audio tracks")
-    join.add_argument("--lufs", type=int, choices=[-14], help="explicit rough-cut target; requires --normalize")
+    join.add_argument("--lufs", type=int, choices=[-14, -16, -23], help="explicit rough-cut target; requires --normalize")
     mode = join.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="probe and return argv only (default)")
     mode.add_argument("--execute", action="store_true", help="stage, verify and publish a new file")
@@ -1044,7 +1054,7 @@ def cli(argv=None):
         return self_test()
     if args.self_test or not args.command:
         p.error("choose --self-test or one command")
-    versions = preflight()
+    versions = preflight(("ffprobe",) if args.command == "probe" else ("ffprobe", "ffmpeg"))
     if args.command == "probe":
         report, _ = probe(local(args.input))
         report["status"] = "probed"

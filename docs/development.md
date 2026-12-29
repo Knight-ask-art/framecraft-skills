@@ -7,6 +7,7 @@
 ## 本地检查
 
 ```sh
+python skills/framecraft/scripts/check_env.py  # 安装前查看缺项
 python -m pip install -r requirements-dev.txt
 python tools/sync_shared.py --check
 python tools/audit_knowledge.py --strict
@@ -18,6 +19,13 @@ python skills/video-roughcut-qc/scripts/roughcut_qc.py --self-test
 ```
 
 粗剪自检只检查标准库逻辑。LUT 检查覆盖内置卡的 17³ 网格、单调和差分边界，以及 33³ 恒等顺序、重复导出和拒绝覆盖。两个结构化合约没有自动桥接。
+
+同名校验脚本的调用路径不能互换：
+
+- 总导演结构化 SceneSpec、ShotSpec、SequenceSpec 和 Reference binding：`python skills/framecraft/scripts/validate_spec.py --scene scene.json --shot shot.json --sequence sequence.json --reference references.json`（仅传需要校验的文件）。
+- 参考视频反推的生成规范（独立的时序与结构合约）：`python skills/video-prompt-reverse/scripts/validate_spec.py generation-spec.json`。
+
+环境自检同样随运行包分发：`python skills/framecraft/scripts/check_env.py`，可选 `--require scripts|media|dev`（三选一）。默认只列库存，非零检查仅在显式选择 `--require` 时启用；dev 按 CI 的 Python 3.13 与开发包校对，media 仅检查工具及已列生产组件；可选增强与测试素材组件另行提示，不计入 media 退出码，不替代媒体测试。
 
 ## 解压包与本地短片
 

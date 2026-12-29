@@ -158,13 +158,16 @@ def default_store_dir() -> Path:
     return Path.home() / ".framecraft"
 
 
-def _is_reparse_or_symlink(path: Path) -> bool:
+def _lstat_checked(path: Path) -> os.stat_result | None:
     try:
-        st = os.lstat(path)
+        return os.lstat(path)
     except (FileNotFoundError, NotADirectoryError):
-        return False
-    except OSError:
-        return True
+        return None
+    except OSError as exc:
+        raise FeedbackError(f"Cannot inspect memory path {path}: {exc.strerror or exc}.") from exc
+
+
+def _stat_is_reparse_or_symlink(st: os.stat_result) -> bool:
     if stat.S_ISLNK(st.st_mode):
         return True
     file_attrs = getattr(st, "st_file_attributes", 0)
@@ -174,18 +177,55 @@ def _is_reparse_or_symlink(path: Path) -> bool:
     return False
 
 
+def _is_reparse_or_symlink(path: Path) -> bool:
+    st = _lstat_checked(path)
+    return st is not None and _stat_is_reparse_or_symlink(st)
+
+
+def _is_file_checked(path: Path) -> bool:
+    try:
+        return stat.S_ISREG(path.stat().st_mode)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError as exc:
+        raise FeedbackError(f"Cannot inspect memory path {path}: {exc.strerror or exc}.") from exc
+
+
+def _has_git_boundary(marker: Path, target: Path) -> bool:
+    """Fail closed for Git markers except inert, empty, read-only directories."""
+    st = _lstat_checked(marker)
+    if st is None:
+        return False
+    # A read-only, empty, ordinary directory cannot contain Git metadata.
+    # Some test/sandbox roots use that shape as a boundary marker. Never
+    # exempt the marker itself, worktree files, writable dirs or reparse points.
+    if (
+        os.name != "nt"
+        and stat.S_ISDIR(st.st_mode)
+        and not st.st_mode & 0o222
+        and not _stat_is_reparse_or_symlink(st)
+        and not target.is_relative_to(marker)
+    ):
+        try:
+            with os.scandir(marker) as entries:
+                return next(entries, None) is not None
+        except OSError as exc:
+            raise FeedbackError(f"Cannot inspect Git boundary {marker}: {exc.strerror or exc}.") from exc
+    return True
+
+
 def _has_forbidden_ancestor(path: Path) -> bool:
     abs_path = Path(os.path.abspath(str(path)))
     for candidate in (abs_path, *abs_path.parents):
-        if candidate.name.lower() == "skills" and (candidate.parent / "AGENTS.md").is_file():
+        if candidate.name.lower() == "skills" and _is_file_checked(candidate.parent / "AGENTS.md"):
             return True
-        if candidate.is_file():
+        if _is_file_checked(candidate):
             continue
-        if (candidate / ".git").exists() or _is_reparse_or_symlink(candidate / ".git"):
+        if _has_git_boundary(candidate / ".git", abs_path):
             return True
-        if (candidate / "SKILL.md").is_file():
+        if _is_file_checked(candidate / "SKILL.md"):
             return True
-        if (candidate / "skills" / "framecraft" / "SKILL.md").is_file():
+        if _is_file_checked(candidate / "skills" / "framecraft" / "SKILL.md"):
             return True
     return False
 
@@ -208,26 +248,22 @@ def _check_chain_for_links(base: Path, target: Path) -> None:
 def resolve_store(store_arg: str | None) -> Path:
     raw = Path(store_arg).expanduser() if store_arg else default_store_dir()
     abs_raw = Path(os.path.abspath(str(raw)))
-    # Check existing prefix components for links before resolving.
-    probe = abs_raw
-    chain: list[Path] = []
-    while True:
-        chain.append(probe)
-        if probe == probe.parent:
-            break
-        probe = probe.parent
-    for node in reversed(chain):
-        if node.exists() and _is_reparse_or_symlink(node):
-            # Allow symlinked OS temp/home root parents (e.g. /var -> /private/var on macOS),
-            # but reject if the store leaf itself is a link OR resolves into a forbidden repo.
-            if node == abs_raw:
-                raise FeedbackError(f"Refusing symlink/junction as memory store root: {raw}")
+    # Resolve parent aliases (e.g. /var -> /private/var on macOS), but
+    # do not follow a store-root link, including a dangling link.
+    if _is_reparse_or_symlink(raw) or (raw != abs_raw and _is_reparse_or_symlink(abs_raw)):
+        raise FeedbackError(
+            f"Refusing symlink/junction as memory store root: {raw}; "
+            "choose its real target directory explicitly with --store or FRAMECRAFT_MEMORY_DIR."
+        )
+    try:
+        resolved = raw.resolve(strict=False)
+    except (OSError, RuntimeError) as exc:
+        raise FeedbackError(f"Cannot resolve memory store path {raw}: {exc}.") from exc
 
-    resolved = raw.resolve(strict=False)
     if _has_forbidden_ancestor(abs_raw) or _has_forbidden_ancestor(resolved):
         raise FeedbackError(
             "Refusing to place local memory inside a Skill directory or Git repository/worktree; "
-            "use ~/.framecraft or another directory outside any repository."
+            "choose a directory outside any repository with --store or FRAMECRAFT_MEMORY_DIR."
         )
     return resolved
 

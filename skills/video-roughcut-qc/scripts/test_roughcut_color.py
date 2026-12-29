@@ -13,15 +13,15 @@ from unittest.mock import patch
 import roughcut_qc as qc
 
 
-def fixture(gray=True):
+def fixture(gray=True, size=17):
     lines = ["# Framecraft v1 BT709 RGB full", 'TITLE "fixture ' + ("1.000" if gray else "0.000") + '"',
-             "LUT_3D_SIZE 17", "DOMAIN_MIN 0 0 0", "DOMAIN_MAX 1 1 1"]
-    for b in range(17):
-        for g in range(17):
-            for r in range(17):
+             f"LUT_3D_SIZE {size}", "DOMAIN_MIN 0 0 0", "DOMAIN_MAX 1 1 1"]
+    for b in range(size):
+        for g in range(size):
+            for r in range(size):
                 y = (2126*r + 7152*g + 722*b) / 10000
                 rgb = (y, y, y) if gray else (r, g, b)
-                lines.append(" ".join(f"{x/16:.9f}" for x in rgb))
+                lines.append(" ".join(f"{x/(size-1):.9f}" for x in rgb))
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
@@ -42,6 +42,21 @@ class Logic(unittest.TestCase):
             for names, pins in (([str(path)] * 2, None), ([str(path)], ["0" * 64])):
                 with self.assertRaises(qc.Hold):
                     qc.read_lut(names, pins)
+
+    def test_bounded_65_cube(self):
+        data = fixture(False, 65)
+        self.assertGreater(len(data), 1_300_000)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "large.cube"
+            path.write_bytes(data)
+            payload, report = qc.read_lut([str(path)], [sha256(data).hexdigest()])
+            self.assertEqual(payload, data)
+            self.assertEqual(report["size"], 65)
+            self.assertTrue(report["bypass"])
+            for bad in (data[:-36], data + b"0" * qc.MAX_LUT_BYTES):
+                path.write_bytes(bad)
+                with self.assertRaises(qc.Hold):
+                    qc.read_lut([str(path)], None)
 
     def test_incomplete_or_mixed_frame_evidence(self):
         tags = qc.BT709
@@ -107,6 +122,16 @@ class Video(unittest.TestCase):
         data = json.loads(p.stdout)
         self.assertEqual((self.root / name).exists(), data["status"] == "written")
         return data
+
+    def test_65_cube_applied(self):
+        data = fixture(True, 65)
+        self.look.write_bytes(data)
+        args = ["--bt709", "--lut", self.look, "--lut-sha256", sha256(data).hexdigest()]
+        preview = self.invoke("large.mp4", *args)
+        self.assertEqual(preview["color"]["lut"]["size"], 65)
+        result = self.invoke("large.mp4", *args, "--execute")
+        self.assertEqual(result["status"], "written")
+        self.assertEqual(result["color"]["lut"]["size"], 65)
 
     def test_three_sources_conversion_lut_and_pinned_replay(self):
         originals = [p.read_bytes() for p in self.clips]
