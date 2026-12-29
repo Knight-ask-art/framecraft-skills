@@ -1023,20 +1023,22 @@ def build_contact_sheets(
         for sheet_index in range(0, len(extracted_frames), per_sheet):
             chunk = extracted_frames[sheet_index : sheet_index + per_sheet]
             sheet_num = (sheet_index // per_sheet) + 1
-            tile_paths: list[Path] = []
+            tile_paths = [tmp_dir / f"s{sheet_num:02d}_t{local_idx:03d}.jpg"
+                          for local_idx in range(1, len(chunk) + 1)]
 
-            for local_idx, frame in enumerate(chunk, start=1):
-                src = Path(frame["path"])
-                tile_out = tmp_dir / f"s{sheet_num:02d}_t{local_idx:03d}.jpg"
-                tag = f"f{frame['source_index']}" if "source_index" in frame else f"#{sheet_index + local_idx:02d}"
-                label = _escape_drawtext(f"{tag} {float(frame['timestamp']):06.3f}s")
-                scale_expr = f"scale={tile_width}:-2:force_original_aspect_ratio=decrease"
-                if drawtext_supported:
-                    vf = (
-                        f"{scale_expr},"
-                        f"drawtext={font_arg}text='{label}':x=10:y=10:fontsize=20:fontcolor=white:"
-                        f"box=1:boxcolor=black@0.65:boxborderw=5"
-                    )
+            def prepare_tiles(burn_timestamp: bool) -> bool:
+                for local_idx, (frame, tile_out) in enumerate(zip(chunk, tile_paths), start=1):
+                    src = Path(frame["path"])
+                    # A failed earlier pass may have produced a partial file. Require fresh output.
+                    tile_out.unlink(missing_ok=True)
+                    vf = f"scale={tile_width}:-2:force_original_aspect_ratio=decrease"
+                    if burn_timestamp:
+                        tag = f"f{frame['source_index']}" if "source_index" in frame else f"#{sheet_index + local_idx:02d}"
+                        label = _escape_drawtext(f"{tag} {float(frame['timestamp']):06.3f}s")
+                        vf += (
+                            f",drawtext={font_arg}text='{label}':x=10:y=10:fontsize=20:fontcolor=white:"
+                            f"box=1:boxcolor=black@0.65:boxborderw=5"
+                        )
                     res = run(
                         [
                             ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
@@ -1045,18 +1047,17 @@ def build_contact_sheets(
                         check=False,
                     )
                     if res.returncode != 0 or not tile_out.is_file():
-                        drawtext_supported = False
-                if not drawtext_supported:
-                    res = run(
-                        [
-                            ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-                            "-i", str(src), "-vf", scale_expr, "-strict", "unofficial", "-q:v", "2", str(tile_out),
-                        ],
-                        check=False,
-                    )
-                    if res.returncode != 0 or not tile_out.is_file():
+                        if burn_timestamp:
+                            return False
                         raise RuntimeError(f"contact-sheet tile prep failed for {src}: {res.stderr.strip()}")
-                tile_paths.append(tile_out)
+                return True
+
+            if drawtext_supported:
+                drawtext_supported = prepare_tiles(burn_timestamp=True)
+            if not drawtext_supported:
+                # Rebuild the entire current sheet from the unmodified source frames.
+                # Subsequent sheets also skip the unsupported/failed timestamp filter.
+                prepare_tiles(burn_timestamp=False)
 
             actual_rows = math.ceil(len(tile_paths) / cols)
             sheet_path = sheets_dir / f"contact_sheet_{sheet_num:02d}.jpg"

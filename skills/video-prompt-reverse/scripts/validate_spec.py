@@ -39,7 +39,7 @@ def is_safe_id(value: object) -> bool:
     if not isinstance(value, str) or not value.strip():
         return False
     stripped = value.strip()
-    if stripped in {".", ".."} or stripped.endswith("."):
+    if value != stripped or stripped in {".", ".."} or stripped.endswith("."):
         return False
     if any(ord(char) < 32 for char in value):
         return False
@@ -120,6 +120,7 @@ def validate(data: object) -> list[str]:
             errors.append(f"{prefix} must be an object")
             continue
         shot_id = shot.get("id")
+        valid_unique_id = False
         if not isinstance(shot_id, str) or not shot_id:
             errors.append(f"{prefix}.id must be a non-empty string")
         elif not is_safe_id(shot_id):
@@ -129,13 +130,14 @@ def validate(data: object) -> list[str]:
         else:
             seen_folded_ids.add(shot_id.casefold())
             seen_ids.add(shot_id)
+            valid_unique_id = True
         start, end = shot.get("start"), shot.get("end")
         if not is_timestamp(start) or not is_timestamp(end):
             errors.append(f"{prefix}.start and .end must be numbers")
             continue
         if start < 0 or end <= start:
             errors.append(f"{prefix} must satisfy 0 <= start < end")
-        elif isinstance(shot_id, str):
+        elif valid_unique_id:
             shot_ranges[shot_id] = (start, end)
         if start + 0.001 < previous_end:
             errors.append(f"{prefix} overlaps the previous shot")
