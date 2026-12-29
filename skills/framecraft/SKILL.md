@@ -31,7 +31,7 @@ description: >-
 
 从点子或小说写剧本、开发人物小传、调整剧情节奏或只整理剧本格式时用 `$script-development`。单交多场剧本不自动拆镜。已有定稿只要制作时保留原文，直接走对应流程。
 
-先从这次的人物、地点、事件和用户选择独立设计。只有明确找参考或存在具体缺口时才查库。情绪、职业、题材不绑定固定拍法、五官、动作或灯光。候选顺序不代表推荐。无明确收益时可以一条都不用。尊重指定风格与系列连续性，不为求新而随机改变。
+先从这次的人物、地点、事件和用户选择独立设计。只有明确找参考或存在具体缺口时才查库。情绪、职业、题材不绑定固定拍法、五官、动作或灯光。候选顺序不代表推荐。无明确收益时可以一条都不用。尊重指定风格与系列连续性，不为求新而随机改变。明确要惊喜画风或比较多版风格方向才按需交 `$visual-style-library`，只变化获准属性。
 
 找环境光、电影画面或查具体的镜头与表演问题时，按需读[影视参考：剧照、环境与拍法](references/cinema.md)。普通创作不增加默认检索步骤。
 
@@ -108,7 +108,7 @@ description: >-
 
 ## 深度专题与排障（默认不预读）
 
-- 仅在世界事实与镜头冲突时查 [SceneSpec 和 ShotSpec](references/scene-and-shot.md)，多方交接不清查[动作关系](references/action-relations.md)，知情顺序有歧义查[观众信息](references/viewer-information.md)。
+- 仅在世界事实与镜头冲突时查 [SceneSpec 和 ShotSpec](references/scene-and-shot.md)，多方交接不清查[动作关系](references/action-relations.md)，知情顺序有歧义、情绪空泛或重复镜段观看作用不清查[观众信息](references/viewer-information.md)。
 - 同框难以辨认查[可见性](references/visibility.md)，[原创单镜构图](references/routing-matrix.md#原创单镜构图)有实质取舍才[比较候选](references/candidate-selection.md)。不确定专业分工再查[问题路由](references/routing-matrix.md)。
 
 ## 运行方式

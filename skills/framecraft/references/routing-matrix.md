@@ -38,7 +38,7 @@
 | 服装怎样符合年代、体型和活动？ | `skills/costume-design/SKILL.md` | 版型层叠、闭合、面料和穿着状态 |
 | 需要可交付的布局线稿？ | `skills/clean-concept-lineart/SKILL.md` | 中性结构、站位与遮挡，普通构图不自动画线稿 |
 | 如何借图中某一属性或从回图反推？ | `skills/image-prompt-reverse/SKILL.md` | 可观察证据和获准迁移的关系 |
-| 系列配色如何落在本镜实物上？ | `skills/visual-style-library/SKILL.md` | 可用风格卡、承色物与范围，无处承接就保留原色 |
+| 系列配色如何落在本镜实物上，或明确要多版视觉方向？ | `skills/visual-style-library/SKILL.md` | 可用风格卡、承色物与范围；开放探索只比较获准变量，无处承接就保留原色 |
 | 插画、动画或风格化三维怎样保持媒介？ | `skills/stylized-art-direction/SKILL.md` | 造型、线色和材料的表现规则 |
 | 海报、信息图原字如何与主视觉共存？ | `skills/graphic-poster-and-typography/SKILL.md` | 原文、版面、字级和净区 |
 | 三视图、表情表、换装或商品大片如何交付？ | `skills/character-and-commercial-sheets/SKILL.md` | 视图一致性、展示目的与获准清单 |

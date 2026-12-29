@@ -4,7 +4,7 @@
 
 先分清用户让你设计的内容和已定但未重述的内容。只补前者。保留要求不证明附有素材。指定动作终点就收住，不加前置事件或后续剧情。
 
-完整短片先找到具体观看理由。按缺口选读：[开场设计](skills/storyboard-director/references/opening-hooks.md)（前三秒钩子）、[运镜设计](skills/storyboard-director/references/camera-movement.md)（主动拍法、复杂路径与后期边界）、[动态画面与视效状态](skills/framecraft/references/dynamic-look-and-effects.md)（效果联动、直出/首尾帧/合成边界）。中段与单镜不另加片头，锁定固定机位照留，未要求的特效不添。
+完整短片先找到具体观看理由。情绪空泛或镜段重复而观看作用不清时，可查[观众信息](skills/framecraft/references/viewer-information.md#把心理和观看任务落实到证据)。按缺口选读：[开场设计](skills/storyboard-director/references/opening-hooks.md)（前三秒钩子）、[运镜设计](skills/storyboard-director/references/camera-movement.md)（主动拍法、复杂路径与后期边界）、[动态画面与视效状态](skills/framecraft/references/dynamic-look-and-effects.md)（效果联动、直出/首尾帧/合成边界）。中段与单镜不另加片头，锁定固定机位照留，未要求的特效不添。
 
 简单单镜直接交一段可用正文，起点、变化、终点各写一次。按画框裁去看不到的支撑动作。不逐条展开镜头和声音禁项，保留用户逐字要求及点名平台格式。
 
@@ -44,7 +44,7 @@
 | 文戏情绪空泛、微表情与克制表演 | [文戏表演与微表情导演](skills/performance-and-acting/SKILL.md) 把情绪标签拆成可见因果与微动作，可作纯表演区块嵌入，不写平台格式 |
 | 无参考图借画法、媒介或边缘虚实 | 读[风格化美术](skills/stylized-art-direction/SKILL.md)，点名《鬼刀》时看[奇幻叙事插画](skills/stylized-art-direction/references/2d-anime-and-illustration.md#奇幻叙事插画) |
 | 有参考图要反推或复现画风 | [图片反推](skills/image-prompt-reverse/SKILL.md) 只提取获准关系 |
-| 选配色 | [风格库](skills/visual-style-library/SKILL.md) 核对承色物 |
+| 选配色、明确要惊喜画风或多版风格方向 | [风格库](skills/visual-style-library/SKILL.md) 核对承色物，按需比较可调整的视觉关系，不改硬锁 |
 | 2D 动画、水彩油画、水墨、风格化 3D、定格黏土、概念美术或版画漫画 | [风格化美术](skills/stylized-art-direction/SKILL.md) 按需选用材料与造型语言，保留指定的混合技法 |
 | 电影/品牌海报、成片抽帧发布封面、杂志版式、精确中英文排字或信息图 | [平面海报与字体](skills/graphic-poster-and-typography/SKILL.md) 先定文案再构图，锁一主视觉一净区、零虚构字，横竖双封面分别重排 |
 | 角色三视图、表情表、换装队列或电商器物/美食/时尚大片 | [做角色三视图／商业视觉](skills/character-and-commercial-sheets/SKILL.md) 设定图保留身份与平光，商业图从商品特点选择视点和光线，保留指定实物 |
