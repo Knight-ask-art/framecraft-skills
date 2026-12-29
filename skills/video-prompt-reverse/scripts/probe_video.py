@@ -932,6 +932,22 @@ def review_window(count: int, bounds: list[int] | None, tail: int | None, limit:
     return range(first, stop)
 
 
+def run_frame_filter(command: list[str]) -> None:
+    """Load the select filter from a local file on modern and legacy FFmpeg."""
+    result = run(command, check=False)
+    if result.returncode:
+        # FFmpeg 7 supports the file-argument syntax; FFmpeg 9 removed
+        # -filter_script. Older versions may reject the new option before
+        # starting decoding. Retry only that explicit parser-level error.
+        if "unrecognized option '/filter:v'" in result.stderr.casefold():
+            legacy = command.copy()
+            legacy[legacy.index("-/filter:v")] = "-filter_script:v"
+            result = run(legacy, check=False)
+        if result.returncode:
+            raise RuntimeError(f"FFmpeg frame extraction failed (exit {result.returncode}): "
+                               f"{result.stderr.strip()}")
+
+
 def extract_analysis_frames(
     ffmpeg: str, video: Path, frames_dir: Path, timestamps: list[float], indices: list[int],
     display_size: tuple[int, int] | None = None,
@@ -943,9 +959,9 @@ def extract_analysis_frames(
         scale = (f"scale={display_size[0]}:{display_size[1]},setsar=1" if display_size else
                  "scale=1280:-2:force_original_aspect_ratio=decrease")
         filter_file.write_text(f"select={expression},{scale}", encoding="ascii")
-        run([
+        run_frame_filter([
             ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", str(video),
-            "-map", "0:v:0", "-an", "-filter_script:v", str(filter_file), "-fps_mode", "passthrough",
+            "-map", "0:v:0", "-an", "-/filter:v", str(filter_file), "-fps_mode", "passthrough",
             "-frames:v", str(len(indices)), "-strict", "unofficial", "-q:v", "2",
             str(stage / "%08d.jpg"),
         ])
