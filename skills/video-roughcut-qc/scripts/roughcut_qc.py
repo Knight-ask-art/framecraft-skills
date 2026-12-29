@@ -503,12 +503,15 @@ def verify(path, filters, *, cadence=None, expect_stereo=False, mono_windows=Non
     try:
         p = run([*cmd, "-progress", "pipe:1", "-f", "null", "-"])
     except Hold as exc:
-        # FFmpeg 8.0.x aborts vf#0:0 with EEXIST (-17) when container displaymatrix
-        # collides with H.264 SEI display_orientation. Retry the read-only null decode
-        # without H.264 display_orientation SEI; checked_display() still inspects the
-        # untouched source file via ffprobe.
+        # FFmpeg may abort vf#0:0 with EEXIST when container displaymatrix
+        # collides with H.264 SEI display_orientation. FFmpeg 8 reports -17;
+        # FFmpeg 9 on Windows reports the filter-thread error text instead.
+        # Retry only the read-only null decode, without H.264 display_orientation
+        # SEI; checked_display() still inspects the untouched source via ffprobe.
         diag = exc.report.get("diagnostic", "")
-        if info["video_codec"] != "h264" or "error code: -17" not in diag:
+        sei_conflict = "error code: -17" in diag or re.search(
+            r"(?m)^\[vf#0:0 @ [^\]\r\n]+\] Task finished with error: File exists\r?$", diag)
+        if info["video_codec"] != "h264" or not sei_conflict:
             raise
         retry_cmd = [*cmd[:10], "-bsf:v", "h264_metadata=display_orientation=remove", *cmd[10:]]
         p = run([*retry_cmd, "-progress", "pipe:1", "-f", "null", "-"])

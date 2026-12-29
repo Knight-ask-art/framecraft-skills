@@ -75,6 +75,44 @@ class Logic(unittest.TestCase):
             with self.assertRaises(qc.Hold):
                 qc.stereo_frames([timed(0, 800), last], 2048, hashlib.sha256())
 
+    def test_display_collision_retry_recognizes_exact_windows_filter_thread_error(self):
+        spec = importlib.util.spec_from_file_location("roughcut_qc", CLI)
+        qc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(qc)
+        path = Path("conflict.mp4")
+        info = dict(path=str(path), video_codec="h264", audio_present=False,
+                    stream_rotation_ccw=90, width=320, height=180, fps=25,
+                    sample_aspect_ratio="1:1", duration_s=1)
+        decoded = subprocess.CompletedProcess([], 0, "frame=25\nprogress=end\n", "")
+        for diagnostic in (
+                "[vf#0:0 @ 0x123] Task finished with error code: -17 (File exists)",
+                "[vf#0:0 @ 00000224ec5cefc0] Task finished with error: File exists\r\n"):
+            with self.subTest(diagnostic=diagnostic), \
+                    patch.object(qc, "probe", return_value=(info, {})), \
+                    patch.object(qc, "run", side_effect=[qc.Hold("ffmpeg failed", diagnostic=diagnostic),
+                                                       decoded]) as run, \
+                    patch.object(qc, "scan_orientation", return_value=None) as scan:
+                report = qc.verify(path, {"blackdetect"})
+                self.assertIn("display_transform_unverified", report["review"])
+                self.assertEqual(report["display"]["state"], "review")
+                scan.assert_called_once_with(info, 90, 32 * 600 * 120)
+                first, retry = (call.args[0] for call in run.call_args_list)
+                self.assertEqual(retry[:10] + retry[12:], first)
+                self.assertEqual(retry[10:12], ["-bsf:v", "h264_metadata=display_orientation=remove"])
+                self.assertEqual(retry[retry.index("-i") + 1], str(path))
+                self.assertEqual(retry[-3:], ["-f", "null", "-"])
+        for codec, diagnostic in (
+                ("h264", "File exists"),
+                ("h264", "[out#0/null @ 0x123] Task finished with error: File exists"),
+                ("h264", "[vf#0:0 @ 0x123] Task finished with error: File exists elsewhere"),
+                ("hevc", "[vf#0:0 @ 0x123] Task finished with error: File exists")):
+            with self.subTest(codec=codec, diagnostic=diagnostic), \
+                    patch.object(qc, "probe", return_value=(dict(info, video_codec=codec), {})), \
+                    patch.object(qc, "run", side_effect=qc.Hold("ffmpeg failed", diagnostic=diagnostic)) as run:
+                with self.assertRaises(qc.Hold):
+                    qc.verify(path, {"blackdetect"})
+                self.assertEqual(run.call_count, 1)
+
     def test_parse_capabilities_accepts_ffmpeg_7_and_8_flag_widths(self):
         spec = importlib.util.spec_from_file_location("roughcut_qc", CLI)
         qc = importlib.util.module_from_spec(spec)
