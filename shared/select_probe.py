@@ -1,9 +1,5 @@
 """Extract exactly one authored prompt. Never generate media or infer tool isolation."""
 import sys
-if hasattr(sys.stdout, 'reconfigure'):
-    sys.stdout.reconfigure(encoding='utf-8')
-if hasattr(sys.stderr, 'reconfigure'):
-    sys.stderr.reconfigure(encoding='utf-8')
 import argparse
 import json
 import unittest
@@ -58,10 +54,14 @@ class Tests(unittest.TestCase):
     def test_independent_case(self):
         # H12 and P12 deliberately share some prompts, but not case IDs.
         for path in CATALOGS:
-            values = list(read_catalog(path).values())
+            values = [value.strip() for value in read_catalog(path).values()]
             self.assertEqual(len(values), len(set(values)))
 
 if __name__ == '__main__':
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+    if hasattr(sys.stderr, 'reconfigure'):
+        sys.stderr.reconfigure(encoding='utf-8')
     if sys.argv[1:] == ['--self-test']:
         unittest.main(argv=[sys.argv[0]])
     else:

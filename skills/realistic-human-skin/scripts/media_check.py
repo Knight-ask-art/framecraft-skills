@@ -1,10 +1,6 @@
 """Check declared evidence files, not realism, provenance, or identity."""
-import sys
-if hasattr(sys.stdout, 'reconfigure'):
-    sys.stdout.reconfigure(encoding='utf-8')
-if hasattr(sys.stderr, 'reconfigure'):
-    sys.stderr.reconfigure(encoding='utf-8')
 import hashlib
+import re
 from pathlib import Path
 
 
@@ -17,11 +13,14 @@ def inspect_image(root, item, *, ignore_hidden_rgb=False):
     p = (root / rel).resolve(strict=True)
     if root not in p.parents or not p.is_file():
         raise ValueError('invalid evidence path')
+    expected = item['sha256']
+    if not isinstance(expected, str) or re.fullmatch(r'[0-9a-fA-F]{64}', expected) is None:
+        raise ValueError('invalid evidence hash')
     digest = hashlib.sha256()
     with p.open('rb') as f:
         for chunk in iter(lambda: f.read(1024 * 1024), b''):
             digest.update(chunk)
-    if digest.hexdigest() != item['sha256']:
+    if digest.hexdigest() != expected.lower():
         raise ValueError('evidence hash mismatch')
     with Image.open(p) as im:
         if im.width * im.height > 40_000_000 or getattr(im, 'n_frames', 1) != 1:

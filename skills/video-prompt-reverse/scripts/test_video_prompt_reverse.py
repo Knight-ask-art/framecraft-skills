@@ -753,14 +753,18 @@ class H3HandoffTests(unittest.TestCase):
         shot = self.spec["shots"][0]
         first["id"] = shot["opening_frame"] = "OPEN_A"
         last["id"] = shot["ending_frame"] = "END_B"
-        for mode, field, item, alias in (
-            ("i2v", "opening_frame", first, "E01 "), ("flf2v", "ending_frame", last, "“E02”"),
+        for mode, field, item, alias, hint in (
+            # Whitespace is now rejected at the portable filename ID boundary.
+            ("i2v", "opening_frame", first, "E01 ", "visual_evidence[1].id is not a safe filename ID"),
+            # Quoted aliases remain syntactically valid IDs but cannot condition endpoints.
+            ("i2v", "opening_frame", first, "“E01”", "opening_frame"),
+            ("flf2v", "ending_frame", last, "“E02”", "ending_frame"),
         ):
             canonical = item["id"]
-            with self.subTest(mode=mode):
+            with self.subTest(mode=mode, alias=alias):
                 self.out = self.root / mode
                 item["id"] = shot[field] = alias
-                self.blocked(field, "--mode", mode)
+                self.blocked(hint, "--mode", mode)
             item["id"] = shot[field] = canonical
         self.out = self.root / "out"
         for mode, count in (("i2v", 1), ("flf2v", 2)):
@@ -2123,6 +2127,153 @@ class ClosedLoopTests(unittest.TestCase):
         red = closed_loop.redacted(cmd)
         self.assertEqual(red, ["python", "gen.py", "--api-key", "<redacted>", "--token=<redacted>", "--seed", "42"])
 
+    def test_inline_credentials_and_echoed_logs(self) -> None:
+        cmd = ["python", "--header", "Authorization: Bearer synthetic-value", "--seed", "42",
+               "Bearer synthetic-second", "--api-key=synthetic-key", "--header=X-API-Key: synthetic-third",
+               "--max-tokens", "20", "--clientSecret", "synthetic-fourth", "--label", "synthetic-value"]
+        self.assertEqual(closed_loop.redacted(cmd),
+                         ["python", "--header", "Authorization: <redacted>", "--seed", "42",
+                          "Bearer <redacted>", "--api-key=<redacted>", "--header=X-API-Key: <redacted>",
+                          "--max-tokens", "20", "--clientSecret", "<redacted>", "--label", "<redacted>"])
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            out, err = directory / "stdout", directory / "stderr"
+            command = [sys.executable, "-c", "import sys; print(sys.argv[1]); print(sys.argv[1].split()[-1], file=sys.stderr)",
+                       "Authorization: Bearer synthetic-echo"]
+            code, _ = closed_loop.execute(command, out, err, None)
+            self.assertEqual(code, 0)
+            self.assertNotIn("synthetic-echo", out.read_text())
+            self.assertNotIn("synthetic-echo", err.read_text())
+
+    def config_fixture(self, directory: Path) -> dict:
+        (directory / "ref.mp4").write_bytes(b"ref")
+        (directory / "prompt.txt").write_text("prompt", encoding="utf-8")
+        (directory / "adapter.py").write_text(
+            "import json, sys; from pathlib import Path; "
+            "Path(sys.argv[2]).write_text({'gen':'video','eval':json.dumps({'scores':{'semantic':0.5}}),'rewrite':'next'}[sys.argv[1]],encoding='utf-8')",
+            encoding="utf-8")
+        command = [sys.executable, str(directory / "adapter.py")]
+        return {
+            "target": {"model": "mock", "version": "test"},
+            "generator": {"command": command + ["gen", "{candidate_path}"]},
+            "evaluator": {"command": command + ["eval", "{score_file}"]},
+            "rewriter": {"command": command + ["rewrite", "{next_prompt_file}"]},
+            "score_weights": {"semantic": 1}, "candidates_per_iteration": 1,
+            "max_iterations": 2, "target_score": 0.9,
+        }
+
+    def run_loop(self, directory: Path, config: dict, out_name: str = "output"):
+        path = directory / "config.json"
+        path.write_text(json.dumps(config), encoding="utf-8")
+        output = directory / out_name
+        result = run_script("closed_loop.py", "--config", str(path), "--reference", str(directory / "ref.mp4"),
+                            "--prompt", str(directory / "prompt.txt"), "--output-dir", str(output))
+        return result, output
+
+    def test_missing_adapters_fail_ledger_and_candidate(self) -> None:
+        for stage, expected_status in (("generator", "generation_failed"), ("evaluator", "evaluation_failed"),
+                                       ("rewriter", "scored")):
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as tmp:
+                directory = Path(tmp)
+                config = self.config_fixture(directory)
+                config[stage] = {"command": [str(directory / "missing_program"), "--header",
+                                              "Authorization: Bearer synthetic-ledger-token", "--seed", "42", "--label", "synthetic-ledger-token"]}
+                config["target"]["note"] = "synthetic-ledger-token"
+                result, output = self.run_loop(directory, config)
+                self.assertNotEqual(result.returncode, 0)
+                ledger_text = (output / "ledger.json").read_text(encoding="utf-8")
+                ledger = json.loads(ledger_text)
+                self.assertEqual(ledger["status"], "failed")
+                self.assertEqual(ledger["stop_reason"], stage + "_failure")
+                self.assertEqual(ledger["iterations"][0]["candidates"][0]["status"], expected_status)
+                self.assertNotIn("synthetic-ledger-token", ledger_text)
+                self.assertIn('"--seed"', ledger_text)
+                self.assertNotIn("synthetic-ledger-token", result.stderr)
+                snapshot = output / "config.lock.json"
+                self.assertNotIn("synthetic-ledger-token", snapshot.read_text(encoding="utf-8"))
+                self.assertEqual(ledger["locked"]["config_sha256"], hashlib.sha256(snapshot.read_bytes()).hexdigest())
+                self.assertEqual(ledger["locked"]["source_config_sha256"],
+                                 hashlib.sha256((directory / "config.json").read_bytes()).hexdigest())
+                self.assertIn('"--seed"', snapshot.read_text(encoding="utf-8"))
+                for artifact in output.rglob("*"):
+                    if artifact.is_file():
+                        self.assertNotIn(b"synthetic-ledger-token", artifact.read_bytes())
+                self.assertTrue(any("ADAPTER START FAILED" in f.read_text(encoding="utf-8")
+                                    for f in output.rglob("*.stderr.txt")))
+
+    def test_successful_loop_scrubs_known_credential_echoes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            config = self.config_fixture(directory)
+            config["generator"]["command"] += ["--header", "Authorization: Bearer synthetic-run-secret"]
+            config["evaluator"]["command"] += ["--label", "synthetic-run-secret"]
+            adapter = directory / "adapter.py"
+            with adapter.open("a", encoding="utf-8") as handle:
+                handle.write("\nprint(sys.argv[-1]); print(sys.argv[-1].split()[-1], file=sys.stderr)\n")
+            result, output = self.run_loop(directory, config)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("synthetic-run-secret", (directory / "config.json").read_text(encoding="utf-8"))
+            for artifact in output.rglob("*"):
+                if artifact.is_file():
+                    self.assertNotIn(b"synthetic-run-secret", artifact.read_bytes())
+
+    def test_failure_detail_does_not_echo_known_credential(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            config = self.config_fixture(directory)
+            config["generator"]["command"] += ["--token", "synthetic-error-secret"]
+            config["generator"]["candidate_extension"] = "/synthetic-error-secret"
+            result, output = self.run_loop(directory, config)
+            self.assertNotEqual(result.returncode, 0)
+            ledger = (output / "ledger.json").read_text(encoding="utf-8")
+            self.assertEqual(json.loads(ledger)["stop_reason"], "invalid_candidate_extension")
+            self.assertNotIn("synthetic-error-secret", ledger)
+            self.assertNotIn("synthetic-error-secret", result.stderr)
+
+    def test_oserror_without_filename_leak(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out, err = Path(tmp) / "out", Path(tmp) / "err"
+            with patch.object(closed_loop.subprocess, "run", side_effect=PermissionError(
+                    13, "Permission denied", "synthetic-private-filename")):
+                code, _ = closed_loop.execute(["fake"], out, err, None)
+            self.assertEqual(code, 126)
+            self.assertIn("PermissionError", err.read_text())
+            self.assertNotIn("synthetic-private-filename", err.read_text())
+
+    def test_invalid_numeric_config_rejected_before_running(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            config = self.config_fixture(directory)
+            invalid_values = [True, False, float("nan"), float("inf"), -float("inf"), 10 ** 400]
+            cases = [(field, value) for field in ("max_iterations", "candidates_per_iteration", "base_seed",
+                     "patience", "target_score", "min_improvement", "command_timeout_seconds")
+                     for value in invalid_values]
+            cases.extend(("score_weights", {"semantic": value}) for value in invalid_values)
+            cases.extend([("score_weights", {"semantic": 1e308, "motion": 1e308}),
+                          ("max_iterations", 1.5), ("command_timeout_seconds", 0)])
+            for n, (field, value) in enumerate(cases):
+                with self.subTest(field=field, value=str(value)[:30]):
+                    result, output = self.run_loop(directory, dict(config, **{field: value}), f"out_{n}")
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertFalse((output / "ledger.json").exists())
+
+    def test_invalid_scores_stop_loop(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            config = self.config_fixture(directory)
+            for n, value in enumerate([True, False, float("nan"), float("inf"), -float("inf"), 10 ** 400]):
+                with self.subTest(value=str(value)[:30]):
+                    score_text = json.dumps({"scores": {"semantic": value}})
+                    script = "from pathlib import Path; import sys; Path(sys.argv[1]).write_text(" + repr(score_text) + ")"
+                    updated = dict(config, evaluator={"command": [sys.executable, "-c", script.replace("{", "{{").replace("}", "}}"), "{score_file}"]})
+                    result, output = self.run_loop(directory, updated, f"out_{n}")
+                    self.assertNotEqual(result.returncode, 0)
+                    ledger = json.loads((output / "ledger.json").read_text(encoding="utf-8"))
+                    self.assertEqual(ledger["status"], "failed")
+                    self.assertEqual(ledger["stop_reason"], "invalid_evaluation")
+                    self.assertEqual(ledger["iterations"][0]["candidates"][0]["status"], "invalid_evaluation")
+
     def test_closed_loop_reaches_target_score_with_mock_adapters(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
@@ -2165,6 +2316,8 @@ class ClosedLoopTests(unittest.TestCase):
             )
             self.assertEqual(res.returncode, 0, res.stderr)
             ledger = json.loads((out_dir / "ledger.json").read_text(encoding="utf-8"))
+            self.assertEqual((out_dir / "config.lock.json").read_bytes(), cfg_path.read_bytes())
+            self.assertEqual(ledger["locked"]["config_sha256"], ledger["locked"]["source_config_sha256"])
             self.assertEqual(ledger["status"], "complete")
             self.assertEqual(ledger["stop_reason"], "target_score_reached")
             self.assertAlmostEqual(ledger["best_aggregate"], 0.9, places=4)

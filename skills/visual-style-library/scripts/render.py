@@ -1,15 +1,16 @@
 """Render weighted flat cards and locally blended tone cards. Pillow required."""
 import sys
-if hasattr(sys.stdout, 'reconfigure'):
-    sys.stdout.reconfigure(encoding='utf-8')
-if hasattr(sys.stderr, 'reconfigure'):
-    sys.stderr.reconfigure(encoding='utf-8')
 import argparse,json,re
 from pathlib import Path
 from PIL import Image,ImageColor
 
 BLEND_FRACTION = 0.20   # Each edge uses at most one fifth of its narrower band per side.
 BLEND_MAX = 0.03        # A transition spans at most 6% of the canvas.
+WINDOWS_RESERVED_NAMES = {
+    'con', 'prn', 'aux', 'nul',
+    *(f'com{i}' for i in range(1, 10)),
+    *(f'lpt{i}' for i in range(1, 10)),
+}
 
 
 def palette(card):
@@ -19,7 +20,7 @@ def palette(card):
     if (not isinstance(weights, list) or len(weights) != len(colors)
             or any(type(w) is not int or w <= 0 for w in weights) or sum(weights) != 100):
         raise ValueError('weights must be one positive integer per color, totaling 100')
-    return [ImageColor.getrgb(c) for c in colors], weights
+    return [ImageColor.getrgb(c)[:3] for c in colors], weights
 
 
 def plan(cards, dest):
@@ -31,6 +32,8 @@ def plan(cards, dest):
         key = card.get('id') if isinstance(card, dict) else None
         if not isinstance(key, str) or not re.fullmatch(r'[a-z][a-z0-9_-]*', key):
             raise ValueError(f'card {index}: expected a lowercase id, e.g. sample-v1')
+        if key in WINDOWS_RESERVED_NAMES:
+            raise ValueError(f'{key}: reserved Windows device name; rename card')
         try:
             palette(card)
         except ValueError as exc:
@@ -103,4 +106,9 @@ def main():
     dest.mkdir(parents=True,exist_ok=True)
     for path, (card, tone) in outputs.items():
         render(card, tone=tone).save(path)
-if __name__=='__main__':main()
+if __name__ == '__main__':
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+    if hasattr(sys.stderr, 'reconfigure'):
+        sys.stderr.reconfigure(encoding='utf-8')
+    main()

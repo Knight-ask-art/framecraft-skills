@@ -47,6 +47,22 @@ class Gallery(unittest.TestCase):
                 self.assertEqual(query("帽檐", "坐下")["total"], 0)
             request.assert_not_called()
 
+    def test_short_csv_rows_keep_optional_fields_without_inventing_assets(self):
+        raw = ("id,分类,姿势名称,角度,图片,备注,标签\n"
+               "A_front,可爱系,手扶帽檐,正面,../../img/A_front.png\n"
+               "B_front,可爱系,手扶帽檐,正面\n"
+               "C_front\n"
+               ",可爱系,手扶帽檐,正面,../../img/unknown.png\n").encode()
+        with tempfile.TemporaryDirectory() as directory, patch.object(gallery, "download") as request:
+            (Path(directory) / "sample.csv").write_bytes(raw)
+            with patch.dict(gallery.CATALOGS, upper=("sample", hashlib.sha256(raw).hexdigest())):
+                data = self.cli("--root", directory, "upper", "帽檐")
+                self.assertEqual(data["total"], 1)
+                self.assertEqual(data["matches"][0]["id"], "A_front")
+                self.assertEqual(data["matches"][0]["备注"], "")
+                self.assertEqual(data["matches"][0]["image"], gallery.BASE + "/img/A_front.png")
+            request.assert_not_called()
+
     def test_section_and_english_keywords(self):
         row = {"id": "X", "分区": "正脸参考", "发型名称": "短发", "图片": "../../img/portrait/X.webp"}
         self.assertFalse(list(gallery.search([row], "portrait", ["短发"], section="造型氛围")))

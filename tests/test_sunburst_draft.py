@@ -1,6 +1,7 @@
 """Offline public CLI, including the exact generated receipt against the shared gate."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -43,6 +44,29 @@ class SunburstDraft(unittest.TestCase):
             self.assertNotIn('text', data)
             self.assertNotIn('receipt', data)
         return data
+
+    def test_explicit_cli_utf8_on_legacy_streams(self):
+        literal = '牌上只写「渡口」。'
+        self.packet['task']['context'].append({'id': 'ctx:sign', 'owner': 'host', 'text': literal})
+        self.save('brief.json', seal(self.packet, 'handoff_id'))
+        run = subprocess.run([sys.executable, '-B', str(self.root / 'scripts/sunburst_handoff.py'), 'brief.json'],
+                             cwd=self.root, capture_output=True, env=dict(os.environ, PYTHONIOENCODING='cp1252'))
+        self.assertEqual(run.returncode, 0, run.stderr.decode('utf-8', errors='replace'))
+        result = json.loads(run.stdout.decode('utf-8'))
+        self.assertEqual(result['coverage']['ctx:sign'], literal)
+        self.assertIn(literal.encode('utf-8'), run.stdout)
+
+    def test_import_preserves_legacy_stream_configuration(self):
+        code = (
+            'import sys; before = (sys.stdout.encoding, sys.stderr.encoding); '
+            'assert before == ("cp1252", "cp1252"), before; '
+            'import sunburst_handoff; '
+            'assert (sys.stdout.encoding, sys.stderr.encoding) == before'
+        )
+        run = subprocess.run([sys.executable, '-B', '-c', code], cwd=self.root / 'scripts',
+                             capture_output=True, env=dict(os.environ, PYTHONIOENCODING='cp1252'))
+        self.assertEqual(run.returncode, 0, run.stderr.decode('utf-8', errors='replace'))
+        self.assertEqual(run.stdout, b'')
 
     def test_exact_lettering_preserved_without_faking_a_receipt(self):
         literal = '牌上只写「渡口  03\nTIDE · 7:05」；不另加店名。'

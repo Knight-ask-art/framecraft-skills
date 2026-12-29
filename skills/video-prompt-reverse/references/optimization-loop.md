@@ -12,7 +12,7 @@ Use this mode only when the user has supplied or authorized a callable generator
 - optional prompt rewriter command adapter;
 - candidate count, seed schedule, score weights, target score, maximum iterations, and plateau rule.
 
-The command configuration is JSON. Each command is a token array, never a shell string. Supported placeholders are documented by `scripts/closed_loop.py --help`. Start from [closed_loop_config.example.json](closed_loop_config.example.json), replace every executable path and checkpoint placeholder, and save it outside the skill before running.
+The command configuration is JSON. Each command is a token array, never a shell string. Supported placeholders are documented by `scripts/closed_loop.py --help`. Start from [closed_loop_config.example.json](closed_loop_config.example.json), replace every executable path and checkpoint placeholder, and save it outside the skill before running. Use the adapter's authorized credential mechanism rather than passing secrets as command arguments. Known explicit credential arguments are redacted from the recorded commands, configuration snapshot and adapter log echoes; adapters must not print other secrets.
 
 ## Evaluation dimensions
 
@@ -50,7 +50,7 @@ Do not cherry-pick evaluator weights after seeing candidates. Do not switch targ
 
 Retain:
 
-- configuration and source hashes;
+- configuration snapshot and source configuration SHA-256 (the snapshot is byte-identical when no recognized credential arguments are present; otherwise its commands are redacted), plus the reference video hash;
 - every prompt revision and prompt hash;
 - commands with secrets redacted;
 - candidate paths, hashes, seeds, status and runtime;

@@ -107,8 +107,10 @@ def publish_new_file(staged, dest, payload):
 def publish(name, payload):
     path = Path(name)
     if (path.suffix.lower() != ".cube" or any(c in name for c in "\x00\r\n")
-            or name.replace("\\", "/").startswith("//") or ":" in name[len(path.drive):]):
-        raise ValueError("choose a new local .cube path")
+            or name.replace("\\", "/").startswith("//") or "://" in name
+            or (":" in name[len(path.drive):] if os.name == "nt"
+                else re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", name))):
+        raise ValueError("choose a new local .cube path (use ./ for colon names resembling a protocol)")
     dest = path.parent.resolve(strict=True) / path.name
     if dest.as_posix().startswith("//") or os.path.lexists(dest):
         raise ValueError("choose an unused local .cube destination; no overwrite")
@@ -123,7 +125,7 @@ def main():
     parser.add_argument("--card", required=True, help="one bundled catalog id")
     parser.add_argument("--size", type=int, choices=(17, 33), default=33)
     parser.add_argument("--strength", default="0.6", help="0..1, up to three decimal places; 0 = identity")
-    parser.add_argument("-o", "--output", required=True, help="new local .cube file")
+    parser.add_argument("-o", "--output", required=True, help="new local .cube file (POSIX: use ./look:v1.cube for a name resembling a protocol)")
     args = parser.parse_args()
     if not re.fullmatch(r"0(?:\.[0-9]{1,3})?|1(?:\.0{1,3})?", args.strength):
         raise ValueError("strength must be 0..1 with up to three decimal places")
@@ -137,7 +139,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     try:
         print(json.dumps(main(), ensure_ascii=False))
     except (OSError, RuntimeError, ValueError) as error:

@@ -40,6 +40,8 @@ python skills/video-roughcut-qc/scripts/test_roughcut_cadence.py
 
 媒体测试用 FFmpeg 和 ffprobe 在临时目录合成短片，核对音视频方向、帧节奏、混合色彩标签、解码色块、灰阶、奇数尺寸边缘、LUT 摘要与错误输出保护。工具缺失时部分检查会跳过。要严格验收，在环境中设置 `FRAMECRAFT_REQUIRE_MEDIA=1`。需要 libx264、mpeg4、AAC、lavfi、setts、colorspace、scale、format、lut3d、setparams、blackdetect、silencedetect、ebur128、loudnorm 等组件。历史节奏测试使用 FFmpeg 7.1.6，其他版本按实测记录。
 
+Runtime 的完整媒体任务分别在 Ubuntu、Windows 和 macOS 运行，并使用 `FRAMECRAFT_REQUIRE_MEDIA=1`；操作系统不支持的文件名或链接测试仍按其显式理由跳过。独立执行 `python tools/check_media_ci.py` 可检查真实 FFmpeg 联系表的时间戳烧录、字体与带空格/中文的本地路径；该 CI 烟测不允许无字幕降级，普通用户的反推脚本仍允许一致的无时间戳降级。反推专项测试在媒体任务中每个平台只执行一次。
+
 ## 创作评测
 
 ### 动作叙事和回片检查
