@@ -54,6 +54,11 @@ class VfxDesignContract(unittest.TestCase):
         for name in PLATFORMS:
             with self.subTest(platform=name):
                 body = read(f"skills/{name}/SKILL.md")
+                if name in ("kling-video", "seedance-director"):
+                    local_ref = "references/video-shot-essentials.md"
+                    self.assertIn(f"]({local_ref}", body)
+                    self.assertIn(GUIDE, body)
+                    body += read(f"skills/{name}/{local_ref}")
                 self.require(body, "实景四层联动", "过渡介质", "干净底片交后期合成", "未要求特效不添加", GUIDE)
 
     def test_vfx_benchmark_covers_media_routing_and_plain_realism(self):

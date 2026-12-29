@@ -62,6 +62,11 @@ class CameraMovementContract(unittest.TestCase):
         for name in PLATFORMS:
             with self.subTest(platform=name):
                 body = read(f"skills/{name}/SKILL.md")
+                if name in ("kling-video", "seedance-director"):
+                    local_ref = "references/video-shot-essentials.md"
+                    self.assertIn(f"]({local_ref}", body)
+                    self.assertIn(GUIDE, body)
+                    body += read(f"skills/{name}/{local_ref}")
                 self.require(
                     body,
                     "起幅",

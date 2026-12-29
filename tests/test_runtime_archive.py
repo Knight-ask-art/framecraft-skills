@@ -122,11 +122,12 @@ class RuntimeArchive(unittest.TestCase):
             output = Path(temp) / "output.zip"
             script = "skills/realistic-photography/scripts/compose_contract.py"
             schema = "shared/handoff-v2/handoff.schema.json"
-            for path in (script, schema):
+            video_rule = "skills/kling-video/references/video-shot-essentials.md"
+            for path in (script, video_rule, schema):
                 with self.subTest(path=path):
-                    if path == script:
-                        (root / script).write_bytes(b"# prior version")
-                        git("add", script)
+                    if path in (script, video_rule):
+                        (root / path).write_bytes(b"# prior version")
+                        git("add", path)
                     else:
                         git("rm", "-q", "--cached", schema)
                     git("commit", "-q", "--no-gpg-sign", "-m", "forgot to commit a file")
