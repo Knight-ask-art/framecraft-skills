@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
 """Neutral Light-Color Handoff 2.0 RC contract. No provider or generation calls."""
 import sys
-if hasattr(sys.stdout, 'reconfigure'):
-    sys.stdout.reconfigure(encoding='utf-8')
-if hasattr(sys.stderr, 'reconfigure'):
-    sys.stderr.reconfigure(encoding='utf-8')
 import argparse
 import hashlib
 import json
@@ -196,7 +192,7 @@ def check_compile(h,offer,receipt,text=None,asset_paths=None):
     if text is not None:
         need(receipt['compiled_text_digest']==sha(text.encode('utf-8')),'E_COMPILED_TEXT_CHANGED')
         if h['task']['scene_only']:
-            need(not any(token in text for token in ('light-color-handoff/2.0','light-color-handoff-record/2.0','\"handoff_id\":','\"record_id\":','proposal_sha256','catalog_sha256','graph_sha256','lighting-design.causal-relations','lighting-design.comparison')),'E_CONTROL_PLANE_LEAK')
+            need(not any(token in text for token in (PROTOCOL,RECORD,'\"handoff_id\":','\"record_id\":','proposal_sha256','catalog_sha256','graph_sha256','lighting-design.causal-relations','lighting-design.comparison')),'E_CONTROL_PLANE_LEAK')
     elif receipt['status']=='compiled': blockers.append('compiled text not supplied')
     excerpt_groups={}
     for oid,strength in obs.items():
@@ -311,6 +307,24 @@ def check_execution(h,offer,comp,execution,text=None,asset_paths=None):
     return {'status':'execution_declaration_checked','trace':execution['request_trace'],'controlled_candidate':execution['status']=='returned' and execution['request_trace']=='full','provider_receipt_verified':False,'visual_validation':'not_performed'}
 
 
+def verify_visual_image(path, label):
+    # Check dimensions before decoding pixels. Verification alone does not
+    # guarantee that the image can be decoded (e.g. a truncated JPEG).
+    try:
+        from PIL import Image
+    except ImportError as exc:
+        raise ValueError(label + ': ' + str(exc)) from exc
+    try:
+        with Image.open(path) as im:
+            need(im.width * im.height <= 40_000_000, 'unsupported image size')
+            im.verify()
+        with Image.open(path) as im:
+            need(im.width * im.height <= 40_000_000, 'unsupported image size')
+            im.load()
+    except (Image.DecompressionBombError, OSError, ValueError) as exc:
+        raise ValueError(label + ': ' + str(exc)) from exc
+
+
 def check_visual(h,offer,comp,execution,review,text=None,output_path=None,asset_paths=None,expected_baseline_id=None,baseline_path=None):
     ex=check_execution(h,offer,comp,execution,text,asset_paths);validate_record(h,review,'visual',comp['compiler_id'])
     need(execution['status']=='returned' and review['execution_id']==execution['record_id'] and review['output_asset_id']==execution['output_asset_id'],'E_VISUAL_OUTPUT_MISMATCH')
@@ -319,10 +333,7 @@ def check_visual(h,offer,comp,execution,review,text=None,output_path=None,asset_
     need(set(rel)==allrel and set(prot)=={'lock:'+r['target'] for r in h['scope']['protected']},'E_VISUAL_REVIEW_INCOMPLETE')
     if output_path is not None:
         need(sha(Path(output_path).read_bytes())==review['output_asset_id'],'E_OUTPUT_BYTES_CHANGED')
-        try:
-            from PIL import Image
-            with Image.open(output_path) as im: im.verify()
-        except (ImportError,OSError,ValueError) as exc: raise ValueError('E_OUTPUT_IMAGE_UNVERIFIABLE: '+str(exc)) from exc
+        verify_visual_image(output_path, 'E_OUTPUT_IMAGE_UNVERIFIABLE')
     passed=all(rel[r]['status']=='pass' for r in required) and all(p['status']=='pass' for p in prot.values())
     baseline=review['baseline']
     comparison=comparison_contract(h);baseline_verified=False
@@ -334,10 +345,7 @@ def check_visual(h,offer,comp,execution,review,text=None,output_path=None,asset_
     if expected_baseline_id is not None: need(baseline is not None and baseline['asset_id']==expected_baseline_id,'E_BASELINE_MISMATCH')
     if baseline_path is not None:
         need(baseline is not None and sha(Path(baseline_path).read_bytes())==baseline['asset_id'],'E_BASELINE_BYTES_CHANGED')
-        try:
-            from PIL import Image
-            with Image.open(baseline_path) as im:im.verify()
-        except (ImportError,OSError,ValueError) as exc:raise ValueError('E_BASELINE_IMAGE_UNVERIFIABLE: '+str(exc)) from exc
+        verify_visual_image(baseline_path, 'E_BASELINE_IMAGE_UNVERIFIABLE')
         baseline_verified=True
     no_regression=baseline is None or baseline['comparison'] in ('better','equal')
     baseline_eligible=not comparison or baseline_verified
@@ -366,4 +374,9 @@ def main():
         print(json.dumps(result,ensure_ascii=False,indent=2));return int(result.get('status')=='blocked')
     except (ValueError,TypeError,KeyError,OSError) as e:p.exit(2,'Blocked: '+str(e)+'\n')
 
-if __name__=='__main__':raise SystemExit(main())
+if __name__=='__main__':
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+    if hasattr(sys.stderr, 'reconfigure'):
+        sys.stderr.reconfigure(encoding='utf-8')
+    raise SystemExit(main())

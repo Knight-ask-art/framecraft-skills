@@ -1,9 +1,5 @@
 """Validate declared cross-skill contributions; never infer image or tool success."""
 import sys
-if hasattr(sys.stdout, 'reconfigure'):
-    sys.stdout.reconfigure(encoding='utf-8')
-if hasattr(sys.stderr, 'reconfigure'):
-    sys.stderr.reconfigure(encoding='utf-8')
 import json
 import unittest
 
@@ -158,7 +154,7 @@ def compose(record):
         elif style['medium']!='photo' and capture['mode']=='physical_photo': errors.append('non-photo medium conflicts with photographic capture')
     if lights is not None:
         if not isinstance(lights,list) or not all(isinstance(v,dict) and isinstance(v.get('id'),str) and v['id'].strip() for v in lights):errors.append('light_ledger requires named sources')
-        elif len({v['id'] for v in lights})!=len(lights):errors.append('duplicate light source IDs')
+        elif len({v['id'].strip() for v in lights})!=len(lights):errors.append('duplicate light source IDs')
     ex=record.get('execution',{})
     if not isinstance(ex,dict): errors.append('execution must be an object');return result()
     track=ex.get('track'); cap=ex.get('capability')
@@ -366,12 +362,16 @@ class Tests(unittest.TestCase):
         r=self.transition();r['execution']['known_context_mismatch']='yes';self.check(r,False)
 
 if __name__=='__main__':
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+    if hasattr(sys.stderr, 'reconfigure'):
+        sys.stderr.reconfigure(encoding='utf-8')
     import argparse
     if sys.argv[1:] != ['--self-test']:
         parser=argparse.ArgumentParser(description=__doc__)
         parser.add_argument('record')
-        parser.parse_args()
+        args=parser.parse_args()
 
     if sys.argv[1:]==['--self-test']:unittest.main(argv=[sys.argv[0]])
     else:
-        with open(sys.argv[1],encoding='utf-8') as f:print(json.dumps(compose(json.load(f)),ensure_ascii=False,indent=2))
+        with open(args.record,encoding='utf-8') as f:print(json.dumps(compose(json.load(f)),ensure_ascii=False,indent=2))
