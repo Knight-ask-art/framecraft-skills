@@ -118,6 +118,47 @@ class Logic(unittest.TestCase):
             self.assertEqual(p.returncode, 2)
             self.assertIn("missing ffprobe", json.loads(p.stdout)["reason"])
 
+    def test_probe_preflight_only_needs_ffprobe(self):
+        spec = importlib.util.spec_from_file_location("roughcut_qc", CLI)
+        qc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(qc)
+        calls = []
+        def which(name):
+            calls.append(name)
+            return name if name == "ffprobe" else None
+        version = subprocess.CompletedProcess([], 0, stdout="ffprobe version test", stderr="")
+        with patch.object(qc.shutil, "which", side_effect=which), patch.object(qc, "run", return_value=version), \
+             patch.object(qc, "local", return_value=Path("a.mp4")), patch.object(qc, "probe", return_value=({}, {})):
+            result = qc.cli(["probe", "a.mp4"])
+            self.assertEqual(result["versions"], {"ffprobe": "ffprobe version test"})
+            self.assertEqual(calls, ["ffprobe"])
+            for cmd in (["verify", "a.mp4"], ["concat", "a.mp4", "b.mp4", "-o", "dest.mp4"]):
+                with self.assertRaisesRegex(qc.Hold, "missing ffmpeg"):
+                    qc.cli(cmd)
+
+    def test_local_protocol_and_missing_output_parent(self):
+        spec = importlib.util.spec_from_file_location("roughcut_qc", CLI)
+        qc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(qc)
+        for name in ("https://host/a.mp4", "file:a.mp4", "concat:a.mp4", "tcp:a.mp4",
+                     "//host/share/a.mp4", '\\\\host\\share\\a.mp4', "multi\nline.mp4"):
+            with self.subTest(name=name), self.assertRaisesRegex(qc.Hold, "use a local file"):
+                qc.local(name)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with self.assertRaisesRegex(qc.Hold, "output parent folder does not exist") as err:
+                qc.local(str(root / "missing" / "cut.mp4"), output=True)
+            self.assertEqual(err.exception.report["parent"], str(root / "missing"))
+            self.assertFalse((root / "missing").exists())
+            if os.name == "nt":
+                with self.assertRaisesRegex(qc.Hold, "use a local file"):
+                    qc.local(str(root / "local.mp4:stream.mp4"))
+            else:
+                path = root / "01:02.mp4"
+                path.touch()
+                self.assertEqual(qc.local(path.name, base=root), path.resolve())
+                self.assertEqual(qc.local(str(path)), path.resolve())
+
     def test_require_media_env_fails_when_tools_missing(self):
         required = dict(os.environ, PATH="", FRAMECRAFT_REQUIRE_MEDIA="1")
         for script, cls_name in (
@@ -505,13 +546,36 @@ class Media(unittest.TestCase):
         self.assertIn("silence_end", data["postcheck"]["review"])
         self.assertEqual(data["postcheck"]["channels"], 2)
 
+    @unittest.skipIf(os.name == "nt", "colon filenames are invalid on Windows")
+    def test_posix_colon_filename_probe_and_concat(self):
+        path = self.root / "01:02.mp4"
+        shutil.copyfile(self.second, path)
+        self.assertEqual(self.cli("probe", path.name)["status"], "probed")
+        result = self.cli("concat", path.name, path.name, "-o", "03:04.mp4", "--execute")
+        self.assertEqual(result["status"], "written")
+        self.assertTrue((self.root / "03:04.mp4").is_file())
+        # Probe works with a PATH containing only the required binary.
+        folder = self.root / "probe-only"
+        folder.mkdir()
+        (folder / "ffprobe").symlink_to(shutil.which("ffprobe"))
+        p = call("probe", path.name, env=dict(os.environ, PATH=str(folder)), cwd=self.root)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(set(json.loads(p.stdout)["versions"]), {"ffprobe"})
+
     def test_lufs_explicit_and_postchecked(self):
         cmd = ["concat", "tone.mp4", "tone.mp4", *NORMALIZE, "-o", "level.mp4"]
         self.assertNotIn("loudnorm", " ".join(self.cli(*cmd, "--dry-run")["argv"]))
-        data = self.cli(*cmd, "--lufs", "-14", "--execute")
-        meter = data["postcheck"]["loudness"]
-        self.assertAlmostEqual(meter["integrated_lufs"], -14, delta=1)
-        self.assertLessEqual(meter["true_peak_dbtp"], -1)
+        for target in (-14, -16, -23):
+            with self.subTest(target=target):
+                args = [*cmd[:-1], f"level{target}.mp4", "--lufs", str(target)]
+                preview = self.cli(*args)
+                self.assertIn(f"loudnorm=I={target}:TP=-2", " ".join(preview["argv"]))
+                self.assertIn(f"{target} LUFS", preview["loudness_target"])
+                data = self.cli(*args, "--execute")
+                self.assertEqual(preview["loudness_target"], data["loudness_target"])
+                meter = data["postcheck"]["loudness"]
+                self.assertAlmostEqual(meter["integrated_lufs"], target, delta=1)
+                self.assertLessEqual(meter["true_peak_dbtp"], -1)
         silent = self.cli("concat", "silent.mp4", "silent.mp4", *NORMALIZE, "--lufs", "-14",
                           "-o", "unmeasurable.mp4", "--execute", code=2)
         self.assertIn("omit --lufs", silent["reason"])
