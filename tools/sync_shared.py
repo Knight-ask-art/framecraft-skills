@@ -11,6 +11,8 @@ REQUIRED_ASSETS = ("handoff.schema.json", "record.schema.json")
 
 def mirror_pairs(assets):
     """Repository-relative POSIX paths, for either a worktree or a Git tree."""
+    for module in ("framecraft", "kling-video", "seedance-director"):
+        yield "shared/video-shot-essentials.md", f"skills/{module}/references/video-shot-essentials.md"
     for module in HANDOFF:
         yield "shared/handoff_contract.py", f"skills/{module}/scripts/handoff_contract.py"
         for name in assets:

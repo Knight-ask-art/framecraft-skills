@@ -75,7 +75,10 @@ class MultiShotGates(unittest.TestCase):
     def test_preflight_reads_each_named_platform_before_questions(self):
         for doc in (read("AGENTS.md"), entry("framecraft"), self.phases[0]):
             self.require(doc, "发问前", "`SKILL.md`", "对应版本规格段", "严禁凭记忆",
-                         "数值", "镜卡、生图词、视频词、声音概述或说明卡", "一次性全出")
+                         "数值", "一次性全出")
+        self.require(read("AGENTS.md"), "不能越级", f"]({GATES})")
+        for doc in (entry("framecraft"), self.phases[0]):
+            self.require(doc, "镜卡、生图词、视频词、声音概述或说明卡")
         self.require(read("AGENTS.md"), f"]({GATES})", *PLATFORMS)
         preflight = self.phases[0].split("**未获用户答复前")[0]
         self.require(preflight, "发问前必须先读取", "每个图像或视频平台", "渠道", "待核",
@@ -92,7 +95,10 @@ class MultiShotGates(unittest.TestCase):
     def test_plain_language_and_adaptive_depth(self):
         # Keep open creation, frame review and voice choice separately scannable.
         self.assertLessEqual(len(self.guide.splitlines()), 134)
-        for doc in (read("AGENTS.md"), entry("framecraft"), self.guide):
+        agents = read("AGENTS.md")
+        self.require(agents, "大白话", "一次只问一件事", "隐藏内部术语", "主动用专业术语就沿用",
+                     "明确要求一次列全技术确认项", "才展开全表", f"]({GATES})", "逐项核对按分阶段确认")
+        for doc in (entry("framecraft"), self.guide):
             self.require(doc, "大白话", "一次只问一件事", "隐藏内部术语", "主动用专业术语就沿用",
                          "明确要求一次列全技术确认项", "才展开全表", "逐项核对", "参考职责",
                          "全静音边界", "逐字一致", "模式互斥", "Sunburst 五槽")
@@ -139,12 +145,14 @@ class MultiShotGates(unittest.TestCase):
         for question in questions:
             self.assertIn("记住什么", question)
             self.assert_plain(question)
-        for doc in (read("AGENTS.md"), entry("framecraft")):
-            self.require(doc, "无剧本先确认故事方向", "大致时长与节奏", "是否需要对白")
+        self.require(read("AGENTS.md"), "不能越级", f"]({GATES})")
+        self.require(entry("framecraft"), "无剧本先确认故事方向", "大致时长与节奏", "是否需要对白")
 
     def test_confirm_the_event_before_the_camera_and_pause_on_corrections(self):
         for doc in (read("AGENTS.md"), entry("framecraft")):
-            self.require(doc, "只试一镜", "助手建议不当用户决定", "用户改口就停在当前步")
+            self.require(doc, "助手建议不当用户决定", "用户改口就停在当前步")
+        self.require(read("AGENTS.md"), "严格流程先定本段事件", f"]({GATES})")
+        self.require(entry("framecraft"), "只试一镜")
         self.require(entry("script-development"), "只写当前一小段", "不顺手排镜头")
         self.require(entry("storyboard-director"), "已有定稿就跳过", "认可前不写下一镜")
         prelude, plan = self.phases[1].split("**本段动作**")
@@ -237,7 +245,10 @@ class MultiShotGates(unittest.TestCase):
     def test_short_shot_reach_and_output_constraints(self):
         for platform in ("H3", "Seedance", "Kling", "HappyWan"):
             with self.subTest(platform=platform):
-                self.require(entry(PLATFORMS[platform]), "画外的手", "间隙变化",
+                body = entry(PLATFORMS[platform])
+                if "references/video-shot-essentials.md" in body:
+                    body += read(f"skills/{PLATFORMS[platform]}/references/video-shot-essentials.md")
+                self.require(body, "画外的手", "间隙变化",
                              "不列声源", "平台必填格式", "显式禁项", "具体受光表面", "唯一动作顺序")
         self.require(self.video_core, "固定边", "移动边", "画外手", "只调整允许变动",
                      "显式禁项", "具体表面", "唯一路径")
@@ -654,12 +665,30 @@ class MultiShotGates(unittest.TestCase):
             section = doc.split("首个命中即停", 1)[1].split("非严格流程", 1)[0]
             rows = re.findall(r"(?m)^\d+\. \*\*(.+?)\*\*。(.+)$", section)
             self.assertEqual([key for key, _ in rows],
-                             ["严格流程", "带我做", "多镜试样", "单镜试样"])
+                             ["严格流程", "带我做", "轻量多镜草案", "多镜试样", "单镜试样"])
             for (_, row), guide in zip(rows, ("multi-shot-gates", "guided-beginner-mode",
-                                              "short-form-recipes", "short-form-recipes")):
+                                              "short-form-recipes", "short-form-recipes", "short-form-recipes")):
                 self.assertIn(guide + ".md", row)
             routes.append(section.replace("skills/framecraft/", ""))
         self.assertEqual(*routes)
+        recipes = read("skills/framecraft/references/short-form-recipes.md")
+        draft = recipes.split("## 轻量多镜草案", 1)[1].split("## 多平台文字对照", 1)[0]
+        self.require(draft, "3–6 镜", "没有命中严格流程或带我做", "排除项禁读", "至多三个阻塞缺项",
+                     "建议（可改）", "不把建议当确认", "不生成、不上传、不付费、不重抽", "草案不算确认",
+                     "不自动启用本模式", "不硬切", "片内镜长不是平台单次生成时长", "用户只要分镜时不附其他稿")
+        comparison = recipes.split("## 多平台文字对照", 1)[1].split("## 多镜短片", 1)[0]
+        self.require(comparison, "用户明确要求", "不改变已命中的流程审批或批次", "分别读取各自入口",
+                     "不混写接口", "不代选版本", "停该分支", "另一独立合规分支可交", "未核平台能力标待核",
+                     "不擅自替换用户锁定项", "不自动切换/上传/调用生成/付费",
+                     "不等于选定或更换制作平台", "实际提交另核权限")
+        for doc in (read("AGENTS.md"), entry("framecraft"), read("skills/framecraft/references/multi-shot-gates.md")):
+            self.require(doc, "仅文字对照不等于选定或更换制作平台", "实际提交另核权限")
+        for module in ("storyboard-director", "kling-video", "seedance-director", "tudou-single-h3",
+                       "happywan-video", "nano-banana-3", "gpt-image-26-sunburst", "midjourney-v9"):
+            self.require(entry(module), "轻量多镜草案", "仅在用户要求核心词时")
+        for module in ("storyboard-director", "asset-bible", "cinematic-sound", "lighting-design",
+                       "visual-style-library", "script-development", "seedance-director", "kling-video"):
+            self.assertIn("轻量多镜草案", entry(module))
         for module in (*PLATFORMS.values(), "storyboard-director", "asset-bible",
                        "cinematic-sound", "lighting-design", "visual-style-library"):
             with self.subTest(module=module):
@@ -868,9 +897,9 @@ class MultiShotGates(unittest.TestCase):
         recipes = read("skills/framecraft/references/short-form-recipes.md")
         kling_motion = read("skills/kling-video/references/18-motion-and-continuity.md")
         for doc in (read("AGENTS.md"), entry("framecraft")):
-            self.require(doc, "20–90 秒", "1 页剧情与节拍骨架", "3–5 镜简分镜",
-                         "严禁跳过剧情直接喊生图生视频", "一次倒出几十镜全片分镜")
-        self.require(recipes, "多镜短片开工硬顺序", "开工先盘点已有素材",
+            self.require(doc, "先盘点并交剧情骨架", "获准后交试段简分镜", "再获准才写词", "不跳批、不提前生成",
+                         "references/short-form-recipes.md")
+        self.require(recipes, "20–90 秒", "多镜短片开工硬顺序", "开工先盘点已有素材",
                      "只交 1 页剧情与节拍骨架", "严禁跳过剧情直接要生图/生视频授权",
                      "一口气倒出二三十镜全片分镜", "只拆选定试段的 3–5 镜简分镜",
                      "才写试段生图与视频词", "仅要词到此停止", "付费授权", "6–15 秒节奏块")

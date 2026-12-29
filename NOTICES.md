@@ -142,3 +142,12 @@
 ### 动态画面与视效状态
 
 [动态画面与视效状态](skills/framecraft/references/dynamic-look-and-effects.md)为独立编写的通用创作与返片核对方法；由用户提供的 2026 年 7—11 月中文影视提示词示例预览启发（涵盖风雨、动作与镜头、风格化 CG、幻想特效及双主体场景）。未核实该批示例的开放分发许可，未将其原文、截图、角色设计、平台个性化参数或网盘入口随包再分发。新增文字及原创检查例按本项目根目录许可；不声称第三方示例为开源素材或此处经过生成实测。
+
+### 创作决策、机位辨析、空间预演与返修归属
+
+2026-12-30 对照以下上游方法；新增示例与文字为帧造独立创作、按本项目 GPLv3 发布，不复制或再分发上游原文、模板、代码、图像、影音、网站或生成服务；不声称这些上游工作流已经在帧造实片验证。上游许可仍适用于各自作品：
+
+- [smixs/visual-skills](https://github.com/smixs/visual-skills/tree/df65a20f68f46ec36314a0b77fbf446da86b1f23) · Serge Shima（Copyright 2026，[NOTICE](https://github.com/smixs/visual-skills/blob/df65a20f68f46ec36314a0b77fbf446da86b1f23/NOTICE)）· [CC BY 4.0](https://github.com/smixs/visual-skills/blob/df65a20f68f46ec36314a0b77fbf446da86b1f23/LICENSE)：参考导演目标可见化、正反对照、视觉探索与参考分解的方法，写入[观众信息](skills/framecraft/references/viewer-information.md)、[风格选择](skills/visual-style-library/references/selection.md)。
+- [AustinZ21/cinematic-skills](https://github.com/AustinZ21/cinematic-skills/tree/0e5b3fe575740cd022d9ffdec7b7568684c885a5) · [MIT](https://github.com/AustinZ21/cinematic-skills/blob/0e5b3fe575740cd022d9ffdec7b7568684c885a5/LICENSE)：参考易混运镜的区分与实片证据核对；见[分镜导演方法来源](skills/storyboard-director/SOURCES.md)。
+- [62656456/ai-film-skills](https://github.com/62656456/ai-film-skills/tree/5fda5740853969c3dcb690b5b386dd1acc4c5f02) · [Apache-2.0](https://github.com/62656456/ai-film-skills/blob/5fda5740853969c3dcb690b5b386dd1acc4c5f02/LICENSE)：参考可选空间预演和时间轴对照的核验边界；见[构图与调度来源](skills/composition-and-blocking/SOURCES.md)。
+- [sb-dev/video-production-skills](https://github.com/sb-dev/video-production-skills/tree/5e82bb9a188d3cfc83cae0979cc39737011411b9) · [Apache-2.0](https://github.com/sb-dev/video-production-skills/blob/5e82bb9a188d3cfc83cae0979cc39737011411b9/LICENSE)：参考将故障定位到负责环节、区分创作评价和技术检查；见[快修归属](skills/framecraft/references/creative-repair-and-budget.md#先定位返修归属)。
