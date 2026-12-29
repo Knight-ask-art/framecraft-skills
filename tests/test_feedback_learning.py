@@ -17,6 +17,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "skills" / "framecraft" / "scripts" / "feedback.py"
@@ -165,6 +166,98 @@ class FeedbackLearningTest(unittest.TestCase):
         err3 = self.run_cli("init", "--mode", "personal", store=skill_store, expect=2)
         self.assertFalse(err3["ok"])
         self.assertFalse(skill_store.exists())
+
+    @unittest.skipIf(os.name == "nt", "POSIX directory mode bits required")
+    def test_empty_readonly_git_placeholder_does_not_block_store(self):
+        parent = self.tmp_root / "boundary"
+        marker = parent / ".git"
+        marker.mkdir(parents=True)
+        marker.chmod(0o555)
+        store = parent / "memory"
+        try:
+            self.run_cli("init", "--mode", "personal", store=store)
+            self.run_cli("status", store=store)
+            self.assertEqual(list(marker.iterdir()), [])
+            blocked = marker / "memory"
+            err = self.run_cli("status", store=blocked, expect=2)
+            self.assertIn("Refusing", err["error"])
+            self.assertFalse(blocked.exists())
+        finally:
+            marker.chmod(0o755)
+        (marker / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+        marker.chmod(0o555)
+        try:
+            self.assertIn("Refusing", self.run_cli("status", store=store, expect=2)["error"])
+        finally:
+            marker.chmod(0o755)
+
+    def test_path_inspection_errors_fail_closed_and_report_actual_reason(self):
+        spec = importlib.util.spec_from_file_location("framecraft_feedback_path_test", SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        for exc in (PermissionError(13, "Permission denied"), OSError(5, "I/O error")):
+            with self.subTest(error=exc):
+                with mock.patch.object(mod.os, "lstat", side_effect=exc):
+                    with self.assertRaisesRegex(mod.FeedbackError, exc.strerror):
+                        mod._is_reparse_or_symlink(self.store)
+                    with self.assertRaisesRegex(mod.FeedbackError, exc.strerror):
+                        mod._has_git_boundary(self.tmp_root / ".git", self.store)
+
+    def test_store_root_link_rejected_with_explicit_target_hint(self):
+        target = self.tmp_root / "target"
+        target.mkdir()
+        self.make_dir_link(self.store, target)
+        try:
+            err = self.run_cli("init", "--mode", "personal", store=self.store, expect=2)
+            self.assertIn("symlink/junction as memory store root", err["error"])
+            self.assertIn("FRAMECRAFT_MEMORY_DIR", err["error"])
+            self.assertEqual(list(target.iterdir()), [])
+            # Explicitly choosing the real destination is the supported route.
+            env = dict(os.environ, FRAMECRAFT_MEMORY_DIR=str(target))
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT), "init", "--mode", "personal"],
+                capture_output=True, text=True, encoding="utf-8", env=env,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+        finally:
+            if self.store.is_symlink():
+                self.store.unlink()
+            else:
+                self.store.rmdir()
+
+    def test_git_boundary_link_is_never_an_inert_placeholder(self):
+        parent = self.tmp_root / "linked_boundary"
+        target = self.tmp_root / "empty"
+        target.mkdir()
+        marker = parent / ".git"
+        self.make_dir_link(marker, target)
+        try:
+            self.assertIn("Refusing", self.run_cli("status", store=parent / "memory", expect=2)["error"])
+            if marker.is_symlink():
+                target.rmdir()
+                self.assertIn("Refusing", self.run_cli("status", store=parent / "memory", expect=2)["error"])
+        finally:
+            if marker.is_symlink():
+                marker.unlink()
+            else:
+                marker.rmdir()
+
+    def test_dangling_store_root_link_is_not_followed(self):
+        target = self.tmp_root / "missing_target"
+        target.mkdir()
+        self.make_dir_link(self.store, target)
+        try:
+            if not self.store.is_symlink():
+                self.skipTest("Dangling symlink test requires symlink privilege")
+            target.rmdir()
+            err = self.run_cli("init", "--mode", "personal", store=self.store, expect=2)
+            self.assertIn("symlink/junction as memory store root", err["error"])
+            self.assertFalse(target.exists())
+        finally:
+            if self.store.is_symlink():
+                self.store.unlink()
+            else:
+                self.store.rmdir()
 
     # P0: directory junction / symlink inside store must never touch external files.
     def test_p0_store_boundary_rejects_directory_junction_or_symlink(self):
