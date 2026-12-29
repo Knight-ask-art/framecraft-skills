@@ -49,9 +49,13 @@ jobs:
       - name: Install FFmpeg (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Install FFmpeg (macOS)
+      - name: Install FFmpeg with font support (macOS)
         if: runner.os == 'macOS'
-        run: brew install ffmpeg
+        # Homebrew's regular formula omits drawtext dependencies; the full
+        # formula is keg-only, so explicitly expose its ffmpeg and ffprobe.
+        run: |
+          brew install ffmpeg-full
+          echo "$(brew --prefix ffmpeg-full)/bin" >> "$GITHUB_PATH"
       - name: Install FFmpeg (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
