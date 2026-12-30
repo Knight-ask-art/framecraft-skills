@@ -39,7 +39,7 @@
 | 需要可交付的布局线稿？ | `skills/clean-concept-lineart/SKILL.md` | 中性结构、站位与遮挡，普通构图不自动画线稿 |
 | 如何借图中某一属性或从回图反推？ | `skills/image-prompt-reverse/SKILL.md` | 可观察证据和获准迁移的关系 |
 | 系列配色如何落在本镜实物上，或明确要多版视觉方向？ | `skills/visual-style-library/SKILL.md` | 可用风格卡、承色物与范围；开放探索只比较获准变量，无处承接就保留原色 |
-| 插画、动画或风格化三维怎样保持媒介？ | `skills/stylized-art-direction/SKILL.md` | 造型、线色和材料的表现规则 |
+| 插画、动画、编辑拼贴或风格化三维怎样选画风与保持动态媒介？ | `skills/stylized-art-direction/SKILL.md` | 造型、线色、材质反差、艺术画风谱系与转视频保媒介规则 |
 | 海报、信息图原字如何与主视觉共存？ | `skills/graphic-poster-and-typography/SKILL.md` | 原文、版面、字级和净区 |
 | 三视图、表情表、换装或商品大片如何交付？ | `skills/character-and-commercial-sheets/SKILL.md` | 视图一致性、展示目的与获准清单 |
 | 如何从点子、小说写到人物小传、分集节拍和剧本，或只修对白与排版？ | `skills/script-development/SKILL.md` | 受授权范围约束的剧情和台词，保留原作锁定内容，不自动拆镜 |
