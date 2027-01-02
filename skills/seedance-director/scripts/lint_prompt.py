@@ -1195,11 +1195,23 @@ def analyze(text, mode=None, realistic=None, duration=None, strict=False):
             "按三栏绑定写清迁移什么、作用范围与时间窗、禁止迁移什么。",
         ))
 
-    # Lazy edit keep-all.
+    # Lazy edit keep-all (scoped per edit operation when multiple edits exist).
     if EDIT_INTENT_RE.search(text):
+        edit_ops = [
+            m.start()
+            for m in re.finditer(r"删除|去掉|替换|改成|修改|移除|增加|加上", text)
+        ]
         lazy_keep = []
-        if not _has_explicit_preservation(text):
-            for match in KEEP_ALL_RE.finditer(text):
+        for match in KEEP_ALL_RE.finditer(text):
+            if len(edit_ops) <= 1:
+                scope = text
+            else:
+                prev_ops = [pos for pos in edit_ops if pos <= match.start()]
+                next_ops = [pos for pos in edit_ops if pos > match.end()]
+                span_start = prev_ops[-1] if prev_ops else 0
+                span_end = next_ops[0] if next_ops else len(text)
+                scope = text[span_start:span_end]
+            if not _has_explicit_preservation(scope):
                 lazy_keep.append(match.group(0))
         if lazy_keep:
             findings.append(_finding(

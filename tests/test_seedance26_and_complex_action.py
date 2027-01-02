@@ -295,7 +295,7 @@ class Seedance26AndComplexActionTests(unittest.TestCase):
 
         impact = read("skills/action-choreography/references/screen-impact.md")
         for term in (
-            "写实/半写实 CG", "接点必见、禁慢镜定格",
+            "写实/半写实 CG", "实速锁定时禁慢镜定格",
             "二维热血 / 高风格化动画", "主题色过曝",
             "接触点全程清晰无白光遮挡",
         ):
@@ -987,6 +987,14 @@ class Seedance26AndComplexActionTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 1, data)
         self.assertIn("contact-occlusion-conflict", {item["code"] for item in data["findings"]})
+
+        # 5. Multi-edit prompt: later edit's keep-list must not excuse earlier edit's bare 其他不变.
+        proc, data = self.lint_json(
+            "--strict", "--json",
+            "删除第6–9秒背景右侧的多余马匹，其他不变。\n增加右侧路灯，保留人物身份。",
+        )
+        self.assertEqual(proc.returncode, 1, data)
+        self.assertIn("edit-mode-keep-all-lazy", {item["code"] for item in data["findings"]})
 
 
 if __name__ == "__main__":
