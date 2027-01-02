@@ -35,7 +35,7 @@ description: >-
 接到导演时间线时只编译已定的运动、切点、听点和对白，核实各帧附件职责，不加第二套设计。首帧与声音并存先走运动路线，五层只核遗漏，已有决定不重复展开。
 
 1. **有指定首帧，先走图生视频。** 按[运动与接续](references/18-motion-and-continuity.md)从动作和变化开始写，交代方向、落点与镜头响应。静态外观通常省略，必要时保留简短身份、原字或构图约束。首尾帧和只借角色不是同一种输入。 多图先核该入口能否区分身份与落点，若曾在片尾还原附件，制图前按[实际线路与接续](references/18-motion-and-continuity.md#长单条多镜与跨幕续接)检查。
-2. **多人、对白、长单条多镜或声画同步，走五层。** 按[声画编排](references/09-shot-and-sound.md)对齐场景、角色、动作、镜头、声音与风格。先锁逐字原句、发声顺序和停顿，未授权创作对白就不补词。兼有首帧时仍以运动开头，只补必要的角色和声音关系。长单条（如 4.5 的 25–45 秒多镜连拍）与跨幕续接另核[长单条多镜与跨幕续接](references/18-motion-and-continuity.md#长单条多镜与跨幕续接)；需要状态时间表、首尾帧三窗口、混介质帧率分层或高频边界规避时，按需查[Kling 4.5 进阶控制](references/24-kling45-playbook.md)。
+2. **多人、对白、长单条多镜或声画同步，走五层。** 按[声画编排](references/09-shot-and-sound.md)对齐场景、角色、动作、镜头、声音与风格。先锁逐字原句、发声顺序和停顿，未授权创作对白就不补词。兼有首帧时仍以运动开头，只补必要的角色和声音关系。长单条（如 4.5 的 25–45 秒多镜连拍）与跨幕续接另核[长单条多镜与跨幕续接](references/18-motion-and-continuity.md#长单条多镜与跨幕续接)；需要状态时间表、首尾帧三窗口、混介质帧率分层或高频边界规避时，按需查[Kling 4.5 进阶控制](references/24-kling45-playbook.md)；涉及 15–45 秒高密度 2D 作画打斗、3D 写实/风格化动作、真人实拍变速与末秒反转、镜号区间一致性总账或动作回片排错时，按需查[Kling 4.5 动作片与作画实战](references/25-kling45-action-sakuga.md)。
 3. **其余短单镜，走四段。** 按[短镜示例](references/09-shot-and-sound.md)把主体、动作、环境、拍法写成自然的一段。一个明确变化能讲清，就不靠额外切镜或音效堆气氛。
 
 ### 最小写作骨架与版本速查
@@ -59,4 +59,4 @@ description: >-
 
 ## 来源
 
-2026-12-16 据 [cclank/lanshu-awesome-ai-video-kit 固定版本](https://github.com/cclank/lanshu-awesome-ai-video-kit/tree/f4c1bbd09800a0002a169465d14060e3b6a88f1e) 的 `skills/kling-prompter/SKILL.md` 与 `methodology/` 下的 `09-kling-公式.md`、`18-kling-masterclass.md`、`04-情绪外化表.md` 选编改写。保留上游 Copyright (c) 2026 lanshu 与完整 [MIT 许可](LICENSE)。示例及图标为本地新作，未收录教程原词或媒体。2026-12-24 另参考 [liangdabiao/kling-extreme-performance 固定版本](https://github.com/liangdabiao/kling-extreme-performance/tree/4679720ea26178937171f54cf13eacb01e1b9e30)（MIT，Copyright (c) 2026 FS Design）的状态时间表、首尾帧三窗口、否定词分流与边界规避方法，独立重写为按需专题 `references/24-kling45-playbook.md`，未复制上游提示词或案例素材。
+2026-12-16 据 [cclank/lanshu-awesome-ai-video-kit 固定版本](https://github.com/cclank/lanshu-awesome-ai-video-kit/tree/f4c1bbd09800a0002a169465d14060e3b6a88f1e) 的 `skills/kling-prompter/SKILL.md` 与 `methodology/` 下的 `09-kling-公式.md`、`18-kling-masterclass.md`、`04-情绪外化表.md` 选编改写。保留上游 Copyright (c) 2026 lanshu 与完整 [MIT 许可](LICENSE)。示例及图标为本地新作，未收录教程原词或媒体。2026-12-24 另参考 [liangdabiao/kling-extreme-performance 固定版本](https://github.com/liangdabiao/kling-extreme-performance/tree/4679720ea26178937171f54cf13eacb01e1b9e30)（MIT，Copyright (c) 2026 FS Design）的状态时间表、首尾帧三窗口、否定词分流与边界规避方法，独立重写为按需专题 `references/24-kling45-playbook.md`。2026-12-30 另参考 [liangdabiao/anime-action-sakuga 固定版本](https://github.com/liangdabiao/anime-action-sakuga/tree/879fad56a6358a284addf7ea4f7376fe0cd54573)（MIT，Copyright (c) 2026 FS Design (Kling Extreme Performance) / Anime Action Sakuga contributors）的四类动作长单条结构、镜号区间一致性总账、四类媒介动作配方、因果回收与回片改词旋钮，独立重写为按需专题 `references/25-kling45-action-sakuga.md`，未复制上游提示词模板、案例正文或关键帧图片。
