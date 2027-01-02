@@ -1,0 +1,71 @@
+{
+  "schema": "framecraft.render-experiment/v1",
+  "experiment_id": null,
+  "status": "planned",
+  "question": null,
+  "evidence_layer": "unknown",
+  "plan_frozen_at": null,
+  "case": {"id": null, "split": "unknown", "brief_sha256": null, "hard_requirements": []},
+  "common": {
+    "platform": null,
+    "entry": null,
+    "model": null,
+    "model_version": null,
+    "workflow_sha256": null,
+    "input_assets": [],
+    "settings": null,
+    "prompt_agent_and_version": null,
+    "seed_support": "unknown",
+    "matched_seeds": [],
+    "repeats_per_arm": null,
+    "sampling_order": [],
+    "unknowns": []
+  },
+  "authorization": {
+    "status": "not_granted",
+    "scope_reference": null,
+    "max_submissions": null,
+    "expires_at": null
+  },
+  "budget": {
+    "compute_credits": {"unit": null, "ceiling": null, "estimated": null, "actual_total": null, "evidence": null},
+    "wallet": {"currency": null, "ceiling": null, "estimated": null, "actual_total": null, "evidence": null},
+    "automatic_retry": false
+  },
+  "arms": [
+    {"id": "direct", "revision": null, "prompt_sha256": null},
+    {"id": "original_framecraft", "revision": null, "prompt_sha256": null},
+    {"id": "candidate", "revision": null, "prompt_sha256": null}
+  ],
+  "attempts": [],
+  "attempt_row_example": {
+    "arm_id": null,
+    "repeat": null,
+    "seed": null,
+    "anonymous_id": null,
+    "submitted_prompt_sha256": null,
+    "actual_settings": null,
+    "status": "not_run",
+    "task_id": null,
+    "elapsed_seconds": null,
+    "compute_credits": {"unit": null, "estimated": null, "actual": null, "evidence": null},
+    "wallet": {"currency": null, "estimated": null, "actual": null, "evidence": null},
+    "output_assets": [],
+    "failure": null,
+    "usability": "unknown",
+    "reason": null
+  },
+  "blind_review": {
+    "status": "not_run",
+    "mapping_sealed_until_verdict": null,
+    "reviewer_ids": [],
+    "comparisons": []
+  },
+  "result": {
+    "conclusion": "unknown",
+    "usable_counts": null,
+    "attempt_counts": null,
+    "cost_per_usable_output": null,
+    "limitations": []
+  }
+}

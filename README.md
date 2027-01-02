@@ -200,5 +200,6 @@ python skills/video-roughcut-qc/scripts/roughcut_qc.py --self-test
 
 </details>
 
+- **可选执行预检与实测记录**：明确要求核查 ComfyUI 时，可用[执行预检](skills/framecraft/references/execution-preflight.md)检查已有 API 工作流与节点快照；实际生成对照另见[实片实验记录](skills/framecraft/references/render-experiment.md)。不联网、不自动提交，不影响纯提示词工作流。
 - **开发与测试**：开发、评测与打包流程见[开发与验证指南](https://github.com/Knight-ask-art/framecraft-skills/blob/main/docs/development.md)，自动化检查命令见 [runtime.yml](https://github.com/Knight-ask-art/framecraft-skills/blob/main/.github/workflows/runtime.yml)。运行包不含开发工具，线上样图与源码文档需要联网。
 - **来源与许可**：各模块独立保留来源说明与适用许可，详见 [NOTICES.md](NOTICES.md)。自研部分采用 GPLv3，第三方代码保留原许可与署名，见根目录 [LICENSE](LICENSE)。
