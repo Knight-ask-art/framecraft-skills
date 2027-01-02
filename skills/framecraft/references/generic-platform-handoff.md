@@ -14,6 +14,8 @@
 | FLUX（Flux） | 核实际 checkpoint / 托管模型、文生或参考编辑、独立负面词、尺寸、输出格式；不默认套 SD 或 MJ 参数。 |
 | ComfyUI | 是工作流宿主而不是单一模型。核具体 workflow、checkpoint、节点类型、版本和节点可用性、实际输入与输出连接；未给 workflow 或仅有截图，只交节点职责/文字提示词，不伪造可导入 JSON、模型文件名、节点 ID 或参数。 |
 
+若用户明确要求核查本地 ComfyUI 执行条件，且已提供 API 格式工作流（有对应服务的 `object_info` JSON 快照时一并提供），可按[执行预检](execution-preflight.md)离线核查；快照未通过或不可用时报告具体缺项，不触发生成、安装或运行节点。仅写词的任务不用此脚本。
+
 已核模式不支持用户锁定项时说明冲突及可行取舍，请用户决定，不偷删素材、缩时长、改尺寸或声音。未指定的可调项可提建议，不当作已确认的模型参数。有独立负面词输入且确有风险才另给 Negative Prompt；其他情况写正向可见约束。不得从别的专精技能复制多模态标签、接口字段或 LoRA、seed、CFG、采样器、步数与权重等未知参数。
 
 反推已有图片或视频继续交原反推入口，复用取证，不把反推出的词称为原词。若已安装，可参考 `skills/image-prompt-reverse/SKILL.md` 的自然语言与负面词边界，或 `skills/video-prompt-reverse/references/model-adapters.md` 的 generic / Veo / Sora 等离线写作提示；已有反推记录才用其实际支持的编译器目标，不虚构 Runway、FLUX 或 ComfyUI CLI 目标；离线适配不证明当前 API 能力。不具备这些模块时本页仍能独立交指导文本。

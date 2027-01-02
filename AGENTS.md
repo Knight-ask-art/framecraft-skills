@@ -8,7 +8,7 @@
 
 简单单镜直接交一段可用正文，起点、变化、终点各写一次。按画框裁去看不到的支撑动作。不逐条展开镜头和声音禁项，保留用户逐字要求及点名平台格式。
 
-**硬分流出口**。只诊断、只返修或只交剧本时留在原任务。明确要对已有视频做参考拉片、全片视听分析或成片创作评价时，读[拉片与审片](skills/framecraft/references/film-analysis-and-review.md)，只分析不启动制作流程；单纯反推提示词、技术质检、摘要或转录仍走原入口。新制作从上到下首个命中即停，按本次交付判断，单条提交也可能含多镜。局部翻车仅诊断或返修、预算有限（省积分/限一次生成）按[快修与预算保护](skills/framecraft/references/creative-repair-and-budget.md)最小修复、纸面预审，不追加生成次数。
+**硬分流出口**。只诊断、只返修或只交剧本时留在原任务。明确要对已有视频做参考拉片、全片视听分析或成片创作评价时，读[拉片与审片](skills/framecraft/references/film-analysis-and-review.md)，只分析不启动制作流程；单纯反推提示词、技术质检、摘要或转录仍走原入口。新制作从上到下首个命中即停，按本次交付判断，单条提交也可能含多镜。局部翻车仅诊断或返修、预算有限（省积分/限一次生成）按[快修与预算保护](skills/framecraft/references/creative-repair-and-budget.md)最小修复、纸面预审，不追加生成次数。明确要求真实生成对照或费用留证时按需读[实片实验记录](skills/framecraft/references/render-experiment.md)，不因此启动制作或增加提交。
 1. **严格流程**。正式多镜制作（≥2 镜）、明确要求逐镜精修或必须逐级锁定的复杂连续性项目优先，读[分阶段确认](skills/framecraft/references/multi-shot-gates.md)。已确认的决定沿用。
 2. **带我做**。零基础从零做 20–30 秒多镜短片，要求“直接带我做”，首轮只读[低门槛带我做模式](skills/framecraft/references/guided-beginner-mode.md)。先交一页非执行路线，获准后试双代表镜。
 3. **轻量多镜草案**。明确只要一次 3–6 镜的文字粗分镜（可附核心词）、不进入正式或带我做流程时，按[轻量多镜草案](skills/framecraft/references/short-form-recipes.md#轻量多镜草案仅文字)同轮交稿。仅在该范围内合问至多三个阻塞缺项；不生成，不替代正式制作确认。
