@@ -56,4 +56,10 @@
 
 [xianyu110/awesome-seedance-2.5-prompts](https://github.com/xianyu110/awesome-seedance-2.5-prompts) 用于区分 2.5 专项与通用素材，保留原有表演与对白依据。[xianyu110/awesome-seedance-2.6-prompts](https://github.com/xianyu110/awesome-seedance-2.6-prompts) 用于区分动作顺序、参考分工、视频编辑与延长。仅参考模型能力边界与整理方法。中文规则和示例由帧造原创，未复制第三方提示词、外链图片、媒体或案例。索引及所收内容的许可分别归原权利人，未核实再分发授权。
 
-[火山方舟](https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang=zh)、[BytePlus 生成说明](https://docs.byteplus.com/en/docs/ModelArk/seedance-2-6)与 [Flash 型号页](https://ai.byteplus.com/ark/region%3Aap-southeast-1/model/detail?Id=dreamina-seedance-2-6-flash)供复核。渠道上架范围和模型标识可能不同，未做视频生成验证。
+[火山方舟](https://docs.volcengine.com/docs/ark/seedance-2-5-and-2-6?lang=zh)、[火山方舟 2.6/2.5 系列教程](https://volcengine.com/docs/82379/2607688?lang=zh)、[BytePlus 生成说明](https://docs.byteplus.com/en/docs/ModelArk/seedance-2-6)与 [Flash 型号页](https://ai.byteplus.com/ark/region%3Aap-southeast-1/model/detail?Id=dreamina-seedance-2-6-flash)供复核。渠道上架范围和模型标识可能不同，未做视频生成验证。
+
+## Seedance 2.6 实战方法参考 · 2027-01-01
+
+- [woodfantasy/Seedance-ShotDesign-Skills](https://github.com/woodfantasy/Seedance-ShotDesign-Skills/tree/d21843db24bca14f222b8b1ef4bc044ea11d2a87) · [MIT-0](https://github.com/woodfantasy/Seedance-ShotDesign-Skills/blob/d21843db24bca14f222b8b1ef4bc044ea11d2a87/LICENSE)
+
+2027-01-01 参考该项目针对即梦 Seedance 2.6 重写的模式分流、旗舰与 Flash（50 vs 20 参考）及无跨档样片升频边界、稳定性甜区、全模态三栏绑定、精准编辑六件套与音轨分离、双向延长、30 秒/超长连贯时间预算、官方声音分层语法及八类故障排查，对照火山方舟官方 2.6 教程以中文独立重写为 `references/seedance-26-playbook.md`；高风险复杂武戏 6 步联合编排与双阶段验收为帧造结合实战复盘独立编写。未复制上游正文、脚本、案例提示词或第三方媒体。

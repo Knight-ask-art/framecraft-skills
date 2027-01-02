@@ -1,3 +1,11 @@
+# v0.6.5
+
+- 共 29 个技能，保持零依赖纯 Markdown 写词与原调用名兼容；全新重排 [README.md](README.md) 并随包加入帧造 Logo。
+- **Seedance 2.6 全流程与高风险复杂武戏编排**：新增 [Seedance 2.6 实战手册](skills/seedance-director/references/seedance-26-playbook.md)，补齐 2.6 旗舰（50 参考、4K）与 Flash（20 参考、渠道口径 480p 与无跨档样片升频）、全模态三栏绑定、精准编辑与音轨分离、双向延长、30 秒/超长预算、原生音画 11 国语言及固定单次生成五级负载降载表。上线高风险复杂武戏 6 步导演联合编排与三层硬优先级仲裁，升级通用高速运动账本、1–2 秒俯拍上限与五项去伪压力测试，并新增零依赖确定性预检脚本 [lint_prompt.py](skills/seedance-director/scripts/lint_prompt.py) 及专项基准（`A01`–`A09` 含 3 道保留验证题）。
+- **动作动力学、特效力学与光学意图转译**：拆分 [screen-impact.md](skills/action-choreography/references/screen-impact.md) 写实/半写实 CG 与二维高风格化碰撞轨道，在 [fight-design.md](skills/action-choreography/references/fight-design.md) 补入三层时间尺度节奏审查与半时长反检；新增 [特效动力学与力-介质分离](skills/framecraft/references/vfx-force-dynamics.md) 专题；在运镜与视频执行核补齐整场戏镜头价值六问与光学意图转译（焦段配可见透视、焦面锁目标、光源与压暗侧替代裸光圈/色温/ISO 参数，非摄影媒介排除实拍器材词）。
+- **可灵 4.5、风格化美术与图片反推增强**：新增 [可灵 4.5 动作与作画专题](skills/kling-video/references/25-kling45-action-sakuga.md) 与 [32 种艺术画风图鉴](skills/stylized-art-direction/references/art-style-atlas.md)（含图生视频保媒介规则）；[图片反推](skills/image-prompt-reverse/SKILL.md) 对齐 `$nano-banana-3`、画风图鉴与光学转译，补入面向图生视频 `t=0` 首帧反推及按需系列模板变量槽。
+- **拉片审片、可选执行预检与跨平台稳定性**：新增 [拉片与成片审片](skills/framecraft/references/film-analysis-and-review.md)、轻量化多镜草案与快修预算保护、可选离线执行预检脚本 [execution_preflight.py](skills/framecraft/scripts/execution_preflight.py) 与实片实验留证模板；加固 Windows / Linux / macOS 三平台 CI、媒体检测、粗剪质检与运行包边界隔离。
+
 # v0.6.4
 
 - 共 29 个技能。新增[运镜设计](skills/storyboard-director/references/camera-movement.md)与专项题组，补齐六项运动句、单段直出/首尾帧/后期剪辑分流、五组禁叠组合、首帧前置条件与一镜到底路径；升级影视参考库 52 条运镜的落地路径、结构写法与避坑条件，支持按物理动作与交付关键词检索（保持禁按情绪反向套用）。

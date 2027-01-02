@@ -92,6 +92,8 @@ description: >-
 
 单条含声通常共 4–6 份，仅为典型量。取 `$cinematic-sound` 入口，指定平台再取其入口和必需专项。按未解缺口选 `skills/storyboard-director/references/camera-movement.md`、`skills/performance-and-acting/references/dialogue-and-i2v-continuity.md`、`$action-choreography` 或声音专题。需要设计火焰、雷电、水冰、烟尘、能量、变形、消散、全息等视频特效，判断直出/首尾帧/后期合成边界，或处理动态环境联动、带原因的手持回正与多主体特效归属时，按实际缺口选读[动态画面与视效状态](references/dynamic-look-and-effects.md)，不当作默认风格预读；未指定特效或明确禁特效时不添加。中立稿无需读无关平台，不凑数。
 
+**高风险复杂武戏联合调度（仅按需启用）**。仅当用户明确要求高速动作、多主体或骑乘交锋、炫技复合运镜、双色或重特效时触发，不套给普通文戏或静态短镜。此时禁止跳过跨领域设计直接只用单个平台写词，必须按[视频与声音执行核·高风险复杂武戏联合编排](references/video-audio-core.md#高风险复杂武戏联合编排)联合调用 `$action-choreography`、`camera-movement.md`、`dynamic-look-and-effects.md` 与点名平台，依次完成奇观递进与高潮、跨镜人马道具状态账本、观看任务驱动运镜、动作与视效防遮接点编排、纯自然语言编译，以及终词预审与回片复核两次独立验收。
+
 严格流程的多镜声音或连续片段按[分阶段确认](references/multi-shot-gates.md)读。阶段 1 跨刀必取 `skills/cinematic-sound/references/stitch.md`，阶段 3 继承镜卡与声音表，读视频与声音执行核、指定平台入口与必需专项。每阶段约 8 份仅为典型量，先减选读，不省必读；复用已读，缺口解决即停。
 
 ## 七层工作顺序

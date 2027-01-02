@@ -3,7 +3,7 @@
   <h1>Framecraft Skills · 帧造</h1>
   <p>面向影视创作者的 AI 图像与视频技能包。把一句想法、参考图或已有长稿，整理成可直接使用的提示词、局部改图指令、分镜与视频方案，也能接手拉片、审片与成片质检。</p>
   <p>
-    <strong><a href="https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.4/framecraft-skills-v0.6.4.zip">下载 v0.6.4 运行包</a></strong>
+    <strong><a href="https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.5/framecraft-skills-v0.6.5.zip">下载 v0.6.5 运行包</a></strong>
     &nbsp;·&nbsp;
     <a href="#快速上手">快速上手</a>
     &nbsp;·&nbsp;
@@ -15,7 +15,7 @@
     &nbsp;·&nbsp;
     <a href="https://github.com/Knight-ask-art/framecraft-skills/releases">历史版本</a>
   </p>
-  <p><sub>v0.6.4 包含 29 个技能 · 纯 Markdown 写词零依赖 · 自研 GPLv3 / 第三方保留原许可</sub></p>
+  <p><sub>v0.6.5 包含 29 个技能 · 纯 Markdown 写词零依赖 · 自研 GPLv3 / 第三方保留原许可</sub></p>
 </div>
 
 ---
@@ -26,7 +26,7 @@
 
 ### 1. 下载并解压运行包
 
-下载 [framecraft-skills-v0.6.4.zip](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.4/framecraft-skills-v0.6.4.zip)，完整解压到一个新文件夹，确认目录根部直接包含 [AGENTS.md](AGENTS.md) 和 [skills](skills)。（GitHub 自动生成的 Source code ZIP 仅用于开发源码。）
+下载 [framecraft-skills-v0.6.5.zip](https://github.com/Knight-ask-art/framecraft-skills/releases/download/v0.6.5/framecraft-skills-v0.6.5.zip)，完整解压到一个新文件夹，确认目录根部直接包含 [AGENTS.md](AGENTS.md) 和 [skills](skills)。（GitHub 自动生成的 Source code ZIP 仅用于开发源码。）
 
 ### 2. 用 AI 助手打开解压目录
 
@@ -70,7 +70,7 @@
 | 多张合照选人换场 | 图一只取右边女生，图二只取左边男生。两个人换到阴天的渡轮上，别带过来原来的阳光。 |
 | 接手并优化长稿 | 保留原稿的服装、位置和对白，检查互相冲突的要求，最后只给我一份可复制的版本。 |
 | [同一场景换机位](skills/framecraft/references/same-scene-views.md) | 从这间候车室的另一端平视看回来。门窗和长椅都不动，没拍过的背面先标待核。 |
-| 找动作参考（自备图库） | 个人练习，找一张斜侧全身、跑完双手扶膝的姿势图。只借动作，保留我的角色和外套。 |
+| 找动作参考（联网或本地图库） | 个人练习，找一张斜侧全身、跑完双手扶膝的姿势图。只借动作，保留我的角色和外套。 |
 | 按需找[影视参考](skills/framecraft/references/cinema.md) | 找个阴天森林的环境参考，只借树冠漏光，保留我的构图；或给我两张双人戏的剧照，只看视线和遮挡。 |
 | 借特定画法 | 借 WLOP《鬼刀》的边缘虚实，画正午港口大笑的老船工，保留亮色和日常穿着。（见[奇幻叙事插画](skills/stylized-art-direction/references/2d-anime-and-illustration.md#奇幻叙事插画)） |
 | 保留角色特点 | 画一个修船老师傅的动画头像，保留方下巴和笑纹，别加配饰。（见[人物与环境](skills/stylized-art-direction/SKILL.md#人物与环境)） |
@@ -100,11 +100,11 @@
 
 ---
 
-## v0.6.4 核心更新
+## v0.6.5 核心更新
 
-- **视频运镜设计与离线检索**：新增六项运动句、单段直出 / 首尾帧 / 后期剪辑三路分流、五组禁叠组合与 52 种运镜的离线落地检索（按物理动作与交付关键词查，不按情绪词反向套用）。
-- **视频特效分媒介词法与实景联动**：补齐火焰、雷电、水冰、烟尘、能量、变形与消散七类特效的分媒介写法，明确直出 / 首尾帧 / 后期合成边界，以及局部受光、前后遮挡、空气扰动与留痕四层实景联动。
-- **短片开场、身份隔离与真机防崩**：强化前三秒观看动机与后文承接，隔离同片新角与同人换装参考，并吸收 HappyWan 与 H3 真机防崩经验与单镜显式禁项护栏。
+- **Seedance 2.6 全流程、复杂武戏编排与确定性预检**：新增 Seedance 2.6 实战手册、三层跨模块冲突仲裁、高风险武戏 6 步导演联合编排、固定预算五级负载降载表、特效力-介质分离专题、光学意图转译规则，以及零依赖前置预检脚本 `lint_prompt.py` 与 `A01`–`A09` 专项基准。
+- **可灵 4.5 动作作画、32 画风图鉴与图片反推增强**：补齐可灵 4.5 动作与二维作画专题、风格化美术 32 种画风图鉴与图生视频保媒介规则；图片反推对齐 `$nano-banana-3`、画风图鉴、光学转译与图生视频 `t=0` 首帧模式。
+- **拉片审片、可选执行预检与跨平台加固**：新增参考拉片与成片审片、离线 ComfyUI 图执行预检 `execution_preflight.py` 与实片实验留证模板；重排首页并随包加入帧造 Logo，加固三平台 CI 与运行包边界。
 
 完整版本演进见 [CHANGELOG.md](CHANGELOG.md)，原调用名保持兼容。
 
@@ -129,7 +129,7 @@
 
 | 技能 | 用途 |
 | --- | --- |
-| [查角色参考：姿势、穿搭、发型（需自备图库）](skills/character-reference-gallery/SKILL.md) | 个人练习按动作与视角查白模和深度图，或查穿搭与发型；支持本地目录与按需联网，包内不含第三方图库 |
+| [查角色参考：姿势、穿搭、发型（联网/本地目录按需查）](skills/character-reference-gallery/SKILL.md) | 个人练习按动作与视角查白模和深度图，或查穿搭与发型；联网/本地目录按需查，不含第三方原图 |
 | [做角色三视图／商业视觉](skills/character-and-commercial-sheets/SKILL.md) | 角色三视图、表情表、换装网格、潮玩设定卡，以及商品材质、食品质感与时装大片 |
 | [人物真人化](skills/realistic-human-skin/SKILL.md) | 选角、去塑料感、参考图分工、局部修脸与身份保护 |
 | [写实摄影](skills/realistic-photography/SKILL.md) | 机位、曝光、焦点、自然生活照与胶片质感 |

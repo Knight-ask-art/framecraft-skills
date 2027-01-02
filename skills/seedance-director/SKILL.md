@@ -10,7 +10,7 @@ description: >-
 
 继承总导演的单镜试样、多镜试样、轻量多镜草案（仅文字）和带我做模式，按当前获准范围交付，不退回阶段 0。未分流时整包先按 `skills/framecraft/SKILL.md` 判断，单独安装只做已委托的部分；整包参考不存在时用本地参考核对，其他依赖标待核，不声称已完成跨技能审批或全部审核。轻量多镜草案仅在用户要求核心词时按已委托范围独立编译，不启动正式流程或生成。明确要求同镜多平台对照时，本技能只交本平台的独立候选，保留同一事件、起止及硬锁，不代选、混写或提交其他平台。
 
-仅严格流程按整包 `skills/framecraft/references/multi-shot-gates.md` 执行。阶段 0 发问前先按指定版本读下方规格与入口分流。点名 2.6 或 2.6 Flash 才核该版限制（仅旗舰支持 4K，单次均不能超过 30 秒，均取消 480p 与样片模式）。仅在明确使用 ModelArk 时判定原生首尾帧与额外参考互斥。用大白话，一次只问一件事。优先解决平台硬冲突，再按需确认色调或纯色背景边界。逐镜安排与声音时间表获准后，阶段 3 前再问未定的传图方式。默认每批 1 镜，用户指定多镜同看才合批，批间停等确认，批末另附[四项自检](references/video-shot-essentials.md#严格流程批末四项自检)。
+仅严格流程按整包 `skills/framecraft/references/multi-shot-gates.md` 执行。阶段 0 发问前先按指定版本读下方规格与入口分流。点名 2.6 或 2.6 Flash 才核该版限制：仅旗舰支持 4K 且取消 480p，Flash 版是否开放 480p 视渠道而定（BytePlus 口径 720p/1080p）；全系均不超过 30 秒，均取消 2.5 样片同版升频模式且不再提供样片模式。仅在明确使用 ModelArk 时判定原生首尾帧与额外参考互斥。用大白话，一次只问一件事。优先解决平台硬冲突，再按需确认色调或纯色背景边界。逐镜安排与声音时间表获准后，阶段 3 前再问未定的传图方式。默认每批 1 镜，用户指定多镜同看才合批，批间停等确认，批末另附[四项自检](references/video-shot-essentials.md#严格流程批末四项自检)。
 
 先看用户要观众注意到哪件事。默认按用户语言交本平台一份能直接用的文字，不让对方选模块、填表或再拼提示词。这里不上传、不调用生成服务、不消耗额度。写完分镜不等于出了图，写完视频稿不等于验过片。
 
@@ -40,7 +40,8 @@ description: >-
 
 ## 复杂任务按需查阅
 
-- **明确选 Seedance 2.6 或 Seedance 2.6 Flash** 时，先查[版本规格与写法](references/model-directing-laws.md#旗舰与-flash-版本核对)。动作按时间顺序逐句写，区分编辑原片与延长片段，按实际绑定核参考编号。只说 Seedance、指定 2.0 或 2.5 时不套用 2.6 规格。
+- **明确选 Seedance 2.6 或 Seedance 2.6 Flash** 时，先查[版本规格与写法](references/model-directing-laws.md#旗舰与-flash-版本核对)，涉及 30 秒长镜/超长续接、全模态三栏绑定、精准视频编辑（`edit`）与双向延长（`extend`）、原生音画与 11 国语言/方言、Flash 20 槽位差异或 2.6 八类排障时，按需查[Seedance 2.6 实战手册](references/seedance-26-playbook.md)。动作按时间顺序逐句写，区分编辑原片与延长片段，按实际绑定核参考编号。只说 Seedance、指定 2.0 或 2.5 时不套用 2.6 规格。
+- **高风险复杂武戏（高速动作、多主体/骑乘交锋、炫技复合运镜、双色/重特效）**：仅在此类高风险任务启用，**对任意 Seedance 版本通用**；严禁跳过跨领域编排直接写词（手册内 2.6 专属规格仍只在明确选 2.6 或 2.6 Flash 时套用）。先走[高风险复杂武戏 6 步联合编排](references/seedance-26-playbook.md#高风险复杂武戏联合编排)（整包联动 `skills/action-choreography/SKILL.md`、`skills/storyboard-director/references/camera-movement.md` 与 `skills/framecraft/references/dynamic-look-and-effects.md`），锁清奇观递进与高潮、跨镜人马道具状态、单镜观看任务运镜及特效归属防遮接点，编译纯自然语言后做终词预审与回片双验收；交稿前可选跑本地 [lint_prompt.py](scripts/lint_prompt.py) 做确定性预检（从本技能目录运行 python scripts/lint_prompt.py，从仓库根目录运行 python skills/seedance-director/scripts/lint_prompt.py；例如 `python scripts/lint_prompt.py --file 稿件.txt --mode action`）。
 
 - **长稿、多人、意外、续写、首尾帧、意境图生视频或多参考**：按[导演法则](references/model-directing-laws.md)核对动机和结果、逐切点的连续性、粒子减法与运镜稳度、每份素材的用途。保留长稿中成立的节拍；只修指定范围。不能把「她去取信，风吹走信封」改成「她把信封抛出去」。
 - **多镜、分镜板、白模或运镜设计**：按[分镜与六格](references/storyboard-and-grid.md)先排时序与机位。明确要求一镜到底时，格子仅是同一轨迹上的时刻。需要两步成稿才看[旧书店实写样例](references/six-cell-example.md)。
